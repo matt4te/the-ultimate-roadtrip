@@ -11,12 +11,13 @@ Only its seed, its conditions, and the list of what you did (`RaidLog` in `src/r
 ## A turn
 1. You act. A step, a wait, a throw, a hit, or finding something takes a turn. Dropping things, bumping into walls, and searching something empty don't.
 2. Any zombie whose view you're now in spots you. The red tiles are exactly these views, so what's shown is what counts.
-3. The zombies move, except those that just spotted you. They move every other turn; at night, those that are after something move every turn.
+3. The zombies move, except those that just spotted you. They move every other turn. Those hurrying to a bottle move every turn, and at night so do all that are after something.
 4. Every so often another arrives. Then they look again.
 
 ## Zombies
 - `calm`: paces or stands and turns. Sees a cone ahead: 4 tiles by day, 2 at night. Blind to the side and behind.
 - `curious`: walks to a noise, looks around, then calms down.
+- `lured`: curious because of a bottle, which carries 9 tiles. Sees only 1 tile ahead until it calms down. One that is chasing falls for it only while it can't see you. One shut in the stock room does not react.
 - `chase`: sees all around, 2 tiles farther. Bites when it moves while next to you, then needs a moment. Loses you after 4 of its moves without seeing you, and goes to `search`.
 - `knows`: it saw you get into a hiding place, so hiding doesn't help.
 - `braced`: a shove with a broken bat won't move it again for 8 turns. Without this you could hold off a crowd for ever.

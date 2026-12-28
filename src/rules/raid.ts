@@ -4,7 +4,7 @@
 import { DIRS, STEP, type Dir, type Spot } from './camp.ts';
 import { dice } from './dice.ts';
 
-export const RAID_RULES = 1;
+export const RAID_RULES = 2;
 export const COLS = 9;
 export const ROWS = 12;
 export const HEARTS = 3;
@@ -12,7 +12,7 @@ export const BAG = 5;
 export const BAT_HITS = 8;
 export const MAX_BOTTLES = 3;
 export const THROW_RANGE = 5;
-const HEAR_BOTTLE = 6;
+const HEAR_BOTTLE = 9;
 const HEAR_FIGHT = 3;
 const HEAR_POWER = 9;
 
@@ -26,6 +26,7 @@ export type Zombie = {
   goal: Spot | null; // where it's heading, when curious or chasing
   timer: number; // turns left of looking around, or without seeing you
   stun: number;
+  lured: boolean; // hurrying to a bottle, and hardly looking anywhere else
   braced: number; // until this turn, a shove won't move it
   knows: boolean; // it saw you get into your hiding place
 };
@@ -40,7 +41,7 @@ export type Event =
   | { t: 'spotted' | 'killed' | 'bashed' | 'shoved' | 'bitten' | 'arrived'; id: number; at: Spot }
   | { t: 'found'; what: Find; at: Spot }
   | { t: 'empty' | 'full' | 'keep' | 'batbroke' | 'nofuse' | 'power' | 'nopower' | 'hid' | 'exit' | 'nothing'; at: Spot }
-  | { t: 'noise'; at: Spot; size: number; from: 'bottle' | 'fight' | 'power' };
+  | { t: 'noise'; at: Spot; size: number; from: 'bottle' | 'fight' | 'power'; heard: number[] };
 /** A step, a wait, leaving, a throw at a tile, or dropping something from the bag. */
 export type Act = Dir | '.' | 'leave' | `t${number}` | `d${number}`;
 
@@ -125,7 +126,7 @@ function build(setup: Setup, n: number): Raid {
   for (const i of where('.')) if (!toward(r, spot(i), start)) stock.add(i);
   const add = (from: number[]) => {
     const s = spot(d.pick(from));
-    r.zombies.push({ id: r.nextId++, at: s, face: d.pick(DIRS), hp: 2, mood: 'calm', pace: d.next() < 0.6, goal: null, timer: 0, stun: 0, braced: 0, knows: false });
+    r.zombies.push({ id: r.nextId++, at: s, face: d.pick(DIRS), hp: 2, mood: 'calm', pace: d.next() < 0.6, goal: null, timer: 0, stun: 0, lured: false, braced: 0, knows: false });
   };
   const store = where('.').filter((i) => !stock.has(i) && i !== door);
   const lot = where(',').filter((i) => far(spot(i), start) > 4);
@@ -162,7 +163,7 @@ export function sees(r: Raid, z: Zombie, s: Spot) {
   const f = STEP[z.face];
   const ahead = dx * f.x + dy * f.y;
   const side = Math.abs(dx * f.y) + Math.abs(dy * f.x);
-  return ahead >= 1 && ahead <= sight(r) && side <= Math.floor(ahead / 2) && clearLine(r, z.at, s);
+  return ahead >= 1 && ahead <= (z.lured ? 1 : sight(r)) && side <= Math.floor(ahead / 2) && clearLine(r, z.at, s);
 }
 /** Every tile where you'd be spotted right now. */
 export function watched(r: Raid, z: Zombie): number[] {
@@ -178,15 +179,30 @@ export function lit(r: Raid, s: Spot) {
 export const canThrow = (r: Raid, s: Spot) =>
   r.bottles > 0 && !r.over && onBoard(s) && seeOver(tileAt(r, s)) && !same(s, r.at) && Math.hypot(s.x - r.at.x, s.y - r.at.y) <= THROW_RANGE && clearLine(r, r.at, s);
 
+/** Whether one that's after you can see you: it looks all around, and farther. */
+const seesYou = (r: Raid, z: Zombie) =>
+  hiding(r) ? z.knows : far(z.at, r.at) === 1 || (Math.hypot(z.at.x - r.at.x, z.at.y - r.at.y) <= sight(r) + 2 && clearLine(r, z.at, r.at));
+
 // ---- A turn ----
 const noise = (r: Raid, at: Spot, size: number, from: 'bottle' | 'fight' | 'power', ev: Event[]) => {
-  ev.push({ t: 'noise', at, size, from });
-  for (const z of r.zombies) if (z.mood !== 'chase' && far(z.at, at) <= size) Object.assign(z, { mood: 'curious', goal: at, timer: 3 });
+  const heard: number[] = [];
+  const lured = from === 'bottle';
+  for (const z of r.zombies) {
+    if (far(z.at, at) > size) continue;
+    // One that's after you only falls for a bottle, and only when it has lost sight of you
+    if (z.mood === 'chase' && (!lured || seesYou(r, z))) continue;
+    const way = toward(r, z.at, at);
+    if (way) z.face = way;
+    else if (!same(z.at, at)) continue; // shut in
+    Object.assign(z, { mood: 'curious', goal: at, timer: lured ? 6 : 3, lured, knows: false });
+    heard.push(z.id);
+  }
+  ev.push({ t: 'noise', at, size, from, heard });
 };
 const at = (r: Raid, s: Spot) => r.zombies.find((z) => same(z.at, s));
 
 function alert(r: Raid, z: Zombie, ev: Event[]) {
-  Object.assign(z, { mood: 'chase', goal: r.at, timer: 4, knows: false });
+  Object.assign(z, { mood: 'chase', goal: r.at, timer: 4, knows: false, lured: false });
   ev.push({ t: 'spotted', id: z.id, at: z.at });
 }
 function look(r: Raid, ev: Event[]) {
@@ -211,7 +227,7 @@ function bash(r: Raid, z: Zombie, d: Dir, ev: Event[]) {
     if (open(tileAt(r, to)) && !at(r, to) && (armed || r.turn >= z.braced)) z.at = to;
     if (!armed && r.turn >= z.braced) z.braced = r.turn + 8; // it won't fall for that twice
     z.stun = armed ? 2 : 0; // a shove only buys distance
-    if (unaware) Object.assign(z, { mood: 'chase', goal: r.at, timer: 4, knows: false });
+    if (unaware) Object.assign(z, { mood: 'chase', goal: r.at, timer: 4, knows: false, lured: false });
   }
   if (!unaware || z.hp > 0) noise(r, r.at, HEAR_FIGHT, 'fight', ev);
 }
@@ -286,8 +302,8 @@ const BACK: Record<Dir, Dir> = { N: 'S', E: 'W', S: 'N', W: 'E' };
 
 function theirs(r: Raid, z: Zombie, ev: Event[]) {
   if (z.stun) return void z.stun--;
-  // They shuffle: a move every other turn. At night, one that's after something moves every turn.
-  if (r.turn % 2 && !(r.night && z.mood !== 'calm')) return;
+  // They shuffle: a move every other turn. At night, one that's after something moves every turn, and so does one on its way to a bottle.
+  if (r.turn % 2 && !(r.night && z.mood !== 'calm') && !(z.lured && far(z.at, z.goal!) > 1)) return;
   const free = (s: Spot) => open(tileAt(r, s)) && !at(r, s) && !same(s, r.at);
   const walk = (to: Spot) => {
     const d = toward(r, z.at, to, (s) => !!at(r, s)) ?? toward(r, z.at, to);
@@ -297,7 +313,7 @@ function theirs(r: Raid, z: Zombie, ev: Event[]) {
     return true;
   };
   if (z.mood === 'chase') {
-    const visible = hiding(r) ? z.knows : far(z.at, r.at) === 1 || (Math.hypot(z.at.x - r.at.x, z.at.y - r.at.y) <= sight(r) + 2 && clearLine(r, z.at, r.at));
+    const visible = seesYou(r, z);
     if (visible) Object.assign(z, { goal: r.at, timer: 4 });
     else z.timer--;
     if (visible && far(z.at, r.at) === 1) {
@@ -316,7 +332,7 @@ function theirs(r: Raid, z: Zombie, ev: Event[]) {
     if (!near && walk(z.goal!) && z.at !== was) return;
     // There, or something's in the way: look around for a bit, then give up
     if (z.timer-- > 0) z.face = TURN[z.face];
-    else Object.assign(z, { mood: 'calm', goal: null });
+    else Object.assign(z, { mood: 'calm', goal: null, lured: false });
     return;
   }
   if (z.mood === 'search') {
@@ -337,7 +353,7 @@ function arrivals(r: Raid, ev: Event[]) {
   const sides = r.tiles.flatMap((t, i) => (t === ',' && (i % COLS === 0 || i % COLS === COLS - 1) ? [spot(i)] : [])).filter((s) => !at(r, s) && far(s, r.at) >= 5);
   if (!sides.length) return;
   const s = dice(r.seed, `arrival${r.turn}`).pick(sides);
-  r.zombies.push({ id: r.nextId++, at: s, face: s.x ? 'W' : 'E', hp: 2, mood: 'curious', pace: true, goal: { ...r.at }, timer: 3, stun: 0, braced: 0, knows: false });
+  r.zombies.push({ id: r.nextId++, at: s, face: s.x ? 'W' : 'E', hp: 2, mood: 'curious', pace: true, goal: { ...r.at }, timer: 3, stun: 0, lured: false, braced: 0, knows: false });
   ev.push({ t: 'arrived', id: r.nextId - 1, at: s });
 }
 

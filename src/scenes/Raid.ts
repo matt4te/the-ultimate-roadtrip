@@ -267,15 +267,17 @@ export class Raid extends Phaser.Scene {
         const m = this.middle(spot(i));
         this.aims.push(this.add.circle(m.x, m.y, this.tile * 0.15, 0x7fd0c0, 0.9).setStrokeStyle(4, 0x2f2635).setDepth(62));
       });
-      this.say('Tap a dot. The crash draws them there, and a hit stuns.');
+      this.say('Tap a dot. Zombies hurry to the crash and barely look around. A direct hit stuns.');
     }
     this.dock();
   }
 
   private tap(x: number, y: number) {
     if (!this.aiming || this.busy || panelOpen()) return;
-    const s = { x: Math.floor((x - this.corner.x) / this.tile), y: Math.floor((y - this.corner.y) / this.tile) };
-    if (!canThrow(this.r, s)) return;
+    // The nearest dot, so a tap doesn't have to be exact
+    const off = (s: Spot) => Math.hypot(this.middle(s).x - x, this.middle(s).y - y);
+    const s = this.r.tiles.map((_, i) => spot(i)).filter((o) => canThrow(this.r, o)).sort((a, b) => off(a) - off(b))[0];
+    if (!s || off(s) > this.tile * 1.1) return;
     const from = this.middle(this.r.at);
     const to = this.middle(s);
     this.aim(false);
@@ -363,7 +365,11 @@ export class Raid extends Phaser.Scene {
         const m = this.middle(e.at);
         const ring = this.add.circle(m.x, m.y, this.tile * 0.3).setStrokeStyle(6, 0xf8e3b8, 0.8).setDepth(59);
         this.tweens.add({ targets: ring, scale: (e.size + 0.5) / 0.3, alpha: 0, duration: 520, onComplete: () => ring.destroy() });
-        if (e.from === 'bottle') lines.push('Crash! Everything nearby goes to look.');
+        const near = r.zombies.filter((z) => e.heard.includes(z.id) && lit(r, z.at));
+        if (e.from === 'bottle') {
+          for (const z of near) this.float(z.at, 'Huh?');
+          lines.push(near.length ? `Crash! ${near.length === 1 ? 'One goes' : `${near.length} go`} to look. Slip past while they're busy.` : e.heard.length ? 'Crash! Something you can\'t see heard that.' : 'Crash! But nothing could hear it or get to it.');
+        }
       } else if (e.t === 'bitten') {
         this.cameras.main.shake(160, 0.012);
         this.cameras.main.flash(180, 160, 40, 40);
