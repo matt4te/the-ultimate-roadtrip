@@ -1,7 +1,6 @@
 // Forks: one street running off to the mountains, with places to tap on both sides.
 import Phaser from 'phaser';
 import { GOODS, grain, paintBike, paintHero, paintVista, palette, pine, poly, sheet, UPGRADES } from '../art.ts';
-import { HEROES } from '../heroes.ts';
 import { tripHead } from '../hud.ts';
 import { itemCard } from '../item-card.ts';
 import { ABOUT, ALREADY, DONE, FIXED, LATER, OFFER, ROAD, SHORT, SHUT, SHUT_DONE } from '../mechanic.ts';
@@ -118,7 +117,7 @@ export class Town extends Phaser.Scene {
     if (this.textures.exists('walker')) this.textures.remove('walker');
     this.textures.addCanvas('walker', sheet(44, 56, 1.9 * k, (g) => {
       g.translate(22, 32);
-      paintHero(g, HEROES[trip.look]);
+      paintHero(g, trip.look);
     }));
     this.hero = this.add.image(w / 2, at(0.9), 'walker');
 

@@ -1,7 +1,6 @@
 // The camp outside Forks: a first place to walk around, to try the controls, the look, and day and night.
 import Phaser from 'phaser';
 import { grain, paintHero, paintThing, palette, sheet } from '../art.ts';
-import { HEROES } from '../heroes.ts';
 import { tripHead } from '../hud.ts';
 import { BIKE } from '../mechanic.ts';
 import { isNight, isUsable, makeCamp, step, type Camp as Place, type Dir, type Spot, type Thing, type Usable } from '../rules/camp.ts';
@@ -47,7 +46,7 @@ export class Camp extends Phaser.Scene {
     this.words.setAttribute('aria-live', 'polite');
     const card = el('div', { class: 'card' }, this.words);
     show(head, card);
-    this.say(savingFails() ? "This browser isn't letting the game save. A private window can cause that." : 'Swipe to take a step. Keep holding to keep walking. Walk into things to use them. The road sign leads into town.');
+    this.say(savingFails() ? "This browser isn't letting the game save. A private window can cause that." : 'Swipe to take a step, and hold to keep walking. Walk into things to use them. Or just tap the tent, or the sign to go to town.');
 
     const w = this.scale.width;
     const perPx = w / this.scale.displaySize.width;
@@ -87,7 +86,7 @@ export class Camp extends Phaser.Scene {
     });
     make('hero', 44, 56, (g) => {
       g.translate(22, 32);
-      paintHero(g, HEROES[trip.look]);
+      paintHero(g, trip.look);
     });
     const m = this.middle(this.at);
     this.hero = this.add.image(m.x, m.y, 'hero').setOrigin(0.5, 32 / 56).setDepth(this.at.y + 0.5);
@@ -114,7 +113,7 @@ export class Camp extends Phaser.Scene {
       });
     }
 
-    this.swipes = new Swipes(document.querySelector<HTMLElement>('#game')!, (d) => (this.busy ? (this.next = d) : this.move(d)));
+    this.swipes = new Swipes(document.querySelector<HTMLElement>('#game')!, (d) => (this.busy ? (this.next = d) : this.move(d)), (x, y) => this.tap(x * perPx, y * perPx));
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.swipes.destroy());
   }
 
@@ -150,6 +149,17 @@ export class Camp extends Phaser.Scene {
         this.time.delayedCall(this.next ? 0 : HOLD_MS, () => this.arrive());
       },
     });
+  }
+
+  /** The tent and the road sign also work from anywhere, with a tap on or near them. */
+  private tap(x: number, y: number) {
+    if (panelOpen() || this.cameras.main.fadeEffect.isRunning) return;
+    const { w, cells } = this.place;
+    for (const thing of ['sign', 'tent'] as const) {
+      const i = cells.indexOf(thing);
+      const m = this.middle({ x: i % w, y: Math.floor(i / w) });
+      if (Math.max(Math.abs(x - m.x), Math.abs(y - m.y)) < this.tile * 0.8) return this.use(thing);
+    }
   }
 
   private arrive() {

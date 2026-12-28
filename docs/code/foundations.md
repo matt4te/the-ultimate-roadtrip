@@ -8,7 +8,7 @@
 ## Saves
 - `src/save.ts` is the only file that touches the browser's storage. `change({...})` updates the trip and saves it. A save that can't be read is kept under `rt.unreadable`.
 - The trip's shape is in `src/rules/trip.ts`. For a new field, give it a default in `readTrip()`. For a changed shape, raise `v` and convert older ones there. Old saves and backup codes must keep working: `scripts/check.ts` tests them.
-- `HEROES` (`src/heroes.ts`) is saved by position: only add to the end, and raise `LOOKS`.
+- A look is eight choices (`src/rules/look.ts`), each saved by its place in its list: only add to the end of a list. The first saves (`v` 1) held the number of a ready-made hero, and `readLook()` turns that into parts. `paintHero()` draws them. On a practice link any part can be set: `&look=4&hat=2&glasses=1`.
 - `place` in the trip says whether you're at camp or in town. `whereYouAre()` turns that, or a raid under way, into the scene to open.
 - A page with `?at=` is practice: it neither reads nor writes the real save.
 
@@ -30,7 +30,9 @@
 - Check a new town at 375x553 too: that's a small iPhone with Safari's bars showing.
 
 ## Input
-`src/swipe.ts`: a swipe is a step, and holding it keeps walking. Bumping into something lets go of it, so you never use a thing twice by accident.
+`src/swipe.ts`: a swipe is a step, and holding it keeps walking. Bumping into something lets go of it, so you never use a thing twice by accident. In camp, a tap on the tent or the road sign uses it from anywhere.
+
+Nothing on the page can be selected except in fields (`src/style.css`). Handle keys with `addEventListener`: an `onkeydown` that returns false cancels the key, which once made the name field refuse every letter.
 
 ## Testing in the preview pane
 A hidden pane runs at about 12 frames a second, so wait a full second between scripted steps.

@@ -16,7 +16,7 @@ Only what Matt has said or approved is under "Decided". The rest is Claude's pro
 
 **Shape.** One linear journey that always moves forward. The only loops are the raids within a town. It's long and slow to progress, a game to kill time with, so there are 30 towns, listed in `docs/JOURNEY.md`.
 
-**The hero.** You pick a look and a name, with boy and girl options.
+**The hero.** You start from one of six ready-made heroes, boys and girls, or a shuffled one, then change any part: hair and its color, hat, glasses, skin, shirt and backpack. And you pick a name.
 
 **Day and night.** Each raid takes half a day, so a day raid is followed by night. You can sleep through to the next half, which costs food and gives your next raid one extra heart. Nothing depends on the real clock.
 

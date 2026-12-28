@@ -2,7 +2,8 @@
 // On a practice link (?at=camp, ?at=town or ?at=raid) it's all held in memory: nothing real is read or changed.
 import { REPAIRS } from './rules/bike.ts';
 import { makeCamp, thingAt } from './rules/camp.ts';
-import { GEAR, LOOKS, MAX_SPARE, newTrip, readTrip, setOut, type Trip } from './rules/trip.ts';
+import { HEROES, PARTS, readLook } from './rules/look.ts';
+import { GEAR, MAX_SPARE, newTrip, readTrip, setOut, type Trip } from './rules/trip.ts';
 
 const KEY = 'rt.trip';
 const BROKEN = 'rt.unreadable'; // a save that couldn't be read is kept here rather than lost
@@ -16,7 +17,8 @@ export const newSeed = () => crypto.getRandomValues(new Uint32Array(1))[0];
 
 function practiceTrip() {
   const n = (name: string) => Math.max(0, Math.floor(Number(q.get(name))) || 0);
-  const t = newTrip(n('look') % LOOKS, q.get('name') ?? '', q.has('seed') ? n('seed') : newSeed());
+  const t = newTrip(n('look') % HEROES.length, q.get('name') ?? '', q.has('seed') ? n('seed') : newSeed());
+  for (const p of PARTS) if (q.has(p)) t.look = readLook({ ...t.look, [p]: n(p) });
   t.half = q.get('time') === 'night' ? 1 : 0;
   if (q.has('food')) t.stash.food = n('food');
   if (q.has('parts')) t.stash.parts = n('parts');

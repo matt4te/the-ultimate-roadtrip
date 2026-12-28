@@ -36,7 +36,7 @@ A mobile-first road trip video game. Matt builds it mostly from his phone, steer
 2. When Matt approves, Claude commits and runs `npm run ship`, which reports when it's live.
 3. Matt reloads the Pages URL on his phone.
 
-Practice link: `/?at=camp&time=night&seed=5&look=4&name=Riley` (or `at=town`, `at=raid`, `at=raid&site=grocery`; also `&food=0`, `&parts=4`, `&bike=2` for repairs done, `&scrap=9`, `&bottles=2`, `&gear=bat,bag`, `&rested=1`) opens a place directly and saves nothing. Give Matt one whenever a change isn't on the way in, and add options for what's new.
+Practice link: `/?at=camp&time=night&seed=5&look=4&name=Riley` (or `at=town`, `at=raid`, `at=raid&site=grocery`; also `&food=0`, `&parts=4`, `&bike=2` for repairs done, `&scrap=9`, `&bottles=2`, `&gear=bat,bag`, `&rested=1`, or any part of a look, like `&hat=2`) opens a place directly and saves nothing. Give Matt one whenever a change isn't on the way in, and add options for what's new.
 
 ## Working rules for remote sessions
 - Keep replies short and scannable. Matt is reading on a phone.

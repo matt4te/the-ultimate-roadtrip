@@ -2,7 +2,6 @@
 import Phaser from 'phaser';
 import { grain, paintHero, paintLoot, paintTile, paintZombie, palette, sheet, type Palette } from '../art.ts';
 import { openBackup } from '../backup.ts';
-import { HEROES } from '../heroes.ts';
 import { dayNumber, STEP, type Dir, type Spot } from '../rules/camp.ts';
 import { act, BAG, canThrow, clearLine, COLS, HEAR_ASLEEP, hiding, idx, lit, ROWS, searchable, spot, tileAt, watched, type Act, type Event, type Loot, type Raid as State, type Tile, type Zombie } from '../rules/raid.ts';
 import { SITES, type Site } from '../rules/sites.ts';
@@ -145,7 +144,7 @@ export class Raid extends Phaser.Scene {
     });
     make('r-hero', 44, 56, (g) => {
       g.translate(22, 32);
-      paintHero(g, HEROES[theTrip()!.look]);
+      paintHero(g, theTrip()!.look);
     });
     for (const kind of ['', '-back', '-asleep', '-boss', '-boss-back'])
       make(`r-zombie${kind}`, 48, 56, (g) => {

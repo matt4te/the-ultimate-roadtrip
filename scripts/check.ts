@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { DIRS, dayNumber, fair, isNight, isUsable, makeCamp, step, thingAt, USABLES } from '../src/rules/camp.ts';
 import { mechanicIn, nextRepair, partsToGo, repair, REPAIRS, repairState } from '../src/rules/bike.ts';
 import { dice } from '../src/rules/dice.ts';
+import { CHOICES, CLOTH, HEROES, PARTS, readLook, shuffled } from '../src/rules/look.ts';
 import { play } from './bot.ts';
 import { act, BAG, chokes, clearLine, fairRaid, HEARTS, idx, isAct, newRaid, RAID_RULES, replay, searchable, tileAt, type Act, type Raid } from '../src/rules/raid.ts';
 import { scavenge, underTheSeats } from '../src/rules/scavenge.ts';
@@ -45,20 +46,32 @@ for (const bad of ['', 'hello', 'ROAD1.x.y', 'a.b.c']) assert.equal(readCode(bad
 assert.deepEqual(readTrip({ v: 1, look: 1, name: 'Old', seed: 5, half: 2, at: { x: 4, y: 7 } }), { ...newTrip(1, 'Old', 5), half: 2 }, 'a save from before raids still loads');
 // Exactly as the game saved it before Forks had a street: nothing may be lost
 const beforeTown = { v: 1, look: 3, name: 'Riley', seed: 5, half: 7, at: { x: 4, y: 6 }, stash: { food: 4, scrap: 9, parts: 3 }, wins: 2, raids: 5, raid: null };
-assert.deepEqual(readTrip(beforeTown), { ...beforeTown, place: 'camp', bike: 0, bottles: 0, gear: [], rested: false, won: {} }, 'a save from before the town carries over whole');
+const now = { v: 2, look: HEROES[3].look }; // looks were a number before they came in parts
+assert.deepEqual(readTrip(beforeTown), { ...beforeTown, ...now, place: 'camp', bike: 0, bottles: 0, gear: [], rested: false, won: {} }, 'a save from before the town carries over whole');
 const midRaid = { ...beforeTown, raid: { rules: RAID_RULES, seed: 77, night: true, hungry: false, tier: 1, paid: 1, acts: ['N', '.'] } };
-assert.deepEqual(readTrip(midRaid), { ...midRaid, raid: { ...midRaid.raid, site: 'gas' }, place: 'camp', bike: 0, bottles: 0, gear: [], rested: false, won: {} }, 'even in the middle of a raid');
+assert.deepEqual(readTrip(midRaid), { ...midRaid, ...now, raid: { ...midRaid.raid, site: 'gas' }, place: 'camp', bike: 0, bottles: 0, gear: [], rested: false, won: {} }, 'even in the middle of a raid');
 assert.equal(readTrip({ ...beforeTown, place: 'town' })!.place, 'town');
 assert.equal(readTrip({ ...beforeTown, place: 'moon' })!.place, 'camp');
 // Exactly as it was saved before the mechanic: the parts you'd found still count
 const beforeMechanic = { ...beforeTown, place: 'town' };
 const carried = readTrip(beforeMechanic)!;
-assert.deepEqual(carried, { ...beforeMechanic, bike: 0, bottles: 0, gear: [], rested: false, won: {} }, 'a save from before the mechanic carries over whole');
+assert.deepEqual(carried, { ...beforeMechanic, ...now, bike: 0, bottles: 0, gear: [], rested: false, won: {} }, 'a save from before the mechanic carries over whole');
 assert.equal(repair({ ...carried, half: 8 })!.stash.parts, 2, 'and its parts pay for repairs');
 assert.deepEqual(readCode(makeCode({ ...carried, bike: 2 })), { ...carried, bike: 2 }, 'repairs are in the save and the code');
 for (const bike of [-1, 1.5, REPAIRS.length + 1, 'x']) assert.equal(readTrip({ ...beforeTown, bike })!.bike, 0);
-for (const bad of [null, 5, 'x', {}, { v: 2 }]) assert.equal(readTrip(bad), null);
+for (const bad of [null, 5, 'x', {}, { v: 3 }]) assert.equal(readTrip(bad), null);
 assert.deepEqual(readTrip({ v: 1, look: 99, seed: 5, half: -1, at: { x: 0, y: 0 } }), newTrip(0, DEFAULT_NAME, 5), 'a damaged save is mended');
+// Looks, in parts
+for (const [i, h] of HEROES.entries()) assert.deepEqual(readTrip({ ...beforeTown, look: i })!.look, h.look, 'a hero from before parts stays the same');
+const mine = { hair: 11, hairColor: 6, hat: 2, hatColor: 3, glasses: 2, skin: 7, shirt: 11, pack: 9 };
+assert.deepEqual(readCode(makeCode(newTrip(mine, 'A', 3)))!.look, mine, 'a mixed look is kept whole');
+assert.deepEqual(readLook({ ...mine, hair: 99, hat: -1, skin: 'x' }), { ...mine, hair: 0, hat: 0, skin: 0 }, 'a damaged one is mended');
+const rollLook = dice(1, 'looks');
+for (let i = 0; i < 500; i++) {
+  const l = shuffled(() => rollLook.next());
+  assert.deepEqual(readLook(l), l, 'every shuffled look can be drawn');
+}
+assert(PARTS.every((p) => CHOICES[p] > 0) && CHOICES.hatColor <= CLOTH.length);
 assert.equal(cleanName('   '), DEFAULT_NAME);
 assert.equal([...cleanName('🐢'.repeat(30))].length, 12);
 

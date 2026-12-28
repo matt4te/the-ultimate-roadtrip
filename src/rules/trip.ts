@@ -1,16 +1,16 @@
 // A trip: everything that's saved. Also how saves are read, and the backup code. No browser code here (src/save.ts has that).
 import { REPAIRS } from './bike.ts';
 import { makeCamp, thingAt, type Spot } from './camp.ts';
+import { readLook, type Look } from './look.ts';
 import { isAct, RAID_RULES, replay, type Act, type Kit, type Loot, type Raid } from './raid.ts';
 import { SITES, type Site } from './sites.ts';
 
-export const LOOKS = 6; // how many hero looks there are (src/heroes.ts)
 export const NAME_MAX = 12;
 export const DEFAULT_NAME = 'Kiddo';
 
 export type Trip = {
-  v: 1;
-  look: number;
+  v: 2;
+  look: Look; // one of the ready-made ones, by number, in saves from v 1
   name: string;
   seed: number;
   half: number; // time, in half days (src/rules/camp.ts)
@@ -42,17 +42,18 @@ export const SLEEP_FOOD = 1;
 export const cleanName = (text: unknown) => [...String(text ?? '').replace(/\s+/g, ' ').trim()].slice(0, NAME_MAX).join('').trim() || DEFAULT_NAME;
 const whole = (n: unknown, below = Number.MAX_SAFE_INTEGER) => (Number.isInteger(n) && (n as number) >= 0 && (n as number) < below ? (n as number) : 0);
 
-export function newTrip(look: number, name: string, seed: number): Trip {
-  return { v: 1, look: whole(look, LOOKS), name: cleanName(name), seed, half: 0, at: makeCamp(seed).start, place: 'camp', stash: { food: 3, scrap: 0, parts: 0 }, bike: 0, bottles: 0, gear: [], rested: false, wins: 0, won: {}, raids: 0, raid: null };
+/** `look`: its parts, or the number of a ready-made one. */
+export function newTrip(look: Look | number, name: string, seed: number): Trip {
+  return { v: 2, look: readLook(look), name: cleanName(name), seed, half: 0, at: makeCamp(seed).start, place: 'camp', stash: { food: 3, scrap: 0, parts: 0 }, bike: 0, bottles: 0, gear: [], rested: false, wins: 0, won: {}, raids: 0, raid: null };
 }
 
 /** Turns whatever was saved into a trip that's safe to play, or null if it isn't one.
  *  When the shape changes: raise `v`, and convert the older ones here. Old saves and codes must always keep working. */
 export function readTrip(raw: unknown): Trip | null {
   if (!raw || typeof raw !== 'object') return null;
-  const t = raw as Partial<Trip>;
-  if (t.v !== 1) return null;
-  const trip = newTrip(whole(t.look), cleanName(t.name), whole(t.seed));
+  const t = raw as Partial<Omit<Trip, 'v'>> & { v?: unknown };
+  if (t.v !== 1 && t.v !== 2) return null;
+  const trip = newTrip(readLook(t.look), cleanName(t.name), whole(t.seed));
   trip.half = whole(t.half);
   const at = { x: whole(t.at?.x), y: whole(t.at?.y) };
   if (!thingAt(makeCamp(trip.seed), at)) trip.at = at;

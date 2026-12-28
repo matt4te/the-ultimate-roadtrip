@@ -1,7 +1,7 @@
 // Everything is drawn in code: flat travel-poster shapes, no outlines, light grain. See docs/look.
 // Each painter draws around (0, 0) in units where a tile is 50 wide.
 import type { Thing } from './rules/camp.ts';
-import type { Look } from './heroes.ts';
+import { CLOTH, GLASSES, HAIR, HAIR_COLORS, HATS, SKINS, type Look } from './rules/look.ts';
 import type { Loot, Tile } from './rules/raid.ts';
 import type { Ware } from './rules/shop.ts';
 
@@ -65,29 +65,71 @@ export function sheet(w: number, h: number, scale: number, paint: (g: Ctx) => vo
 
 // ---- People ----
 export function paintHero(g: Ctx, l: Look) {
+  const [hair, hat, glasses] = [HAIR[l.hair], HATS[l.hat], GLASSES[l.glasses]];
+  const [color, skin, shirt] = [HAIR_COLORS[l.hairColor][1], SKINS[l.skin][1], CLOTH[l.shirt][1]];
+  const bare = hat === 'No hat';
   oval(g, 'rgba(40,25,50,.28)', 0, 19, 14, 4.5);
-  if (l.hair === 'long') box(g, l.hairColor, -11, -16, 22, 21, 7);
-  if (l.hair === 'ponytail') oval(g, l.hairColor, -13, -10, 5, 10, 0.35);
-  if (l.hair === 'puffs') for (const s of [-1, 1]) dot(g, l.hairColor, 10 * s, -20, 6.5);
+  // Hair behind the head
+  if (hair === 'Long') box(g, color, -11, -16, 22, 21, 7);
+  if (hair === 'Bob') poly(g, color, -9, -20, 9, -20, 14, -4.5, -14, -4.5);
+  if (hair === 'Mohawk' && bare) poly(g, color, -9, -10, -15, -16, -11.5, -19, -13, -24, -8, -24.5, -7, -30, -2, -27.5, 2, -32, 4.5, -27, 9, -28, 8, -18);
+  if (hair === 'Ponytail') oval(g, color, -13, -10, 5, 10, 0.35);
+  if (hair === 'Puffs') for (const s of [-1, 1]) dot(g, color, (bare ? 10 : 12) * s, bare ? -20 : -12, bare ? 6.5 : 5.5);
+  if (hair === 'Bun') dot(g, color, bare ? -4 : -11, bare ? -25 : -9, 5.5);
   box(g, '#3b4a63', -7, 8, 6, 11, 2);
   box(g, '#3b4a63', 1, 8, 6, 11, 2);
-  box(g, l.pack, -13, -5, 9, 14, 3);
-  box(g, l.shirt, -9, -6, 18, 16, 5);
-  box(g, l.shirt, -12, -4, 5, 11, 2.5);
-  box(g, l.shirt, 7, -4, 5, 11, 2.5);
-  dot(g, l.skin, -9.5, 8, 2.6);
-  dot(g, l.skin, 9.5, 8, 2.6);
-  dot(g, l.skin, 0, -13, 9.5);
-  const top = (drop: number) =>
-    shape(g, l.hairColor, () => {
+  box(g, CLOTH[l.pack][1], -13, -5, 9, 14, 3);
+  box(g, shirt, -9, -6, 18, 16, 5);
+  box(g, shirt, -12, -4, 5, 11, 2.5);
+  box(g, shirt, 7, -4, 5, 11, 2.5);
+  dot(g, skin, -9.5, 8, 2.6);
+  dot(g, skin, 9.5, 8, 2.6);
+  if (hair === 'Braids') for (const s of [-1, 1]) for (const [y, r] of [[-9, 3.4], [-4, 3.1], [0.5, 2.7]]) dot(g, color, 10.5 * s, y, r);
+  dot(g, skin, 0, -13, 9.5);
+  /** Over the top of the head: the more `drop`, the higher it stops above the eyes. */
+  const top = (c: string, drop: number) =>
+    shape(g, c, () => {
       g.arc(0, -14, 10.2, Math.PI * 0.97, Math.PI * 2.03);
       g.quadraticCurveTo(2, -14 - drop, -10.2, -13);
     });
-  if (l.hair === 'curly') for (const [x, y] of [[-8, -18], [-4, -22], [2, -23], [7, -20], [-9, -14], [9, -16]]) dot(g, l.hairColor, x, y, 4.6);
-  else top(l.hair === 'cap' ? 1 : 6);
-  if (l.hair === 'cap') box(g, l.hairColor, 1, -17.5, 14, 3.8, 1.9);
-  dot(g, '#2f2635', -1, -12.5, 1.5);
-  dot(g, '#2f2635', 5, -12.5, 1.5);
+  if (hair === 'Curly') for (const [x, y] of bare ? [[-8, -18], [-4, -22], [2, -23], [7, -20], [-9, -14], [9, -16]] : [[-10, -11], [-9, -14], [10, -13]]) dot(g, color, x, y, bare ? 4.6 : 3.8);
+  else if (hair === 'Buzz cut') {
+    g.globalAlpha = 0.6; // skin shows through
+    top(color, 8);
+    g.globalAlpha = 1;
+  } else if (hair !== 'Mohawk') {
+    if (hair === 'Spiky' && bare) poly(g, color, -10, -12, -15, -15, -11, -18, -14, -23, -8, -22.5, -7, -28, -2, -24.5, 2, -29.5, 4.5, -24, 10, -26, 9.5, -20, 14, -19, 10, -14);
+    top(color, 6);
+    if (hair === 'Bangs' || hair === 'Bob') box(g, color, -10, -20, 19.5, 5, 1.5); // a straight fringe
+    if (hair === 'Bangs') box(g, color, -10.3, -17, 4, 8, 2);
+  }
+  if (!bare) {
+    const c = CLOTH[l.hatColor][1];
+    if (hat === 'Beanie') {
+      dot(g, c, 0, -25.5, 3);
+      top(c, 3);
+      box(g, c, -11, -18.5, 22, 5, 2.5);
+      box(g, 'rgba(255,240,210,.3)', -11, -18.5, 22, 5, 2.5); // the fold
+    } else {
+      top(c, 1);
+      box(g, c, 1, -17.5, 14, 3.8, 1.9);
+    }
+  }
+  const ink = '#2f2635';
+  if (glasses === 'Sunglasses') {
+    box(g, ink, -9.5, -14, 18, 1.6);
+    for (const x of [-1.6, 5.4]) {
+      box(g, ink, x - 3.1, -14.4, 6.2, 5, 2);
+      line(g, '#86b8c4', 1, () => { g.moveTo(x - 1.4, -11.2); g.lineTo(x + 0.6, -13.2); }); // a glint
+    }
+    return;
+  }
+  dot(g, ink, -1, -12.5, 1.5);
+  dot(g, ink, 5, -12.5, 1.5);
+  if (glasses === 'Glasses') {
+    for (const x of [-1.4, 5.4]) shape(g, 'rgba(255,255,255,.4)', () => g.arc(x, -12.3, 3, 0, TAU));
+    line(g, ink, 1.1, () => { for (const x of [-1.4, 5.4]) { g.moveTo(x + 3, -12.3); g.arc(x, -12.3, 3, 0, TAU); } g.moveTo(-4.4, -12.8); g.lineTo(-9, -13.4); });
+  }
 }
 
 // ---- Things in the camp ----

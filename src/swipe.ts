@@ -23,6 +23,8 @@ export class Swipes {
       this.held = null;
       this.swiped = false;
     }, opts);
+    // Or the click that follows a tap could land on a button of the panel it just opened
+    where.addEventListener('touchend', (e) => e.preventDefault(), opts);
     window.addEventListener('pointerup', (e) => e.pointerId === this.finger && !this.swiped && onTap?.(e.clientX, e.clientY), opts);
     window.addEventListener('pointermove', (e) => {
       if (e.pointerId !== this.finger || this.tapsOnly) return;
