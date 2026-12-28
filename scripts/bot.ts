@@ -1,7 +1,7 @@
-// npm run sim: bots play many raids, for balancing. "careful" avoids what's watched and hides or fights when it must; "reckless" just runs for the loot.
+// npm run sim: bots play many raids, for balancing. "careful" avoids what's watched, "reckless" just runs for the loot, and "clumsy" is a careful one that slips up.
 import { DIRS, STEP, type Dir, type Spot } from '../src/rules/camp.ts';
 import { dice } from '../src/rules/dice.ts';
-import { act, BAG, COLS, HEARTS, idx, newRaid, same, searchable, spot, tileAt, watched, type Act, type Raid } from '../src/rules/raid.ts';
+import { act, BAG, COLS, HEARTS, idx, newRaid, same, searchable, spot, tileAt, watched, wayTo, type Act, type Raid } from '../src/rules/raid.ts';
 
 const step = (s: Spot, d: Dir) => ({ x: s.x + STEP[d].x, y: s.y + STEP[d].y });
 
@@ -40,25 +40,41 @@ function choose(r: Raid, careful: boolean): Act {
   return foe ? foe[0] : '.';
 }
 
-export function play(seed: number, night: boolean, careful: boolean) {
-  const r = newRaid({ seed, night, hungry: false });
+export type Bot = 'careful' | 'reckless' | 'clumsy';
+/** Clumsy is the one to go by: careful, but it slips up on one turn in five, as a person might. None of them hide or throw. */
+export function play(seed: number, night: boolean, bot: Bot, tier = 1) {
+  const r = newRaid({ seed, night, hungry: false, tier });
   const acts: Act[] = [];
   while (!r.over && acts.length < 400) {
-    const a = choose(r, careful);
+    const slip = bot === 'clumsy' ? dice(seed, `slip${acts.length}`) : null;
+    const a = slip && slip.next() < 0.2 ? slip.pick([...DIRS, '.'] as Act[]) : choose(r, bot !== 'reckless');
     acts.push(a);
     act(r, a);
   }
   return { r, acts };
 }
 
-if (process.argv[1]?.endsWith('bot.ts')) {
-  const N = Number(process.argv[2]) || 400;
-  for (const night of [false, true])
-    for (const careful of [true, false]) {
-      const all = Array.from({ length: N }, (_, i) => play(i, night, careful).r);
-      const won = all.filter((r) => r.over === 'left');
-      const mean = (f: (r: typeof all[0]) => number, l = won) => (l.reduce((s, r) => s + f(r), 0) / (l.length || 1)).toFixed(1);
-      console.log(`${night ? 'night' : 'day  '} ${careful ? 'careful ' : 'reckless'} home ${Math.round((100 * won.length) / N)}%  stuck ${all.filter((r) => !r.over).length}  turns ${mean((r) => r.turn, all)}  hearts left ${mean((r) => r.hp)}  loot ${mean((r) => r.bag.length)} (parts ${mean((r) => r.bag.filter((b) => b === 'parts').length)}, food ${mean((r) => r.bag.filter((b) => b === 'food').length)})  power on ${mean((r) => (r.power ? 100 : 0), all)}%  parts per try ${mean((r) => (r.over === 'left' ? r.bag.filter((b) => b === 'parts').length : 0), all)}`);
-    }
+/** Whether zombies have every way to the road shut. */
+export function trapped(r: Raid) {
+  if (tileAt(r, r.at) === 'E') return false;
+  const taken = new Set(r.zombies.map((z) => idx(z.at)));
+  return !r.tiles.some((t, i) => t === 'E' && !taken.has(i) && wayTo(r, r.at, spot(i), (s) => taken.has(idx(s))));
 }
-export { same, spot };
+
+if (process.argv[1]?.endsWith('bot.ts')) {
+  const N = Number(process.argv[2]) || 200;
+  for (const tier of [0, 1, 2])
+    for (const night of [false, true])
+      for (const bot of ['careful', 'clumsy', 'reckless'] as const) {
+        let shut = 0;
+        const all = Array.from({ length: N }, (_, i) => {
+          const { r, acts } = play(i, night, bot, tier);
+          const again = newRaid({ seed: i, night, hungry: false, tier });
+          if (acts.some((a) => (act(again, a), !again.over && trapped(again)))) shut++;
+          return r;
+        });
+        const won = all.filter((r) => r.over === 'left');
+        const mean = (f: (r: Raid) => number, l = won) => (l.reduce((s, r) => s + f(r), 0) / (l.length || 1)).toFixed(1);
+        console.log(`tier ${tier} ${night ? 'night' : 'day  '} ${bot.padEnd(8)} home ${String(Math.round((100 * won.length) / N)).padStart(3)}%  ever trapped ${String(Math.round((100 * shut) / N)).padStart(2)}%  stuck ${all.filter((r) => !r.over).length}  turns ${mean((r) => r.turn, all)}  hearts ${mean((r) => r.hp)}  parts ${mean((r) => r.bag.filter((b) => b === 'parts').length)}  food ${mean((r) => r.bag.filter((b) => b === 'food').length)}`);
+      }
+}

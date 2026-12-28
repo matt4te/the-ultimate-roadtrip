@@ -11,28 +11,37 @@ Only its seed, its conditions, and the list of what you did (`RaidLog` in `src/r
 ## A turn
 1. You act. A step, a wait, a throw, a hit, or finding something takes a turn. Dropping things, bumping into walls, and searching something empty don't.
 2. Any zombie whose view you're now in spots you. The red tiles are exactly these views, so what's shown is what counts.
-3. The zombies move, except those that just spotted you. They move every other turn. Those hurrying to a bottle move every turn, and at night so do all that are after something.
-4. Every so often another arrives. Then they look again.
+3. The zombies move, except those that just spotted you. They move every other turn, those hurrying to a bottle every turn, and at night those after something two turns in three. So you can always outrun a chaser.
+4. Every so often another arrives (every 50 turns, 40 at night, up to `tier` + 1 of them). Then they look again.
 
 ## Zombies
 - `calm`: paces or stands and turns. Sees a cone ahead: 4 tiles by day, 2 at night. Blind to the side and behind.
 - `curious`: walks to a noise, looks around, then calms down.
-- `lured`: curious because of a bottle, which carries 9 tiles. Sees only 1 tile ahead until it calms down. One that is chasing falls for it only while it can't see you. One shut in the stock room does not react.
-- `chase`: sees all around, 2 tiles farther. Bites when it moves while next to you, then needs a moment. Loses you after 4 of its moves without seeing you, and goes to `search`.
-- `knows`: it saw you get into a hiding place, so hiding doesn't help.
+- `lured`: curious because of a bottle, which carries 9 tiles. Sees only 1 tile ahead until it calms down. Works on chasers too, unless they're next to you. One shut in the stock room doesn't react.
+- `chase`: sees all around, 1 tile farther. Bites when it moves while next to you, then is stunned for 3 turns. Loses you after 3 of its moves without seeing you, and goes to `search`.
+- `knows`: it was right next to you when you got into a hiding place, so hiding doesn't help. Every other chaser loses you and wanders off.
 - `braced`: a shove with a broken bat won't move it again for 8 turns. Without this you could hold off a crowd for ever.
 
 ## The site
-Three plans in `PLANS`, mirrored or not, with random tires, loot and zombies. `fairRaid()` rejects any where something can't be reached, the stock room is open without power, or you're seen at the start. There's always one fuse in the front, and one food.
+Three plans in `PLANS`, mirrored or not, with random tires, loot and zombies. The whole bottom row is the road, and you can leave from any of it. `fairRaid()` rejects any site where:
+- one zombie could cut you off (`chokes()`), with the stock room shut or open. Every room needs two ways in
+- something can't be reached, the stock room is open without power, or you're seen at the start
+
+There's always one fuse in the front, and one food.
+
+## How hard it is
+`tier` comes from raids won (`tierFor` in `trip.ts`): 0 until the first win, 1 until the third, then 2. It adds zombies and arrivals, and at 2 a guard in the stock room. `&wins=3` on a practice link sets it.
+
+## Throwing on a phone
+While aiming, `Swipes.tapsOnly` makes a finger that slides count as a tap where it lifts. Without it, a slightly sloppy tap was read as a swipe and quietly cancelled the throw. Test touch with a finger that moves, not only with clicks.
 
 ## Balance
-`npm run sim` (or `npm run sim 1000`) on 2026-12-28, 600 raids each:
+`npm run sim 150` on 2026-12-28 (the `clumsy` bot slips up on one turn in five):
 
-| | Gets home | Parts when it does |
-|---|---|---|
-| Day, careful | 56% | 0.9 |
-| Day, reckless | 45% | 1.3 |
-| Night, careful | 50% | 1.3 |
-| Night, reckless | 26% | 1.7 |
+| | Clumsy gets home | Reckless gets home | Ever cut off from the road (clumsy) |
+|---|---|---|---|
+| Tier 0, day / night | 100% / 100% | 100% / 99% | 3% / 7% |
+| Tier 1, day / night | 100% / 99% | 99% / 97% | 11% / 9% |
+| Tier 2, day / night | 100% / 99% | 99% / 93% | 23% / 18% |
 
-The bots never hide or throw, so a person should do better. Careful should always beat reckless, night should pay more than day, and `stuck` should be close to 0.
+**Bots do far better than people.** They know every rule and see every zombie. When they got home about half the time, Matt never did. Trust what he says over these numbers, and use them to compare one version with another.

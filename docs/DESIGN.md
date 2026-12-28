@@ -50,7 +50,7 @@ Only what Matt has said or approved is under "Decided". The rest is Claude's pro
 
 ## Proposed, not yet agreed
 
-**The first raid's numbers** (built, to be tuned by playing). Going costs 1 food; with none you go hungry, with 2 hearts instead of 3. The bag holds 5 things. The bat lasts 8 hits: one kills a zombie that hasn't noticed you, silently, and two kill one that has. After that you can only shove each one once in a while. Bottles make noise that draws zombies. Another zombie arrives every 30 turns by day and every 22 by night, up to four. The bike needs 4 parts.
+**The first raid's numbers** (built, to be tuned by playing; Matt found the first version far too hard). Going costs 1 food; with none you go hungry, with 3 hearts instead of 4. The bag holds 5 things. The bat lasts 10 hits: one kills a zombie that hasn't noticed you, silently, and two kill one that has. After that you can only shove each one once in a while. You start with 3 bottles, and their noise draws zombies, even ones chasing you. Hiding shakes off anything not right next to you, and 3 turns' rest there gives a heart back, once per hiding place. Raids start with 2 zombies and get harder after your 1st and 3rd wins. Nowhere can a single zombie cut you off. The bike needs 4 parts.
 
 **Companion raids.** The odds are shown before you send a group. A group that fails comes back empty-handed and has to rest during your next raid. Nobody is ever lost for good.
 

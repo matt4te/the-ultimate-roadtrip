@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { DIRS, dayNumber, fair, isNight, isUsable, makeCamp, step, thingAt, USABLES } from '../src/rules/camp.ts';
 import { dice } from '../src/rules/dice.ts';
 import { play } from './bot.ts';
-import { act, BAG, clearLine, fairRaid, HEARTS, idx, isAct, newRaid, replay, searchable, tileAt, type Act, type Raid } from '../src/rules/raid.ts';
+import { act, BAG, chokes, clearLine, fairRaid, HEARTS, idx, isAct, newRaid, replay, searchable, tileAt, type Act, type Raid } from '../src/rules/raid.ts';
 import { cleanName, comeBack, DEFAULT_NAME, makeCode, newTrip, openRaid, readCode, readTrip, setOut } from '../src/rules/trip.ts';
 
 const roll = (seed: number, name: string) => Array.from({ length: 5 }, ((d) => () => d.next())(dice(seed, name)));
@@ -49,9 +49,10 @@ assert.equal([...cleanName('🐢'.repeat(30))].length, 12);
 const open = (t: string) => ['.', ',', 'E', 'c', 'H'].includes(t);
 const layouts = new Set<string>();
 for (let seed = 0; seed < 600; seed++) {
-  const setup = { seed, night: seed % 2 === 1, hungry: seed % 5 === 0 };
+  const setup = { seed, night: seed % 2 === 1, hungry: seed % 5 === 0, tier: seed % 3 };
   const r = newRaid(setup);
   assert(fairRaid(r), `raid ${seed}: fair`);
+  assert.deepEqual(chokes(r.tiles), [], `raid ${seed}: one zombie can never cut you off`);
   layouts.add(r.tiles.join('') + JSON.stringify(r.finds));
   const all = Object.values(r.finds).flat();
   assert.equal(all.filter((f) => f === 'fuse').length, 1, 'one fuse');
@@ -76,13 +77,13 @@ for (let seed = 0; seed < 600; seed++) {
 }
 assert(layouts.size > 590, 'raids differ');
 for (let i = 0; i < 40; i++) {
-  const { r } = play(i, i % 2 === 1, true);
+  const { r } = play(i, i % 2 === 1, 'clumsy', i % 3);
   assert(r.over, `raid ${i}: comes to an end`);
 }
 
 // Small scenes, set up by hand
 const empty = (): Raid => {
-  const r = newRaid({ seed: 1, night: false, hungry: false });
+  const r = newRaid({ seed: 1, night: false, hungry: false, tier: 0 });
   return { ...r, tiles: Array(108).fill(','), finds: {}, at: { x: 4, y: 6 }, zombies: [] };
 };
 const zombie = (x: number, y: number, more = {}) => ({ id: 1, at: { x, y }, face: 'N' as const, hp: 2, mood: 'calm' as const, pace: false, goal: null, timer: 0, stun: 0, lured: false, braced: 0, knows: false, ...more });
@@ -109,7 +110,17 @@ assert.deepEqual(r.zombies[0].at, { x: 4, y: 4 }, 'and they hurry, even by day')
 assert.equal(r.zombies[0].mood, 'curious', 'without noticing you beyond it');
 r = { ...empty(), zombies: [zombie(4, 3, { mood: 'chase', goal: { x: 4, y: 6 }, timer: 4 })] };
 act(r, `t${idx({ x: 1, y: 6 })}`);
-assert.equal(r.zombies[0].mood, 'chase', "one that's watching you isn't fooled");
+assert.equal(r.zombies[0].mood, 'curious', 'even one on your tail is fooled');
+r = { ...empty(), zombies: [zombie(4, 5, { mood: 'chase', goal: { x: 4, y: 6 }, timer: 3 })] };
+act(r, `t${idx({ x: 1, y: 6 })}`);
+assert.equal(r.zombies[0].mood, 'chase', "but not one that's right on you");
+r = { ...empty(), hp: 2, zombies: [zombie(4, 3, { mood: 'chase', goal: { x: 4, y: 6 }, timer: 3 })] };
+r.tiles[idx({ x: 5, y: 6 })] = 'c';
+assert(act(r, 'E').some((e) => e.t === 'lost'), 'hiding shakes them off');
+for (let i = 0; i < 3; i++) act(r, '.');
+assert.equal(r.hp, 3, 'and lets you catch your breath');
+for (let i = 0; i < 9; i++) act(r, '.');
+assert.equal(r.hp, 3, 'but only once');
 r = { ...empty(), zombies: [zombie(4, 2, { face: 'S', pace: false })] };
 r.tiles[idx({ x: 4, y: 5 })] = 'c';
 r.zombies[0].face = 'N';

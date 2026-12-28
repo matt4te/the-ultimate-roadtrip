@@ -8,6 +8,8 @@ const KEYS: Record<string, Dir> = { ArrowUp: 'N', ArrowRight: 'E', ArrowDown: 'S
 export class Swipes {
   /** The way being held, if any. */
   held: Dir | null = null;
+  /** While aiming, a finger that slides is still a tap, and counts where it lifts. */
+  tapsOnly = false;
   private finger = -1;
   private from = { x: 0, y: 0 };
   private swiped = false;
@@ -23,7 +25,7 @@ export class Swipes {
     }, opts);
     window.addEventListener('pointerup', (e) => e.pointerId === this.finger && !this.swiped && onTap?.(e.clientX, e.clientY), opts);
     window.addEventListener('pointermove', (e) => {
-      if (e.pointerId !== this.finger) return;
+      if (e.pointerId !== this.finger || this.tapsOnly) return;
       const [x, y] = [e.clientX - this.from.x, e.clientY - this.from.y];
       const [a, b] = [Math.abs(x), Math.abs(y)];
       if (Math.max(a, b) < SWIPE || Math.max(a, b) < Math.min(a, b) * 1.4) return;

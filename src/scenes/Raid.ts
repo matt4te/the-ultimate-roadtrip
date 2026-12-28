@@ -29,6 +29,7 @@ export class Raid extends Phaser.Scene {
   private shade: Phaser.GameObjects.Rectangle[] = [];
   private seen: Phaser.GameObjects.Rectangle[] = [];
   private aims: Phaser.GameObjects.Arc[] = [];
+  private lures: Phaser.GameObjects.Arc[] = [];
   private swipes!: Swipes;
   private busy = false;
   private next: Dir | null = null;
@@ -55,6 +56,7 @@ export class Raid extends Phaser.Scene {
     this.shade = [];
     this.seen = [];
     this.aims = [];
+    this.lures = [];
     setNight(r.night);
 
     // ---- The page parts, then the board between them ----
@@ -69,7 +71,7 @@ export class Raid extends Phaser.Scene {
     show(head, dock);
     this.dock();
     this.say(!this.log.acts.length
-      ? `Zombies can see the red tiles, so stay off them. ${r.hungry ? "You're hungry: one heart less." : 'Search shelves and crates by walking into them.'}`
+      ? `Zombies can see the red tiles, so stay off them. ${r.hungry ? "You're hungry: one heart less." : 'Search shelves by walking into them. To leave, swipe down from the road.'}`
       : 'Back where you left off.');
 
     const w = this.scale.width;
@@ -195,10 +197,18 @@ export class Raid extends Phaser.Scene {
       b.img.setTexture(z.face === 'N' ? 'r-zombie-back' : 'r-zombie').setFlipX(z.face === 'W').setDepth(1.4 + z.at.y).setVisible(see).setAngle(z.stun ? 14 : 0);
       b.eyes.setFlipX(z.face === 'W').setVisible(!see && z.face !== 'N' && clearLine(r, r.at, z.at));
       const mark = z.stun ? '~' : z.mood === 'chase' ? '!' : z.mood === 'calm' ? '' : '?';
-      b.mark.setText(mark).setColor(z.mood === 'chase' && !z.stun ? '#ff8a6b' : '#fff6dc').setVisible(see);
+      b.mark.setText(mark).setColor(z.mood === 'chase' && !z.stun ? '#ff8a6b' : z.lured ? '#7fd0c0' : '#fff6dc').setVisible(see);
       if (see) for (const i of watched(r, z)) red.add(i);
     }
     this.seen.forEach((o, i) => o.setVisible(red.has(i)));
+    // Where a bottle broke stays marked for as long as something's going there
+    for (const o of this.lures) o.destroy();
+    this.lures = [...new Set(r.zombies.filter((z) => z.lured && z.goal).map((z) => idx(z.goal!)))].map((i) => {
+      const m = this.middle(spot(i));
+      const o = this.add.circle(m.x, m.y, t * 0.3).setStrokeStyle(8, 0x7fd0c0, 1).setDepth(58);
+      this.tweens.add({ targets: o, scale: 1.4, alpha: 0.35, duration: 500, yoyo: true, repeat: -1 });
+      return o;
+    });
     this.shade.forEach((o, i) => {
       const s = spot(i);
       const d = Math.hypot(s.x - r.at.x, s.y - r.at.y);
@@ -259,6 +269,7 @@ export class Raid extends Phaser.Scene {
   private aim(on: boolean) {
     if (this.busy || panelOpen()) return;
     this.aiming = on && this.r.bottles > 0;
+    this.swipes.tapsOnly = this.aiming;
     for (const a of this.aims) a.destroy();
     this.aims = [];
     if (this.aiming) {
@@ -277,7 +288,7 @@ export class Raid extends Phaser.Scene {
     // The nearest dot, so a tap doesn't have to be exact
     const off = (s: Spot) => Math.hypot(this.middle(s).x - x, this.middle(s).y - y);
     const s = this.r.tiles.map((_, i) => spot(i)).filter((o) => canThrow(this.r, o)).sort((a, b) => off(a) - off(b))[0];
-    if (!s || off(s) > this.tile * 1.1) return;
+    if (!s || off(s) > this.tile * 1.5) return this.say("You can't throw there. Tap one of the dots.");
     const from = this.middle(this.r.at);
     const to = this.middle(s);
     this.aim(false);
@@ -326,7 +337,6 @@ export class Raid extends Phaser.Scene {
     this.time.delayedCall(STEP_MS + PAUSE, () => {
       this.busy = false;
       if (r.over) return this.finish();
-      if (ev.some((e) => e.t === 'exit')) return this.askToLeave();
       const queued = this.next;
       this.next = null;
       if (queued) return this.move(queued);
@@ -389,8 +399,9 @@ export class Raid extends Phaser.Scene {
       else if (e.t === 'nothing') lines.push("Another bottle, but you can't carry more.");
       else if (e.t === 'nopower') lines.push('An electric door. It needs power.');
       else if (e.t === 'nofuse') lines.push('A generator with a burnt-out fuse. There might be a spare around.');
-      else if (e.t === 'power') lines.push('The generator roars. The stock room is open, and everything heard it!');
-      else if (e.t === 'hid') lines.push(r.zombies.some((z) => z.knows) ? 'It saw you climb in!' : "Hidden. They can't see you in here.");
+      else if (e.t === 'power') lines.push('The generator roars. The stock room is open, and anything nearby heard it!');
+      else if (e.t === 'hid') lines.push(r.zombies.some((z) => z.knows) ? 'It saw you climb in!' : ev.some((o) => o.t === 'lost') ? 'You lost them! Wait here 3 turns to get a heart back.' : "Hidden. They can't see you in here.");
+      else if (e.t === 'rested') this.float(r.at, '+1 heart', '#ffd98a'), lines.push('You catch your breath. One heart back.');
       else if (e.t === 'arrived') lines.push('Another one shuffles in from the road.');
     }
     if (lines.length) this.say(lines.slice(0, 2).join(' '));

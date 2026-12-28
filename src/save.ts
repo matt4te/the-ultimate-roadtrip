@@ -19,6 +19,7 @@ function practiceTrip() {
   t.half = q.get('time') === 'night' ? 1 : 0;
   if (q.has('food')) t.stash.food = n('food');
   if (q.has('parts')) t.stash.parts = n('parts');
+  t.wins = n('wins');
   if (q.get('at') !== 'raid') return t;
   const out = setOut(t);
   if (q.has('seed')) out.raid!.seed = n('seed'); // the very raid asked for

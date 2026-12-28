@@ -4,17 +4,18 @@
 import { DIRS, STEP, type Dir, type Spot } from './camp.ts';
 import { dice } from './dice.ts';
 
-export const RAID_RULES = 2;
+export const RAID_RULES = 3;
 export const COLS = 9;
 export const ROWS = 12;
-export const HEARTS = 3;
+export const HEARTS = 4;
 export const BAG = 5;
-export const BAT_HITS = 8;
-export const MAX_BOTTLES = 3;
+export const BAT_HITS = 10;
+export const MAX_BOTTLES = 4;
 export const THROW_RANGE = 5;
 const HEAR_BOTTLE = 9;
 const HEAR_FIGHT = 3;
-const HEAR_POWER = 9;
+const HEAR_POWER = 7;
+const BREATHER = 3; // turns in a hiding place that give a heart back, once for each place
 
 export type Loot = 'food' | 'scrap' | 'parts';
 type Find = Loot | 'bottle' | 'bandage' | 'fuse';
@@ -30,28 +31,32 @@ export type Zombie = {
   braced: number; // until this turn, a shove won't move it
   knows: boolean; // it saw you get into your hiding place
 };
-export type Setup = { seed: number; night: boolean; hungry: boolean };
+/** `tier`: how hard it is, 0 to 2. It goes up as you make it out of raids. */
+export type Setup = { seed: number; night: boolean; hungry: boolean; tier: number };
 export type Raid = Setup & {
   tiles: Tile[]; finds: Record<number, Find[]>; bare: number[]; zombies: Zombie[]; nextId: number;
   at: Spot; hp: number; bag: Loot[]; bottles: number; bat: number; fuse: boolean; power: boolean;
+  rest: number; rested: number[]; // turns in this hiding place, and the places already rested in
   turn: number; over: 'left' | 'lost' | null;
 };
 /** What happened, for the screen to show. */
 export type Event =
   | { t: 'spotted' | 'killed' | 'bashed' | 'shoved' | 'bitten' | 'arrived'; id: number; at: Spot }
   | { t: 'found'; what: Find; at: Spot }
-  | { t: 'empty' | 'full' | 'keep' | 'batbroke' | 'nofuse' | 'power' | 'nopower' | 'hid' | 'exit' | 'nothing'; at: Spot }
+  | { t: 'empty' | 'full' | 'keep' | 'batbroke' | 'nofuse' | 'power' | 'nopower' | 'hid' | 'lost' | 'rested' | 'nothing'; at: Spot }
   | { t: 'noise'; at: Spot; size: number; from: 'bottle' | 'fight' | 'power'; heard: number[] };
 /** A step, a wait, leaving, a throw at a tile, or dropping something from the bag. */
 export type Act = Dir | '.' | 'leave' | `t${number}` | `d${number}`;
 
 // ---- The site ----
 // The fuse is in one of the shelves or the trunk, and the door to the stock room stays shut until the generator runs.
+// The road runs along the bottom: you can leave from anywhere on it. No tile may be a choke point (fairRaid() checks).
 const PLANS = [
-  ['#########', '#b.b#H.s#', '#...D...#', '#b.b#s.s#', '#####...#', '#s....s.#', '####.####', ',,,,,,,,,', ',p,,,,p,c', ',p,t,,p,,', 'G,,,,,,,,', ',,,,E,,,,'],
-  ['#########', '#s..s#b.#', '#....#..#', '#.s..D.b#', '#H...####', '#s.s...s#', '###.##.##', ',,,,,,,,,', 'c,,p,p,,,', ',,,p,p,,t', ',,,,,,,,G', ',,,,E,,,,'],
-  ['#########', '#b..b..b#', '####D####', '#s.....s#', '#..ss..H#', '#.......#', '#.##s##.#', ',,,,,,,,,', ',,p,,,p,t', 'c,p,,,p,,', 'G,,,,,,,,', ',,,,E,,,,'],
+  ['#########', '#b..D.ss#', '#b..#...#', '##D##...#', '#s..s..H#', '#.......#', '#..##..##', ',,,,,,,,,', ',p,,,,p,c', ',,,t,,,,,', 'G,,,,,,,,', 'EEEEEEEEE'],
+  ['#########', '#s.D..D.#', '#..#bb#.#', '#..###s.#', '#.......#', '#s..s..H#', '#..#.#..#', ',,,,,,,,,', 'c,p,,,p,,', ',,,,,,,,t', 'G,,,,,,,,', 'EEEEEEEEE'],
+  ['#########', '#s...D..#', '#....#b.#', '#.s.s#b.#', '#....##D#', '#H.s....#', '#..##..##', ',,,,,,,,,', ',,p,,p,,c', 't,,,,,,,,', ',,,,,,,,G', 'EEEEEEEEE'],
 ];
+const START: Spot = { x: 4, y: ROWS - 1 };
 export const idx = (s: Spot) => s.y * COLS + s.x;
 export const spot = (i: number): Spot => ({ x: i % COLS, y: Math.floor(i / COLS) });
 const onBoard = (s: Spot) => s.x >= 0 && s.y >= 0 && s.x < COLS && s.y < ROWS;
@@ -101,7 +106,7 @@ function build(setup: Setup, n: number): Raid {
   let rows = PLANS[d.below(PLANS.length)];
   if (d.next() < 0.5) rows = rows.map((r) => [...r].reverse().join(''));
   const tiles = [...rows.join('')] as Tile[];
-  const start = spot(tiles.indexOf('E'));
+  const start = START;
   for (let i = 0; i < 3; i++) {
     const s = { x: d.below(COLS), y: 7 + d.below(4) };
     if (tileAt({ tiles }, s) === ',' && far(s, start) > 2) tiles[idx(s)] = 'o';
@@ -119,28 +124,47 @@ function build(setup: Setup, n: number): Raid {
     for (const i of where('b')) finds[i].unshift('parts');
     for (const i of front.slice(1)) if (finds[i][0] === 'scrap' || (!finds[i].length && d.next() < 0.5)) finds[i] = [d.next() < 0.7 ? 'parts' : 'food'];
   }
-  const r: Raid = { ...setup, tiles, finds, bare: [], zombies: [], nextId: 1, at: start, hp: HEARTS - (setup.hungry ? 1 : 0), bag: [], bottles: 2, bat: BAT_HITS, fuse: false, power: false, turn: 0, over: null };
-  // Who's there: one in the stock room, two in the store, the rest outside
-  const door = tiles.indexOf('D');
-  const stock = new Set<number>();
-  for (const i of where('.')) if (!toward(r, spot(i), start)) stock.add(i);
+  const r: Raid = { ...setup, tiles, finds, bare: [], zombies: [], nextId: 1, at: start, hp: HEARTS - (setup.hungry ? 1 : 0), bag: [], bottles: 3, bat: BAT_HITS, fuse: false, power: false, rest: 0, rested: [], turn: 0, over: null };
+  // Who's there. The stock room is only guarded once you know your way around
+  const inStock = new Set(where('.').filter((i) => !toward(r, spot(i), start)));
   const add = (from: number[]) => {
     const s = spot(d.pick(from));
     r.zombies.push({ id: r.nextId++, at: s, face: d.pick(DIRS), hp: 2, mood: 'calm', pace: d.next() < 0.6, goal: null, timer: 0, stun: 0, lured: false, braced: 0, knows: false });
   };
-  const store = where('.').filter((i) => !stock.has(i) && i !== door);
+  const store = where('.').filter((i) => !inStock.has(i));
   const lot = where(',').filter((i) => far(spot(i), start) > 4);
-  add([...stock]);
-  add(store);
   add(store);
   add(lot);
-  if (setup.night) add(lot);
+  if (setup.tier > 0) add(store);
+  if (setup.tier > 1) add([...inStock]);
+  if (setup.night) add(setup.tier ? lot : store);
   return r;
+}
+
+/** Tiles where one zombie could cut you off from somewhere: without it, more than a tile or two can't be reached from the road. */
+export function chokes(tiles: Tile[]): number[] {
+  const all = tiles.flatMap((t, i) => (open(t) ? [i] : []));
+  const from = (gone: number) => {
+    const seen = new Set<number>();
+    const todo = all.filter((i) => tiles[i] === 'E' && i !== gone);
+    for (let i = todo.pop(); i !== undefined; i = todo.pop()) {
+      if (seen.has(i)) continue;
+      seen.add(i);
+      for (const d of DIRS) {
+        const n = go(spot(i), d);
+        if (onBoard(n) && idx(n) !== gone && open(tiles[idx(n)])) todo.push(idx(n));
+      }
+    }
+    return seen.size;
+  };
+  const whole = from(-1);
+  return all.filter((i) => whole - 1 - from(i) > 1);
 }
 
 export function fairRaid(r: Raid) {
   const beside = (i: number, rr: Pick<Raid, 'tiles'>) => DIRS.some((d) => { const s = go(spot(i), d); return onBoard(s) && open(tileAt(rr, s)) && (same(s, r.at) || toward(rr, r.at, s) !== null); });
   const powered = { tiles: r.tiles.map((t) => (t === 'D' ? '.' : t)) };
+  if (chokes(powered.tiles).length || chokes(r.tiles).length) return false;
   if (new Set(r.zombies.map((z) => idx(z.at))).size < r.zombies.length) return false;
   if (r.zombies.some((z) => sees(r, z, r.at))) return false;
   return r.tiles.every((t, i) => (!searchable(t) && t !== 'G' && t !== 'D') || beside(i, t === 'b' ? powered : r)) && r.tiles.every((t, i) => t !== 'b' || !beside(i, r));
@@ -181,7 +205,7 @@ export const canThrow = (r: Raid, s: Spot) =>
 
 /** Whether one that's after you can see you: it looks all around, and farther. */
 const seesYou = (r: Raid, z: Zombie) =>
-  hiding(r) ? z.knows : far(z.at, r.at) === 1 || (Math.hypot(z.at.x - r.at.x, z.at.y - r.at.y) <= sight(r) + 2 && clearLine(r, z.at, r.at));
+  hiding(r) ? z.knows : far(z.at, r.at) === 1 || (Math.hypot(z.at.x - r.at.x, z.at.y - r.at.y) <= sight(r) + 1 && clearLine(r, z.at, r.at));
 
 // ---- A turn ----
 const noise = (r: Raid, at: Spot, size: number, from: 'bottle' | 'fight' | 'power', ev: Event[]) => {
@@ -189,12 +213,12 @@ const noise = (r: Raid, at: Spot, size: number, from: 'bottle' | 'fight' | 'powe
   const lured = from === 'bottle';
   for (const z of r.zombies) {
     if (far(z.at, at) > size) continue;
-    // One that's after you only falls for a bottle, and only when it has lost sight of you
-    if (z.mood === 'chase' && (!lured || seesYou(r, z))) continue;
+    // One that's after you still falls for a bottle, unless it's right on you
+    if (z.mood === 'chase' && (!lured || far(z.at, r.at) === 1)) continue;
     const way = toward(r, z.at, at);
     if (way) z.face = way;
     else if (!same(z.at, at)) continue; // shut in
-    Object.assign(z, { mood: 'curious', goal: at, timer: lured ? 6 : 3, lured, knows: false });
+    Object.assign(z, { mood: 'curious', goal: at, timer: lured ? 7 : 3, lured, knows: false });
     heard.push(z.id);
   }
   ev.push({ t: 'noise', at, size, from, heard });
@@ -202,7 +226,7 @@ const noise = (r: Raid, at: Spot, size: number, from: 'bottle' | 'fight' | 'powe
 const at = (r: Raid, s: Spot) => r.zombies.find((z) => same(z.at, s));
 
 function alert(r: Raid, z: Zombie, ev: Event[]) {
-  Object.assign(z, { mood: 'chase', goal: r.at, timer: 4, knows: false, lured: false });
+  Object.assign(z, { mood: 'chase', goal: r.at, timer: 3, knows: false, lured: false });
   ev.push({ t: 'spotted', id: z.id, at: z.at });
 }
 function look(r: Raid, ev: Event[]) {
@@ -226,8 +250,8 @@ function bash(r: Raid, z: Zombie, d: Dir, ev: Event[]) {
     const to = go(z.at, d);
     if (open(tileAt(r, to)) && !at(r, to) && (armed || r.turn >= z.braced)) z.at = to;
     if (!armed && r.turn >= z.braced) z.braced = r.turn + 8; // it won't fall for that twice
-    z.stun = armed ? 2 : 0; // a shove only buys distance
-    if (unaware) Object.assign(z, { mood: 'chase', goal: r.at, timer: 4, knows: false, lured: false });
+    z.stun = armed ? 3 : 0; // a shove only buys distance
+    if (unaware) Object.assign(z, { mood: 'chase', goal: r.at, timer: 3, knows: false, lured: false });
   }
   if (!unaware || z.hp > 0) noise(r, r.at, HEAR_FIGHT, 'fight', ev);
 }
@@ -252,7 +276,14 @@ function search(r: Raid, i: number, ev: Event[]): boolean {
 
 /** Does it, and says whether that took a turn. */
 function yours(r: Raid, a: Act, ev: Event[]): boolean {
-  if (a === '.') return true;
+  if (a === '.') {
+    if (hiding(r) && !r.zombies.some((z) => z.knows) && !r.rested.includes(idx(r.at)) && ++r.rest >= BREATHER && r.hp < HEARTS) {
+      r.hp++;
+      r.rested.push(idx(r.at));
+      ev.push({ t: 'rested', at: r.at });
+    }
+    return true;
+  }
   if (a === 'leave') {
     if (tileAt(r, r.at) === 'E') r.over = 'left';
     return false;
@@ -276,12 +307,22 @@ function yours(r: Raid, a: Act, ev: Event[]): boolean {
   if (z) return bash(r, z, d, ev), true;
   const t = tileAt(r, to);
   if (open(t)) {
+    for (const c of r.zombies) c.knows = false;
     if (hideout(t)) {
-      for (const c of r.zombies) c.knows = c.mood === 'chase' && !c.stun && far(c.at, to) <= 4 && clearLine(r, c.at, to);
       ev.push({ t: 'hid', at: to });
-    } else for (const c of r.zombies) c.knows = false;
+      for (const c of r.zombies) {
+        if (c.mood !== 'chase') continue;
+        // Only one right on your heels sees you get in. The others lose you, and wander off somewhere else
+        if (!c.stun && far(c.at, to) === 1) c.knows = true;
+        else {
+          const away = r.tiles.flatMap((o, i) => (open(o) && !hideout(o) && far(spot(i), to) >= 5 && toward(r, c.at, spot(i)) ? [spot(i)] : []));
+          Object.assign(c, { mood: 'curious', goal: away.length ? dice(r.seed, `away${r.turn}-${c.id}`).pick(away) : c.at, timer: 1, lured: false });
+          ev.push({ t: 'lost', at: c.at });
+        }
+      }
+    }
+    r.rest = 0;
     r.at = to;
-    if (t === 'E') ev.push({ t: 'exit', at: to });
     return true;
   }
   if (searchable(t)) return search(r, idx(to), ev);
@@ -289,7 +330,7 @@ function yours(r: Raid, a: Act, ev: Event[]): boolean {
   if (t === 'G' && !r.power) {
     if (!r.fuse) return ev.push({ t: 'nofuse', at: to }), false;
     r.power = true;
-    r.tiles[r.tiles.indexOf('D')] = '.';
+    r.tiles = r.tiles.map((o) => (o === 'D' ? '.' : o));
     ev.push({ t: 'power', at: to });
     noise(r, to, HEAR_POWER, 'power', ev);
     return true;
@@ -302,8 +343,9 @@ const BACK: Record<Dir, Dir> = { N: 'S', E: 'W', S: 'N', W: 'E' };
 
 function theirs(r: Raid, z: Zombie, ev: Event[]) {
   if (z.stun) return void z.stun--;
-  // They shuffle: a move every other turn. At night, one that's after something moves every turn, and so does one on its way to a bottle.
-  if (r.turn % 2 && !(r.night && z.mood !== 'calm') && !(z.lured && far(z.at, z.goal!) > 1)) return;
+  // They shuffle: a move every other turn. One on its way to a bottle hurries. At night, one that's after something makes two moves in three turns, so you can still outrun it.
+  const hurry = z.lured && far(z.at, z.goal!) > 1;
+  if (!hurry && (r.night && z.mood !== 'calm' ? r.turn % 3 === 0 : r.turn % 2 === 1)) return;
   const free = (s: Spot) => open(tileAt(r, s)) && !at(r, s) && !same(s, r.at);
   const walk = (to: Spot) => {
     const d = toward(r, z.at, to, (s) => !!at(r, s)) ?? toward(r, z.at, to);
@@ -314,12 +356,12 @@ function theirs(r: Raid, z: Zombie, ev: Event[]) {
   };
   if (z.mood === 'chase') {
     const visible = seesYou(r, z);
-    if (visible) Object.assign(z, { goal: r.at, timer: 4 });
+    if (visible) Object.assign(z, { goal: r.at, timer: 3 });
     else z.timer--;
     if (visible && far(z.at, r.at) === 1) {
       z.face = DIRS.find((d) => same(go(z.at, d), r.at))!;
       r.hp--;
-      z.stun = 1; // a moment to get away
+      z.stun = 3; // time to get away
       ev.push({ t: 'bitten', id: z.id, at: z.at });
       return;
     }
@@ -348,8 +390,8 @@ function theirs(r: Raid, z: Zombie, ev: Event[]) {
 
 /** Another one turns up from the road now and then, so you can't stay for ever. */
 function arrivals(r: Raid, ev: Event[]) {
-  const every = r.night ? 22 : 30;
-  if (r.turn % every || r.turn > every * 4) return;
+  const every = r.night ? 40 : 50;
+  if (r.turn % every || r.turn > every * (r.tier + 1)) return;
   const sides = r.tiles.flatMap((t, i) => (t === ',' && (i % COLS === 0 || i % COLS === COLS - 1) ? [spot(i)] : [])).filter((s) => !at(r, s) && far(s, r.at) >= 5);
   if (!sides.length) return;
   const s = dice(r.seed, `arrival${r.turn}`).pick(sides);
