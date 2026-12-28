@@ -56,7 +56,7 @@ export class Town extends Phaser.Scene {
     const news = this.news;
     this.news = '';
     this.say(news ? news : savingFails() ? "This browser isn't letting the game save. A private window can cause that."
-      : roadOpen(trip) ? `Forks${night ? ' after dark' : ', Washington'}. The road out is clear. Tap a place to go there.`
+      : trip.opened ? `Forks${night ? ' after dark' : ', Washington'}. The road out is clear. Tap a place to go there.`
       : night ? 'Forks after dark. A few lights are on. Tap a place to go there.' : 'Forks, Washington. Population: fewer. Tap a place to go there.');
 
     // ---- Where everything goes: the street fits between the header and the card ----
@@ -105,7 +105,7 @@ export class Town extends Phaser.Scene {
         paint();
         g.restore();
       };
-      for (const site of Object.keys(spots) as Site[]) place(spots[site].x, spots[site].y, k, () => paintSite(g, site === 'road' && roadOpen(trip) ? 'open' : site, p, night));
+      for (const site of Object.keys(spots) as Site[]) place(spots[site].x, spots[site].y, k, () => paintSite(g, site === 'road' && trip.opened ? 'open' : site, p, night));
       grain(g, w, h);
     }));
     this.add.image(0, 0, 'street').setOrigin(0);
@@ -135,6 +135,7 @@ export class Town extends Phaser.Scene {
       if (site === 'road') this.road = spot.querySelector('span')!;
       return spot;
     }), head, card);
+    this.openRoad(); // if Moose was the last milestone, that happened on a raid
   }
 
   private roadName() {
@@ -145,15 +146,23 @@ export class Town extends Phaser.Scene {
   /** After a milestone: the count goes up, and if it was the last one, the road opens. */
   private progress() {
     this.road.textContent = this.roadName();
+    this.openRoad();
+  }
+
+  /** Shows the card once, whichever milestone came last. The logs are still there behind it, and gone when it closes. */
+  private openRoad() {
     const trip = theTrip()!;
-    if (!roadOpen(trip)) return;
+    if (!roadOpen(trip) || trip.opened) return;
     itemCard({ ...OPENED, paint: (g, p) => {
       poly(g, p.road, -5, -24, 5, -24, 24, 32, -24, 32);
       poly(g, p.line, -1, -14, 1, -14, 2, 0, -2, 0, -2.4, 8, 2.4, 8, 3.4, 24, -3.4, 24);
       g.translate(-4, 22);
       g.scale(0.8, 0.8);
       paintSite(g, 'open', p, false);
-    } }, isNight(trip.half), () => this.scene.restart());
+    } }, isNight(trip.half), () => {
+      change({ opened: true });
+      this.scene.restart();
+    });
   }
 
   /** The bike as it stands outside the garage, with this many repairs done. */

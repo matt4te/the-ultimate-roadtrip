@@ -52,15 +52,15 @@ assert.deepEqual(readTrip({ v: 1, look: 1, name: 'Old', seed: 5, half: 2, at: { 
 // Exactly as the game saved it before Forks had a street: nothing may be lost
 const beforeTown = { v: 1, look: 3, name: 'Riley', seed: 5, half: 7, at: { x: 4, y: 6 }, stash: { food: 4, scrap: 9, parts: 3 }, wins: 2, raids: 5, raid: null };
 const now = { v: 2, look: HEROES[3].look }; // looks were a number before they came in parts
-assert.deepEqual(readTrip(beforeTown), { ...beforeTown, ...now, place: 'camp', bike: 0, packed: false, bottles: 0, gear: [], rested: false, won: {}, moose: 0 }, 'a save from before the town carries over whole');
+assert.deepEqual(readTrip(beforeTown), { ...beforeTown, ...now, place: 'camp', bike: 0, packed: false, opened: false, bottles: 0, gear: [], rested: false, won: {}, moose: 0 }, 'a save from before the town carries over whole');
 const midRaid = { ...beforeTown, raid: { rules: RAID_RULES, seed: 77, night: true, hungry: false, tier: 1, paid: 1, acts: ['N', '.'] } };
-assert.deepEqual(readTrip(midRaid), { ...midRaid, ...now, raid: { ...midRaid.raid, site: 'gas' }, place: 'camp', bike: 0, packed: false, bottles: 0, gear: [], rested: false, won: {}, moose: 0 }, 'even in the middle of a raid');
+assert.deepEqual(readTrip(midRaid), { ...midRaid, ...now, raid: { ...midRaid.raid, site: 'gas' }, place: 'camp', bike: 0, packed: false, opened: false, bottles: 0, gear: [], rested: false, won: {}, moose: 0 }, 'even in the middle of a raid');
 assert.equal(readTrip({ ...beforeTown, place: 'town' })!.place, 'town');
 assert.equal(readTrip({ ...beforeTown, place: 'moon' })!.place, 'camp');
 // Exactly as it was saved before the mechanic: the parts you'd found still count
 const beforeMechanic = { ...beforeTown, place: 'town' };
 const carried = readTrip(beforeMechanic)!;
-assert.deepEqual(carried, { ...beforeMechanic, ...now, bike: 0, packed: false, bottles: 0, gear: [], rested: false, won: {}, moose: 0 }, 'a save from before the mechanic carries over whole');
+assert.deepEqual(carried, { ...beforeMechanic, ...now, bike: 0, packed: false, opened: false, bottles: 0, gear: [], rested: false, won: {}, moose: 0 }, 'a save from before the mechanic carries over whole');
 assert.equal(repair({ ...carried, half: 8 })!.stash.parts, 2, 'and its parts pay for repairs');
 assert.deepEqual(readCode(makeCode({ ...carried, bike: 2 })), { ...carried, bike: 2 }, 'repairs are in the save and the code');
 for (const bike of [-1, 1.5, REPAIRS.length + 1, 'x']) assert.equal(readTrip({ ...beforeTown, bike })!.bike, 0);
@@ -413,6 +413,9 @@ assert(roadOpen(comeBack(setOut(ready), { ...home, over: 'lost' })) && roadOpen(
 assert.deepEqual([readTrip({ ...start, moose: 4 })!.moose, readTrip({ ...start, packed: 'yes' })!.packed], [0, false], 'nonsense opens nothing');
 const lastly = { ...ready, moose: WON_OVER - 1 };
 assert(!roadOpen(lastly) && roadOpen(comeBack(setOut(lastly), { ...home, moose: WON_OVER, over: 'lost' })), 'winning him over can be the last of them, even on a lost raid');
+
+assert.equal(readTrip((({ opened, ...t }) => t)(ready))!.opened, false, 'a save from before the card still gets to see it');
+assert.equal(readCode(makeCode({ ...ready, opened: true }))!.opened, true, 'and only once');
 
 // ---- The journey ----
 const far = TOWNS.map((t) => miles(t, HOME));

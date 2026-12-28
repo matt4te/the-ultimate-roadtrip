@@ -27,7 +27,7 @@
 - Anyone you talk to is a `Person` in `src/people.ts`: a name and a portrait. `talk()` puts them beside a bubble with their words. Words have to fit beside the portrait at 375 wide.
 - Every new upgrade gets an item card: `itemCard()` in `src/item-card.ts`. The bike's pictures are `UPGRADES` in `src/art.ts`.
 - The header and menu it shares with the camp are in `src/hud.ts`.
-- The milestones: `src/rules/milestones.ts` says what they are and what the road takes, from `trip.moose`, `trip.bike` and `trip.packed`. `openMilestones()` in `src/milestones.ts` lists them, with the button to pack only at the road itself. After anything in town that can finish one, call `progress()` in `Town.ts`: it updates the count and shows the card when the road opens. If the last one is finished elsewhere, the road is simply open when you next see the street.
+- The milestones: `src/rules/milestones.ts` says what they are and what the road takes, from `trip.moose`, `trip.bike` and `trip.packed`. `openMilestones()` in `src/milestones.ts` lists them, with the button to pack only at the road itself. After anything in town that can finish one, call `progress()` in `Town.ts`: it updates the count and shows the card when the road opens. If the last one is finished elsewhere, as Moose is, the card shows when you next see the street. `trip.opened` is set when it closes, so it shows once, and the logs stay until then.
 - Check a new town at 375x553 too: that's a small iPhone with Safari's bars showing.
 
 ## The map

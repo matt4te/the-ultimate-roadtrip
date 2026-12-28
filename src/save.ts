@@ -31,7 +31,7 @@ function practiceTrip() {
   t.bike = Math.min(n('bike'), REPAIRS.length);
   t.packed = q.has('packed');
   t.moose = Math.min(n('moose'), WON_OVER);
-  if (onMap) Object.assign(t, { bike: REPAIRS.length, moose: WON_OVER, packed: true });
+  if (onMap) Object.assign(t, { bike: REPAIRS.length, moose: WON_OVER, packed: true, opened: true });
   t.wins = n('wins');
   const site = q.get('site') === 'grocery' ? 'grocery' : 'gas';
   if (site !== 'gas') t.won = { [site]: n('wins') };
