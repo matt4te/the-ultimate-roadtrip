@@ -38,7 +38,7 @@ Only what Matt has said or approved is under "Decided". The rest is Claude's pro
 **Forks, the first town.** The camp stays as your home base on the edge of town, with Dad's radio, your bed and later Moose, and more to do there over time. Its road sign leads into town. The shopkeeper is a cheerful doomsday prepper, a little smug about being right. The mechanic is a gruff retired logger who only talks about the bike. Both are "for now". The raids are the gas station and a grocery store, which is where you find Moose.
 
 **Raids.** Each town has several raiding sites, which cost materials to enter. You avoid enemies, solve puzzles, fight, and collect resources, vehicle upgrade materials and other finds.
-- Turn-based on a grid: you swipe a step, then the enemies step. Matt found the first raid workable, and wants to reconsider this later, before the car towns.
+- Turn-based on a grid: you swipe a step, then the enemies step. Matt found the first raid workable, and wants to reconsider this later, after a few towns.
 - If a raid goes badly, you lose the haul and the entry cost, but never your vehicle, companions or town progress.
 - One poor scavenging spot is always free, so you can't get stuck broke.
 

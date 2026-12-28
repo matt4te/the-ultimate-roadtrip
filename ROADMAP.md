@@ -27,7 +27,7 @@ In build order. Each section should become small commits that can be tested on a
 - [x] Checked on Matt's phone
 
 ## One great raid
-Matt's verdict on 2026-12-28, after the rework: workable, so we move on. How raids play gets another look before the car towns.
+Matt's verdict on 2026-12-28, after the rework: workable, so we move on. How raids play gets another look after a few towns.
 - [x] A grid site to walk around: you step, then the zombies step
 - [x] Sneaking: enemies show what they can see, and hiding and distractions work
 - [x] Fighting: a melee weapon, a thrown one, health
@@ -59,11 +59,6 @@ Forks, agreed with Matt on 2026-12-28 (details in `docs/DESIGN.md`). In build or
 - [ ] The dog, in the third town
 - [ ] Play it start to finish and tune the pace. This is the first complete slice of the game
 
-## Rethink how raids play
-Before the car towns, because changing raids gets much more expensive once dozens of sites are built on them.
-- [ ] Decide with Matt: keep turn-based, or change it, for example to zombies that move in real time
-- [ ] Rework the raids already built to match
-
 ## Car towns (up to town 13)
 Each town from here on is mostly data, plus one new idea of its own, so that 30 of them is practical.
 - [ ] The car tiers, each with room for more companions
@@ -71,6 +66,11 @@ Each town from here on is mostly data, plus one new idea of its own, so that 30 
 - [ ] Weapon stores
 - [ ] Companion raids: a limited number go, and bigger groups do better
 - [ ] New site types, puzzles and companions
+
+## Rethink how raids play
+Matt wants to get through a few towns first. It sits before the van towns because every site built until then would need reworking too.
+- [ ] Decide with Matt: keep turn-based, or change it, for example to zombies that move in real time
+- [ ] Rework the raids already built to match
 
 ## Van towns (14 to 18)
 - [ ] The minivan, then the Sprinter

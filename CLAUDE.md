@@ -3,7 +3,7 @@
 A mobile-first road trip video game. Matt builds it mostly from his phone, steering Claude Code sessions on his Mac through Remote Control. He can't see the Mac screen, run a simulator or open devtools during those sessions, so every change has to be testable from a phone browser.
 
 ## Where things stand
-"Foundations" is built: title screen, hero picker, saves, and a camp to walk around by day and night. The first raid, the gas station, is playable from the town, which the camp's road sign leads into. Matt finds it workable, and wants to reconsider how raids play before the car towns ("Rethink how raids play" in `ROADMAP.md`). Next is "First town". Update this section once it's out of date.
+"Foundations" is built: title screen, hero picker, saves, and a camp to walk around by day and night. The first raid, the gas station, is playable from the town, which the camp's road sign leads into. Matt finds it workable, and wants to reconsider how raids play after a few towns ("Rethink how raids play" in `ROADMAP.md`). Next is "First town". Update this section once it's out of date.
 
 ## Stack
 - TypeScript (strict) + Vite. Engine: Phaser 4, portrait. Text, buttons and menus are page elements over it
@@ -47,7 +47,7 @@ Practice link: `/?at=camp&time=night&seed=5&look=4&name=Riley` (or `at=town`, `a
 - For a design decision (mechanics, art direction, controls), give a recommendation and ask rather than guessing.
 
 ## Session habits
-- One session per feature; follow-up tweaks stay in the same session. Run one session at a time, since each ships straight to `main`.
+- One session per feature; follow-up tweaks stay in the same session. At most two sessions at once, on parts that share little code. Each ships straight to `main`, so only one ships at a time, and the other takes in `main` and tests again before it ships.
 - Sessions usually run in a git worktree: `npm run ship` pushes to `main` from there.
 - Tick roadmap items off as they ship. Name sections by their subject, not by number, and ask Matt before restructuring it.
 - This file is read in full at the start of every session, so keep it short. Details of each system go in `docs/code/`, one file per system, updated in the same commit as the code.
