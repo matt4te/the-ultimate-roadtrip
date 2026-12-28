@@ -190,7 +190,7 @@ export class Town extends Phaser.Scene {
     if (site === 'shop') return this.shop();
     if (site === 'wreck') return this.wreck();
     if (site === 'road') {
-      if (roadOpen(trip)) return this.say("The road out of Forks, clear at last. It isn't on any map yet.");
+      if (roadOpen(trip)) return void this.scene.start('map');
       return openMilestones(() => {
         this.recount();
         this.say("Packed. It's a lot of cans for one bike.");

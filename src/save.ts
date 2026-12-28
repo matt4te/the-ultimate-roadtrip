@@ -1,5 +1,5 @@
 // The one place that touches what the browser keeps. The trip saves itself after every step.
-// On a practice link (?at=camp, ?at=town or ?at=raid) it's all held in memory: nothing real is read or changed.
+// On a practice link (?at=camp, ?at=town, ?at=raid or ?at=map) it's all held in memory: nothing real is read or changed.
 import { REPAIRS } from './rules/bike.ts';
 import { makeCamp, thingAt } from './rules/camp.ts';
 import { HEROES, PARTS, readLook } from './rules/look.ts';
@@ -11,6 +11,7 @@ const BROKEN = 'rt.unreadable'; // a save that couldn't be read is kept here rat
 
 const q = new URLSearchParams(location.search);
 export const practising = q.has('at');
+export const onMap = q.get('at') === 'map';
 let trip: Trip | null = null;
 let failed = false;
 
@@ -30,6 +31,7 @@ function practiceTrip() {
   t.bike = Math.min(n('bike'), REPAIRS.length);
   t.packed = q.has('packed');
   t.moose = Math.min(n('moose'), WON_OVER);
+  if (onMap) Object.assign(t, { bike: REPAIRS.length, moose: WON_OVER, packed: true });
   t.wins = n('wins');
   const site = q.get('site') === 'grocery' ? 'grocery' : 'gas';
   if (site !== 'gas') t.won = { [site]: n('wins') };

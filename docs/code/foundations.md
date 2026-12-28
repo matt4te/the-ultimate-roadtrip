@@ -30,6 +30,10 @@
 - The milestones: `src/rules/milestones.ts` says what they are and what the road takes, from `trip.moose`, `trip.bike` and `trip.packed`. `openMilestones()` in `src/milestones.ts` lists them, with the button to pack only at the road itself. After anything in town that can finish one, call `progress()` in `Town.ts`: it updates the count and shows the card when the road opens. If the last one is finished elsewhere, the road is simply open when you next see the street.
 - Check a new town at 375x553 too: that's a small iPhone with Safari's bars showing.
 
+## The map
+- `src/scenes/Map.ts`, painted by `src/map-art.ts`. The open road leads there. It isn't a `place` in the save: closing the game on the map brings you back in town.
+- Towns are in `src/rules/journey.ts` by their real latitude and longitude, and the coasts and roads are drawn from the same, so a new town lands where it belongs. The close-up only covers the coast between Forks and Aberdeen: `projection()` decides what's in view.
+
 ## Input
 `src/swipe.ts`: a swipe is a step, and holding it keeps walking. Bumping into something lets go of it, so you never use a thing twice by accident. In camp, a tap on the tent or the road sign uses it from anywhere.
 

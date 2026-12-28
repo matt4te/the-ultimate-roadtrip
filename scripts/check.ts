@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { DIRS, dayNumber, fair, isNight, isUsable, makeCamp, step, thingAt, USABLES } from '../src/rules/camp.ts';
 import { mechanicIn, nextRepair, partsToGo, repair, REPAIRS, repairState } from '../src/rules/bike.ts';
 import { dice } from '../src/rules/dice.ts';
+import { HOME, miles, TOWNS } from '../src/rules/journey.ts';
 import { CHOICES, CLOTH, HEROES, PARTS, readLook, shuffled } from '../src/rules/look.ts';
 import { canPack, goalsDone, milestones, pack, roadOpen, SUPPLIES } from '../src/rules/milestones.ts';
 import { play } from './bot.ts';
@@ -412,4 +413,8 @@ assert(roadOpen(comeBack(setOut(ready), { ...home, over: 'lost' })) && roadOpen(
 assert.deepEqual([readTrip({ ...start, moose: 4 })!.moose, readTrip({ ...start, packed: 'yes' })!.packed], [0, false], 'nonsense opens nothing');
 const lastly = { ...ready, moose: WON_OVER - 1 };
 assert(!roadOpen(lastly) && roadOpen(comeBack(setOut(lastly), { ...home, moose: WON_OVER, over: 'lost' })), 'winning him over can be the last of them, even on a lost raid');
+
+// ---- The journey ----
+const far = TOWNS.map((t) => miles(t, HOME));
+assert(far.every((m, i) => m > 0 && (!i || m < far[i - 1])) && far[0] > 2500 && far[0] < 2900, 'every town is closer to home');
 console.log('Rules: all good');

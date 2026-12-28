@@ -99,6 +99,12 @@ button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px
 .goal strong { font-weight: 800; }
 .goal b { font-size: 15px; color: var(--gold); }
 .goal span { grid-column: 2 / 4; font-size: 15px; line-height: 1.25; }
+/* On the map: the whole country, and how far it is */
+.card.home { grid-template-columns: 104px 1fr auto; gap: 12px; padding: 8px 12px; }
+.home canvas { width: 104px; height: 66px; }
+.home strong { display: block; font-size: 20px; line-height: 1.1; font-weight: 800; }
+.home span { display: block; font-size: 14px; line-height: 1.2; }
+#ui > .home .btn { pointer-events: auto; width: auto; min-height: 44px; font-size: 16px; }
 /* More than three things: two to a row, with the price under the name */
 .picks.many { grid-template-columns: 1fr 1fr; }
 .many .pick { grid-template-columns: 40px 1fr; gap: 0 8px; padding-right: 4px; }

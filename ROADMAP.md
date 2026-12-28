@@ -54,7 +54,8 @@ Forks, agreed with Matt on 2026-12-28 (details in `docs/DESIGN.md`). In build or
 - [ ] Dialogue, and a friendship that grows
 
 ## The road
-- [ ] The map, and travelling between towns
+- [x] The map, with the next town on it
+- [ ] Travelling between towns
 - [ ] A second town, which earns you the first car
 - [ ] The dog, in the third town
 - [ ] Play it start to finish and tune the pace. This is the first complete slice of the game

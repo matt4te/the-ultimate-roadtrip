@@ -2,8 +2,9 @@ import '@fontsource/jost/latin-600.css';
 import '@fontsource/jost/latin-800.css';
 import Phaser from 'phaser';
 import './style.css';
-import { loadTrip, practising, whereYouAre } from './save.ts';
+import { loadTrip, onMap, practising, whereYouAre } from './save.ts';
 import { Camp } from './scenes/Camp.ts';
+import { RoadMap } from './scenes/Map.ts';
 import { Raid } from './scenes/Raid.ts';
 import { Title } from './scenes/Title.ts';
 import { Town } from './scenes/Town.ts';
@@ -11,8 +12,8 @@ import { Town } from './scenes/Town.ts';
 loadTrip();
 // The signs in town are painted in this font, so it has to be there first. If it's slow, go on without it
 await Promise.race([document.fonts.load('800 20px Jost').catch(() => {}), new Promise((ok) => setTimeout(ok, 1500))]);
-const scenes = { title: Title, camp: Camp, town: Town, raid: Raid };
-const first = scenes[practising ? whereYouAre() : 'title']; // Phaser starts with the first in the list
+const scenes = { title: Title, camp: Camp, town: Town, raid: Raid, map: RoadMap };
+const first = scenes[onMap ? 'map' : practising ? whereYouAre() : 'title']; // Phaser starts with the first in the list
 const game = new Phaser.Game({
   type: Phaser.AUTO,
   parent: 'game',
