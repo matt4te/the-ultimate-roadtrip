@@ -1,7 +1,9 @@
 // What the camp and the town share: the header with your day and your things, and the menu.
 import type Phaser from 'phaser';
 import { openBackup } from './backup.ts';
+import { openMilestones } from './milestones.ts';
 import { dayNumber, isNight } from './rules/camp.ts';
+import { goalsDone, milestones, roadOpen } from './rules/milestones.ts';
 import { practising, theTrip, whereYouAre } from './save.ts';
 import { button, el, panel, panelOpen } from './ui.ts';
 
@@ -15,8 +17,13 @@ export function tripHead(scene: Phaser.Scene, title: string, kind = '') {
 
 function tripMenu(scene: Phaser.Scene) {
   if (panelOpen()) return;
+  const trip = theTrip()!;
   const close = panel('Menu', el('p', { text: practising ? 'This is a practice link: nothing you do here is saved.' : 'Your trip saves itself after every step.' }),
     button('Keep going', () => close()),
+    button(`Road out: ${roadOpen(trip) ? 'open' : `${goalsDone(trip)}/${milestones(trip).length}`}`, () => {
+      close();
+      openMilestones();
+    }, 'gold'),
     button('Backup code', () => {
       close();
       openBackup(() => scene.scene.start(whereYouAre()));

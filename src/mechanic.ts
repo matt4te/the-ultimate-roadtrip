@@ -45,5 +45,3 @@ export const BIKE = [
   "Your bike, standing up, with a shiny chain. There's nowhere to put things.",
   'Your bike, good as new. The basket on the front looks a little empty.',
 ];
-/** The road out, before and after the bike is finished. */
-export const ROAD = ["The road out, blocked by logs and a wreck. You wouldn't get far on that bike anyway.", "The road out, blocked by logs and a wreck. The bike's ready. The road isn't."];

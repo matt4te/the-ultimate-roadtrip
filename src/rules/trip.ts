@@ -19,6 +19,7 @@ export type Trip = {
   place: Place; // where you are, when you're not on a raid
   stash: Stash; // what's at the camp
   bike: number; // how many of its repairs are done (src/rules/bike.ts)
+  packed: boolean; // supplies for the road out are packed (src/rules/milestones.ts)
   bottles: number; // bought ones, on top of those every raid starts with
   gear: Gear[]; // upgrades that last
   rested: boolean; // you've slept since your last raid, which gives the next one an extra heart
@@ -46,7 +47,7 @@ const whole = (n: unknown, below = Number.MAX_SAFE_INTEGER) => (Number.isInteger
 
 /** `look`: its parts, or the number of a ready-made one. */
 export function newTrip(look: Look | number, name: string, seed: number): Trip {
-  return { v: 2, look: readLook(look), name: cleanName(name), seed, half: 0, at: makeCamp(seed).start, place: 'camp', stash: { food: 3, scrap: 0, parts: 0 }, bike: 0, bottles: 0, gear: [], rested: false, wins: 0, won: {}, raids: 0, raid: null, moose: 0 };
+  return { v: 2, look: readLook(look), name: cleanName(name), seed, half: 0, at: makeCamp(seed).start, place: 'camp', stash: { food: 3, scrap: 0, parts: 0 }, bike: 0, packed: false, bottles: 0, gear: [], rested: false, wins: 0, won: {}, raids: 0, raid: null, moose: 0 };
 }
 
 /** Turns whatever was saved into a trip that's safe to play, or null if it isn't one.
@@ -68,6 +69,7 @@ export function readTrip(raw: unknown): Trip | null {
   trip.raids = whole(t.raids);
   trip.wins = whole(t.wins);
   for (const s of ELSEWHERE) if (whole(t.won?.[s])) trip.won[s] = whole(t.won![s]); // missing from saves before the grocery
+  trip.packed = t.packed === true; // missing from saves before the milestones
   trip.moose = whole(t.moose, WON_OVER + 1); // missing from saves before he turned up
   const log = t.raid as Partial<RaidLog> | null | undefined;
   if (log && Array.isArray(log.acts)) {

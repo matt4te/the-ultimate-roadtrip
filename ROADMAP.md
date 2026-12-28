@@ -46,7 +46,7 @@ Forks, agreed with Matt on 2026-12-28 (details in `docs/DESIGN.md`). In build or
 - [x] The shop, for bartering, with a few rarer things only at night
 - [x] A free scavenging spot that pays little, so you can't get stuck
 - [x] The second raid: a grocery store that plays differently from the gas station
-- [ ] Milestones, listed where you can see them, that open the road out
+- [x] Milestones, listed where you can see them, that open the road out
 
 ## First companion
 - [x] Moose the cat, found on raids and won over in three visits, then living at camp

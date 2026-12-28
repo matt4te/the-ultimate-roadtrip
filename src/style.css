@@ -91,6 +91,14 @@ button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px
 .pick.off canvas { opacity: .5; }
 .pick[aria-pressed='true'] { border-color: var(--gold); }
 @media (max-height: 639px) { .sheet:has(.picks) { gap: 7px; padding: 14px 20px 8px; } .picks { gap: 6px; } .pick { min-height: 52px; } .pick canvas { width: 40px; height: 40px; } }
+/* What opens the road out */
+.goals { display: grid; gap: 8px; }
+.goal { display: grid; grid-template-columns: 32px 1fr auto; align-items: center; gap: 0 12px; padding: 8px 14px 8px 10px; border-radius: 14px; background: var(--deep); }
+.goal i { grid-row: span 2; width: 26px; height: 26px; border: 3px solid var(--gold); border-radius: 50%; display: grid; place-items: center; font-style: normal; font-weight: 800; color: var(--ink); }
+.goal.done i { background: var(--gold); }
+.goal strong { font-weight: 800; }
+.goal b { font-size: 15px; color: var(--gold); }
+.goal span { grid-column: 2 / 4; font-size: 15px; line-height: 1.25; }
 /* More than three things: two to a row, with the price under the name */
 .picks.many { grid-template-columns: 1fr 1fr; }
 .many .pick { grid-template-columns: 40px 1fr; gap: 0 8px; padding-right: 4px; }

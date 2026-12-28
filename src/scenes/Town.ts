@@ -3,11 +3,13 @@ import Phaser from 'phaser';
 import { GOODS, grain, paintBike, paintHero, paintVista, palette, pine, poly, sheet, UPGRADES } from '../art.ts';
 import { tripHead } from '../hud.ts';
 import { itemCard } from '../item-card.ts';
-import { ABOUT, ALREADY, DONE, FIXED, LATER, OFFER, ROAD, SHORT, SHUT, SHUT_DONE } from '../mechanic.ts';
+import { ABOUT, ALREADY, DONE, FIXED, LATER, OFFER, SHORT, SHUT, SHUT_DONE } from '../mechanic.ts';
+import { OPENED, openMilestones } from '../milestones.ts';
 import { MECHANIC, SHOPKEEPER } from '../people.ts';
 import { pickMenu } from '../pick-menu.ts';
 import { isNight } from '../rules/camp.ts';
 import { mechanicIn, nextRepair, partsToGo, repair, REPAIRS, repairState } from '../rules/bike.ts';
+import { goalsDone, milestones, roadOpen } from '../rules/milestones.ts';
 import { scavenge, underTheSeats } from '../rules/scavenge.ts';
 import { buy, SWAP_SCRAP, WARES, wareState, type Ware } from '../rules/shop.ts';
 import { RAID_FOOD, setOut } from '../rules/trip.ts';
@@ -26,6 +28,7 @@ export class Town extends Phaser.Scene {
   private head!: HTMLElement;
   private hero!: Phaser.GameObjects.Image;
   private bike!: Phaser.GameObjects.Image;
+  private road!: HTMLElement; // its name, with how many milestones are done
   private size = 1; // of the buildings, and the bike with them
   private visits = 0; // to the mechanic, so he doesn't repeat himself
   private calls = 0; // and to the shop
@@ -53,6 +56,7 @@ export class Town extends Phaser.Scene {
     const news = this.news;
     this.news = '';
     this.say(news ? news : savingFails() ? "This browser isn't letting the game save. A private window can cause that."
+      : roadOpen(trip) ? `Forks${night ? ' after dark' : ', Washington'}. The road out is clear. Tap a place to go there.`
       : night ? 'Forks after dark. A few lights are on. Tap a place to go there.' : 'Forks, Washington. Population: fewer. Tap a place to go there.');
 
     // ---- Where everything goes: the street fits between the header and the card ----
@@ -101,7 +105,7 @@ export class Town extends Phaser.Scene {
         paint();
         g.restore();
       };
-      for (const site of Object.keys(spots) as Site[]) place(spots[site].x, spots[site].y, k, () => paintSite(g, site, p, night));
+      for (const site of Object.keys(spots) as Site[]) place(spots[site].x, spots[site].y, k, () => paintSite(g, site === 'road' && roadOpen(trip) ? 'open' : site, p, night));
       grain(g, w, h);
     }));
     this.add.image(0, 0, 'street').setOrigin(0);
@@ -127,8 +131,29 @@ export class Town extends Phaser.Scene {
       const { x, y } = spots[site];
       const wide = WIDE[site] * k;
       const box = { x: (x - wide / 2) / perPx, y: (y - TALL[site] * k) / perPx, w: wide / perPx, h: (TALL[site] * k + label) / perPx };
-      return tapSpot(NAMES[site], box, () => this.visit(site, x, y));
+      const spot = tapSpot(site === 'road' ? this.roadName() : NAMES[site], box, () => this.visit(site, x, y));
+      if (site === 'road') this.road = spot.querySelector('span')!;
+      return spot;
     }), head, card);
+  }
+
+  private roadName() {
+    const trip = theTrip()!;
+    return NAMES.road + (roadOpen(trip) ? '' : ` ${goalsDone(trip)}/${milestones(trip).length}`);
+  }
+
+  /** After a milestone: the count goes up, and if it was the last one, the road opens. */
+  private progress() {
+    this.road.textContent = this.roadName();
+    const trip = theTrip()!;
+    if (!roadOpen(trip)) return;
+    itemCard({ ...OPENED, paint: (g, p) => {
+      poly(g, p.road, -5, -24, 5, -24, 24, 32, -24, 32);
+      poly(g, p.line, -1, -14, 1, -14, 2, 0, -2, 0, -2.4, 8, 2.4, 8, 3.4, 24, -3.4, 24);
+      g.translate(-4, 22);
+      g.scale(0.8, 0.8);
+      paintSite(g, 'open', p, false);
+    } }, isNight(trip.half), () => this.scene.restart());
   }
 
   /** The bike as it stands outside the garage, with this many repairs done. */
@@ -164,7 +189,14 @@ export class Town extends Phaser.Scene {
     if (site === 'garage') return this.mechanic();
     if (site === 'shop') return this.shop();
     if (site === 'wreck') return this.wreck();
-    if (site === 'road') return this.say(ROAD[nextRepair(trip) ? 0 : 1]);
+    if (site === 'road') {
+      if (roadOpen(trip)) return this.say("The road out of Forks, clear at last. It isn't on any map yet.");
+      return openMilestones(() => {
+        this.recount();
+        this.say("Packed. It's a lot of cans for one bike.");
+        this.progress();
+      });
+    }
     const paid = trip.stash.food >= RAID_FOOD;
     const extra = trip.bottles ? el('p', { text: `You're bringing ${trip.bottles} extra ${trip.bottles === 1 ? 'bottle' : 'bottles'}.` }) : null;
     const about = site === 'grocery'
@@ -266,6 +298,7 @@ export class Town extends Phaser.Scene {
     itemCard({ name: REPAIRS[trip.bike].name, about: ABOUT[trip.bike], note: `Bike: ${fixed.bike} of ${REPAIRS.length} repairs done`, paint: UPGRADES[trip.bike] }, isNight(fixed.half), () => {
       this.bike.setTexture(this.bikeAt(fixed.bike));
       this.tweens.add({ targets: this.bike, scale: 1.25, duration: 160, yoyo: true, ease: 'Sine.inOut' });
+      this.progress();
     });
   }
 }

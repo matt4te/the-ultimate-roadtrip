@@ -28,6 +28,7 @@ function practiceTrip() {
   t.gear = GEAR.filter((g) => q.get('gear')?.split(',').includes(g));
   t.rested = q.has('rested');
   t.bike = Math.min(n('bike'), REPAIRS.length);
+  t.packed = q.has('packed');
   t.moose = Math.min(n('moose'), WON_OVER);
   t.wins = n('wins');
   const site = q.get('site') === 'grocery' ? 'grocery' : 'gas';

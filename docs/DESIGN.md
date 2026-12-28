@@ -78,6 +78,8 @@ By day he sleeps in the stock room, so you have to open it. By night he prowls t
 
 **Moose's numbers and words** (built, for Matt to try). You make him out within 4 tiles, and near means 2 steps. He hides for 6 turns after a noise. His lines and cards, in `src/moose.ts`, and what the raid says about him, in `src/scenes/Raid.ts`, are first drafts, except the words on his last card.
 
+**The road out of Forks.** Agreed: three milestones, in any order, each done for good: find Moose, fix the bike, and pack 8 food and 4 scrap, which are used up. Tapping Road out lists them, its name counts them ("Road out 1/3"), and the menu has the list too. When all three are done the logs are cleared and the road is open. The lines, in `src/milestones.ts`, are first drafts.
+
 **Companion raids.** The odds are shown before you send a group. A group that fails comes back empty-handed and has to rest during your next raid. Nobody is ever lost for good.
 
 **The night look.** `docs/look/night.png`: the same poster style in dusk colors.

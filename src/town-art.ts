@@ -12,7 +12,7 @@ function words(g: Ctx, text: string, x: number, y: number, size: number, color: 
 }
 const LIT = '#ffcf73';
 
-const PAINT: Record<Site, (g: Ctx, p: Palette, night: boolean) => void> = {
+const PAINT: Record<Site | 'open', (g: Ctx, p: Palette, night: boolean) => void> = {
   gas(g, p) {
     oval(g, p.shade, 4, 0, 98, 8);
     box(g, p.trunk, -88, -120, 6, 120);
@@ -115,6 +115,16 @@ const PAINT: Record<Site, (g: Ctx, p: Palette, night: boolean) => void> = {
     box(g, p.trunk, -76, -18, 28, 18, 2);
     poly(g, p.gold, -78, -18, -46, -18, -42, -26, -74, -26);
   },
+  open(g, p) {
+    // The logs are stacked by the roadside, and the sign points the way
+    for (const [x, y] of [[-58, -6], [-44, -6], [-51, -17]]) {
+      dot(g, p.trunk, x, y, 7);
+      dot(g, p.cloth2, x, y, 5);
+    }
+    box(g, p.trunk, 50, -52, 4, 52);
+    poly(g, p.teal, 28, -58, 68, -58, 80, -47, 68, -36, 28, -36);
+    line(g, p.cream, 4, () => { g.moveTo(36, -47); g.lineTo(64, -47); g.moveTo(57, -53); g.lineTo(64, -47); g.lineTo(57, -41); });
+  },
   road(g, p) {
     // Logs and a wreck across the only way out
     box(g, p.cloth, -44, -34, 40, 20, 6);
@@ -131,4 +141,5 @@ const PAINT: Record<Site, (g: Ctx, p: Palette, night: boolean) => void> = {
   },
 };
 
-export const paintSite = (g: Ctx, site: Site, p: Palette, night: boolean) => PAINT[site](g, p, night);
+/** `open`: the road out once it's clear. */
+export const paintSite = (g: Ctx, site: Site | 'open', p: Palette, night: boolean) => PAINT[site](g, p, night);
