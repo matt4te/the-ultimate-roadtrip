@@ -1,6 +1,6 @@
 // The raid on screen. The rules are in src/rules/raid.ts: this shows what they say happened, and passes on what you do.
 import Phaser from 'phaser';
-import { grain, paintEyes, paintGap, paintHero, paintLoot, paintMoose, paintTile, paintZombie, palette, sheet, type Palette } from '../art.ts';
+import { grain, paintEyes, paintGap, paintHero, paintLoot, paintMoose, paintShape, paintTile, paintZombie, palette, sheet, type Palette } from '../art.ts';
 import { openBackup } from '../backup.ts';
 import { itemCard } from '../item-card.ts';
 import { STEPS } from '../moose.ts';
@@ -172,8 +172,9 @@ export class Raid extends Phaser.Scene {
       g.translate(30, 50);
       paintMoose(g);
     });
-    make('r-moose-eyes', 24, 12, (g) => {
-      g.translate(12, 6);
+    make('r-moose-eyes', 24, 24, (g) => {
+      g.translate(12, 12);
+      if (!r.night) paintShape(g);
       paintEyes(g);
     });
     if (r.cat) {

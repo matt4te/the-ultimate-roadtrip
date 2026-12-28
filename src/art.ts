@@ -360,6 +360,12 @@ export function paintMooseInBasket(g: Ctx, p: Palette) {
   line(g, p.gold, 1.6, () => { g.moveTo(16.8, -18); g.lineTo(21.2, -18); });
 }
 
+/** By day, the dark shape his eyes look out from: they'd be lost on a pale floor. */
+export function paintShape(g: Ctx) {
+  for (const s of [-1, 1]) poly(g, '#2f2635', s * 8.5, -2, s * 7.5, -11, s * 1.5, -6);
+  oval(g, '#2f2635', 0, 0, 10, 7.5);
+}
+
 /** Only his eyes, in the dark. */
 export function paintEyes(g: Ctx, size = 1) {
   if (size > 1) dot(g, '#2f2635', 0, 0, 34);
