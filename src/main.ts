@@ -1,2 +1,35 @@
-// A placeholder that proves the build and deploy work. The game replaces it once its design and engine are settled (ROADMAP.md).
-document.querySelector('#game')!.innerHTML = '<h1>The Ultimate Roadtrip</h1><p>Coming soon.</p>';
+import '@fontsource/jost/latin-600.css';
+import '@fontsource/jost/latin-800.css';
+import Phaser from 'phaser';
+import './style.css';
+import { loadTrip, practising } from './save.ts';
+import { Camp } from './scenes/Camp.ts';
+import { Title } from './scenes/Title.ts';
+
+loadTrip();
+const game = new Phaser.Game({
+  type: Phaser.AUTO,
+  parent: 'game',
+  backgroundColor: '#5d4152',
+  // At least 1080x1920, and more of whichever way the screen is longer
+  scale: { mode: Phaser.Scale.EXPAND, width: 1080, height: 1920 },
+  input: { mouse: false, touch: false, keyboard: false }, // src/swipe.ts reads the finger
+  audio: { noAudio: true }, // until there's sound
+  scene: practising ? [Camp, Title] : [Title, Camp],
+});
+
+// A new screen size lays the scene out again. The phone's keyboard also changes the size, so not while typing or in a panel.
+let timer = 0;
+let size = `${innerWidth}x${innerHeight}`;
+const relayout = () => {
+  clearTimeout(timer);
+  timer = window.setTimeout(() => {
+    if (document.querySelector('.panel')) return relayout();
+    const now = `${innerWidth}x${innerHeight}`;
+    if (now === size) return;
+    size = now;
+    game.scale.refresh();
+    for (const s of game.scene.getScenes(true)) s.scene.restart();
+  }, 250);
+};
+addEventListener('resize', relayout);

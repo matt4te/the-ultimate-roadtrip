@@ -3,17 +3,21 @@
 A mobile-first road trip video game. Matt builds it mostly from his phone, steering Claude Code sessions on his Mac through Remote Control. He can't see the Mac screen, run a simulator or open devtools during those sessions, so every change has to be testable from a phone browser.
 
 ## Where things stand
-The project, workflow and deploy are set up. **There is no game yet, and the design and engine aren't chosen.** The next step is hearing Matt's game details: see "Next" in `ROADMAP.md`. Don't pick an engine or build game code before that. Update this section once it's out of date.
+"Foundations" is built: title screen, hero picker, saves, and a camp to walk around by day and night. **There are no raids yet.** Next is "One great raid" in `ROADMAP.md`, which has to be fun before anything is scaled up. Update this section once it's out of date.
 
 ## Stack
-- TypeScript (strict) + Vite. Engine: undecided (`docs/DESIGN.md`)
+- TypeScript (strict) + Vite. Engine: Phaser 4, portrait. Text, buttons and menus are page elements over it
 - Deployed to GitHub Pages: https://matt4te.github.io/the-ultimate-roadtrip/
 - Design for touch first; keyboard is a bonus for desktop
 
 ## Layout
-- `src/main.ts`: entry point, only a placeholder page for now
+- `src/rules/`: the game's rules, with no visuals or browser code, tested by `scripts/check.ts`
+- `src/scenes/`: one file per Phaser scene
+- `docs/code/`: how each system works. Read `foundations.md` before changing saves, art, input or layout
 - `scripts/`: shipping, packages, cleaning up
 - `docs/DESIGN.md`: what the game is. Only what Matt has said or approved goes in as decided
+- `docs/JOURNEY.md`: the 30 towns, vehicles, companions and milestones
+- `docs/look/`: mockups of the agreed look
 - `ROADMAP.md`: what to build, in order
 - `.github/workflows/deploy.yml`: builds and publishes to Pages on every push to `main`
 
@@ -21,6 +25,7 @@ The project, workflow and deploy are set up. **There is no game yet, and the des
 - `npm run dev`: dev server on the LAN (the preview pane uses port 5174, from `.claude/launch.json`)
 - `npm run build`: typecheck + production build (must pass before any commit)
 - `npm run typecheck`: types only
+- `npm run check`: tests the rules. Every build runs it too
 - `npm run ship`: once Matt has approved and the work is committed, takes in anything new on `main`, builds, pushes, waits for the deploy and updates the main folder. Use it instead of pushing by hand. It takes a minute or two
 - `npm run tidy`: lists old session copies and the space they take; `-- --clear` deletes the packages and builds of those not in use. Ask Matt before clearing
 - Packages: don't run `npm ci` by hand. The commands above first check that every package is there (`scripts/deps.mjs`) and install what's missing. A session's worktree uses the main folder's `node_modules`
@@ -29,6 +34,8 @@ The project, workflow and deploy are set up. **There is no game yet, and the des
 1. Claude makes the change, runs `npm run build`, and checks it in the preview pane at phone size.
 2. When Matt approves, Claude commits and runs `npm run ship`, which reports when it's live.
 3. Matt reloads the Pages URL on his phone.
+
+Practice link: `/?at=camp&time=night&seed=5&look=4&name=Riley` opens a place directly and saves nothing. Give Matt one whenever a change isn't on the way in, and add options for what's new.
 
 ## Working rules for remote sessions
 - Keep replies short and scannable. Matt is reading on a phone.
