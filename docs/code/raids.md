@@ -1,10 +1,11 @@
 # Raids
 
-Rules: `src/rules/raid.ts`. Screen: `src/scenes/Raid.ts`. Bots: `scripts/bot.ts`.
+Rules: `src/rules/raid.ts`, the same for every site. Sites: `src/rules/sites.ts`. Screen: `src/scenes/Raid.ts`. Bots: `scripts/bot.ts`.
 
 ## How a raid is saved
 Only its seed, its conditions, and the list of what you did (`RaidLog` in `src/rules/trip.ts`). Loading plays it again from the start. So:
 - **Any change to the rules or the layouts must raise `RAID_RULES`.** A raid under way from older rules is then called off and its food given back.
+- `site` says which place it is. Without one it's the gas station, as in older saves.
 - Nothing in the rules may be random except through `dice()`.
 - Every act is saved before it's shown, and so is the end of a raid, so closing the game undoes nothing.
 
@@ -28,15 +29,22 @@ Every raid starts with 3 free bottles, a fresh 10-hit bat and a bag for 5. `kit`
 - `knows`: it was right next to you when you got into a hiding place, so hiding doesn't help. Every other chaser loses you and wanders off.
 - `braced`: a shove with a broken bat won't move it again for 8 turns. Without this you could hold off a crowd for ever.
 
-## The site
-Three plans in `PLANS`, mirrored or not, with random tires, loot and zombies. The whole bottom row is the road, and you can leave from any of it. `fairRaid()` rejects any site where:
+- `asleep`: sees nothing and stays put. Any noise within 3 tiles (`HEAR_ASLEEP`) wakes it for good, however loud, and it's stunned long enough for you to get a move. One hit kills it.
+- The manager has `rounds`: he walks from one spot to the next. Killing him gives you the key.
+
+## Sites
+`SITES` holds each site's plans and what sets it apart: how much is indoors, where and how many late arrivals come, and how far a clean hit echoes. Its loot and zombies are in `build()`, in `raid.ts`. To add a site: an entry in `SITES`, its loot and zombies, its title and hint in `src/scenes/Raid.ts`, and its panel in `Town.ts`. `trip.wins` counts wins at the gas station, and `trip.won` those everywhere else.
+
+**The grocery** has cans (`x`), locked doors (`K`) and checkouts (`R`). `quietWay()` makes sure everything can be reached without stepping on a can or passing through a sleeper. Its stock rooms each keep an empty corner with two ways in, for Moose, and `check.ts` tests that. Practice links: `&at=raid&site=grocery`, with `&wins=3` for a harder one.
+
+**The gas station** has three plans, mirrored or not, with random tires, loot and zombies. Its fairness rules hold everywhere. The whole bottom row is the road, and you can leave from any of it. `fairRaid()` rejects any site where:
 - one zombie could cut you off (`chokes()`), with the stock room shut or open. Every room needs two ways in
 - something can't be reached, the stock room is open without power, or you're seen at the start
 
-There's always one fuse in the front, and one food.
+At the gas station there's always one fuse in the front, and one food.
 
 ## How hard it is
-`tier` comes from raids won (`tierFor` in `trip.ts`): 0 until the first win, 1 until the third, then 2. It adds zombies and arrivals, and at 2 a guard in the stock room. `&wins=3` on a practice link sets it.
+`tier` comes from raids won at that site (`tierFor` in `trip.ts`): 0 until the first win, 1 until the third, then 2. It adds zombies and arrivals, and at 2 a guard in the stock room. `&wins=3` on a practice link sets it.
 
 ## Throwing on a phone
 While aiming, `Swipes.tapsOnly` makes a finger that slides count as a tap where it lifts. Without it, a slightly sloppy tap was read as a swipe and quietly cancelled the throw. Test touch with a finger that moves, not only with clicks.
@@ -49,5 +57,15 @@ While aiming, `Swipes.tapsOnly` makes a finger that slides count as a tap where 
 | Tier 0, day / night | 100% / 100% | 100% / 99% | 3% / 7% |
 | Tier 1, day / night | 100% / 99% | 99% / 97% | 11% / 9% |
 | Tier 2, day / night | 100% / 99% | 99% / 93% | 23% / 18% |
+
+The grocery, the same day, with `npm run sim 150 grocery`:
+
+| | Clumsy gets home | Reckless gets home | Ever cut off from the road (clumsy) |
+|---|---|---|---|
+| Tier 0, day / night | 100% / 100% | 100% / 100% | 11% / 20% |
+| Tier 1, day / night | 100% / 99% | 100% / 98% | 24% / 31% |
+| Tier 2, day / night | 97% / 99% | 93% / 95% | 30% / 35% |
+
+In narrow aisles you're cut off more often, but rarely for long. Sleepers don't count, since one hit moves them. Run this again before adding walkers or narrowing a layout: an early version with more of both got the clumsy bot home only about 75% of the time on the hardest nights.
 
 **Bots do far better than people.** They know every rule and see every zombie. When they got home about half the time, Matt never did. Trust what he says over these numbers, and use them to compare one version with another.

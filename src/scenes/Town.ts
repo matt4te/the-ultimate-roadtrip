@@ -157,16 +157,19 @@ export class Town extends Phaser.Scene {
     }
     if (site === 'garage') return this.mechanic();
     if (site === 'shop') return this.shop();
-    if (site === 'grocery') return this.say('The grocery store. Something moves behind the glass, low to the ground. (Coming soon.)');
     if (site === 'road') return this.say(ROAD[nextRepair(trip) ? 0 : 1]);
     const paid = trip.stash.food >= RAID_FOOD;
     const extra = trip.bottles ? el('p', { text: `You're bringing ${trip.bottles} extra ${trip.bottles === 1 ? 'bottle' : 'bottles'}.` }) : null;
-    const shut = panel('Gas station',
-      el('p', { text: night ? "It's dark. They're faster at night and there are more of them, but they can't see far, and there's better loot." : "They're slow by day, but they can spot you from far off." }),
+    const about = site === 'grocery'
+      ? night ? "It's dark, and more of them are up and about. The cans are harder to spot, but the stock room is better." : 'Most of them are asleep on their feet. Noise wakes them, so go quietly. Mostly food in here.'
+      : night ? "It's dark. They're faster at night and there are more of them, but they can't see far, and there's better loot." : "They're slow by day, but they can spot you from far off.";
+    const shut = panel(site === 'grocery' ? 'Grocery' : 'Gas station',
+      el('p', { text: about }),
+      site === 'grocery' && !trip.wins ? el('p', { text: 'New to this? The gas station is a better place to start.' }) : null,
       el('p', { text: paid ? `Going takes ${RAID_FOOD} food and half a day.` : "You have no food, so you'd go hungry: one heart less. It takes half a day." }),
       extra,
       button('Go', () => {
-        saveTrip(setOut(theTrip()!));
+        saveTrip(setOut(theTrip()!, site === 'grocery' ? 'grocery' : 'gas'));
         this.scene.start('raid');
       }), button('Not now', () => shut(), 'plain'));
   }

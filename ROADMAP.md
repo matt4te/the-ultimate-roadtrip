@@ -45,11 +45,11 @@ Forks, agreed with Matt on 2026-12-28 (details in `docs/DESIGN.md`). In build or
 - [x] The mechanic, who fixes up the bike with the parts you bring, and it shows
 - [x] The shop, for bartering, with a few rarer things only at night
 - [ ] A free scavenging spot that pays little, so you can't get stuck
-- [ ] The second raid: a grocery store that plays differently from the gas station
+- [x] The second raid: a grocery store that plays differently from the gas station
 - [ ] Milestones, listed where you can see them, that open the road out
 
 ## First companion
-- [ ] Moose the cat, found in the grocery store and won over
+- [ ] Moose the cat, found in the grocery store and won over in three visits (the plan is in `docs/DESIGN.md`)
 - [ ] Moose joins raids: sees in the dark and slips through gaps
 - [ ] Dialogue, and a friendship that grows
 

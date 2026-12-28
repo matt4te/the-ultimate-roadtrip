@@ -3,6 +3,7 @@
 // So everything here must come out the same each time, and any change to these rules must raise RAID_RULES.
 import { DIRS, STEP, type Dir, type Spot } from './camp.ts';
 import { dice } from './dice.ts';
+import { SITES, type Site } from './sites.ts';
 
 export const RAID_RULES = 3;
 export const COLS = 9;
@@ -16,13 +17,15 @@ export const THROW_RANGE = 5;
 const HEAR_BOTTLE = 9;
 const HEAR_FIGHT = 3;
 const HEAR_POWER = 7;
+const HEAR_CANS = 3;
+export const HEAR_ASLEEP = 3; // however loud it is, sleepers farther off than this sleep on
 const BREATHER = 3; // turns in a hiding place that give a heart back, once for each place
 
 export type Loot = 'food' | 'scrap' | 'parts';
-type Find = Loot | 'bottle' | 'bandage' | 'fuse';
-/** wall, floor (inside), ground (outside), shelf and crate and trunk (to search), pump, wreck and locker (to hide in), tires (low), generator, door (needs power), exit */
-export type Tile = '#' | '.' | ',' | 's' | 'b' | 't' | 'p' | 'c' | 'H' | 'o' | 'G' | 'D' | 'E';
-export type Mood = 'calm' | 'curious' | 'chase' | 'search';
+type Find = Loot | 'bottle' | 'bandage' | 'fuse' | 'key';
+/** wall, floor (inside), ground (outside), shelf and crate and trunk (to search), pump, wreck and locker (to hide in), tires (low), generator, door (needs power), exit, spilled cans (noisy), door (needs the key), checkout (low) */
+export type Tile = '#' | '.' | ',' | 's' | 'b' | 't' | 'p' | 'c' | 'H' | 'o' | 'G' | 'D' | 'E' | 'x' | 'K' | 'R';
+export type Mood = 'asleep' | 'calm' | 'curious' | 'chase' | 'search';
 export type Zombie = {
   id: number; at: Spot; face: Dir; hp: number; mood: Mood; pace: boolean;
   goal: Spot | null; // where it's heading, when curious or chasing
@@ -31,34 +34,31 @@ export type Zombie = {
   lured: boolean; // hurrying to a bottle, and hardly looking anywhere else
   braced: number; // until this turn, a shove won't move it
   knows: boolean; // it saw you get into your hiding place
+  rounds?: Spot[]; beat?: number; // the manager: the places on his rounds, and the one he's heading for. He has the key
 };
 /** What you bring on top of what every raid starts with: more bottles, more hits in the bat, more room in the bag. */
 export type Kit = { bottles: number; hits: number; room: number };
-/** `tier`: how hard it is, 0 to 2. It goes up as you make it out of raids. No `kit` means nothing extra. */
-export type Setup = { seed: number; night: boolean; hungry: boolean; tier: number; kit?: Kit };
+/** `tier`: how hard it is, 0 to 2. It goes up as you make it out of raids. No `kit` means nothing extra, and no `site` means the gas station. */
+export type Setup = { seed: number; night: boolean; hungry: boolean; tier: number; site?: Site; kit?: Kit };
 export type Raid = Setup & {
   tiles: Tile[]; finds: Record<number, Find[]>; bare: number[]; zombies: Zombie[]; nextId: number;
-  at: Spot; hp: number; bag: Loot[]; room: number; bottles: number; bat: number; fuse: boolean; power: boolean;
+  at: Spot; hp: number; bag: Loot[]; room: number; bottles: number; bat: number; fuse: boolean; key: boolean; power: boolean;
   rest: number; rested: number[]; // turns in this hiding place, and the places already rested in
   turn: number; over: 'left' | 'lost' | null;
 };
+type Noise = 'bottle' | 'fight' | 'power' | 'cans';
 /** What happened, for the screen to show. */
 export type Event =
-  | { t: 'spotted' | 'killed' | 'bashed' | 'shoved' | 'bitten' | 'arrived'; id: number; at: Spot }
+  | { t: 'spotted' | 'killed' | 'bashed' | 'shoved' | 'bitten' | 'arrived' | 'woke'; id: number; at: Spot }
   | { t: 'found'; what: Find; at: Spot }
-  | { t: 'empty' | 'full' | 'keep' | 'batbroke' | 'nofuse' | 'power' | 'nopower' | 'hid' | 'lost' | 'rested' | 'nothing'; at: Spot }
-  | { t: 'noise'; at: Spot; size: number; from: 'bottle' | 'fight' | 'power'; heard: number[] };
+  | { t: 'empty' | 'full' | 'keep' | 'batbroke' | 'nofuse' | 'power' | 'nopower' | 'hid' | 'lost' | 'rested' | 'nothing' | 'locked' | 'unlocked'; at: Spot }
+  | { t: 'noise'; at: Spot; size: number; from: Noise; heard: number[] };
 /** A step, a wait, leaving, a throw at a tile, or dropping something from the bag. */
 export type Act = Dir | '.' | 'leave' | `t${number}` | `d${number}`;
 
 // ---- The site ----
-// The fuse is in one of the shelves or the trunk, and the door to the stock room stays shut until the generator runs.
-// The road runs along the bottom: you can leave from anywhere on it. No tile may be a choke point (fairRaid() checks).
-const PLANS = [
-  ['#########', '#b..D.ss#', '#b..#...#', '##D##...#', '#s..s..H#', '#.......#', '#..##..##', ',,,,,,,,,', ',p,,,,p,c', ',,,t,,,,,', 'G,,,,,,,,', 'EEEEEEEEE'],
-  ['#########', '#s.D..D.#', '#..#bb#.#', '#..###s.#', '#.......#', '#s..s..H#', '#..#.#..#', ',,,,,,,,,', 'c,p,,,p,,', ',,,,,,,,t', 'G,,,,,,,,', 'EEEEEEEEE'],
-  ['#########', '#s...D..#', '#....#b.#', '#.s.s#b.#', '#....##D#', '#H.s....#', '#..##..##', ',,,,,,,,,', ',,p,,p,,c', 't,,,,,,,,', ',,,,,,,,G', 'EEEEEEEEE'],
-];
+// The plans are in src/rules/sites.ts. The road runs along the bottom: you can leave from anywhere on it.
+// No tile may be a choke point (fairRaid() checks).
 const START: Spot = { x: 4, y: ROWS - 1 };
 export const idx = (s: Spot) => s.y * COLS + s.x;
 export const spot = (i: number): Spot => ({ x: i % COLS, y: Math.floor(i / COLS) });
@@ -67,10 +67,11 @@ export const same = (a: Spot, b: Spot) => a.x === b.x && a.y === b.y;
 const go = (s: Spot, d: Dir): Spot => ({ x: s.x + STEP[d].x, y: s.y + STEP[d].y });
 const far = (a: Spot, b: Spot) => Math.abs(a.x - b.x) + Math.abs(a.y - b.y);
 export const tileAt = (r: Pick<Raid, 'tiles'>, s: Spot): Tile => (onBoard(s) ? r.tiles[idx(s)] : '#');
-const open = (t: Tile) => t === '.' || t === ',' || t === 'E' || t === 'c' || t === 'H';
+const open = (t: Tile) => t === '.' || t === ',' || t === 'E' || t === 'c' || t === 'H' || t === 'x';
+const shutDoor = (t: Tile) => t === 'D' || t === 'K';
 const hideout = (t: Tile) => t === 'c' || t === 'H';
 export const searchable = (t: Tile) => t === 's' || t === 'b' || t === 't';
-const seeOver = (t: Tile) => open(t) || t === 'o' || t === 'G';
+const seeOver = (t: Tile) => open(t) || t === 'o' || t === 'G' || t === 'R';
 export const hiding = (r: Raid) => hideout(tileAt(r, r.at));
 
 /** Nothing tall stands between the two. The ends don't count. */
@@ -104,18 +105,10 @@ function toward(r: Pick<Raid, 'tiles'>, from: Spot, to: Spot, solid: (s: Spot) =
 }
 export const wayTo = toward;
 
-function build(setup: Setup, n: number): Raid {
-  const d = dice(setup.seed, `gas${n}`);
-  let rows = PLANS[d.below(PLANS.length)];
-  if (d.next() < 0.5) rows = rows.map((r) => [...r].reverse().join(''));
-  const tiles = [...rows.join('')] as Tile[];
-  const start = START;
-  for (let i = 0; i < 3; i++) {
-    const s = { x: d.below(COLS), y: 7 + d.below(4) };
-    if (tileAt({ tiles }, s) === ',' && far(s, start) > 2) tiles[idx(s)] = 'o';
-  }
-  const where = (...kinds: Tile[]) => tiles.flatMap((t, i) => (kinds.includes(t) ? [i] : []));
-  // What there is to find
+type Where = (...kinds: Tile[]) => number[];
+type Dice = ReturnType<typeof dice>;
+
+function gasFinds(d: Dice, night: boolean, where: Where) {
   const finds: Raid['finds'] = {};
   const common: Find[] = ['scrap', 'scrap', 'scrap', 'food', 'food', 'bottle', 'bottle', 'bandage', 'parts'];
   const front = d.shuffle(where('s', 't'));
@@ -123,55 +116,129 @@ function build(setup: Setup, n: number): Raid {
   finds[front[0]] = ['fuse'];
   finds[front[1]] = ['food']; // enough to pay for the trip, if you get to it
   d.shuffle(where('b')).forEach((i, k) => (finds[i] = [k < 2 ? 'parts' : d.pick(['parts', 'food', 'scrap', 'bandage'] as const)]));
-  if (setup.night) {
+  if (night) {
     for (const i of where('b')) finds[i].unshift('parts');
     for (const i of front.slice(1)) if (finds[i][0] === 'scrap' || (!finds[i].length && d.next() < 0.5)) finds[i] = [d.next() < 0.7 ? 'parts' : 'food'];
   }
+  return finds;
+}
+
+/** Food, mostly. Bike parts are only in the stock room. */
+function groceryFinds(d: Dice, night: boolean, where: Where) {
+  const finds: Raid['finds'] = {};
+  const common: Find[] = ['food', 'food', 'food', 'scrap', 'scrap', 'bottle', 'bandage'];
+  const front = d.shuffle(where('s'));
+  front.forEach((i, k) => (finds[i] = k < 2 ? ['food'] : d.next() < 0.4 ? [] : [d.pick(common)]));
+  d.shuffle(where('b')).forEach((i, k) => {
+    finds[i] = k < 1 ? ['parts'] : k < 2 ? ['food', 'food'] : [d.pick(['food', 'food', 'scrap', 'bandage'] as const)];
+    if (night && k < 2) finds[i].unshift('parts');
+  });
+  return finds;
+}
+
+function build(setup: Setup, n: number): Raid {
+  const name = setup.site ?? 'gas';
+  const site = SITES[name];
+  const d = dice(setup.seed, `${name}${n}`);
+  // The grocery's plan stays the same however many tries a fair one takes, or the roomiest would come up most
+  const plan = (name === 'gas' ? d : dice(setup.seed, `${name} plan`)).pick(site.plans);
+  const flip = d.next() < 0.5;
+  const tiles = [...(flip ? plan.rows.map((r) => [...r].reverse().join('')) : plan.rows).join('')] as Tile[];
+  const start = START;
+  const where: Where = (...kinds) => tiles.flatMap((t, i) => (kinds.includes(t) ? [i] : []));
+  if (name === 'gas')
+    for (let i = 0; i < 3; i++) {
+      const s = { x: d.below(COLS), y: 7 + d.below(4) };
+      if (tileAt({ tiles }, s) === ',' && far(s, start) > 2) tiles[idx(s)] = 'o';
+    }
+  const finds = (name === 'gas' ? gasFinds : groceryFinds)(d, setup.night, where);
   const { kit } = setup;
-  const r: Raid = { ...setup, tiles, finds, bare: [], zombies: [], nextId: 1, at: start, hp: HEARTS - (setup.hungry ? 1 : 0), bag: [], room: BAG + (kit?.room ?? 0), bottles: FREE_BOTTLES + (kit?.bottles ?? 0), bat: BAT_HITS + (kit?.hits ?? 0), fuse: false, power: false, rest: 0, rested: [], turn: 0, over: null };
+  const r: Raid = { ...setup, tiles, finds, bare: [], zombies: [], nextId: 1, at: start, hp: HEARTS - (setup.hungry ? 1 : 0), bag: [], room: BAG + (kit?.room ?? 0), bottles: FREE_BOTTLES + (kit?.bottles ?? 0), bat: BAT_HITS + (kit?.hits ?? 0), fuse: false, key: false, power: false, rest: 0, rested: [], turn: 0, over: null };
   // Who's there. The stock room is only guarded once you know your way around
   const inStock = new Set(where('.').filter((i) => !toward(r, spot(i), start)));
-  const add = (from: number[]) => {
+  const add = (from: number[], more: Partial<Zombie> = {}) => {
     const s = spot(d.pick(from));
-    r.zombies.push({ id: r.nextId++, at: s, face: d.pick(DIRS), hp: 2, mood: 'calm', pace: d.next() < 0.6, goal: null, timer: 0, stun: 0, lured: false, braced: 0, knows: false });
+    r.zombies.push({ id: r.nextId++, at: s, face: d.pick(DIRS), hp: 2, mood: 'calm', pace: d.next() < 0.6, goal: null, timer: 0, stun: 0, lured: false, braced: 0, knows: false, ...more });
   };
   const store = where('.').filter((i) => !inStock.has(i));
-  const lot = where(',').filter((i) => far(spot(i), start) > 4);
-  add(store);
-  add(lot);
-  if (setup.tier > 0) add(store);
-  if (setup.tier > 1) add([...inStock]);
-  if (setup.night) add(setup.tier ? lot : store);
+  if (name === 'gas') {
+    const lot = where(',').filter((i) => far(spot(i), start) > 4);
+    add(store);
+    add(lot);
+    if (setup.tier > 0) add(store);
+    if (setup.tier > 1) add([...inStock]);
+    if (setup.night) add(setup.tier ? lot : store);
+    return r;
+  }
+  const rounds = plan.rounds!.map((s) => (flip ? { x: COLS - 1 - s.x, y: s.y } : s));
+  const beat = d.below(rounds.length);
+  add([idx(rounds[beat])], { rounds, beat });
+  // Mostly asleep by day. By night, one more is up. Harder means more sleepers
+  const asleep = setup.night ? 2 + Math.min(1, setup.tier) : 3 + setup.tier;
+  if (setup.night) add(store.filter((i) => spot(i).y < 8));
+  // Sleepers, then cans, wherever they leave a quiet way to everything
+  const sleep = (from: number[]) => {
+    for (const i of d.shuffle(from)) {
+      if (r.zombies.some((z) => idx(z.at) === i)) continue;
+      add([i], { mood: 'asleep' });
+      if (quietWay(r)) return;
+      r.zombies.pop();
+    }
+  };
+  for (let i = 0; i < asleep; i++) sleep(store.filter((i) => spot(i).y < 10));
+  if (setup.tier > 1) sleep([...inStock]);
+  let cans = 6;
+  for (const i of d.shuffle(store.filter((i) => spot(i).y < 10 && !r.zombies.some((z) => idx(z.at) === i)))) {
+    tiles[i] = 'x';
+    if (!quietWay(r)) tiles[i] = '.';
+    else if (!--cans) break;
+  }
   return r;
+}
+
+/** Everywhere you can walk to from these tiles, without crossing any that are `shut`. */
+function flood(tiles: Tile[], from: number[], shut: (i: number) => boolean) {
+  const seen = new Set<number>();
+  const todo = from.filter((i) => !shut(i));
+  for (let i = todo.pop(); i !== undefined; i = todo.pop()) {
+    if (seen.has(i)) continue;
+    seen.add(i);
+    for (const d of DIRS) {
+      const n = go(spot(i), d);
+      if (onBoard(n) && !shut(idx(n)) && open(tiles[idx(n)])) todo.push(idx(n));
+    }
+  }
+  return seen;
 }
 
 /** Tiles where one zombie could cut you off from somewhere: without it, more than a tile or two can't be reached from the road. */
 export function chokes(tiles: Tile[]): number[] {
   const all = tiles.flatMap((t, i) => (open(t) ? [i] : []));
-  const from = (gone: number) => {
-    const seen = new Set<number>();
-    const todo = all.filter((i) => tiles[i] === 'E' && i !== gone);
-    for (let i = todo.pop(); i !== undefined; i = todo.pop()) {
-      if (seen.has(i)) continue;
-      seen.add(i);
-      for (const d of DIRS) {
-        const n = go(spot(i), d);
-        if (onBoard(n) && idx(n) !== gone && open(tiles[idx(n)])) todo.push(idx(n));
-      }
-    }
-    return seen.size;
-  };
+  const road = all.filter((i) => tiles[i] === 'E');
+  const from = (gone: number) => flood(tiles, road, (i) => i === gone).size;
   const whole = from(-1);
   return all.filter((i) => whole - 1 - from(i) > 1);
 }
 
+/** Whether there's a way to everything that wakes nobody: around the cans, and around whoever is asleep. */
+function quietWay(r: Raid) {
+  const opened = r.tiles.map((t) => (shutDoor(t) ? '.' : t));
+  const asleep = new Set(r.zombies.flatMap((z) => (z.mood === 'asleep' ? [idx(z.at)] : [])));
+  const near = (tiles: Tile[], ...kinds: Tile[]) => {
+    const walk = flood(tiles, [idx(r.at)], (i) => tiles[i] === 'x' || asleep.has(i));
+    return tiles.every((t, i) => !kinds.includes(t) || DIRS.some((d) => onBoard(go(spot(i), d)) && walk.has(idx(go(spot(i), d)))));
+  };
+  return near(r.tiles, 's', 't', 'K') && near(opened, 'b');
+}
+
 export function fairRaid(r: Raid) {
   const beside = (i: number, rr: Pick<Raid, 'tiles'>) => DIRS.some((d) => { const s = go(spot(i), d); return onBoard(s) && open(tileAt(rr, s)) && (same(s, r.at) || toward(rr, r.at, s) !== null); });
-  const powered = { tiles: r.tiles.map((t) => (t === 'D' ? '.' : t)) };
-  if (chokes(powered.tiles).length || chokes(r.tiles).length) return false;
+  const powered = { tiles: r.tiles.map((t) => (shutDoor(t) ? '.' : t)) };
   if (new Set(r.zombies.map((z) => idx(z.at))).size < r.zombies.length) return false;
   if (r.zombies.some((z) => sees(r, z, r.at))) return false;
-  return r.tiles.every((t, i) => (!searchable(t) && t !== 'G' && t !== 'D') || beside(i, t === 'b' ? powered : r)) && r.tiles.every((t, i) => t !== 'b' || !beside(i, r));
+  if (r.site === 'grocery' && !quietWay(r)) return false;
+  if (chokes(powered.tiles).length || chokes(r.tiles).length) return false; // last, being the slowest
+  return r.tiles.every((t, i) => (!searchable(t) && t !== 'G' && !shutDoor(t)) || beside(i, t === 'b' ? powered : r)) && r.tiles.every((t, i) => t !== 'b' || !beside(i, r));
 }
 
 export function newRaid(setup: Setup): Raid {
@@ -186,7 +253,7 @@ const sight = (r: Setup) => (r.night ? 2 : 4);
 
 /** Whether a zombie that isn't after you would see something here: a cone ahead of it. */
 export function sees(r: Raid, z: Zombie, s: Spot) {
-  if (z.stun) return false;
+  if (z.stun || z.mood === 'asleep') return false;
   const [dx, dy] = [s.x - z.at.x, s.y - z.at.y];
   const f = STEP[z.face];
   const ahead = dx * f.x + dy * f.y;
@@ -201,7 +268,7 @@ export function watched(r: Raid, z: Zombie): number[] {
 /** Whether you can see what's here. By day, everything. By night, what your flashlight reaches, and the store once the power is on. */
 export function lit(r: Raid, s: Spot) {
   if (!r.night) return true;
-  if (r.power && s.y < 7) return true;
+  if (r.power && s.y < SITES[r.site ?? 'gas'].inside) return true;
   return Math.hypot(s.x - r.at.x, s.y - r.at.y) <= 3.7 && clearLine(r, r.at, s);
 }
 export const canThrow = (r: Raid, s: Spot) =>
@@ -212,17 +279,22 @@ const seesYou = (r: Raid, z: Zombie) =>
   hiding(r) ? z.knows : far(z.at, r.at) === 1 || (Math.hypot(z.at.x - r.at.x, z.at.y - r.at.y) <= sight(r) + 1 && clearLine(r, z.at, r.at));
 
 // ---- A turn ----
-const noise = (r: Raid, at: Spot, size: number, from: 'bottle' | 'fight' | 'power', ev: Event[]) => {
+const noise = (r: Raid, at: Spot, size: number, from: Noise, ev: Event[]) => {
   const heard: number[] = [];
   const lured = from === 'bottle';
   for (const z of r.zombies) {
-    if (far(z.at, at) > size) continue;
+    const asleep = z.mood === 'asleep';
+    if (far(z.at, at) > (asleep ? Math.min(size, HEAR_ASLEEP) : size)) continue;
     // One that's after you still falls for a bottle, unless it's right on you
     if (z.mood === 'chase' && (!lured || far(z.at, r.at) === 1)) continue;
     const way = toward(r, z.at, at);
     if (way) z.face = way;
     else if (!same(z.at, at)) continue; // shut in
     Object.assign(z, { mood: 'curious', goal: at, timer: lured ? 7 : 3, lured, knows: false });
+    if (asleep) {
+      z.stun = Math.max(z.stun, 2); // you get a move before it has come round. It won't nod off again
+      ev.push({ t: 'woke', id: z.id, at: z.at });
+    }
     heard.push(z.id);
   }
   ev.push({ t: 'noise', at, size, from, heard });
@@ -247,6 +319,10 @@ function bash(r: Raid, z: Zombie, d: Dir, ev: Event[]) {
     if (z.hp <= 0) {
       r.zombies = r.zombies.filter((o) => o !== z);
       ev.push({ t: 'killed', id: z.id, at: z.at });
+      if (z.rounds) {
+        r.key = true;
+        ev.push({ t: 'found', what: 'key', at: z.at });
+      }
     } else ev.push({ t: 'bashed', id: z.id, at: z.at });
     if (!r.bat) ev.push({ t: 'batbroke', at: r.at });
   } else ev.push({ t: 'shoved', id: z.id, at: z.at });
@@ -257,7 +333,9 @@ function bash(r: Raid, z: Zombie, d: Dir, ev: Event[]) {
     z.stun = armed ? 3 : 0; // a shove only buys distance
     if (unaware) Object.assign(z, { mood: 'chase', goal: r.at, timer: 3, knows: false, lured: false });
   }
+  const { echo } = SITES[r.site ?? 'gas'];
   if (!unaware || z.hp > 0) noise(r, r.at, HEAR_FIGHT, 'fight', ev);
+  else if (echo) noise(r, r.at, echo, 'fight', ev);
 }
 
 function search(r: Raid, i: number, ev: Event[]): boolean {
@@ -273,6 +351,7 @@ function search(r: Raid, i: number, ev: Event[]): boolean {
   if (what === 'bandage') r.hp++;
   else if (what === 'bottle') r.bottles++;
   else if (what === 'fuse') r.fuse = true;
+  else if (what === 'key') r.key = true;
   else r.bag.push(what);
   ev.push({ t: 'found', what, at: s });
   return true;
@@ -327,10 +406,17 @@ function yours(r: Raid, a: Act, ev: Event[]): boolean {
     }
     r.rest = 0;
     r.at = to;
+    if (t === 'x') noise(r, to, HEAR_CANS, 'cans', ev);
     return true;
   }
   if (searchable(t)) return search(r, idx(to), ev);
   if (t === 'D') return ev.push({ t: 'nopower', at: to }), false;
+  if (t === 'K') {
+    if (!r.key) return ev.push({ t: 'locked', at: to }), false;
+    r.tiles = r.tiles.map((o) => (o === 'K' ? '.' : o)); // both, or one zombie could shut you in
+    ev.push({ t: 'unlocked', at: to });
+    return true;
+  }
   if (t === 'G' && !r.power) {
     if (!r.fuse) return ev.push({ t: 'nofuse', at: to }), false;
     r.power = true;
@@ -347,6 +433,7 @@ const BACK: Record<Dir, Dir> = { N: 'S', E: 'W', S: 'N', W: 'E' };
 
 function theirs(r: Raid, z: Zombie, ev: Event[]) {
   if (z.stun) return void z.stun--;
+  if (z.mood === 'asleep') return;
   // They shuffle: a move every other turn. One on its way to a bottle hurries. At night, one that's after something makes two moves in three turns, so you can still outrun it.
   const hurry = z.lured && far(z.at, z.goal!) > 1;
   if (!hurry && (r.night && z.mood !== 'calm' ? r.turn % 3 === 0 : r.turn % 2 === 1)) return;
@@ -386,6 +473,11 @@ function theirs(r: Raid, z: Zombie, ev: Event[]) {
     if (--z.timer <= 0) z.mood = 'calm';
     return;
   }
+  if (z.rounds) {
+    const next = z.rounds[z.beat!];
+    if (same(z.at, next) || (far(z.at, next) === 1 && !free(next))) z.beat = (z.beat! + 1) % z.rounds.length;
+    return void walk(z.rounds[z.beat!]);
+  }
   if (!z.pace) return void (r.turn % 4 === 0 && (z.face = TURN[z.face]));
   if (free(go(z.at, z.face))) z.at = go(z.at, z.face);
   else if (free(go(z.at, BACK[z.face]))) z.face = BACK[z.face];
@@ -395,8 +487,9 @@ function theirs(r: Raid, z: Zombie, ev: Event[]) {
 /** Another one turns up from the road now and then, so you can't stay for ever. */
 function arrivals(r: Raid, ev: Event[]) {
   const every = r.night ? 40 : 50;
-  if (r.turn % every || r.turn > every * (r.tier + 1)) return;
-  const sides = r.tiles.flatMap((t, i) => (t === ',' && (i % COLS === 0 || i % COLS === COLS - 1) ? [spot(i)] : [])).filter((s) => !at(r, s) && far(s, r.at) >= 5);
+  const { arrive, late } = SITES[r.site ?? 'gas'];
+  if (r.turn % every || r.turn > every * (r.tier + late)) return;
+  const sides = r.tiles.flatMap((t, i) => (t === arrive && (i % COLS === 0 || i % COLS === COLS - 1) ? [spot(i)] : [])).filter((s) => !at(r, s) && far(s, r.at) >= 5);
   if (!sides.length) return;
   const s = dice(r.seed, `arrival${r.turn}`).pick(sides);
   r.zombies.push({ id: r.nextId++, at: s, face: s.x ? 'W' : 'E', hp: 2, mood: 'curious', pace: true, goal: { ...r.at }, timer: 3, stun: 0, lured: false, braced: 0, knows: false });

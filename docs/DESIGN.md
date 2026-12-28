@@ -37,6 +37,17 @@ Only what Matt has said or approved is under "Decided". The rest is Claude's pro
 
 **Forks, the first town.** The camp stays as your home base on the edge of town, with Dad's radio, your bed and later Moose, and more to do there over time. Its road sign leads into town. The shopkeeper is a cheerful doomsday prepper, a little smug about being right. The mechanic is a gruff retired logger who only talks about the bike. Both are "for now". The raids are the gas station and a grocery store, which is where you find Moose.
 
+**The grocery.** At the gas station you avoid being seen; here you avoid being heard. Most zombies are asleep on their feet until a noise wakes them. Spilled cans crunch underfoot, bottles wake sleepers, and every bat hit echoes, but there's always a quiet way round. The manager, in a tie, is awake and doing his rounds, and has the key to the stock room. It's mostly food; bike parts are only in the stock room. At night more of them are up, and the stock room is better. It gets harder only with wins there. It's open from the start, with a hint to try the gas station first.
+
+**Finding Moose** (planned, not built). Noise scares cats too, so what you learn in the grocery wins him over. It takes three visits, at most one step on each, and each step gets a pop-up card:
+1. The glimpse: two eyes, low down. Get close or make a noise and he's gone through a gap in the wall.
+2. The gift: leave one food from your bag in his corner of the stock room.
+3. The slow blink: wait near him for three turns without a sound, and he comes to you. Any noise starts the three turns again.
+
+By day he sleeps in the stock room, so you need the key. By night he prowls the aisles. Losing a raid never loses his trust, and he can't be hurt. Afterwards he lives at camp by Dad's radio, and rides in the bike's basket. Finding him and fixing the bike open the road out.
+
+**Moose himself.** Matt's real cat, a Maine Coon and tabby mix: a big, long-haired brown tabby with dark stripes, a tan belly, a white chin and a bushy, dark-tipped tail. He talks, and often says "freaking", "stinking" and "freaking even".
+
 **Raids.** Each town has several raiding sites, which cost materials to enter. You avoid enemies, solve puzzles, fight, and collect resources, vehicle upgrade materials and other finds.
 - Turn-based on a grid: you swipe a step, then the enemies step. Matt found the first raid workable, and wants to reconsider this later, after a few towns.
 - If a raid goes badly, you lose the haul and the entry cost, but never your vehicle, companions or town progress.
@@ -52,6 +63,8 @@ Only what Matt has said or approved is under "Decided". The rest is Claude's pro
 **Vehicles.** Bike, then car, then van, then RV. The vehicle sets the clan's size. Cars, vans and RVs each have several tiers; the vans are a minivan, then a Sprinter.
 
 ## Proposed, not yet agreed
+
+**The grocery's numbers** (built, for Matt to try). By day there are 3 sleepers and the manager; by night 2, the manager and one more awake; harder raids add sleepers. Noise wakes any within 3 steps, or 2 for a clean hit, and you get a move before they come round. The words in `src/scenes/Raid.ts` and `src/scenes/Town.ts` are first drafts.
 
 **The first raid's numbers** (built; Matt found the first version far too hard, and this one workable). Going costs 1 food; with none you go hungry, with 3 hearts instead of 4. The bag holds 5 things. The bat lasts 10 hits: one kills a zombie that hasn't noticed you, silently, and two kill one that has. After that you can only shove each one once in a while. You start with 3 bottles, and their noise draws zombies, even ones chasing you. Hiding shakes off anything not right next to you, and 3 turns' rest there gives a heart back, once per hiding place. Raids start with 2 zombies and get harder after your 1st and 3rd wins. Nowhere can a single zombie cut you off. The bike needs 4 parts.
 

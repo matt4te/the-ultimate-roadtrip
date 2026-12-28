@@ -222,16 +222,27 @@ export const UPGRADES: ((g: Ctx, p: Palette) => void)[] = [
 
 // ---- The raid ----
 /** `back`: seen from behind, when it's facing away. */
-export function paintZombie(g: Ctx, p: Palette, back: boolean) {
+/** `asleep`: on its feet, head down. `boss`: the manager, in a shirt and tie. */
+export function paintZombie(g: Ctx, p: Palette, back: boolean, asleep = false, boss = false) {
+  const shirt = boss ? p.cream : p.rags;
   oval(g, p.shade, 0, 19, 14, 4.5);
   box(g, p.rags, -7, 8, 6, 11, 2);
   box(g, p.rags, 1, 9, 6, 9, 2);
   if (back) box(g, p.zombie, 6, -4, 5, 12, 2.5);
-  box(g, p.rags, -9, -6, 18, 16, 5);
+  box(g, shirt, -9, -6, 18, 16, 5);
+  if (asleep) {
+    for (const x of [-12, 7]) box(g, p.zombie, x, -3, 5, 14, 2.5);
+    dot(g, p.zombie, 1, -9, 9.5);
+    for (const x of [-2, 5]) box(g, '#2f2635', x - 2.2, -8, 4.4, 1.7, 0.8);
+    return box(g, '#4a3a4c', 0, -3.6, 4, 2, 1);
+  }
   if (!back) {
     box(g, p.zombie, 5, -4, 15, 5, 2.5);
     box(g, p.zombie, 3, 2, 15, 5, 2.5);
-    poly(g, p.zombie, -6, 10, -3, 3, 0, 10);
+    if (boss) {
+      poly(g, p.red, -3, -5, 2, -5, 1, -2, 3, 8, -0.5, 12, -4, 8, -2, -2);
+      box(g, p.gold, -8, 3, 4, 5, 1); // the key, on his belt
+    } else poly(g, p.zombie, -6, 10, -3, 3, 0, 10);
   } else box(g, p.zombie, -12, -4, 5, 12, 2.5);
   dot(g, p.zombie, 0, -13, 9.5);
   if (back) return poly(g, p.rags, -9, -15, -4, -22, 3, -22.5, 8, -17, 2, -15, -3, -12);
@@ -300,6 +311,30 @@ export function paintTile(g: Ctx, t: Tile, p: Palette, bare = false) {
     block(p.metal, p.wallTop, 16);
     box(g, p.metal, -22, -14, 44, 38, 1);
     poly(g, p.gold, 3, -10, -8, 6, -1, 6, -4, 19, 9, 1, 2, 1);
+  } else if (t === 'K') {
+    block(p.trunk, p.wallTop, 16);
+    box(g, p.trunk, -22, -14, 44, 38, 1);
+    box(g, p.ink, -1, -14, 2, 38);
+    line(g, p.metal, 3, () => g.arc(0, 0, 5, Math.PI, 0));
+    box(g, p.gold, -8, 0, 16, 13, 2);
+    dot(g, p.ink, 0, 6, 2.4);
+  } else if (t === 'R') {
+    // A checkout, low enough to see over
+    oval(g, p.shade, 3, 18, 24, 6);
+    box(g, p.teal, -21, -6, 42, 25, 3);
+    box(g, p.ink, -21, -11, 42, 9, 2);
+    box(g, p.metal, 1, -22, 17, 13, 2);
+    box(g, p.gold, 4, -19, 11, 5, 1);
+  } else if (t === 'x') {
+    oval(g, p.shade, 0, 9, 20, 7);
+    for (const [x, y, turn, c] of [[-11, -5, 0.5, p.red], [9, -9, -0.6, p.teal], [2, 8, 1.4, p.gold], [-13, 11, -0.2, p.cream], [16, 9, 0.9, p.red]] as const) {
+      g.save();
+      g.translate(x, y);
+      g.rotate(turn);
+      box(g, c, -7, -4.5, 14, 9, 2);
+      oval(g, p.rock2, 7, 0, 2, 4.5);
+      g.restore();
+    }
   } else if (t === 'E') {
     poly(g, p.line, -12, -4, 0, 12, 12, -4, 5, -4, 5, -15, -5, -15, -5, -4);
   }

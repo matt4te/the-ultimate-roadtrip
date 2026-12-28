@@ -25,9 +25,11 @@ function practiceTrip() {
   t.gear = GEAR.filter((g) => q.get('gear')?.split(',').includes(g));
   t.bike = Math.min(n('bike'), REPAIRS.length);
   t.wins = n('wins');
+  const site = q.get('site') === 'grocery' ? 'grocery' : 'gas';
+  if (site !== 'gas') t.won = { [site]: n('wins') };
   if (q.get('at') !== 'camp') t.place = 'town'; // raids start from town
   if (q.get('at') !== 'raid') return t;
-  const out = setOut(t);
+  const out = setOut(t, site);
   if (q.has('seed')) out.raid!.seed = n('seed'); // the very raid asked for
   return out;
 }
