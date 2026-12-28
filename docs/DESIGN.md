@@ -59,6 +59,8 @@ Only what Matt has said or approved is under "Decided". The rest is Claude's pro
 
 **The mechanic's repairs.** Agreed: the front wheel (1 part), then the chain and brakes (1), then the rack and basket (2). You pick from a menu, where later repairs wait their turn. Every new upgrade shows an item card. Repairs cost bike parts only, and give no raid bonus: the reward is getting closer to opening the road out. He's there by day only. His lines, in `src/mechanic.ts`, are first drafts.
 
+**The shop's stock.** Agreed: prices are in scrap, and a bike part swaps for 2. Day and night: food (1) and a bottle (1, up to 3 spare). Only at night: a tough bat, 15 hits instead of 10 (5), and a big bag, for 6 things instead of 5 (6). Each upgrade is bought once and lasts. A day raid on the gas station brings back about 1 scrap and 2 parts, a night one 3 parts and no scrap. The shopkeeper wears a colander. The lines, in `src/shopkeeper.ts`, are first drafts.
+
 **Companion raids.** The odds are shown before you send a group. A group that fails comes back empty-handed and has to rest during your next raid. Nobody is ever lost for good.
 
 **The night look.** `docs/look/night.png`: the same poster style in dusk colors.

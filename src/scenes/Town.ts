@@ -1,16 +1,18 @@
 // Forks: one street running off to the mountains, with places to tap on both sides.
 import Phaser from 'phaser';
-import { grain, paintBike, paintHero, paintTile, paintVista, palette, pine, poly, sheet, UPGRADES } from '../art.ts';
+import { GOODS, grain, paintBike, paintHero, paintTile, paintVista, palette, pine, poly, sheet, UPGRADES } from '../art.ts';
 import { HEROES } from '../heroes.ts';
 import { tripHead } from '../hud.ts';
 import { itemCard } from '../item-card.ts';
 import { ABOUT, ALREADY, DONE, FIXED, LATER, OFFER, ROAD, SHORT, SHUT, SHUT_DONE } from '../mechanic.ts';
-import { MECHANIC } from '../people.ts';
+import { MECHANIC, SHOPKEEPER } from '../people.ts';
 import { pickMenu } from '../pick-menu.ts';
 import { isNight } from '../rules/camp.ts';
-import { mechanicIn, nextRepair, repair, REPAIRS, repairState } from '../rules/bike.ts';
+import { mechanicIn, nextRepair, partsToGo, repair, REPAIRS, repairState } from '../rules/bike.ts';
+import { buy, SWAP_SCRAP, WARES, wareState, type Ware } from '../rules/shop.ts';
 import { RAID_FOOD, setOut } from '../rules/trip.ts';
 import { change, saveTrip, savingFails, theTrip } from '../save.ts';
+import * as SHOP from '../shopkeeper.ts';
 import { paintSite, type Site } from '../town-art.ts';
 import { button, el, panel, panelOpen, setNight, show, tapSpot } from '../ui.ts';
 
@@ -25,6 +27,7 @@ export class Town extends Phaser.Scene {
   private bike!: Phaser.GameObjects.Image;
   private size = 1; // of the buildings, and the bike with them
   private visits = 0; // to the mechanic, so he doesn't repeat himself
+  private calls = 0; // and to the shop
 
   constructor() {
     super('town');
@@ -153,14 +156,15 @@ export class Town extends Phaser.Scene {
       return void this.scene.start('camp');
     }
     if (site === 'garage') return this.mechanic();
-    if (site === 'shop')
-      return this.say(night ? 'The shop, all lit up. Someone in there is humming. (Coming soon.)' : 'The shop. Sandbags, an antenna, and a sign with a point to make. (Coming soon.)');
+    if (site === 'shop') return this.shop();
     if (site === 'grocery') return this.say('The grocery store. Something moves behind the glass, low to the ground. (Coming soon.)');
     if (site === 'road') return this.say(ROAD[nextRepair(trip) ? 0 : 1]);
     const paid = trip.stash.food >= RAID_FOOD;
+    const extra = trip.bottles ? el('p', { text: `You're bringing ${trip.bottles} extra ${trip.bottles === 1 ? 'bottle' : 'bottles'}.` }) : null;
     const shut = panel('Gas station',
       el('p', { text: night ? "It's dark. They're faster at night and there are more of them, but they can't see far, and there's better loot." : "They're slow by day, but they can spot you from far off." }),
       el('p', { text: paid ? `Going takes ${RAID_FOOD} food and half a day.` : "You have no food, so you'd go hungry: one heart less. It takes half a day." }),
+      extra,
       button('Go', () => {
         saveTrip(setOut(theTrip()!));
         this.scene.start('raid');
@@ -186,15 +190,51 @@ export class Town extends Phaser.Scene {
     }), Math.min(trip.bike, REPAIRS.length - 1));
   }
 
+  /** Puts what you have now in the header. */
+  private recount() {
+    const head = tripHead(this, 'Forks', 'poster');
+    this.head.replaceWith(head);
+    this.head = head;
+  }
+
+  /** Opens the shop, or puts it back up after you've bought something, with what they say about that. */
+  private shop(bought: Ware | null = null) {
+    const trip = theTrip()!;
+    const night = isNight(trip.half);
+    const { scrap, parts } = trip.stash;
+    const hellos = SHOP.HELLO[night ? 'night' : 'day'];
+    const hello = bought ? SHOP.SOLD[bought] : hellos[this.calls++ % hellos.length];
+    const purse = [`${scrap} scrap`, `${parts} ${parts === 1 ? 'part' : 'parts'}`, ...(trip.bottles ? [`${trip.bottles} extra ${trip.bottles === 1 ? 'bottle' : 'bottles'}`] : [])];
+    pickMenu(SHOPKEEPER, `You have ${purse.join(' · ')}`, WARES.map(({ id, scrap: price }) => {
+      const state = wareState(trip, id);
+      const swap = id === 'swap';
+      return {
+        name: SHOP.PITCH[id].name,
+        price: state === 'owned' ? 'Yours' : state === 'dark' ? 'After dark' : swap ? `1 part for ${SWAP_SCRAP} scrap` : `${price} scrap`,
+        line: state === 'ready' ? (swap && parts <= partsToGo(trip) ? SHOP.SWAP_NEEDED : SHOP.PITCH[id].line) : state === 'short' && swap ? SHOP.NOT_NOW.noParts : SHOP.NOT_NOW[state],
+        paint: GOODS[id],
+        action: { owned: 'Already yours', dark: 'Only after dark', full: "Can't carry more", short: swap ? 'No parts to swap' : 'Not enough scrap', ready: swap ? 'Swap it' : 'Buy it' }[state],
+        buy: state === 'ready' ? () => this.purchase(id) : null,
+      };
+    }), Math.max(0, WARES.findIndex((w) => w.id === bought)), { hello, night });
+  }
+
+  private purchase(id: Ware) {
+    const got = buy(theTrip()!, id);
+    if (!got) return;
+    saveTrip(got);
+    this.recount();
+    if (id !== 'bat' && id !== 'bag') return this.shop(id);
+    itemCard({ name: SHOP.PITCH[id].name, ...SHOP.ABOUT[id], paint: GOODS[id] }, isNight(got.half), () => {});
+  }
+
   private fix() {
     const trip = theTrip()!;
     const fixed = repair(trip);
     if (!fixed) return;
     saveTrip(fixed);
     this.visits = 0;
-    const head = tripHead(this, 'Forks', 'poster'); // you have fewer parts now
-    this.head.replaceWith(head);
-    this.head = head;
+    this.recount();
     this.say(FIXED[trip.bike]);
     itemCard({ name: REPAIRS[trip.bike].name, about: ABOUT[trip.bike], note: `Bike: ${fixed.bike} of ${REPAIRS.length} repairs done`, paint: UPGRADES[trip.bike] }, isNight(fixed.half), () => {
       this.bike.setTexture(this.bikeAt(fixed.bike));

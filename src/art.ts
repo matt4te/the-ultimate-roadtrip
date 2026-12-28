@@ -3,6 +3,7 @@
 import type { Thing } from './rules/camp.ts';
 import type { Look } from './heroes.ts';
 import type { Loot, Tile } from './rules/raid.ts';
+import type { Ware } from './rules/shop.ts';
 
 export type Ctx = CanvasRenderingContext2D;
 export type Palette = {
@@ -321,6 +322,42 @@ export function paintLoot(g: Ctx, l: Loot | 'bottle', p: Palette) {
     box(g, '#6fb3a4', -2.5, -14, 5, 11, 1.5);
   }
 }
+
+/** What the shop sells, about 60 across. */
+export const GOODS: Record<Ware, (g: Ctx, p: Palette) => void> = {
+  food: (g, p) => { g.save(); g.scale(2, 2); paintLoot(g, 'food', p); g.restore(); },
+  bottle: (g, p) => { g.save(); g.rotate(0.25); g.scale(2, 2); paintLoot(g, 'bottle', p); g.restore(); },
+  bat(g, p) {
+    g.save();
+    g.rotate(0.7);
+    shape(g, p.cloth2, () => { g.moveTo(-3.5, 30); g.lineTo(-3.5, 10); g.bezierCurveTo(-4, 0, -9, -10, -9, -24); g.bezierCurveTo(-9, -36, 9, -36, 9, -24); g.bezierCurveTo(9, -10, 4, 0, 3.5, 10); g.lineTo(3.5, 30); });
+    box(g, p.trunk, -6, 28, 12, 5, 2.5);
+    box(g, p.ink, -4.5, 11, 9, 16, 2); // tape
+    line(g, p.metal, 2.4, () => { for (const y of [-28, -21, -14, -7]) { const x = y < -12 ? 9 : 7; g.moveTo(-x, y + 3); g.lineTo(x, y - 3); } }); // wire
+    g.restore();
+  },
+  bag(g, p) {
+    line(g, p.trunk, 5, () => { g.moveTo(-9, -24); g.bezierCurveTo(-9, -36, 9, -36, 9, -24); });
+    box(g, p.leaf, -30, 0, 60, 24, 7); // side pockets
+    box(g, p.leaf2, -21, -27, 42, 57, 11);
+    box(g, p.leaf, -21, -27, 42, 22, 11);
+    box(g, p.leaf, -15, 6, 30, 18, 4);
+    for (const x of [-11, 7]) box(g, p.gold, x, -10, 4, 11, 1);
+    box(g, p.cloth, -24, -33, 48, 9, 4.5); // a bedroll on top
+  },
+  swap(g, p) {
+    g.save();
+    g.translate(-13, -9);
+    g.scale(1.25, 1.25);
+    paintLoot(g, 'parts', p);
+    g.restore();
+    g.save();
+    g.translate(15, 13);
+    g.scale(1.25, 1.25);
+    paintLoot(g, 'scrap', p);
+    g.restore();
+  },
+};
 
 // ---- The road ----
 export function paintVan(g: Ctx, p: Palette, night: boolean) {

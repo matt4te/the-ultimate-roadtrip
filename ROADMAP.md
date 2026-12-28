@@ -43,7 +43,7 @@ Forks, agreed with Matt on 2026-12-28 (details in `docs/DESIGN.md`). In build or
 - [x] The town: a street with places to tap, by day and by night, reached from the camp's road sign
 - [x] Sleep at camp until the next half-day, for food
 - [x] The mechanic, who fixes up the bike with the parts you bring, and it shows
-- [ ] The shop, for bartering, with a few rarer things only at night
+- [x] The shop, for bartering, with a few rarer things only at night
 - [ ] A free scavenging spot that pays little, so you can't get stuck
 - [ ] The second raid: a grocery store that plays differently from the gas station
 - [ ] Milestones, listed where you can see them, that open the road out

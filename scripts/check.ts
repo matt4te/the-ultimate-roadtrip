@@ -5,6 +5,7 @@ import { mechanicIn, nextRepair, partsToGo, repair, REPAIRS, repairState } from 
 import { dice } from '../src/rules/dice.ts';
 import { play } from './bot.ts';
 import { act, BAG, chokes, clearLine, fairRaid, HEARTS, idx, isAct, newRaid, RAID_RULES, replay, searchable, tileAt, type Act, type Raid } from '../src/rules/raid.ts';
+import { buy, SWAP_SCRAP, WARES, wareState, type Ware } from '../src/rules/shop.ts';
 import { cleanName, comeBack, DEFAULT_NAME, makeCode, newTrip, openRaid, readCode, readTrip, MAX_SPARE, setOut, sleep, SLEEP_FOOD } from '../src/rules/trip.ts';
 
 const roll = (seed: number, name: string) => Array.from({ length: 5 }, ((d) => () => d.next())(dice(seed, name)));
@@ -203,4 +204,24 @@ assert.equal(partsToGo(b), 0);
 assert.equal(repair(b), null, 'a finished bike takes no more parts');
 assert.deepEqual([0, 1, 2].map(mechanicIn), [true, false, true]);
 assert.equal(comeBack(setOut(b), { ...home, over: 'lost' }).bike, 3, 'a lost raid never undoes a repair');
+
+// ---- The shop ----
+const rich = { ...newTrip(0, 'A', 3), half: 1, stash: { food: 0, scrap: 20, parts: 1 } };
+const price = (id: Ware) => WARES.find((w) => w.id === id)!.scrap;
+assert.deepEqual(buy(rich, 'food'), { ...rich, stash: { food: 1, scrap: 20 - price('food'), parts: 1 } });
+assert.deepEqual(buy(rich, 'bottle'), { ...rich, bottles: 1, stash: { ...rich.stash, scrap: 20 - price('bottle') } });
+assert.deepEqual(buy(rich, 'swap'), { ...rich, stash: { food: 0, scrap: 20 + SWAP_SCRAP, parts: 0 } }, 'a part for scrap');
+for (const g of ['bat', 'bag'] as const) {
+  assert.equal(wareState({ ...rich, half: 0 }, g), 'dark', 'upgrades only come out at night');
+  const got = buy(rich, g)!;
+  assert.deepEqual(got, { ...rich, gear: [g], stash: { ...rich.stash, scrap: 20 - price(g) } });
+  assert.deepEqual([wareState(got, g), wareState({ ...got, half: 0 }, g), buy(got, g)], ['owned', 'owned', null], 'and you buy each once');
+}
+assert.deepEqual([openRaid(setOut(buy(rich, 'bat')!).raid!).bat, openRaid(setOut(buy(rich, 'bag')!).raid!).room], [15, 6], 'they work from the next raid on');
+assert.equal(wareState({ ...rich, bottles: MAX_SPARE }, 'bottle'), 'full');
+for (const { id } of WARES) {
+  const exact = { ...rich, stash: { food: 0, scrap: price(id), parts: id === 'swap' ? 1 : 0 } };
+  assert(buy(exact, id), `${id}: exactly enough is enough`);
+  assert.equal(buy({ ...exact, stash: { food: 0, scrap: price(id) - 1, parts: 0 } }, id), null, `${id}: less isn't`);
+}
 console.log('Rules: all good');

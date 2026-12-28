@@ -73,3 +73,48 @@ export const MECHANIC: Person = {
     line(g, p.gold, 3, () => { g.moveTo(22, -14); g.lineTo(36, -22); });
   },
 };
+
+/** A cheerful doomsday prepper, in a colander, with nine thousand cans of beans. */
+export const SHOPKEEPER: Person = {
+  name: 'Told You So',
+  paint(g, p) {
+    const [skin, shade, hair] = ['#b97a56', '#a06444', '#e9e2d6'];
+    // Shelves of cans, all the way up
+    box(g, p.trunk, -52, -62, 104, 124);
+    for (const [r, y] of [-36, -8, 20].entries()) {
+      box(g, p.ink, -52, y - 22, 104, 22);
+      for (let i = 0; i < 8; i++) {
+        box(g, [p.red, p.gold, p.teal, p.cream][(i + r) % 4], -50 + i * 13, y - 16, 11, 16, 2);
+        box(g, p.rock2, -50 + i * 13, y - 16, 11, 3, 1);
+      }
+    }
+    // A fishing vest with too many pockets
+    box(g, p.leaf2, -44, 30, 88, 50, 22);
+    poly(g, p.cream, -12, 28, 12, 28, 0, 50);
+    for (const x of [-35, 15]) { box(g, p.leaf, x, 46, 20, 20, 3); box(g, p.gold, x + 8, 49, 4, 4, 1); }
+    line(g, p.ink, 1.8, () => { g.moveTo(-15, 29); g.quadraticCurveTo(-4, 50, 0, 52); g.quadraticCurveTo(4, 50, 15, 29); });
+    box(g, p.red, -5, 50, 10, 7, 2.5); // a whistle
+    // Curly white hair, ears and head
+    for (const s of [-1, 1]) for (const [x, y, r] of [[27, -14, 9], [30, -2, 9], [27, 9, 8]]) dot(g, hair, x * s, y, r);
+    box(g, shade, -9, 18, 18, 16, 6);
+    box(g, skin, -25, -36, 50, 62, 23);
+    // A huge, satisfied grin
+    shape(g, '#7a2f35', () => { g.moveTo(-14, 8); g.quadraticCurveTo(0, 12, 14, 8); g.quadraticCurveTo(11, 21, 0, 21); g.quadraticCurveTo(-11, 21, -14, 8); });
+    shape(g, '#fff6dc', () => { g.moveTo(-13, 8.4); g.quadraticCurveTo(0, 12, 13, 8.4); g.quadraticCurveTo(11, 14, 0, 14.5); g.quadraticCurveTo(-11, 14, -13, 8.4); });
+    oval(g, shade, 0, 0, 5.5, 5);
+    for (const s of [-1, 1]) {
+      dot(g, 'rgba(217,87,63,.35)', 17 * s, 5, 5);
+      // Big round glasses, and one eyebrow that knew all along
+      dot(g, '#fff6dc', 11.5 * s, -10, 9);
+      dot(g, p.ink, 11.5 * s + 1, -9, 3.2);
+      line(g, p.ink, 2.4, () => g.arc(11.5 * s, -10, 9, 0, Math.PI * 2));
+    }
+    line(g, p.ink, 2.4, () => { g.moveTo(-3, -11); g.lineTo(3, -11); });
+    line(g, hair, 3.6, () => { g.moveTo(-19, -21); g.lineTo(-6, -20.5); g.moveTo(5, -23); g.quadraticCurveTo(13, -30, 20, -23); });
+    // The colander
+    for (const s of [-1, 1]) line(g, p.metal, 3.5, () => g.arc(31 * s, -31, 4.5, 0, Math.PI * 2));
+    shape(g, p.rock2, () => { g.moveTo(-30, -29); g.bezierCurveTo(-28, -65, 28, -65, 30, -29); });
+    box(g, p.rock, -33, -33, 66, 6, 3);
+    for (const [x, y] of [[-17, -40], [-6, -40], [6, -40], [17, -40], [-11, -48], [0, -49], [11, -48]]) dot(g, p.ink, x, y, 1.8);
+  },
+};

@@ -15,8 +15,9 @@ export type Choice = {
   buy: (() => void) | null;
 };
 
-export function pickMenu(who: Person, purse: string, choices: Choice[], first: number) {
-  const { row, say } = talk(who);
+/** `hello`: what they say until you pick something. */
+export function pickMenu(who: Person, purse: string, choices: Choice[], first: number, { hello = '', night = false } = {}) {
+  const { row, say } = talk(who, night);
   let picked = choices[first];
   const get = button('', () => {
     if (!picked.buy) return;
@@ -39,5 +40,6 @@ export function pickMenu(who: Person, purse: string, choices: Choice[], first: n
     rows.forEach((r, i) => r.setAttribute('aria-pressed', String(choices[i] === c)));
   };
   pick(picked);
-  const close = panel(who.name, row, el('div', { class: 'picks' }, ...rows), el('p', { class: 'note', text: purse }), get, button('Leave', () => close(), 'plain'));
+  if (hello) say(hello);
+  const close = panel(who.name, row, el('div', { class: `picks ${choices.length > 3 ? 'many' : ''}` }, ...rows), el('p', { class: 'note', text: purse }), get, button('Leave', () => close(), 'plain'));
 }

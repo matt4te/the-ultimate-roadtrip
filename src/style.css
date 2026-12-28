@@ -91,6 +91,13 @@ button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px
 .pick.off canvas { opacity: .5; }
 .pick[aria-pressed='true'] { border-color: var(--gold); }
 @media (max-height: 639px) { .sheet:has(.picks) { gap: 7px; padding: 14px 20px 8px; } .picks { gap: 6px; } .pick { min-height: 52px; } .pick canvas { width: 40px; height: 40px; } }
+/* More than three things: two to a row, with the price under the name */
+.picks.many { grid-template-columns: 1fr 1fr; }
+.many .pick { grid-template-columns: 40px 1fr; gap: 0 8px; padding-right: 4px; }
+.many .pick:last-child:nth-child(odd) { grid-column: span 2; }
+.many .pick canvas { width: 40px; height: 40px; grid-row: span 2; }
+.many .pick strong { align-self: end; font-size: 16px; line-height: 1.15; }
+.many .pick span { align-self: start; font-size: 14px; line-height: 1.2; }
 .btn:disabled { background: var(--deep); color: var(--cream); opacity: .75; transform: none; }
 .heroes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 .hero { border-radius: 14px; background: var(--cream); color: var(--ink); padding: 6px 4px; border: 4px solid transparent; font-size: 15px; }
