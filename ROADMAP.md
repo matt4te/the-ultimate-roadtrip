@@ -4,6 +4,7 @@ In build order. Each section should become small commits that can be tested on a
 
 ## Setup
 - [x] Project, workflow scripts, docs, and automatic deploy to GitHub Pages
+- [x] Shipping from a session copy (worktree) works
 
 ## Next: game design
 - [ ] Matt shares the details of the game
