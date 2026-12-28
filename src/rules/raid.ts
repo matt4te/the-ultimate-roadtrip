@@ -36,13 +36,13 @@ export type Zombie = {
   knows: boolean; // it saw you get into your hiding place
   rounds?: Spot[]; beat?: number; // the manager: the places on his rounds, and the one he's heading for. He has the key
 };
-/** What you bring on top of what every raid starts with: more bottles, more hits in the bat, more room in the bag. */
-export type Kit = { bottles: number; hits: number; room: number };
+/** What you bring on top of what every raid starts with: more bottles, more hits in the bat, more room in the bag, more hearts. */
+export type Kit = { bottles: number; hits: number; room: number; hearts: number };
 /** `tier`: how hard it is, 0 to 2. It goes up as you make it out of raids. No `kit` means nothing extra, and no `site` means the gas station. */
 export type Setup = { seed: number; night: boolean; hungry: boolean; tier: number; site?: Site; kit?: Kit };
 export type Raid = Setup & {
   tiles: Tile[]; finds: Record<number, Find[]>; bare: number[]; zombies: Zombie[]; nextId: number;
-  at: Spot; hp: number; bag: Loot[]; room: number; bottles: number; bat: number; fuse: boolean; key: boolean; power: boolean;
+  at: Spot; hp: number; hearts: number; bag: Loot[]; room: number; bottles: number; bat: number; fuse: boolean; key: boolean; power: boolean;
   rest: number; rested: number[]; // turns in this hiding place, and the places already rested in
   turn: number; over: 'left' | 'lost' | null;
 };
@@ -153,7 +153,8 @@ function build(setup: Setup, n: number): Raid {
     }
   const finds = (name === 'gas' ? gasFinds : groceryFinds)(d, setup.night, where);
   const { kit } = setup;
-  const r: Raid = { ...setup, tiles, finds, bare: [], zombies: [], nextId: 1, at: start, hp: HEARTS - (setup.hungry ? 1 : 0), bag: [], room: BAG + (kit?.room ?? 0), bottles: FREE_BOTTLES + (kit?.bottles ?? 0), bat: BAT_HITS + (kit?.hits ?? 0), fuse: false, key: false, power: false, rest: 0, rested: [], turn: 0, over: null };
+  const hearts = HEARTS + (kit?.hearts ?? 0);
+  const r: Raid = { ...setup, tiles, finds, bare: [], zombies: [], nextId: 1, at: start, hp: hearts - (setup.hungry ? 1 : 0), hearts, bag: [], room: BAG + (kit?.room ?? 0), bottles: FREE_BOTTLES + (kit?.bottles ?? 0), bat: BAT_HITS + (kit?.hits ?? 0), fuse: false, key: false, power: false, rest: 0, rested: [], turn: 0, over: null };
   // Who's there. The stock room is only guarded once you know your way around
   const inStock = new Set(where('.').filter((i) => !toward(r, spot(i), start)));
   const add = (from: number[], more: Partial<Zombie> = {}) => {
@@ -343,7 +344,7 @@ function search(r: Raid, i: number, ev: Event[]): boolean {
   const what = r.finds[i]?.[0];
   const bare = () => r.finds[i]?.length || r.bare.includes(i) || r.bare.push(i); // you know there's nothing left
   if (!what) return bare(), ev.push({ t: 'empty', at: s }), false;
-  if (what === 'bandage' && r.hp >= HEARTS) return ev.push({ t: 'keep', at: s }), false;
+  if (what === 'bandage' && r.hp >= r.hearts) return ev.push({ t: 'keep', at: s }), false;
   if (what === 'bottle' && r.bottles >= MAX_BOTTLES + (r.kit?.bottles ?? 0)) return ev.push({ t: 'nothing', at: s }), false;
   if ((what === 'food' || what === 'scrap' || what === 'parts') && r.bag.length >= r.room) return ev.push({ t: 'full', at: s }), false;
   r.finds[i].shift();
@@ -360,7 +361,7 @@ function search(r: Raid, i: number, ev: Event[]): boolean {
 /** Does it, and says whether that took a turn. */
 function yours(r: Raid, a: Act, ev: Event[]): boolean {
   if (a === '.') {
-    if (hiding(r) && !r.zombies.some((z) => z.knows) && !r.rested.includes(idx(r.at)) && ++r.rest >= BREATHER && r.hp < HEARTS) {
+    if (hiding(r) && !r.zombies.some((z) => z.knows) && !r.rested.includes(idx(r.at)) && ++r.rest >= BREATHER && r.hp < r.hearts) {
       r.hp++;
       r.rested.push(idx(r.at));
       ev.push({ t: 'rested', at: r.at });

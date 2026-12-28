@@ -4,7 +4,7 @@ import { grain, paintHero, paintLoot, paintTile, paintZombie, palette, sheet, ty
 import { openBackup } from '../backup.ts';
 import { HEROES } from '../heroes.ts';
 import { dayNumber, STEP, type Dir, type Spot } from '../rules/camp.ts';
-import { act, BAG, canThrow, clearLine, COLS, HEAR_ASLEEP, HEARTS, hiding, idx, lit, ROWS, searchable, spot, tileAt, watched, type Act, type Event, type Loot, type Raid as State, type Tile, type Zombie } from '../rules/raid.ts';
+import { act, BAG, canThrow, clearLine, COLS, HEAR_ASLEEP, hiding, idx, lit, ROWS, searchable, spot, tileAt, watched, type Act, type Event, type Loot, type Raid as State, type Tile, type Zombie } from '../rules/raid.ts';
 import { SITES, type Site } from '../rules/sites.ts';
 import { comeBack, LOOT, openRaid, type RaidLog } from '../rules/trip.ts';
 import { change, practising, saveTrip, theTrip, whereYouAre } from '../save.ts';
@@ -239,9 +239,9 @@ export class Raid extends Phaser.Scene {
 
   private dock() {
     const { r, p } = this;
-    this.hearts.replaceChildren(...Array.from({ length: HEARTS }, (_, i) => el('i', { class: i < r.hp ? '' : 'gone' })), el('b', { text: `${r.bat ? `Bat ${r.bat}` : 'Bat broken'}${r.key ? ' · Key' : ''}` }));
+    this.hearts.replaceChildren(...Array.from({ length: r.hearts }, (_, i) => el('i', { class: i < r.hp ? '' : 'gone' })), el('b', { text: `${r.bat ? `Bat ${r.bat}` : 'Bat broken'}${r.key ? ' · Key' : ''}` }));
     this.hearts.setAttribute('role', 'img');
-    this.hearts.setAttribute('aria-label', `${r.hp} of ${HEARTS} hearts. ${r.bat ? `The bat has ${r.bat} hits left` : 'The bat is broken'}${r.key ? '. You have the stock room key' : ''}`);
+    this.hearts.setAttribute('aria-label', `${r.hp} of ${r.hearts} hearts. ${r.bat ? `The bat has ${r.bat} hits left` : 'The bat is broken'}${r.key ? '. You have the stock room key' : ''}`);
     const slots = Array.from({ length: r.room }, (_, i) => {
       const l = r.bag[i] as Loot | undefined;
       const s = el('button', { class: 'slot', label: l ? `Bag: ${NAMES[l]}` : 'Empty bag slot', click: () => l && this.drop(i, l) });

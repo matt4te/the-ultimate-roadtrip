@@ -1,6 +1,6 @@
 // Forks: one street running off to the mountains, with places to tap on both sides.
 import Phaser from 'phaser';
-import { GOODS, grain, paintBike, paintHero, paintTile, paintVista, palette, pine, poly, sheet, UPGRADES } from '../art.ts';
+import { GOODS, grain, paintBike, paintHero, paintVista, palette, pine, poly, sheet, UPGRADES } from '../art.ts';
 import { HEROES } from '../heroes.ts';
 import { tripHead } from '../hud.ts';
 import { itemCard } from '../item-card.ts';
@@ -9,16 +9,18 @@ import { MECHANIC, SHOPKEEPER } from '../people.ts';
 import { pickMenu } from '../pick-menu.ts';
 import { isNight } from '../rules/camp.ts';
 import { mechanicIn, nextRepair, partsToGo, repair, REPAIRS, repairState } from '../rules/bike.ts';
+import { scavenge, underTheSeats } from '../rules/scavenge.ts';
 import { buy, SWAP_SCRAP, WARES, wareState, type Ware } from '../rules/shop.ts';
 import { RAID_FOOD, setOut } from '../rules/trip.ts';
 import { change, saveTrip, savingFails, theTrip } from '../save.ts';
 import * as SHOP from '../shopkeeper.ts';
 import { paintSite, type Site } from '../town-art.ts';
+import * as WRECK from '../wreck.ts';
 import { button, el, panel, panelOpen, setNight, show, tapSpot } from '../ui.ts';
 
-const NAMES: Record<Site, string> = { road: 'Road out', gas: 'Gas station', grocery: 'Grocery', garage: 'Mechanic', shop: 'Shop', camp: 'Camp' };
-const TALL: Record<Site, number> = { road: 58, gas: 160, grocery: 134, garage: 142, shop: 160, camp: 106 };
-const WIDE: Record<Site, number> = { road: 130, gas: 200, grocery: 200, garage: 190, shop: 200, camp: 180 };
+const NAMES: Record<Site, string> = { road: 'Road out', gas: 'Gas station', grocery: 'Grocery', garage: 'Mechanic', shop: 'Shop', camp: 'Camp', wreck: 'Wreck' };
+const TALL: Record<Site, number> = { road: 58, gas: 160, grocery: 134, garage: 142, shop: 160, camp: 106, wreck: 100 };
+const WIDE: Record<Site, number> = { road: 130, gas: 200, grocery: 200, garage: 190, shop: 200, camp: 180, wreck: 180 };
 
 export class Town extends Phaser.Scene {
   private words!: HTMLElement;
@@ -28,6 +30,9 @@ export class Town extends Phaser.Scene {
   private size = 1; // of the buildings, and the bike with them
   private visits = 0; // to the mechanic, so he doesn't repeat himself
   private calls = 0; // and to the shop
+  private digs = Math.floor(Math.random() * 12); // which line about the wreck is next
+  private fading = false; // time is passing: taps wait
+  private news = ''; // what to say once the street is back
 
   constructor() {
     super('town');
@@ -45,7 +50,10 @@ export class Town extends Phaser.Scene {
     this.words.setAttribute('aria-live', 'polite');
     const card = el('div', { class: 'card' }, this.words);
     show(head, card);
-    this.say(savingFails() ? "This browser isn't letting the game save. A private window can cause that."
+    this.fading = false;
+    const news = this.news;
+    this.news = '';
+    this.say(news ? news : savingFails() ? "This browser isn't letting the game save. A private window can cause that."
       : night ? 'Forks after dark. A few lights are on. Tap a place to go there.' : 'Forks, Washington. Population: fewer. Tap a place to go there.');
 
     // ---- Where everything goes: the street fits between the header and the card ----
@@ -66,7 +74,7 @@ export class Town extends Phaser.Scene {
       road: { x: w / 2, y: at(0.315) },
       gas: { x: side(far, -1), y: far }, grocery: { x: side(far, 1), y: far },
       garage: { x: side(near, -1), y: near }, shop: { x: side(near, 1), y: near },
-      camp: { x: side(front, -1), y: front },
+      camp: { x: side(front, -1), y: front }, wreck: { x: side(front, 1), y: front },
     };
 
     // ---- The picture ----
@@ -95,7 +103,6 @@ export class Town extends Phaser.Scene {
         g.restore();
       };
       for (const site of Object.keys(spots) as Site[]) place(spots[site].x, spots[site].y, k, () => paintSite(g, site, p, night));
-      place(side(front, 1), front - 34 * k, k * 1.6, () => paintTile(g, 't', p, true)); // room for the scavenging spot
       grain(g, w, h);
     }));
     this.add.image(0, 0, 'street').setOrigin(0);
@@ -142,7 +149,7 @@ export class Town extends Phaser.Scene {
 
   // First drafts of these lines: Matt hasn't approved them yet
   private visit(site: Site, x: number, y: number) {
-    if (panelOpen()) return;
+    if (panelOpen() || this.fading) return;
     const trip = theTrip()!;
     const night = isNight(trip.half);
     const mid = this.scale.width / 2;
@@ -157,6 +164,7 @@ export class Town extends Phaser.Scene {
     }
     if (site === 'garage') return this.mechanic();
     if (site === 'shop') return this.shop();
+    if (site === 'wreck') return this.wreck();
     if (site === 'road') return this.say(ROAD[nextRepair(trip) ? 0 : 1]);
     const paid = trip.stash.food >= RAID_FOOD;
     const extra = trip.bottles ? el('p', { text: `You're bringing ${trip.bottles} extra ${trip.bottles === 1 ? 'bottle' : 'bottles'}.` }) : null;
@@ -167,6 +175,7 @@ export class Town extends Phaser.Scene {
       el('p', { text: about }),
       site === 'grocery' && !trip.wins ? el('p', { text: 'New to this? The gas station is a better place to start.' }) : null,
       el('p', { text: paid ? `Going takes ${RAID_FOOD} food and half a day.` : "You have no food, so you'd go hungry: one heart less. It takes half a day." }),
+      trip.rested ? el('p', { text: "You're rested: one extra heart." }) : null,
       extra,
       button('Go', () => {
         saveTrip(setOut(theTrip()!, site === 'grocery' ? 'grocery' : 'gas'));
@@ -191,6 +200,22 @@ export class Town extends Phaser.Scene {
         buy: state === 'ready' ? () => this.fix() : null,
       };
     }), Math.min(trip.bike, REPAIRS.length - 1));
+  }
+
+  private wreck() {
+    const night = isNight(theTrip()!.half);
+    const close = panel('The wreck', el('p', { text: WRECK.ABOUT }), el('p', { text: 'Searching it takes half a day. You always find one small thing: scrap, or sometimes food. Nothing bites.' }),
+      button(night ? 'Search until morning' : 'Search until dark', () => {
+        const trip = theTrip()!;
+        const found = underTheSeats(trip);
+        const lines = WRECK.FINDS[found];
+        this.news = `${night ? 'Morning.' : 'Night falls.'} ${lines[this.digs++ % lines.length]} +1 ${found}.`;
+        saveTrip(scavenge(trip));
+        close();
+        this.fading = true;
+        this.cameras.main.fadeOut(350, 21, 18, 40);
+        this.cameras.main.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => this.scene.restart());
+      }), button('Not now', () => close(), 'plain'));
   }
 
   /** Puts what you have now in the header. */

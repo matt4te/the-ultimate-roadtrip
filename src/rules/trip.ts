@@ -20,6 +20,7 @@ export type Trip = {
   bike: number; // how many of its repairs are done (src/rules/bike.ts)
   bottles: number; // bought ones, on top of those every raid starts with
   gear: Gear[]; // upgrades that last
+  rested: boolean; // you've slept since your last raid, which gives the next one an extra heart
   wins: number; // how many times you made it out of the gas station, which decides how hard it is
   won: Partial<Record<Site, number>>; // the same, for every other site
   raids: number; // how many you've set out on: each has its own layout
@@ -42,7 +43,7 @@ export const cleanName = (text: unknown) => [...String(text ?? '').replace(/\s+/
 const whole = (n: unknown, below = Number.MAX_SAFE_INTEGER) => (Number.isInteger(n) && (n as number) >= 0 && (n as number) < below ? (n as number) : 0);
 
 export function newTrip(look: number, name: string, seed: number): Trip {
-  return { v: 1, look: whole(look, LOOKS), name: cleanName(name), seed, half: 0, at: makeCamp(seed).start, place: 'camp', stash: { food: 3, scrap: 0, parts: 0 }, bike: 0, bottles: 0, gear: [], wins: 0, won: {}, raids: 0, raid: null };
+  return { v: 1, look: whole(look, LOOKS), name: cleanName(name), seed, half: 0, at: makeCamp(seed).start, place: 'camp', stash: { food: 3, scrap: 0, parts: 0 }, bike: 0, bottles: 0, gear: [], rested: false, wins: 0, won: {}, raids: 0, raid: null };
 }
 
 /** Turns whatever was saved into a trip that's safe to play, or null if it isn't one.
@@ -60,26 +61,30 @@ export function readTrip(raw: unknown): Trip | null {
   trip.bike = whole(t.bike, REPAIRS.length + 1); // missing from saves before the mechanic: nothing's fixed yet
   trip.bottles = whole(t.bottles, MAX_SPARE + 1); // missing from saves before the shop, like the next one
   if (Array.isArray(t.gear)) trip.gear = GEAR.filter((g) => t.gear!.includes(g));
+  trip.rested = t.rested === true; // missing from saves before sleep gave a heart
   trip.raids = whole(t.raids);
   trip.wins = whole(t.wins);
   for (const s of ELSEWHERE) if (whole(t.won?.[s])) trip.won[s] = whole(t.won![s]); // missing from saves before the grocery
   const log = t.raid as Partial<RaidLog> | null | undefined;
   if (log && Array.isArray(log.acts)) {
     // A raid begun under older rules would play out differently, so it's called off and its food given back
-    if (log.rules !== RAID_RULES || !log.acts.every(isAct)) trip.stash.food += whole(log.paid);
+    if (log.rules !== RAID_RULES || !log.acts.every(isAct)) {
+      trip.stash.food += whole(log.paid);
+      trip.rested ||= whole(log.kit?.hearts) > 0; // and the night's rest
+    }
     else {
       trip.raid = { rules: RAID_RULES, seed: whole(log.seed), night: !!log.night, hungry: !!log.hungry, tier: whole(log.tier, 3), site: ELSEWHERE.find((s) => s === log.site) ?? 'gas', paid: whole(log.paid), acts: log.acts };
       // Missing from raids begun before the shop: nothing extra was brought
-      if (log.kit) trip.raid.kit = { bottles: whole(log.kit.bottles), hits: whole(log.kit.hits), room: whole(log.kit.room) };
+      if (log.kit) trip.raid.kit = { bottles: whole(log.kit.bottles), hits: whole(log.kit.hits), room: whole(log.kit.room), hearts: whole(log.kit.hearts) };
     }
   }
   return trip;
 }
 
-/** Sleeps until the next half-day, or null without the food for it. You can still raid hungry, so you're never stuck. */
+/** Sleeps until the next half-day, for an extra heart on the next raid (just the one, however long you sleep), or null without the food for it. You can still raid hungry, so you're never stuck. */
 export function sleep(t: Trip): Trip | null {
   if (t.stash.food < SLEEP_FOOD) return null;
-  return { ...t, half: t.half + 1, stash: { ...t.stash, food: t.stash.food - SLEEP_FOOD } };
+  return { ...t, half: t.half + 1, rested: true, stash: { ...t.stash, food: t.stash.food - SLEEP_FOOD } };
 }
 
 // ---- Raids ----
@@ -89,14 +94,14 @@ export const winsAt = (t: Trip, site: Site) => (site === 'gas' ? t.wins : (t.won
 export const tierFor = (wins: number) => (wins < 1 ? 0 : wins < 3 ? 1 : 2);
 
 /** What your things add to a raid. The bat is as good as new every time. */
-export const kitOf = (t: Trip): Kit => ({ bottles: t.bottles, hits: t.gear.includes('bat') ? 5 : 0, room: t.gear.includes('bag') ? 1 : 0 });
+export const kitOf = (t: Trip): Kit => ({ bottles: t.bottles, hits: t.gear.includes('bat') ? 5 : 0, room: t.gear.includes('bag') ? 1 : 0, hearts: t.rested ? 1 : 0 });
 
 /** Sets out: pays the food, or goes hungry with one heart less if there's none, so you can never be stuck. */
 export function setOut(t: Trip, site: Site = 'gas'): Trip {
   const paid = Math.min(RAID_FOOD, t.stash.food);
   const raids = t.raids + 1;
   const raid: RaidLog = { rules: RAID_RULES, seed: (t.seed + Math.imul(raids, 7919)) >>> 0, night: t.half % 2 === 1, hungry: paid < RAID_FOOD, tier: tierFor(winsAt(t, site)), site, paid, kit: kitOf(t), acts: [] };
-  return { ...t, raids, raid, stash: { ...t.stash, food: t.stash.food - paid } };
+  return { ...t, raids, raid, rested: false, stash: { ...t.stash, food: t.stash.food - paid } };
 }
 export const openRaid = (log: RaidLog) => replay(log, log.acts);
 

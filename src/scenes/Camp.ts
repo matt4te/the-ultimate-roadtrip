@@ -184,6 +184,7 @@ export class Camp extends Phaser.Scene {
     const rested = sleep(trip);
     if (!rested) return this.say("You're too hungry to sleep. Find some food first. A raid passes the time too, even on an empty stomach.");
     const close = panel('Your tent', el('p', { text: `${night ? 'Sleep until morning?' : 'Rest until dark?'} It takes ${SLEEP_FOOD} food. You have ${trip.stash.food}.` }),
+      el('p', { text: trip.rested ? "You're already rested, so this only passes the time." : "You'll be rested: one extra heart on your next raid." }),
       button(night ? 'Sleep until morning' : 'Rest until dark', () => {
         saveTrip(rested);
         close();

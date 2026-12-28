@@ -1,7 +1,7 @@
 // The buildings of Forks. Each is drawn standing on (0, 0), up to about 200 wide and 165 tall, in the style of src/art.ts.
-import { box, dot, line, oval, paintThing, pine, poly, type Ctx, type Palette } from './art.ts';
+import { box, dot, line, oval, paintThing, paintTile, pine, poly, type Ctx, type Palette } from './art.ts';
 
-export type Site = 'gas' | 'grocery' | 'garage' | 'shop' | 'camp' | 'road';
+export type Site = 'gas' | 'grocery' | 'garage' | 'shop' | 'camp' | 'road' | 'wreck';
 
 function words(g: Ctx, text: string, x: number, y: number, size: number, color: string) {
   g.font = `800 ${size}px Jost, Futura, sans-serif`;
@@ -102,6 +102,18 @@ const PAINT: Record<Site, (g: Ctx, p: Palette, night: boolean) => void> = {
     g.translate(0, -18);
     paintThing(g, 'tent', p, night);
     g.restore();
+  },
+  wreck(g, p) {
+    g.save();
+    g.scale(2, 2);
+    g.translate(0, -21);
+    paintTile(g, 't', p);
+    g.restore();
+    // What earlier visitors didn't want
+    for (const y of [-6, -15]) { oval(g, p.ink, 66, y, 17, 8); oval(g, p.metal, 66, y - 2, 14, 5.5); }
+    oval(g, p.ink, 66, -17, 7, 3);
+    box(g, p.trunk, -76, -18, 28, 18, 2);
+    poly(g, p.gold, -78, -18, -46, -18, -42, -26, -74, -26);
   },
   road(g, p) {
     // Logs and a wreck across the only way out

@@ -44,7 +44,7 @@ Forks, agreed with Matt on 2026-12-28 (details in `docs/DESIGN.md`). In build or
 - [x] Sleep at camp until the next half-day, for food
 - [x] The mechanic, who fixes up the bike with the parts you bring, and it shows
 - [x] The shop, for bartering, with a few rarer things only at night
-- [ ] A free scavenging spot that pays little, so you can't get stuck
+- [x] A free scavenging spot that pays little, so you can't get stuck
 - [x] The second raid: a grocery store that plays differently from the gas station
 - [ ] Milestones, listed where you can see them, that open the road out
 

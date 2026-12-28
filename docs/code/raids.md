@@ -10,7 +10,7 @@ Only its seed, its conditions, and the list of what you did (`RaidLog` in `src/r
 - Every act is saved before it's shown, and so is the end of a raid, so closing the game undoes nothing.
 
 ## What you bring
-Every raid starts with 3 free bottles, a fresh 10-hit bat and a bag for 5. `kit` in the raid's setup adds to that: `bottles` (bought ones, `trip.bottles`), `hits` and `room` (upgrades, `trip.gear`). `kitOf()` in `trip.ts` works it out as you set out, and it's saved with the raid. No `kit` means nothing extra, so bots and older raids needn't give one.
+Every raid starts with 3 free bottles, a fresh 10-hit bat and a bag for 5. `kit` in the raid's setup adds to that: `bottles` (bought ones, `trip.bottles`), `hits` and `room` (upgrades, `trip.gear`), and `hearts` (1 if you've slept since your last raid, `trip.rested`). The most hearts you can have is `r.hearts`, not `HEARTS`. `kitOf()` in `trip.ts` works it out as you set out, and it's saved with the raid. No `kit` means nothing extra, so bots and older raids needn't give one.
 - The bag's size is `r.room`, not `BAG`.
 - The free bottles go first. Bought ones you didn't throw come home with you, won or lost. Found ones stay behind.
 - Practice links: `&bottles=2&gear=bat,bag`.
