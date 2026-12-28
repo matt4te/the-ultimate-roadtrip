@@ -13,7 +13,8 @@
     "typecheck": "tsc --noEmit",
     "ship": "node scripts/ship.mjs",
     "tidy": "node scripts/tidy.mjs",
-    "check": "node scripts/check.ts"
+    "check": "node scripts/check.ts",
+    "sim": "node scripts/bot.ts"
   },
   "devDependencies": {
     "@fontsource/jost": "^6.0.0",

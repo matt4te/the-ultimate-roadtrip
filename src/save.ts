@@ -1,7 +1,7 @@
 // The one place that touches what the browser keeps. The trip saves itself after every step.
-// On a practice link (?at=camp) it's all held in memory: nothing real is read or changed.
+// On a practice link (?at=camp or ?at=raid) it's all held in memory: nothing real is read or changed.
 import { makeCamp, thingAt } from './rules/camp.ts';
-import { LOOKS, newTrip, readTrip, type Trip } from './rules/trip.ts';
+import { LOOKS, newTrip, readTrip, setOut, type Trip } from './rules/trip.ts';
 
 const KEY = 'rt.trip';
 const BROKEN = 'rt.unreadable'; // a save that couldn't be read is kept here rather than lost
@@ -17,7 +17,12 @@ function practiceTrip() {
   const n = (name: string) => Math.max(0, Math.floor(Number(q.get(name))) || 0);
   const t = newTrip(n('look') % LOOKS, q.get('name') ?? '', q.has('seed') ? n('seed') : newSeed());
   t.half = q.get('time') === 'night' ? 1 : 0;
-  return t;
+  if (q.has('food')) t.stash.food = n('food');
+  if (q.has('parts')) t.stash.parts = n('parts');
+  if (q.get('at') !== 'raid') return t;
+  const out = setOut(t);
+  if (q.has('seed')) out.raid!.seed = n('seed'); // the very raid asked for
+  return out;
 }
 
 export function loadTrip() {
@@ -38,6 +43,8 @@ export function loadTrip() {
 }
 
 export const theTrip = () => trip;
+/** The scene you're in, by what's saved. */
+export const whereYouAre = () => (trip?.raid ? 'raid' : 'camp');
 export const savingFails = () => failed;
 
 export function saveTrip(t: Trip) {

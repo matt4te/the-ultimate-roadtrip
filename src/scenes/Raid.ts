@@ -1,0 +1,438 @@
+// The raid on screen. The rules are in src/rules/raid.ts: this shows what they say happened, and passes on what you do.
+import Phaser from 'phaser';
+import { grain, paintHero, paintLoot, paintTile, paintZombie, palette, sheet, type Palette } from '../art.ts';
+import { openBackup } from '../backup.ts';
+import { HEROES } from '../heroes.ts';
+import { dayNumber, STEP, type Dir, type Spot } from '../rules/camp.ts';
+import { act, BAG, canThrow, clearLine, COLS, HEARTS, hiding, idx, lit, ROWS, searchable, spot, tileAt, watched, type Act, type Event, type Loot, type Raid as State, type Tile, type Zombie } from '../rules/raid.ts';
+import { comeBack, LOOT, openRaid, type RaidLog } from '../rules/trip.ts';
+import { change, practising, saveTrip, theTrip, whereYouAre } from '../save.ts';
+import { Swipes } from '../swipe.ts';
+import { button, el, panel, panelOpen, setNight, show } from '../ui.ts';
+
+const STEP_MS = 130;
+const PAUSE = 60; // after each turn, so a held swipe can be stopped
+const NAMES = { food: 'food', scrap: 'scrap', parts: 'bike parts', bottle: 'a bottle', bandage: 'a bandage', fuse: 'a fuse' };
+const RED = 0xd9573f;
+
+type Body = { img: Phaser.GameObjects.Image; mark: Phaser.GameObjects.Text; eyes: Phaser.GameObjects.Image };
+
+export class Raid extends Phaser.Scene {
+  private r!: State;
+  private log!: RaidLog;
+  private p!: Palette;
+  private tile = 0;
+  private corner = { x: 0, y: 0 };
+  private hero!: Phaser.GameObjects.Image;
+  private bodies = new Map<number, Body>();
+  private things = new Map<number, Phaser.GameObjects.Image>();
+  private shade: Phaser.GameObjects.Rectangle[] = [];
+  private seen: Phaser.GameObjects.Rectangle[] = [];
+  private aims: Phaser.GameObjects.Arc[] = [];
+  private swipes!: Swipes;
+  private busy = false;
+  private next: Dir | null = null;
+  private aiming = false;
+  private words!: HTMLElement;
+  private hearts!: HTMLElement;
+  private row!: HTMLElement;
+
+  constructor() {
+    super('raid');
+  }
+
+  create() {
+    const trip = theTrip();
+    if (!trip?.raid) return void this.scene.start(trip ? 'camp' : 'title');
+    this.log = { ...trip.raid, acts: [...trip.raid.acts] };
+    this.r = openRaid(this.log);
+    const { r } = this;
+    this.p = palette(r.night);
+    this.busy = this.aiming = false;
+    this.next = null;
+    this.bodies.clear();
+    this.things.clear();
+    this.shade = [];
+    this.seen = [];
+    this.aims = [];
+    setNight(r.night);
+
+    // ---- The page parts, then the board between them ----
+    this.hearts = el('div', { class: 'hearts' });
+    const head = el('div', { class: 'head' },
+      el('div', {}, el('strong', { text: 'Gas station' }), el('span', { text: `Day ${dayNumber(trip.half)} · ${r.night ? 'Night' : 'Daytime'}${practising ? ' · practice' : ''}` }), this.hearts),
+      el('button', { class: 'menu', text: 'Menu', click: () => this.menu() }));
+    this.words = el('div', { class: 'words' });
+    this.words.setAttribute('aria-live', 'polite');
+    this.row = el('div', { class: 'row' });
+    const dock = el('div', { class: 'dock' }, this.words, this.row);
+    show(head, dock);
+    this.dock();
+    this.say(!this.log.acts.length
+      ? `Zombies can see the red tiles, so stay off them. ${r.hungry ? "You're hungry: one heart less." : 'Search shelves and crates by walking into them.'}`
+      : 'Back where you left off.');
+
+    const w = this.scale.width;
+    const perPx = w / this.scale.displaySize.width;
+    const top = (head.getBoundingClientRect().bottom + 12) * perPx;
+    const bottom = (dock.getBoundingClientRect().top - 8) * perPx;
+    const t = (this.tile = Math.floor(Math.min((w - 24) / COLS, (bottom - top) / ROWS)));
+    this.corner = { x: Math.round((w - t * COLS) / 2), y: Math.round(top + (bottom - top - t * ROWS) / 2) };
+
+    this.paint();
+    const m = this.middle(r.at);
+    this.hero = this.add.image(m.x, m.y, 'r-hero').setOrigin(0.5, 32 / 56);
+    r.tiles.forEach((_, i) => {
+      const c = this.middle(spot(i));
+      this.seen.push(this.add.rectangle(c.x, c.y, t - 6, t - 6, RED, 0.34).setDepth(0.2).setVisible(false));
+      if (r.night) {
+        const up = i < COLS ? Math.ceil(t * 0.14) : 0; // the top wall stands a little above the board
+        this.shade.push(this.add.rectangle(c.x, c.y - up / 2, t, t + up, 0x17112f, 0).setDepth(50));
+      }
+    });
+    this.refresh(0);
+
+    this.swipes = new Swipes(document.querySelector<HTMLElement>('#game')!, (d) => this.swipe(d), (x, y) => this.tap(x * perPx, y * perPx));
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.swipes.destroy());
+  }
+
+  // ---- Drawing ----
+  private middle(s: Spot) {
+    return { x: this.corner.x + (s.x + 0.5) * this.tile, y: this.corner.y + (s.y + 0.5) * this.tile };
+  }
+
+  private paint() {
+    const { r, p, tile: t } = this;
+    const k = t / 50;
+    this.cameras.main.setBackgroundColor(p.edge);
+    const make = (key: string, w: number, h: number, paint: (g: CanvasRenderingContext2D) => void) => {
+      if (this.textures.exists(key)) this.textures.remove(key);
+      this.textures.addCanvas(key, sheet(w, h, k, paint));
+    };
+    make('r-floor', COLS * 50, ROWS * 50, (g) => {
+      for (let y = 0; y < ROWS; y++)
+        for (let x = 0; x < COLS; x++) {
+          const odd = (x + y) % 2;
+          g.fillStyle = y < 7 ? (odd ? p.floor : p.floor2) : odd ? p.ground : p.ground2;
+          g.fillRect(x * 50, y * 50, 50, 50);
+        }
+      grain(g, COLS * 50, ROWS * 50, 1.4);
+    });
+    const { x, y } = this.corner;
+    this.add.image(x, y, 'r-floor').setOrigin(0);
+    for (const kind of new Set<Tile>(r.tiles))
+      for (const bare of searchable(kind) ? [false, true] : [false])
+        if (kind !== '.' && kind !== ',')
+          make(`r-${kind}${bare ? '-bare' : ''}`, 66, 66, (g) => {
+            g.translate(33, 36);
+            paintTile(g, kind, p, bare);
+          });
+    make('r-wall-top', 66, 66, (g) => {
+      g.fillStyle = p.wallTop;
+      g.fillRect(8, 5, 50, 56);
+    });
+    make('r-hero', 44, 56, (g) => {
+      g.translate(22, 32);
+      paintHero(g, HEROES[theTrip()!.look]);
+    });
+    for (const back of [false, true])
+      make(back ? 'r-zombie-back' : 'r-zombie', 48, 56, (g) => {
+        g.translate(24, 32);
+        paintZombie(g, p, back);
+      });
+    make('r-eyes', 48, 56, (g) => {
+      g.fillStyle = '#d8ff8b';
+      for (const x of [23, 29.5]) {
+        g.beginPath();
+        g.arc(x, 17.5, 2.6, 0, 7);
+        g.fill();
+      }
+    });
+    r.tiles.forEach((kind, i) => {
+      if (kind === '.' || kind === ',') return;
+      const m = this.middle(spot(i));
+      const flat = kind === 'E';
+      // Only a wall with nothing walled below it shows its front
+      const key = kind === '#' && (i + COLS >= r.tiles.length || r.tiles[i + COLS] === '#') ? 'r-wall-top' : `r-${kind}`;
+      this.things.set(i, this.add.image(m.x, m.y, key).setOrigin(0.5, 36 / 66).setDepth(flat ? 0.1 : 1 + spot(i).y));
+    });
+  }
+
+  private body(z: Zombie): Body {
+    let b = this.bodies.get(z.id);
+    if (!b) {
+      const m = this.middle(z.at);
+      const mark = this.add.text(m.x, m.y, '', { fontFamily: 'Jost', fontStyle: '800', fontSize: `${this.tile * 0.46}px`, color: '#fff6dc', stroke: '#2f2635', strokeThickness: this.tile * 0.09 }).setOrigin(0.5, 1).setDepth(61);
+      b = { img: this.add.image(m.x, m.y, 'r-zombie').setOrigin(0.5, 32 / 56), mark, eyes: this.add.image(m.x, m.y, 'r-eyes').setOrigin(0.5, 32 / 56).setDepth(60) };
+      this.bodies.set(z.id, b);
+    }
+    return b;
+  }
+
+  /** Moves everything to where the rules say it is. */
+  private refresh(ms: number) {
+    const { r, tile: t } = this;
+    const move = (targets: object | object[], s: Spot, dy = 0) => {
+      const m = this.middle(s);
+      if (ms) this.tweens.add({ targets, x: m.x, y: m.y + dy, duration: ms });
+      else for (const o of [targets].flat() as { x: number; y: number }[]) Object.assign(o, { x: m.x, y: m.y + dy });
+    };
+    move(this.hero, r.at);
+    this.hero.setDepth(1.5 + r.at.y).setAlpha(hiding(r) ? 0.45 : 1);
+    for (const [id, b] of this.bodies)
+      if (!r.zombies.some((z) => z.id === id)) {
+        this.bodies.delete(id);
+        b.mark.destroy();
+        b.eyes.destroy();
+        this.tweens.add({ targets: b.img, alpha: 0, angle: 80, duration: 320, onComplete: () => b.img.destroy() });
+      }
+    const red = new Set<number>();
+    for (const z of r.zombies) {
+      const b = this.body(z);
+      const see = lit(r, z.at);
+      move([b.img, b.eyes], z.at);
+      move(b.mark, z.at, -t * 0.55);
+      b.img.setTexture(z.face === 'N' ? 'r-zombie-back' : 'r-zombie').setFlipX(z.face === 'W').setDepth(1.4 + z.at.y).setVisible(see).setAngle(z.stun ? 14 : 0);
+      b.eyes.setFlipX(z.face === 'W').setVisible(!see && z.face !== 'N' && clearLine(r, r.at, z.at));
+      const mark = z.stun ? '~' : z.mood === 'chase' ? '!' : z.mood === 'calm' ? '' : '?';
+      b.mark.setText(mark).setColor(z.mood === 'chase' && !z.stun ? '#ff8a6b' : '#fff6dc').setVisible(see);
+      if (see) for (const i of watched(r, z)) red.add(i);
+    }
+    this.seen.forEach((o, i) => o.setVisible(red.has(i)));
+    this.shade.forEach((o, i) => {
+      const s = spot(i);
+      const d = Math.hypot(s.x - r.at.x, s.y - r.at.y);
+      const alpha = !lit(r, s) ? 0.66 : r.power && s.y < 7 ? 0 : Math.max(0, d - 1.5) * 0.12;
+      if (ms) this.tweens.add({ targets: o, fillAlpha: alpha, duration: ms });
+      else o.setFillStyle(0x17112f, alpha);
+    });
+    for (const i of r.bare) this.things.get(i)?.setTexture(`r-${r.tiles[i]}-bare`);
+    for (const [i, o] of this.things)
+      if (r.tiles[i] === '.') {
+        this.things.delete(i); // the door slides open
+        this.tweens.add({ targets: o, scaleX: 0, duration: 300, onComplete: () => o.destroy() });
+      }
+  }
+
+  private dock() {
+    const { r, p } = this;
+    this.hearts.replaceChildren(...Array.from({ length: HEARTS }, (_, i) => el('i', { class: i < r.hp ? '' : 'gone' })), el('b', { text: r.bat ? `Bat ${r.bat}` : 'Bat broken' }));
+    this.hearts.setAttribute('role', 'img');
+    this.hearts.setAttribute('aria-label', `${r.hp} of ${HEARTS} hearts. ${r.bat ? `The bat has ${r.bat} hits left` : 'The bat is broken'}`);
+    const slots = Array.from({ length: BAG }, (_, i) => {
+      const l = r.bag[i] as Loot | undefined;
+      const s = el('button', { class: 'slot', label: l ? `Bag: ${NAMES[l]}` : 'Empty bag slot', click: () => l && this.drop(i, l) });
+      if (l) s.append(sheet(34, 34, 3, (g) => {
+        g.translate(17, 17);
+        paintLoot(g, l, p);
+      }));
+      return s;
+    });
+    const wait = el('button', { class: 'do wait', text: 'Wait', click: () => this.play('.') });
+    const toss = el('button', { class: 'do', text: this.aiming ? 'Cancel' : `Throw ${r.bottles}`, label: this.aiming ? 'Cancel the throw' : `Throw a bottle: ${r.bottles} left`, click: () => this.aim(!this.aiming) });
+    toss.disabled = !r.bottles;
+    toss.setAttribute('aria-pressed', String(this.aiming));
+    this.row.replaceChildren(...slots, wait, toss);
+  }
+
+  private say(text: string) {
+    this.words.textContent = text;
+  }
+
+  // ---- What you do ----
+  private swipe(d: Dir) {
+    if (this.aiming) this.aim(false);
+    if (this.busy) this.next = d;
+    else this.move(d);
+  }
+
+  private move(d: Dir) {
+    const { r } = this;
+    if (tileAt(r, r.at) === 'E' && d === 'S') {
+      this.swipes.release();
+      return this.askToLeave();
+    }
+    if (d === 'E' || d === 'W') this.hero.setFlipX(d === 'W');
+    this.play(d);
+  }
+
+  private aim(on: boolean) {
+    if (this.busy || panelOpen()) return;
+    this.aiming = on && this.r.bottles > 0;
+    for (const a of this.aims) a.destroy();
+    this.aims = [];
+    if (this.aiming) {
+      this.r.tiles.forEach((_, i) => {
+        if (!canThrow(this.r, spot(i))) return;
+        const m = this.middle(spot(i));
+        this.aims.push(this.add.circle(m.x, m.y, this.tile * 0.15, 0x7fd0c0, 0.9).setStrokeStyle(4, 0x2f2635).setDepth(62));
+      });
+      this.say('Tap a dot. The crash draws them there, and a hit stuns.');
+    }
+    this.dock();
+  }
+
+  private tap(x: number, y: number) {
+    if (!this.aiming || this.busy || panelOpen()) return;
+    const s = { x: Math.floor((x - this.corner.x) / this.tile), y: Math.floor((y - this.corner.y) / this.tile) };
+    if (!canThrow(this.r, s)) return;
+    const from = this.middle(this.r.at);
+    const to = this.middle(s);
+    this.aim(false);
+    if (this.textures.exists('r-bottle')) this.textures.remove('r-bottle');
+    this.textures.addCanvas('r-bottle', sheet(30, 30, this.tile / 50, (g) => {
+      g.translate(15, 15);
+      paintLoot(g, 'bottle', this.p);
+    }));
+    const o = this.add.image(from.x, from.y, 'r-bottle').setDepth(70);
+    this.busy = true;
+    this.tweens.add({ targets: o, x: to.x, y: to.y, angle: 540, duration: 240, onComplete: () => {
+      o.destroy();
+      this.busy = false;
+      this.play(`t${idx(s)}`);
+    } });
+  }
+
+  private drop(i: number, l: Loot) {
+    if (this.busy || panelOpen()) return;
+    const close = panel(`Drop the ${NAMES[l]}?`, el('p', { text: "You won't be able to pick it up again." }),
+      button('Drop', () => {
+        close();
+        this.play(`d${i}`);
+      }), button('Keep', () => close(), 'plain'));
+  }
+
+  private play(a: Act) {
+    if (this.busy || panelOpen()) return;
+    if (this.aiming) this.aim(false);
+    const { r } = this;
+    const from = r.at;
+    const [turn, bag] = [r.turn, r.bag.length];
+    const ev = act(r, a);
+    if (r.turn !== turn || r.bag.length !== bag || r.over) this.log.acts.push(a);
+    // Saved before anything is shown, so closing the game can't undo a bad turn
+    if (r.over) saveTrip(comeBack({ ...theTrip()!, raid: this.log }, r));
+    else change({ raid: { ...this.log, acts: [...this.log.acts] } });
+
+    const quiet = ev.every((e) => e.t === 'arrived') && r.at !== from;
+    if (!quiet) this.swipes.release();
+    this.busy = true;
+    if (r.at === from && a.length === 1 && a !== '.') this.bump(a as Dir);
+    this.refresh(STEP_MS);
+    this.dock();
+    this.tell(ev);
+    this.time.delayedCall(STEP_MS + PAUSE, () => {
+      this.busy = false;
+      if (r.over) return this.finish();
+      if (ev.some((e) => e.t === 'exit')) return this.askToLeave();
+      const queued = this.next;
+      this.next = null;
+      if (queued) return this.move(queued);
+      const d = this.swipes.held;
+      if (d && this.safe(d)) this.move(d);
+    });
+  }
+
+  /** Holding a swipe never walks you into view, or on while something's after you. */
+  private safe(d: Dir) {
+    const { r } = this;
+    const i = idx({ x: r.at.x + STEP[d].x, y: r.at.y + STEP[d].y });
+    return !r.zombies.some((z) => lit(r, z.at) && (z.mood === 'chase' || watched(r, z).includes(i)));
+  }
+
+  private bump(d: Dir) {
+    const reach = this.tile * 0.24;
+    const m = this.middle(this.r.at);
+    this.tweens.add({ targets: this.hero, x: m.x + STEP[d].x * reach, y: m.y + STEP[d].y * reach, duration: 60, yoyo: true });
+  }
+
+  // ---- What happened ----
+  private float(at: Spot, text: string, color = '#fff6dc') {
+    const m = this.middle(at);
+    const o = this.add.text(m.x, m.y - this.tile * 0.4, text, { fontFamily: 'Jost', fontStyle: '800', fontSize: `${this.tile * 0.34}px`, color, stroke: '#2f2635', strokeThickness: this.tile * 0.08 }).setOrigin(0.5).setDepth(80);
+    const half = o.width / 2 + 8;
+    o.x = Phaser.Math.Clamp(o.x, half, this.scale.width - half);
+    this.tweens.add({ targets: o, y: o.y - this.tile * 0.6, alpha: 0, delay: 350, duration: 500, onComplete: () => o.destroy() });
+  }
+
+  private tell(ev: Event[]) {
+    const { r } = this;
+    const lines: string[] = [];
+    for (const e of ev) {
+      if (e.t === 'noise') {
+        const m = this.middle(e.at);
+        const ring = this.add.circle(m.x, m.y, this.tile * 0.3).setStrokeStyle(6, 0xf8e3b8, 0.8).setDepth(59);
+        this.tweens.add({ targets: ring, scale: (e.size + 0.5) / 0.3, alpha: 0, duration: 520, onComplete: () => ring.destroy() });
+        if (e.from === 'bottle') lines.push('Crash! Everything nearby goes to look.');
+      } else if (e.t === 'bitten') {
+        this.cameras.main.shake(160, 0.012);
+        this.cameras.main.flash(180, 160, 40, 40);
+        this.float(r.at, '-1 heart', '#ff8a6b');
+        lines.unshift(r.hp > 0 ? 'Bitten! It needs a moment: get away, or hit back.' : 'Bitten!');
+      } else if (e.t === 'spotted') lines.push("Spotted! Break its line of sight, hide, or fight.");
+      else if (e.t === 'killed') this.float(e.at, 'Down'), lines.push(ev.some((o) => o.t === 'noise') ? 'Down. The fight made some noise.' : 'Down, and nothing heard it.');
+      else if (e.t === 'bashed') lines.push('A solid hit. One more should do it.');
+      else if (e.t === 'shoved') lines.push('Your bat is broken. A shove buys you a step, once.');
+      else if (e.t === 'batbroke') lines.push('Your bat breaks!');
+      else if (e.t === 'found') {
+        this.float(e.at, `+ ${NAMES[e.what]}`, '#ffd98a');
+        lines.push(e.what === 'fuse' ? 'A fuse! There was a generator outside.' : e.what === 'bandage' ? 'A bandage. You feel better.' : `You found ${NAMES[e.what]}.${r.bare.includes(idx(e.at)) ? '' : " There's more in there."}`);
+      } else if (e.t === 'empty') lines.push('Nothing left in there.');
+      else if (e.t === 'full') lines.push('Your bag is full. Tap something in it to drop it.');
+      else if (e.t === 'keep') lines.push("A bandage. You're not hurt, so leave it for later.");
+      else if (e.t === 'nothing') lines.push("Another bottle, but you can't carry more.");
+      else if (e.t === 'nopower') lines.push('An electric door. It needs power.');
+      else if (e.t === 'nofuse') lines.push('A generator with a burnt-out fuse. There might be a spare around.');
+      else if (e.t === 'power') lines.push('The generator roars. The stock room is open, and everything heard it!');
+      else if (e.t === 'hid') lines.push(r.zombies.some((z) => z.knows) ? 'It saw you climb in!' : "Hidden. They can't see you in here.");
+      else if (e.t === 'arrived') lines.push('Another one shuffles in from the road.');
+    }
+    if (lines.length) this.say(lines.slice(0, 2).join(' '));
+  }
+
+  private haul() {
+    const { bag } = this.r;
+    return LOOT.map((l) => [l, bag.filter((b) => b === l).length] as const).filter(([, n]) => n).map(([l, n]) => `${n} ${NAMES[l]}`).join(', ');
+  }
+
+  private askToLeave() {
+    if (this.busy || panelOpen()) return;
+    const haul = this.haul();
+    const close = panel('Head back to camp?', el('p', { text: haul ? `You're carrying ${haul}.` : "Your bag is empty." }),
+      button('Leave', () => {
+        close();
+        this.play('leave');
+      }), button('Stay', () => close(), 'plain'));
+  }
+
+  private finish() {
+    const won = this.r.over === 'left';
+    const haul = this.haul();
+    const night = theTrip()!.half % 2 === 1;
+    panel(won ? 'You made it out' : 'They got you',
+      el('p', { text: won ? (haul ? `Back at camp with ${haul}.` : 'Back at camp with nothing but your skin.') : `You wake up back at camp, sore${haul ? `. ${haul[0].toUpperCase()}${haul.slice(1)}: gone` : ''}. Everything at camp is safe.` }),
+      el('p', { text: night ? 'Night is falling.' : 'The sun is coming up.' }),
+      button('Back to camp', () => this.scene.start('camp')));
+  }
+
+  private menu() {
+    if (this.busy || panelOpen()) return;
+    const close = panel('Menu', el('p', { text: practising ? 'This is a practice link: nothing you do here is saved.' : 'Your raid saves itself after every turn.' }),
+      button('Keep going', () => close()),
+      button('Backup code', () => {
+        close();
+        openBackup(() => this.scene.start(whereYouAre()));
+      }, 'gold'),
+      button('Give up the raid', () => {
+        close();
+        const sure = panel('Give up?', el('p', { text: 'You get back to camp, but lose what you found here.' }),
+          button('Give up', () => {
+            sure();
+            this.r.over = 'lost';
+            saveTrip(comeBack(theTrip()!, this.r));
+            this.scene.start('camp');
+          }), button('Keep going', () => sure(), 'plain'));
+      }, 'plain'),
+      button('Title screen', () => this.scene.start('title'), 'plain'));
+  }
+}

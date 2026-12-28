@@ -2,7 +2,9 @@
 import assert from 'node:assert/strict';
 import { DIRS, dayNumber, fair, isNight, isUsable, makeCamp, step, thingAt, USABLES } from '../src/rules/camp.ts';
 import { dice } from '../src/rules/dice.ts';
-import { cleanName, DEFAULT_NAME, makeCode, newTrip, readCode, readTrip } from '../src/rules/trip.ts';
+import { play } from './bot.ts';
+import { act, BAG, clearLine, fairRaid, HEARTS, idx, isAct, newRaid, replay, searchable, tileAt, type Act, type Raid } from '../src/rules/raid.ts';
+import { cleanName, comeBack, DEFAULT_NAME, makeCode, newTrip, openRaid, readCode, readTrip, setOut } from '../src/rules/trip.ts';
 
 const roll = (seed: number, name: string) => Array.from({ length: 5 }, ((d) => () => d.next())(dice(seed, name)));
 assert.deepEqual(roll(7, 'a'), roll(7, 'a'), 'the same seed rolls the same');
@@ -36,8 +38,85 @@ assert.deepEqual(readCode(makeCode(trip)), trip, 'a backup code gives back the s
 assert.deepEqual(readCode(makeCode(trip).replace(/(.{20})/g, '$1\n')), trip, 'even broken over lines');
 assert.equal(readCode(makeCode(trip).slice(0, -3)), null, 'half a code is refused');
 for (const bad of ['', 'hello', 'ROAD1.x.y', 'a.b.c']) assert.equal(readCode(bad), null);
+assert.deepEqual(readTrip({ v: 1, look: 1, name: 'Old', seed: 5, half: 2, at: { x: 4, y: 7 } }), { ...newTrip(1, 'Old', 5), half: 2 }, 'a save from before raids still loads');
 for (const bad of [null, 5, 'x', {}, { v: 2 }]) assert.equal(readTrip(bad), null);
 assert.deepEqual(readTrip({ v: 1, look: 99, seed: 5, half: -1, at: { x: 0, y: 0 } }), newTrip(0, DEFAULT_NAME, 5), 'a damaged save is mended');
 assert.equal(cleanName('   '), DEFAULT_NAME);
 assert.equal([...cleanName('🐢'.repeat(30))].length, 12);
+
+
+// ---- Raids ----
+const open = (t: string) => ['.', ',', 'E', 'c', 'H'].includes(t);
+const layouts = new Set<string>();
+for (let seed = 0; seed < 600; seed++) {
+  const setup = { seed, night: seed % 2 === 1, hungry: seed % 5 === 0 };
+  const r = newRaid(setup);
+  assert(fairRaid(r), `raid ${seed}: fair`);
+  layouts.add(r.tiles.join('') + JSON.stringify(r.finds));
+  const all = Object.values(r.finds).flat();
+  assert.equal(all.filter((f) => f === 'fuse').length, 1, 'one fuse');
+  assert(all.filter((f) => f === 'parts').length >= 2 && all.includes('food'));
+  assert(Object.keys(r.finds).every((i) => searchable(r.tiles[Number(i)])));
+  // Anything at all can be tried without breaking the rules, and it always plays out the same again
+  const d = dice(seed, 'fuzz');
+  const acts: Act[] = [];
+  for (let i = 0; i < 150 && !r.over; i++) {
+    const roll = d.next();
+    const a: Act = roll < 0.8 ? d.pick(DIRS) : roll < 0.88 ? '.' : roll < 0.95 ? `t${d.below(108)}` : roll < 0.98 ? `d${d.below(BAG)}` : 'leave';
+    assert(isAct(a));
+    acts.push(a);
+    act(r, a);
+    assert(open(tileAt(r, r.at)), 'you stand somewhere you can');
+    assert(r.hp <= HEARTS && r.bag.length <= BAG && r.bottles >= 0 && r.bat >= 0);
+    const spots = [...r.zombies.map((z) => idx(z.at)), idx(r.at)];
+    assert.equal(new Set(spots).size, spots.length, `raid ${seed}: nobody shares a tile`);
+    assert(r.zombies.every((z) => open(tileAt(r, z.at)) && z.hp > 0));
+  }
+  assert.deepEqual(replay(setup, acts), r, `raid ${seed}: replays the same`);
+}
+assert(layouts.size > 590, 'raids differ');
+for (let i = 0; i < 40; i++) {
+  const { r } = play(i, i % 2 === 1, true);
+  assert(r.over, `raid ${i}: comes to an end`);
+}
+
+// Small scenes, set up by hand
+const empty = (): Raid => {
+  const r = newRaid({ seed: 1, night: false, hungry: false });
+  return { ...r, tiles: Array(108).fill(','), finds: {}, at: { x: 4, y: 6 }, zombies: [] };
+};
+const zombie = (x: number, y: number, more = {}) => ({ id: 1, at: { x, y }, face: 'N' as const, hp: 2, mood: 'calm' as const, pace: false, goal: null, timer: 0, stun: 0, braced: 0, knows: false, ...more });
+let r = { ...empty(), zombies: [zombie(4, 5)] };
+assert.deepEqual(act(r, 'N').map((e) => e.t), ['killed'], 'from behind, one hit is enough and makes no noise');
+r = { ...empty(), zombies: [zombie(4, 3, { face: 'S' })] };
+assert(act(r, 'E').some((e) => e.t === 'spotted') , 'stepping through its view gets you spotted');
+r = { ...empty(), zombies: [zombie(4, 3, { face: 'S' })] };
+r.tiles[idx({ x: 4, y: 4 })] = '#';
+assert(!clearLine(r, { x: 4, y: 3 }, r.at));
+assert.deepEqual(act(r, '.'), [], 'a wall hides you');
+r = { ...empty(), zombies: [zombie(4, 5, { mood: 'chase', goal: { x: 4, y: 6 }, timer: 4 })] };
+act(r, '.');
+act(r, '.');
+assert.equal(r.hp, HEARTS - 1, 'one next to you bites');
+r = { ...empty(), zombies: [zombie(0, 6, { face: 'W' })] };
+act(r, `t${idx({ x: 2, y: 6 })}`);
+assert.equal(r.zombies[0].mood, 'curious', 'a bottle draws them');
+r = { ...empty(), zombies: [zombie(4, 2, { face: 'S', pace: false })] };
+r.tiles[idx({ x: 4, y: 5 })] = 'c';
+r.zombies[0].face = 'N';
+act(r, 'N');
+r.zombies[0].face = 'S';
+assert(!act(r, '.').some((e) => e.t === 'spotted'), 'nothing sees you in a wreck');
+
+let t = setOut(newTrip(0, 'A', 3));
+assert.equal(t.stash.food, 2);
+assert.deepEqual(readCode(makeCode(t)), t, 'a raid under way is in the code');
+t.raid!.acts.push('N', '.', 'W');
+assert.deepEqual(openRaid(readTrip(JSON.parse(JSON.stringify(t)))!.raid!), openRaid(t.raid!));
+assert.deepEqual(readTrip({ ...t, raid: { ...t.raid!, rules: 0 } }), { ...t, raid: null, stash: { ...t.stash, food: 3 } }, 'a raid from older rules is refunded');
+const home = { ...openRaid(t.raid!), bag: ['parts', 'parts', 'food'] as Raid['bag'], over: 'left' as const };
+assert.deepEqual(comeBack(t, home).stash, { food: 3, scrap: 0, parts: 2 });
+assert.deepEqual(comeBack(t, { ...home, over: 'lost' }).stash, { food: 2, scrap: 0, parts: 0 }, 'lose, and only the haul and the food are gone');
+assert.equal(comeBack(t, home).half, 1);
+assert(setOut({ ...t, stash: { food: 0, scrap: 0, parts: 0 } }).raid!.hungry, 'broke is never stuck');
 console.log('Rules: all good');

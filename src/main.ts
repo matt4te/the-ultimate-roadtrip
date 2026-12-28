@@ -2,8 +2,9 @@ import '@fontsource/jost/latin-600.css';
 import '@fontsource/jost/latin-800.css';
 import Phaser from 'phaser';
 import './style.css';
-import { loadTrip, practising } from './save.ts';
+import { loadTrip, practising, whereYouAre } from './save.ts';
 import { Camp } from './scenes/Camp.ts';
+import { Raid } from './scenes/Raid.ts';
 import { Title } from './scenes/Title.ts';
 
 loadTrip();
@@ -15,7 +16,7 @@ const game = new Phaser.Game({
   scale: { mode: Phaser.Scale.EXPAND, width: 1080, height: 1920 },
   input: { mouse: false, touch: false, keyboard: false }, // src/swipe.ts reads the finger
   audio: { noAudio: true }, // until there's sound
-  scene: practising ? [Camp, Title] : [Title, Camp],
+  scene: practising ? (whereYouAre() === 'raid' ? [Raid, Camp, Title] : [Camp, Raid, Title]) : [Title, Camp, Raid],
 });
 
 // A new screen size lays the scene out again. The phone's keyboard also changes the size, so not while typing or in a panel.

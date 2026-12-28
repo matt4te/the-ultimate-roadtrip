@@ -10,15 +10,18 @@ export class Swipes {
   held: Dir | null = null;
   private finger = -1;
   private from = { x: 0, y: 0 };
+  private swiped = false;
   private off = new AbortController();
 
-  constructor(where: HTMLElement, private onSwipe: (d: Dir) => void) {
+  constructor(where: HTMLElement, private onSwipe: (d: Dir) => void, onTap?: (x: number, y: number) => void) {
     const opts = { signal: this.off.signal };
     where.addEventListener('pointerdown', (e) => {
       this.finger = e.pointerId;
       this.from = { x: e.clientX, y: e.clientY };
       this.held = null;
+      this.swiped = false;
     }, opts);
+    window.addEventListener('pointerup', (e) => e.pointerId === this.finger && !this.swiped && onTap?.(e.clientX, e.clientY), opts);
     window.addEventListener('pointermove', (e) => {
       if (e.pointerId !== this.finger) return;
       const [x, y] = [e.clientX - this.from.x, e.clientY - this.from.y];
@@ -26,6 +29,7 @@ export class Swipes {
       if (Math.max(a, b) < SWIPE || Math.max(a, b) < Math.min(a, b) * 1.4) return;
       const d: Dir = a > b ? (x > 0 ? 'E' : 'W') : y > 0 ? 'S' : 'N';
       this.from = { x: e.clientX, y: e.clientY };
+      this.swiped = true;
       this.go(d);
     }, opts);
     for (const end of ['pointerup', 'pointercancel'] as const) window.addEventListener(end, (e) => e.pointerId === this.finger && this.release(), opts);

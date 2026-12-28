@@ -4,7 +4,8 @@ import { grain, paintHero, paintThing, palette, sheet } from '../art.ts';
 import { openBackup } from '../backup.ts';
 import { HEROES } from '../heroes.ts';
 import { dayNumber, isNight, isUsable, makeCamp, step, type Camp as Place, type Dir, type Spot, type Thing, type Usable } from '../rules/camp.ts';
-import { change, practising, savingFails, theTrip } from '../save.ts';
+import { BIKE_PARTS, RAID_FOOD, setOut } from '../rules/trip.ts';
+import { change, practising, saveTrip, savingFails, theTrip, whereYouAre } from '../save.ts';
 import { Swipes } from '../swipe.ts';
 import { button, el, panel, panelOpen, setNight, show } from '../ui.ts';
 
@@ -40,13 +41,14 @@ export class Camp extends Phaser.Scene {
 
     // ---- The page parts first: the board fits between them ----
     const head = el('div', { class: 'head' },
-      el('div', {}, el('strong', { text: 'Camp near Forks' }), el('span', { text: `Day ${dayNumber(trip.half)} · ${night ? 'Night' : 'Daytime'}${practising ? ' · practice' : ''}` })),
+      el('div', {}, el('strong', { text: 'Camp near Forks' }), el('span', { text: `Day ${dayNumber(trip.half)} · ${night ? 'Night' : 'Daytime'}${practising ? ' · practice' : ''}` }),
+        el('span', { text: `Food ${trip.stash.food} · Scrap ${trip.stash.scrap} · Parts ${trip.stash.parts}` })),
       el('button', { class: 'menu', text: 'Menu', click: () => this.menu() }));
     this.words = el('p');
     this.words.setAttribute('aria-live', 'polite');
     const card = el('div', { class: 'card' }, this.words);
     show(head, card);
-    this.say(savingFails() ? "This browser isn't letting the game save. A private window can cause that." : 'Swipe to take a step. Keep holding to keep walking. Walk into things to use them.');
+    this.say(savingFails() ? "This browser isn't letting the game save. A private window can cause that." : 'Swipe to take a step. Keep holding to keep walking. Walk into things to use them. The road sign leads to a raid.');
 
     const w = this.scale.width;
     const perPx = w / this.scale.displaySize.width;
@@ -166,7 +168,20 @@ export class Camp extends Phaser.Scene {
   private use(thing: Usable) {
     const trip = theTrip()!;
     const night = isNight(trip.half);
-    if (thing === 'bike') return this.say('Your bike. The front wheel is bent like a taco. It needs parts, and someone who knows bikes.');
+    if (thing === 'bike') return this.say(trip.stash.parts >= BIKE_PARTS
+        ? "Your bike, and enough parts to fix it. Now you need someone who knows bikes."
+        : `Your bike. The front wheel is bent like a taco. You have ${trip.stash.parts} of the ${BIKE_PARTS} parts it needs.`);
+    if (thing === 'sign') {
+      const paid = trip.stash.food >= RAID_FOOD;
+      const shut = panel('Gas station, half a mile',
+        el('p', { text: night ? "It's dark. They're faster at night and there are more of them, but they can't see far, and there's better loot." : "They're slow by day, but they can spot you from far off." }),
+        el('p', { text: paid ? `Going takes ${RAID_FOOD} food and half a day.` : "You have no food, so you'd go hungry: one heart less. It takes half a day." }),
+        button('Go', () => {
+          saveTrip(setOut(theTrip()!));
+          this.scene.start('raid');
+        }), button('Not now', () => shut(), 'plain'));
+      return;
+    }
     if (thing === 'radio')
       return this.say(night
         ? `“${trip.name}? It's Dad. I'm home, in St. Augustine. I'm okay. Just come home. I'll leave the radio on.”`
@@ -187,7 +202,7 @@ export class Camp extends Phaser.Scene {
       button('Keep going', () => close()),
       button('Backup code', () => {
         close();
-        openBackup(() => this.scene.restart());
+        openBackup(() => this.scene.start(whereYouAre()));
       }, 'gold'),
       button('Title screen', () => this.scene.start('title'), 'plain'));
   }

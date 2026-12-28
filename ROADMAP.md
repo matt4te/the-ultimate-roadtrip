@@ -24,18 +24,19 @@ In build order. Each section should become small commits that can be tested on a
 - [x] Practice links that jump to any point in the game and save nothing
 - [x] Game rules kept separate from the visuals, so they can be tested and balanced without a screen
 - [x] A camp to walk around by day and night, with Dad on the radio
-- [ ] Checked on Matt's phone
+- [x] Checked on Matt's phone
 
 ## One great raid
 We don't move on until this is fun on the phone.
-- [ ] A grid site to walk around: you step, then the zombies step
-- [ ] Sneaking: enemies show what they can see, and hiding and distractions work
-- [ ] Fighting: a melee weapon, a thrown one, health
-- [ ] Loot, limited bag space, and an exit: leave now or push on
-- [ ] One puzzle, such as getting the power back on to open a door
-- [ ] Losing: the haul and the entry cost are gone, nothing else
-- [ ] Layouts that vary, so a second visit plays differently
-- [ ] The same site at night: a flashlight, faster zombies, better loot
+- [x] A grid site to walk around: you step, then the zombies step
+- [x] Sneaking: enemies show what they can see, and hiding and distractions work
+- [x] Fighting: a melee weapon, a thrown one, health
+- [x] Loot, limited bag space, and an exit: leave now or push on
+- [x] One puzzle: getting the power back on to open a door
+- [x] Losing: the haul and the entry cost are gone, nothing else
+- [x] Layouts that vary, so a second visit plays differently
+- [x] The same site at night: a flashlight, faster zombies, better loot
+- [ ] Tune it with Matt until it's fun
 - [ ] Decide with Matt: keep turn-based, or change it?
 
 ## First town

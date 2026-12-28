@@ -2,23 +2,27 @@
 // Each painter draws around (0, 0) in units where a tile is 50 wide.
 import type { Thing } from './rules/camp.ts';
 import type { Look } from './heroes.ts';
+import type { Loot, Tile } from './rules/raid.ts';
 
 export type Ctx = CanvasRenderingContext2D;
 export type Palette = {
   sky: string[]; orb: string; halo: string; far: string; mid: string; near: string; road: string; line: string;
   floor: string; floor2: string; edge: string; shade: string; leaf: string; leaf2: string; trunk: string; rock: string; rock2: string;
   cloth: string; cloth2: string; metal: string; red: string; teal: string; gold: string; cream: string; ink: string;
+  ground: string; ground2: string; wall: string; wallTop: string; zombie: string; rags: string;
 };
 
 export const DAY: Palette = {
   sky: ['#e08a50', '#e9a15b', '#f0bb78', '#f6d59c', '#f8e3b8'], orb: '#d9573f', halo: 'rgba(217,87,63,.25)', far: '#c98468', mid: '#9c5a55', near: '#5d4152', road: '#4a3a4c', line: '#f3d9a0',
   floor: '#d9c48c', floor2: '#d1ba80', edge: '#5d4152', shade: 'rgba(93,65,82,.28)', leaf: '#4f7a63', leaf2: '#6d9a70', trunk: '#6e4a45', rock: '#927d80', rock2: '#b3a09b',
   cloth: '#c9693f', cloth2: '#efb765', metal: '#6b5a68', red: '#d9573f', teal: '#3f8a86', gold: '#efb765', cream: '#f8e3b8', ink: '#2f2635',
+  ground: '#b39a90', ground2: '#aa9188', wall: '#8a5560', wallTop: '#a96a68', zombie: '#8fa86b', rags: '#6d6a78',
 };
 export const NIGHT: Palette = {
   sky: ['#2b2a55', '#3a3668', '#55477c', '#7a5a86', '#a8707f'], orb: '#f3e3bd', halo: 'rgba(243,227,189,.18)', far: '#4d4a7a', mid: '#3c3763', near: '#2a2549', road: '#231f3d', line: '#d9b56a',
   floor: '#6b6a92', floor2: '#626087', edge: '#2a2549', shade: 'rgba(20,14,45,.4)', leaf: '#33566a', leaf2: '#4a7480', trunk: '#463552', rock: '#5f5a80', rock2: '#7f799c',
   cloth: '#a8564c', cloth2: '#d9a05c', metal: '#4a4468', red: '#e0654a', teal: '#2f6f78', gold: '#efb765', cream: '#f6dfa8', ink: '#151228',
+  ground: '#56527a', ground2: '#4f4b72', wall: '#6d4668', wallTop: '#8a5a78', zombie: '#8fb083', rags: '#5a5880',
 };
 export const palette = (night: boolean) => (night ? NIGHT : DAY);
 
@@ -129,6 +133,11 @@ export function paintThing(g: Ctx, thing: Thing, p: Palette, night: boolean) {
       g.moveTo(-11, -11);
       g.lineTo(-2, -11);
     });
+  } else if (thing === 'sign') {
+    oval(g, p.shade, 3, 18, 14, 4.5);
+    box(g, p.trunk, -2.5, -8, 5, 26, 1);
+    poly(g, p.red, -20, -24, 14, -24, 22, -15, 14, -6, -20, -6);
+    box(g, p.cream, -14, -17.5, 22, 5, 1.5);
   } else {
     oval(g, p.shade, 3, 16, 18, 5);
     line(g, p.metal, 2, () => {
@@ -142,6 +151,109 @@ export function paintThing(g: Ctx, thing: Thing, p: Palette, night: boolean) {
     box(g, night ? '#ffd98a' : p.cream, 3, -4, 10, 6, 1.5);
     dot(g, p.gold, 5, 9, 2.4);
     dot(g, p.gold, 11, 9, 2.4);
+  }
+}
+
+// ---- The raid ----
+/** `back`: seen from behind, when it's facing away. */
+export function paintZombie(g: Ctx, p: Palette, back: boolean) {
+  oval(g, p.shade, 0, 19, 14, 4.5);
+  box(g, p.rags, -7, 8, 6, 11, 2);
+  box(g, p.rags, 1, 9, 6, 9, 2);
+  if (back) box(g, p.zombie, 6, -4, 5, 12, 2.5);
+  box(g, p.rags, -9, -6, 18, 16, 5);
+  if (!back) {
+    box(g, p.zombie, 5, -4, 15, 5, 2.5);
+    box(g, p.zombie, 3, 2, 15, 5, 2.5);
+    poly(g, p.zombie, -6, 10, -3, 3, 0, 10);
+  } else box(g, p.zombie, -12, -4, 5, 12, 2.5);
+  dot(g, p.zombie, 0, -13, 9.5);
+  if (back) return poly(g, p.rags, -9, -15, -4, -22, 3, -22.5, 8, -17, 2, -15, -3, -12);
+  dot(g, '#fff6dc', -1, -14.5, 2.8);
+  dot(g, '#fff6dc', 5.5, -14.5, 3.3);
+  dot(g, '#2f2635', -0.4, -14.3, 1.1);
+  dot(g, '#2f2635', 6.2, -14.3, 1.2);
+  box(g, '#4a3a4c', -1, -8.6, 7, 2.4, 1);
+}
+
+/** What stands on a tile. `bare`: searched, with nothing left. */
+export function paintTile(g: Ctx, t: Tile, p: Palette, bare = false) {
+  const block = (front: string, top: string, h = 12) => {
+    box(g, front, -25, -25 + h - 12, 50, 50 - h + 12);
+    box(g, top, -25, -25 - 6, 50, 50 - h);
+  };
+  if (t === '#') block(p.wall, p.wallTop, 16);
+  else if (t === 's') {
+    oval(g, p.shade, 3, 20, 25, 6);
+    box(g, p.trunk, -23, -24, 46, 44, 3);
+    for (const y of [-19, 1]) {
+      box(g, p.ink, -19, y, 38, 16, 1.5);
+      if (!bare) [p.red, p.gold, p.cream, p.teal].forEach((c, i) => box(g, c, -17 + i * 9 + (y > 0 ? 1 : 0), y + 4 + ((i + (y > 0 ? 1 : 0)) % 2) * 2, 7, 12 - ((i + (y > 0 ? 1 : 0)) % 2) * 2, 1.5));
+    }
+    if (bare) box(g, p.cream, -14, 13, 8, 3, 1);
+  } else if (t === 'b') {
+    oval(g, p.shade, 3, 19, 24, 6);
+    box(g, p.cloth, -20, -12, 40, 32, 3);
+    box(g, bare ? p.ink : p.gold, -20, -20, 40, 22, 3);
+    if (!bare) line(g, p.cloth, 3, () => { g.moveTo(-13, -15); g.lineTo(13, -3); g.moveTo(13, -15); g.lineTo(-13, -3); });
+    else box(g, p.gold, -20, -26, 40, 7, 2);
+  } else if (t === 'p') {
+    oval(g, p.shade, 3, 20, 17, 5);
+    line(g, p.ink, 3, () => { g.moveTo(12, -10); g.bezierCurveTo(24, -10, 12, 12, 21, 9); });
+    box(g, p.red, -12, -26, 24, 46, 4);
+    box(g, p.cream, -8, -21, 16, 12, 2);
+    box(g, p.ink, -8, -5, 16, 3, 1);
+  } else if (t === 'c' || t === 't') {
+    // A wreck from behind: hide in the one with its door hanging open, search the trunk of the other
+    const body = t === 'c' ? p.teal : p.metal;
+    oval(g, p.shade, 2, 19, 25, 6);
+    for (const x of [-19, 11]) box(g, p.ink, x, 10, 8, 11, 2);
+    box(g, body, -17, -22, 34, 22, 8);
+    box(g, p.ink, -13, -18, 26, 13, 4);
+    box(g, body, -22, -4, 44, 18, 5);
+    if (t === 'c') { box(g, body, -29, -8, 9, 20, 3); box(g, p.ink, -20, -14, 5, 24, 2); }
+    else box(g, bare ? p.ink : p.gold, -13, -1, 26, 9, 2);
+    dot(g, p.red, -18, 3, 2.8);
+    dot(g, p.red, 18, 3, 2.8);
+  } else if (t === 'H') {
+    box(g, p.shade, -14, -20, 36, 42, 2);
+    box(g, p.teal, -18, -26, 36, 46, 3);
+    box(g, p.ink, -14, -22, 28, 38, 2);
+    box(g, p.teal, -14, -22, 6, 38, 1);
+  } else if (t === 'o') {
+    oval(g, p.shade, 2, 15, 19, 6);
+    for (const y of [10, 2, -6]) { oval(g, p.ink, 0, y, 17, 9); oval(g, p.metal, 0, y - 2, 15, 7); }
+    oval(g, p.ink, 0, -8, 8, 3.8);
+  } else if (t === 'G') {
+    oval(g, p.shade, 3, 18, 24, 6);
+    box(g, p.gold, -21, -10, 42, 28, 4);
+    box(g, p.ink, -16, -4, 17, 15, 2);
+    dot(g, p.red, 11, 0, 4);
+    box(g, p.metal, -14, -18, 28, 8, 2);
+  } else if (t === 'D') {
+    block(p.metal, p.wallTop, 16);
+    box(g, p.metal, -22, -14, 44, 38, 1);
+    poly(g, p.gold, 3, -10, -8, 6, -1, 6, -4, 19, 9, 1, 2, 1);
+  } else if (t === 'E') {
+    poly(g, p.line, -12, -4, 0, 12, 12, -4, 5, -4, 5, -15, -5, -15, -5, -4);
+  }
+}
+
+export function paintLoot(g: Ctx, l: Loot | 'bottle', p: Palette) {
+  if (l === 'food') {
+    box(g, p.red, -10, -12, 20, 25, 3);
+    box(g, '#f8e3b8', -10, -5, 20, 10);
+    oval(g, '#cdbfae', 0, -12, 10, 3.2);
+  } else if (l === 'scrap') {
+    line(g, '#a99cab', 5, () => { g.moveTo(-10, 10); g.lineTo(-2, -8); g.lineTo(9, -3); });
+    line(g, '#c98468', 5, () => { g.moveTo(-8, -2); g.lineTo(10, 9); });
+  } else if (l === 'parts') {
+    for (let i = 0; i < 8; i++) { g.save(); g.rotate((i * TAU) / 8); box(g, '#efb765', -3, -14, 6, 9, 1.5); g.restore(); }
+    dot(g, '#efb765', 0, 0, 10);
+    dot(g, '#4a3a4c', 0, 0, 4.5);
+  } else {
+    box(g, '#6fb3a4', -6, -4, 12, 18, 3);
+    box(g, '#6fb3a4', -2.5, -14, 5, 11, 1.5);
   }
 }
 

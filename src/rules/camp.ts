@@ -3,14 +3,14 @@ import { dice } from './dice.ts';
 
 export type Dir = 'N' | 'E' | 'S' | 'W';
 export type Spot = { x: number; y: number };
-export type Thing = 'tree' | 'rock' | 'stump' | 'tent' | 'bike' | 'radio';
+export type Thing = 'tree' | 'rock' | 'stump' | 'tent' | 'bike' | 'radio' | 'sign';
 /** What you use by walking into it. */
-export type Usable = 'tent' | 'bike' | 'radio';
+export type Usable = 'tent' | 'bike' | 'radio' | 'sign';
 export type Camp = { w: number; h: number; cells: (Thing | null)[]; start: Spot };
 
 export const STEP: Record<Dir, Spot> = { N: { x: 0, y: -1 }, E: { x: 1, y: 0 }, S: { x: 0, y: 1 }, W: { x: -1, y: 0 } };
 export const DIRS: Dir[] = ['N', 'E', 'S', 'W'];
-export const USABLES: Usable[] = ['tent', 'bike', 'radio'];
+export const USABLES: Usable[] = ['tent', 'bike', 'radio', 'sign'];
 export const isUsable = (t: Thing | null): t is Usable => USABLES.includes(t as Usable);
 
 const W = 9;
@@ -67,7 +67,16 @@ export function fair(c: Camp) {
 export function makeCamp(seed: number): Camp {
   for (let n = 0; ; n++) {
     const c = attempt(seed, n);
-    if (fair(c)) return c;
+    if (!fair(c)) continue;
+    // The road sign replaces a tree at the edge. It's chosen last, so camps from before it was added keep their layout
+    const can = reachable(c);
+    const edge = c.cells.flatMap((_, i) => {
+      const [x, y] = [i % W, Math.floor(i / W)];
+      const inward = y === H - 1 ? i - W : x === 0 ? i + 1 : x === W - 1 ? i - 1 : -1;
+      return inward >= 0 && !(y === H - 1 && (x === 0 || x === W - 1)) && can.has(inward) ? [i] : [];
+    });
+    c.cells[dice(seed, 'sign').pick(edge)] = 'sign';
+    return c;
   }
 }
 

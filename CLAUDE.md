@@ -3,7 +3,7 @@
 A mobile-first road trip video game. Matt builds it mostly from his phone, steering Claude Code sessions on his Mac through Remote Control. He can't see the Mac screen, run a simulator or open devtools during those sessions, so every change has to be testable from a phone browser.
 
 ## Where things stand
-"Foundations" is built: title screen, hero picker, saves, and a camp to walk around by day and night. **There are no raids yet.** Next is "One great raid" in `ROADMAP.md`, which has to be fun before anything is scaled up. Update this section once it's out of date.
+"Foundations" is built: title screen, hero picker, saves, and a camp to walk around by day and night. The first raid, the gas station, is playable from the camp's road sign. It's being tuned with Matt ("One great raid" in `ROADMAP.md`), and has to be fun before anything is scaled up. Update this section once it's out of date.
 
 ## Stack
 - TypeScript (strict) + Vite. Engine: Phaser 4, portrait. Text, buttons and menus are page elements over it
@@ -13,7 +13,7 @@ A mobile-first road trip video game. Matt builds it mostly from his phone, steer
 ## Layout
 - `src/rules/`: the game's rules, with no visuals or browser code, tested by `scripts/check.ts`
 - `src/scenes/`: one file per Phaser scene
-- `docs/code/`: how each system works. Read `foundations.md` before changing saves, art, input or layout
+- `docs/code/`: how each system works. Read `foundations.md` before changing saves, art, input or layout, and `raids.md` before changing raids
 - `scripts/`: shipping, packages, cleaning up
 - `docs/DESIGN.md`: what the game is. Only what Matt has said or approved goes in as decided
 - `docs/JOURNEY.md`: the 30 towns, vehicles, companions and milestones
@@ -26,6 +26,7 @@ A mobile-first road trip video game. Matt builds it mostly from his phone, steer
 - `npm run build`: typecheck + production build (must pass before any commit)
 - `npm run typecheck`: types only
 - `npm run check`: tests the rules. Every build runs it too
+- `npm run sim`: bots play hundreds of raids, for balancing. Run it before and after changing a raid's rules
 - `npm run ship`: once Matt has approved and the work is committed, takes in anything new on `main`, builds, pushes, waits for the deploy and updates the main folder. Use it instead of pushing by hand. It takes a minute or two
 - `npm run tidy`: lists old session copies and the space they take; `-- --clear` deletes the packages and builds of those not in use. Ask Matt before clearing
 - Packages: don't run `npm ci` by hand. The commands above first check that every package is there (`scripts/deps.mjs`) and install what's missing. A session's worktree uses the main folder's `node_modules`
@@ -35,7 +36,7 @@ A mobile-first road trip video game. Matt builds it mostly from his phone, steer
 2. When Matt approves, Claude commits and runs `npm run ship`, which reports when it's live.
 3. Matt reloads the Pages URL on his phone.
 
-Practice link: `/?at=camp&time=night&seed=5&look=4&name=Riley` opens a place directly and saves nothing. Give Matt one whenever a change isn't on the way in, and add options for what's new.
+Practice link: `/?at=camp&time=night&seed=5&look=4&name=Riley` (or `at=raid`; also `&food=0`, `&parts=4`) opens a place directly and saves nothing. Give Matt one whenever a change isn't on the way in, and add options for what's new.
 
 ## Working rules for remote sessions
 - Keep replies short and scannable. Matt is reading on a phone.

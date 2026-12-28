@@ -5,7 +5,7 @@ import { openBackup } from '../backup.ts';
 import { HEROES } from '../heroes.ts';
 import { dayNumber, isNight } from '../rules/camp.ts';
 import { cleanName, DEFAULT_NAME, NAME_MAX, newTrip } from '../rules/trip.ts';
-import { newSeed, practising, savingFails, saveTrip, theTrip } from '../save.ts';
+import { newSeed, practising, savingFails, saveTrip, theTrip, whereYouAre } from '../save.ts';
 import { button, el, panel, setNight, show } from '../ui.ts';
 
 export class Title extends Phaser.Scene {
@@ -78,7 +78,7 @@ export class Title extends Phaser.Scene {
       el('div', { class: 'title' }, el('h1', {}, el('span', { text: 'The Ultimate' }), el('strong', { text: 'Roadtrip' })), sky),
       el('div', { class: 'foot' },
         savingFails() ? el('p', { class: 'note', text: "This browser isn't letting the game save. A private window can cause that." }) : null,
-        trip ? button(`Continue: ${trip.name}, day ${dayNumber(trip.half)}`, () => this.scene.start('camp')) : null,
+        trip ? button(`Continue: ${trip.name}, day ${dayNumber(trip.half)}`, () => this.scene.start(whereYouAre())) : null,
         button('New trip', () => this.pick(), trip ? 'gold' : ''),
         button('Backup code', () => openBackup(() => this.scene.restart({})), 'plain'),
         el('p', { class: 'build', text: `Build ${__BUILD__}${practising ? ' · practice, nothing is saved' : ''}` })),
