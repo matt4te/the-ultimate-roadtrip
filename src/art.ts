@@ -33,16 +33,16 @@ export function shape(g: Ctx, color: string, path: () => void) {
   g.fillStyle = color;
   g.fill();
 }
-const box = (g: Ctx, c: string, x: number, y: number, w: number, h: number, r = 0) => shape(g, c, () => g.roundRect(x, y, w, h, r));
-const dot = (g: Ctx, c: string, x: number, y: number, r: number) => shape(g, c, () => g.arc(x, y, r, 0, TAU));
-const oval = (g: Ctx, c: string, x: number, y: number, a: number, b: number, turn = 0) => shape(g, c, () => g.ellipse(x, y, a, b, turn, 0, TAU));
-const poly = (g: Ctx, c: string, ...p: number[]) =>
+export const box = (g: Ctx, c: string, x: number, y: number, w: number, h: number, r = 0) => shape(g, c, () => g.roundRect(x, y, w, h, r));
+export const dot = (g: Ctx, c: string, x: number, y: number, r: number) => shape(g, c, () => g.arc(x, y, r, 0, TAU));
+export const oval = (g: Ctx, c: string, x: number, y: number, a: number, b: number, turn = 0) => shape(g, c, () => g.ellipse(x, y, a, b, turn, 0, TAU));
+export const poly = (g: Ctx, c: string, ...p: number[]) =>
   shape(g, c, () => {
     g.moveTo(p[0], p[1]);
     for (let i = 2; i < p.length; i += 2) g.lineTo(p[i], p[i + 1]);
     g.closePath();
   });
-function line(g: Ctx, c: string, width: number, path: () => void) {
+export function line(g: Ctx, c: string, width: number, path: () => void) {
   g.beginPath();
   path();
   g.strokeStyle = c;
@@ -290,7 +290,7 @@ export function paintVan(g: Ctx, p: Palette, night: boolean) {
   dot(g, p.gold, 63, 9, 4);
 }
 
-function pine(g: Ctx, c: string, x: number, y: number, h: number) {
+export function pine(g: Ctx, c: string, x: number, y: number, h: number) {
   for (const [a, b, w] of [[0, 0.5, 0.26], [0.28, 0.75, 0.2], [0.55, 1, 0.14]]) poly(g, c, x - h * w, y - h * a, x, y - h * b, x + h * w, y - h * a);
 }
 

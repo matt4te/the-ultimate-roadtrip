@@ -6,8 +6,13 @@ import { loadTrip, practising, whereYouAre } from './save.ts';
 import { Camp } from './scenes/Camp.ts';
 import { Raid } from './scenes/Raid.ts';
 import { Title } from './scenes/Title.ts';
+import { Town } from './scenes/Town.ts';
 
 loadTrip();
+// The signs in town are painted in this font, so it has to be there first. If it's slow, go on without it
+await Promise.race([document.fonts.load('800 20px Jost').catch(() => {}), new Promise((ok) => setTimeout(ok, 1500))]);
+const scenes = { title: Title, camp: Camp, town: Town, raid: Raid };
+const first = scenes[practising ? whereYouAre() : 'title']; // Phaser starts with the first in the list
 const game = new Phaser.Game({
   type: Phaser.AUTO,
   parent: 'game',
@@ -16,7 +21,7 @@ const game = new Phaser.Game({
   scale: { mode: Phaser.Scale.EXPAND, width: 1080, height: 1920 },
   input: { mouse: false, touch: false, keyboard: false }, // src/swipe.ts reads the finger
   audio: { noAudio: true }, // until there's sound
-  scene: practising ? (whereYouAre() === 'raid' ? [Raid, Camp, Title] : [Camp, Raid, Title]) : [Title, Camp, Raid],
+  scene: [first, ...Object.values(scenes).filter((s) => s !== first)],
 });
 
 // A new screen size lays the scene out again. The phone's keyboard also changes the size, so not while typing or in a panel.

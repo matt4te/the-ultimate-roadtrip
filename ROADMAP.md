@@ -40,8 +40,8 @@ Matt's verdict on 2026-12-28, after the rework: workable, so we move on. How rai
 
 ## First town
 Forks, agreed with Matt on 2026-12-28 (details in `docs/DESIGN.md`). In build order, each one testable on the phone:
-- [ ] The town: a street with places to tap, by day and by night, reached from the camp's road sign
-- [ ] Sleep at camp until the next half-day, for food
+- [x] The town: a street with places to tap, by day and by night, reached from the camp's road sign
+- [x] Sleep at camp until the next half-day, for food
 - [ ] The mechanic, who fixes up the bike with the parts you bring, and it shows
 - [ ] The shop, for bartering, with a few rarer things only at night
 - [ ] A free scavenging spot that pays little, so you can't get stuck

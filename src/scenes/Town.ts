@@ -1,0 +1,147 @@
+// Forks: one street running off to the mountains, with places to tap on both sides.
+import Phaser from 'phaser';
+import { grain, paintHero, paintTile, paintVista, palette, pine, poly, sheet } from '../art.ts';
+import { HEROES } from '../heroes.ts';
+import { tripHead } from '../hud.ts';
+import { isNight } from '../rules/camp.ts';
+import { RAID_FOOD, setOut } from '../rules/trip.ts';
+import { change, saveTrip, savingFails, theTrip } from '../save.ts';
+import { paintSite, type Site } from '../town-art.ts';
+import { button, el, panel, panelOpen, setNight, show, tapSpot } from '../ui.ts';
+
+const NAMES: Record<Site, string> = { road: 'Road out', gas: 'Gas station', grocery: 'Grocery', garage: 'Mechanic', shop: 'Shop', camp: 'Camp' };
+const TALL: Record<Site, number> = { road: 58, gas: 160, grocery: 134, garage: 142, shop: 160, camp: 106 };
+const WIDE: Record<Site, number> = { road: 130, gas: 200, grocery: 200, garage: 190, shop: 200, camp: 180 };
+
+export class Town extends Phaser.Scene {
+  private words!: HTMLElement;
+  private hero!: Phaser.GameObjects.Image;
+
+  constructor() {
+    super('town');
+  }
+
+  create() {
+    const trip = theTrip();
+    if (!trip) return void this.scene.start('title');
+    const night = isNight(trip.half);
+    const p = palette(night);
+    setNight(night);
+
+    const head = tripHead(this, 'Forks', 'poster');
+    this.words = el('p');
+    this.words.setAttribute('aria-live', 'polite');
+    const card = el('div', { class: 'card' }, this.words);
+    show(head, card);
+    this.say(savingFails() ? "This browser isn't letting the game save. A private window can cause that."
+      : night ? 'Forks after dark. A few lights are on. Tap a place to go there.' : 'Forks, Washington. Population: fewer. Tap a place to go there.');
+
+    // ---- Where everything goes: the street fits between the header and the card ----
+    const { width: w, height: h } = this.scale;
+    const perPx = w / this.scale.displaySize.width;
+    const top = head.getBoundingClientRect().bottom * perPx;
+    const span = card.getBoundingClientRect().top * perPx - top;
+    const at = (part: number) => Math.round(top + span * part);
+    const horizon = at(0.27);
+    const half = (y: number) => 26 + (170 * (y - horizon)) / (h - horizon); // half the road's width
+    const small = innerHeight < 640; // the names shrink too (src/style.css)
+    const label = (small ? 26 : 32) * perPx;
+    const front = Math.min(at(0.945), at(1) - label - 4);
+    const [far, near] = [at(0.5), at(0.74)];
+    const k = Math.min((span * 0.24 - label) / 162, (w / 2 - half(near) - 20) / 200);
+    const side = (y: number, s: -1 | 1) => w / 2 + s * ((half(y) + w / 2) / 2); // halfway between the road and the edge
+    const spots: Record<Site, { x: number; y: number }> = {
+      road: { x: w / 2, y: at(0.315) },
+      gas: { x: side(far, -1), y: far }, grocery: { x: side(far, 1), y: far },
+      garage: { x: side(near, -1), y: near }, shop: { x: side(near, 1), y: near },
+      camp: { x: side(front, -1), y: front },
+    };
+
+    // ---- The picture ----
+    if (this.textures.exists('street')) this.textures.remove('street');
+    this.textures.addCanvas('street', sheet(w, h, 1, (g) => {
+      paintVista(g, w, h, horizon, p, night);
+      for (let i = 0; i < 6; i++) {
+        g.fillStyle = i % 2 ? p.floor2 : p.floor;
+        g.fillRect(0, horizon + ((h - horizon) * i) / 6, w, h);
+      }
+      const c = w / 2;
+      poly(g, p.road, c - half(horizon), horizon, c + half(horizon), horizon, c + half(h), h, c - half(h), h);
+      for (let y = horizon + 60, n = 0; y < h; n++) {
+        const [long, wide] = [20 + n * 9, 2 + (y - horizon) / 190];
+        poly(g, p.line, c - wide, y, c + wide, y, c + wide * 1.15, y + long, c - wide * 1.15, y + long);
+        y += long * 2;
+      }
+      // Woods behind the houses, and at the edge of town
+      for (const [x, y, size] of [[0.03, 0.4, 0.2], [0.16, 0.37, 0.17], [0.86, 0.37, 0.18], [0.97, 0.4, 0.21], [0.02, 0.62, 0.22], [0.98, 0.62, 0.2], [0.04, 0.84, 0.17], [0.95, 0.88, 0.2], [0.8, 0.86, 0.17]])
+        pine(g, x * 100 % 2 < 1 ? p.leaf : p.leaf2, x * w, at(y), size * span * 0.62);
+      const place = (x: number, y: number, size: number, paint: () => void) => {
+        g.save();
+        g.translate(x, y);
+        g.scale(size, size);
+        paint();
+        g.restore();
+      };
+      for (const site of Object.keys(spots) as Site[]) place(spots[site].x, spots[site].y, k, () => paintSite(g, site, p, night));
+      place(side(front, 1), front - 34 * k, k * 1.6, () => paintTile(g, 't', p, true)); // room for the scavenging spot
+      grain(g, w, h);
+    }));
+    this.add.image(0, 0, 'street').setOrigin(0);
+
+    if (night) {
+      const glow = this.add.circle(spots.shop.x, spots.shop.y - 48 * k, 100 * k, 0xffcf73, 0.1);
+      this.tweens.add({ targets: glow, alpha: 0.5, duration: 1400, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
+    }
+
+    if (this.textures.exists('walker')) this.textures.remove('walker');
+    this.textures.addCanvas('walker', sheet(44, 56, 1.9 * k, (g) => {
+      g.translate(22, 32);
+      paintHero(g, HEROES[trip.look]);
+    }));
+    this.hero = this.add.image(w / 2, at(0.9), 'walker');
+
+    // ---- What there is to tap: each building and its name ----
+    const sites = Object.keys(spots) as Site[];
+    show(...sites.map((site) => {
+      const { x, y } = spots[site];
+      const wide = WIDE[site] * k;
+      const box = { x: (x - wide / 2) / perPx, y: (y - TALL[site] * k) / perPx, w: wide / perPx, h: (TALL[site] * k + label) / perPx };
+      return tapSpot(NAMES[site], box, () => this.visit(site, x, y));
+    }), head, card);
+  }
+
+  private say(text: string) {
+    this.words.textContent = text;
+  }
+
+  // First drafts of these lines: Matt hasn't approved them yet
+  private visit(site: Site, x: number, y: number) {
+    if (panelOpen()) return;
+    const trip = theTrip()!;
+    const night = isNight(trip.half);
+    const mid = this.scale.width / 2;
+    if (site !== 'road') {
+      this.hero.setFlipX(x < mid);
+      this.tweens.killTweensOf(this.hero);
+      this.tweens.add({ targets: this.hero, x: mid + Math.sign(x - mid) * 40, y: y - 10, duration: 350, ease: 'Sine.inOut' });
+    }
+    if (site === 'camp') {
+      change({ place: 'camp' });
+      return void this.scene.start('camp');
+    }
+    if (site === 'garage')
+      return this.say(night ? "The mechanic's garage. The door's down for the night. (Coming in the next step.)" : "The mechanic's garage. Someone in there is swearing at a wheel. (Coming in the next step.)");
+    if (site === 'shop')
+      return this.say(night ? 'The shop, all lit up. Someone in there is humming. (Coming soon.)' : 'The shop. Sandbags, an antenna, and a sign with a point to make. (Coming soon.)');
+    if (site === 'grocery') return this.say('The grocery store. Something moves behind the glass, low to the ground. (Coming soon.)');
+    if (site === 'road') return this.say("The road out, blocked by logs and a wreck. You wouldn't get far on that bike anyway.");
+    const paid = trip.stash.food >= RAID_FOOD;
+    const shut = panel('Gas station',
+      el('p', { text: night ? "It's dark. They're faster at night and there are more of them, but they can't see far, and there's better loot." : "They're slow by day, but they can spot you from far off." }),
+      el('p', { text: paid ? `Going takes ${RAID_FOOD} food and half a day.` : "You have no food, so you'd go hungry: one heart less. It takes half a day." }),
+      button('Go', () => {
+        saveTrip(setOut(theTrip()!));
+        this.scene.start('raid');
+      }), button('Not now', () => shut(), 'plain'));
+  }
+}

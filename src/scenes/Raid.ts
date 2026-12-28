@@ -415,7 +415,7 @@ export class Raid extends Phaser.Scene {
   private askToLeave() {
     if (this.busy || panelOpen()) return;
     const haul = this.haul();
-    const close = panel('Head back to camp?', el('p', { text: haul ? `You're carrying ${haul}.` : "Your bag is empty." }),
+    const close = panel('Head back to town?', el('p', { text: haul ? `You're carrying ${haul}.` : "Your bag is empty." }),
       button('Leave', () => {
         close();
         this.play('leave');
@@ -427,9 +427,9 @@ export class Raid extends Phaser.Scene {
     const haul = this.haul();
     const night = theTrip()!.half % 2 === 1;
     panel(won ? 'You made it out' : 'They got you',
-      el('p', { text: won ? (haul ? `Back at camp with ${haul}.` : 'Back at camp with nothing but your skin.') : `You wake up back at camp, sore${haul ? `. ${haul[0].toUpperCase()}${haul.slice(1)}: gone` : ''}. Everything at camp is safe.` }),
+      el('p', { text: won ? (haul ? `Back in town with ${haul}.` : 'Back in town with nothing but your skin.') : `You wake up back at camp, sore${haul ? `. ${haul[0].toUpperCase()}${haul.slice(1)}: gone` : ''}. Everything at camp is safe.` }),
       el('p', { text: night ? 'Night is falling.' : 'The sun is coming up.' }),
-      button('Back to camp', () => this.scene.start('camp')));
+      button(won ? 'Back to town' : 'Back to camp', () => this.scene.start(whereYouAre())));
   }
 
   private menu() {

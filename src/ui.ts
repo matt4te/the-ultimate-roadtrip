@@ -14,6 +14,33 @@ export function el<K extends keyof HTMLElementTagNameMap>(tag: K, { class: c, te
 }
 export const button = (text: string, click: () => void, kind = '') => el('button', { class: `btn ${kind}`, text, click });
 
+/** Something in the picture to tap: an unseen button over it, with its name below. `box` is in screen pixels.
+ *  It counts where the finger lifts, so one that slides a little still works, which a plain click doesn't promise. */
+export function tapSpot(name: string, box: { x: number; y: number; w: number; h: number }, onTap: () => void) {
+  const SLOP = 40;
+  const b = el('button', { class: 'spot' }, el('span', { text: name }));
+  Object.assign(b.style, { left: `${box.x}px`, top: `${box.y}px`, width: `${box.w}px`, height: `${box.h}px` });
+  let finger = -1;
+  b.addEventListener('pointerdown', (e) => {
+    finger = e.pointerId;
+    b.setPointerCapture(finger);
+    b.classList.add('down');
+  });
+  const end = (e: PointerEvent) => {
+    if (e.pointerId !== finger) return;
+    finger = -1;
+    b.classList.remove('down');
+    const r = b.getBoundingClientRect();
+    if (e.type === 'pointerup' && e.clientX > r.left - SLOP && e.clientX < r.right + SLOP && e.clientY > r.top - SLOP && e.clientY < r.bottom + SLOP) onTap();
+  };
+  b.addEventListener('pointerup', end);
+  b.addEventListener('pointercancel', end);
+  // Or the click that follows a tap could land on a button of the panel it just opened
+  b.addEventListener('touchend', (e) => e.preventDefault());
+  b.addEventListener('click', (e) => e.detail === 0 && onTap()); // from a keyboard
+  return b;
+}
+
 /** Replaces what's over the game with this scene's own. */
 export function show(...kids: (Node | null)[]) {
   root.replaceChildren(...kids.filter((k) => k !== null));

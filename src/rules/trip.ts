@@ -12,25 +12,28 @@ export type Trip = {
   name: string;
   seed: number;
   half: number; // time, in half days (src/rules/camp.ts)
-  at: Spot;
+  at: Spot; // where you stand in the camp
+  place: Place; // where you are, when you're not on a raid
   stash: Stash; // what's at the camp
   wins: number; // how many of them you made it out of, which decides how hard they are
   raids: number; // how many you've set out on: each has its own layout
   raid: RaidLog | null; // the one you're on
 };
+export type Place = 'camp' | 'town';
 export type Stash = Record<Loot, number>;
 /** A raid as it's saved: how it began and everything you did (src/rules/raid.ts). `paid` is the food it cost. */
 export type RaidLog = { rules: number; seed: number; night: boolean; hungry: boolean; tier: number; paid: number; acts: Act[] };
 
 export const LOOT: Loot[] = ['food', 'scrap', 'parts'];
 export const RAID_FOOD = 1;
+export const SLEEP_FOOD = 1;
 export const BIKE_PARTS = 4;
 
 export const cleanName = (text: unknown) => [...String(text ?? '').replace(/\s+/g, ' ').trim()].slice(0, NAME_MAX).join('').trim() || DEFAULT_NAME;
 const whole = (n: unknown, below = Number.MAX_SAFE_INTEGER) => (Number.isInteger(n) && (n as number) >= 0 && (n as number) < below ? (n as number) : 0);
 
 export function newTrip(look: number, name: string, seed: number): Trip {
-  return { v: 1, look: whole(look, LOOKS), name: cleanName(name), seed, half: 0, at: makeCamp(seed).start, stash: { food: 3, scrap: 0, parts: 0 }, wins: 0, raids: 0, raid: null };
+  return { v: 1, look: whole(look, LOOKS), name: cleanName(name), seed, half: 0, at: makeCamp(seed).start, place: 'camp', stash: { food: 3, scrap: 0, parts: 0 }, wins: 0, raids: 0, raid: null };
 }
 
 /** Turns whatever was saved into a trip that's safe to play, or null if it isn't one.
@@ -43,6 +46,7 @@ export function readTrip(raw: unknown): Trip | null {
   trip.half = whole(t.half);
   const at = { x: whole(t.at?.x), y: whole(t.at?.y) };
   if (!thingAt(makeCamp(trip.seed), at)) trip.at = at;
+  if (t.place === 'town') trip.place = 'town'; // missing from saves before Forks had a street
   if (t.stash) for (const l of LOOT) trip.stash[l] = whole(t.stash[l]); // missing from the first saves, like the next two
   trip.raids = whole(t.raids);
   trip.wins = whole(t.wins);
@@ -53,6 +57,12 @@ export function readTrip(raw: unknown): Trip | null {
     else trip.raid = { rules: RAID_RULES, seed: whole(log.seed), night: !!log.night, hungry: !!log.hungry, tier: whole(log.tier, 3), paid: whole(log.paid), acts: log.acts };
   }
   return trip;
+}
+
+/** Sleeps until the next half-day, or null without the food for it. You can still raid hungry, so you're never stuck. */
+export function sleep(t: Trip): Trip | null {
+  if (t.stash.food < SLEEP_FOOD) return null;
+  return { ...t, half: t.half + 1, stash: { ...t.stash, food: t.stash.food - SLEEP_FOOD } };
 }
 
 // ---- Raids ----
@@ -68,11 +78,11 @@ export function setOut(t: Trip): Trip {
 }
 export const openRaid = (log: RaidLog) => replay(log, log.acts);
 
-/** Back at the camp, half a day later. The haul only comes along if you left on your feet. */
+/** Half a day later. If you left on your feet you're in town with the haul. If not, you wake up at camp without it. */
 export function comeBack(t: Trip, r: Raid): Trip {
   const stash = { ...t.stash };
   if (r.over === 'left') for (const l of r.bag) stash[l]++;
-  return { ...t, stash, raid: null, half: t.half + 1, wins: t.wins + (r.over === 'left' && r.bag.length ? 1 : 0) };
+  return { ...t, stash, raid: null, place: r.over === 'left' ? 'town' : 'camp', half: t.half + 1, wins: t.wins + (r.over === 'left' && r.bag.length ? 1 : 0) };
 }
 
 // ---- The backup code: the trip as text, with a checksum so half a code is refused ----

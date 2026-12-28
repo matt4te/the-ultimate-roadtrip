@@ -1,0 +1,25 @@
+// What the camp and the town share: the header with your day and your things, and the menu.
+import type Phaser from 'phaser';
+import { openBackup } from './backup.ts';
+import { dayNumber, isNight } from './rules/camp.ts';
+import { practising, theTrip, whereYouAre } from './save.ts';
+import { button, el, panel, panelOpen } from './ui.ts';
+
+export function tripHead(scene: Phaser.Scene, title: string, kind = '') {
+  const { half, stash } = theTrip()!;
+  return el('div', { class: `head ${kind}` },
+    el('div', {}, el('strong', { text: title }), el('span', { text: `Day ${dayNumber(half)} · ${isNight(half) ? 'Night' : 'Daytime'}${practising ? ' · practice' : ''}` }),
+      el('span', { text: `Food ${stash.food} · Scrap ${stash.scrap} · Parts ${stash.parts}` })),
+    el('button', { class: 'menu', text: 'Menu', click: () => tripMenu(scene) }));
+}
+
+function tripMenu(scene: Phaser.Scene) {
+  if (panelOpen()) return;
+  const close = panel('Menu', el('p', { text: practising ? 'This is a practice link: nothing you do here is saved.' : 'Your trip saves itself after every step.' }),
+    button('Keep going', () => close()),
+    button('Backup code', () => {
+      close();
+      openBackup(() => scene.scene.start(whereYouAre()));
+    }, 'gold'),
+    button('Title screen', () => scene.scene.start('title'), 'plain'));
+}

@@ -1,11 +1,11 @@
 // The camp outside Forks: a first place to walk around, to try the controls, the look, and day and night.
 import Phaser from 'phaser';
 import { grain, paintHero, paintThing, palette, sheet } from '../art.ts';
-import { openBackup } from '../backup.ts';
 import { HEROES } from '../heroes.ts';
-import { dayNumber, isNight, isUsable, makeCamp, step, type Camp as Place, type Dir, type Spot, type Thing, type Usable } from '../rules/camp.ts';
-import { BIKE_PARTS, RAID_FOOD, setOut } from '../rules/trip.ts';
-import { change, practising, saveTrip, savingFails, theTrip, whereYouAre } from '../save.ts';
+import { tripHead } from '../hud.ts';
+import { isNight, isUsable, makeCamp, step, type Camp as Place, type Dir, type Spot, type Thing, type Usable } from '../rules/camp.ts';
+import { BIKE_PARTS, sleep, SLEEP_FOOD } from '../rules/trip.ts';
+import { change, saveTrip, savingFails, theTrip } from '../save.ts';
 import { Swipes } from '../swipe.ts';
 import { button, el, panel, panelOpen, setNight, show } from '../ui.ts';
 
@@ -40,15 +40,12 @@ export class Camp extends Phaser.Scene {
     setNight(night);
 
     // ---- The page parts first: the board fits between them ----
-    const head = el('div', { class: 'head' },
-      el('div', {}, el('strong', { text: 'Camp near Forks' }), el('span', { text: `Day ${dayNumber(trip.half)} · ${night ? 'Night' : 'Daytime'}${practising ? ' · practice' : ''}` }),
-        el('span', { text: `Food ${trip.stash.food} · Scrap ${trip.stash.scrap} · Parts ${trip.stash.parts}` })),
-      el('button', { class: 'menu', text: 'Menu', click: () => this.menu() }));
+    const head = tripHead(this, 'Camp near Forks');
     this.words = el('p');
     this.words.setAttribute('aria-live', 'polite');
     const card = el('div', { class: 'card' }, this.words);
     show(head, card);
-    this.say(savingFails() ? "This browser isn't letting the game save. A private window can cause that." : 'Swipe to take a step. Keep holding to keep walking. Walk into things to use them. The road sign leads to a raid.');
+    this.say(savingFails() ? "This browser isn't letting the game save. A private window can cause that." : 'Swipe to take a step. Keep holding to keep walking. Walk into things to use them. The road sign leads into town.');
 
     const w = this.scale.width;
     const perPx = w / this.scale.displaySize.width;
@@ -172,38 +169,22 @@ export class Camp extends Phaser.Scene {
         ? "Your bike, and enough parts to fix it. Now you need someone who knows bikes."
         : `Your bike. The front wheel is bent like a taco. You have ${trip.stash.parts} of the ${BIKE_PARTS} parts it needs.`);
     if (thing === 'sign') {
-      const paid = trip.stash.food >= RAID_FOOD;
-      const shut = panel('Gas station, half a mile',
-        el('p', { text: night ? "It's dark. They're faster at night and there are more of them, but they can't see far, and there's better loot." : "They're slow by day, but they can spot you from far off." }),
-        el('p', { text: paid ? `Going takes ${RAID_FOOD} food and half a day.` : "You have no food, so you'd go hungry: one heart less. It takes half a day." }),
-        button('Go', () => {
-          saveTrip(setOut(theTrip()!));
-          this.scene.start('raid');
-        }), button('Not now', () => shut(), 'plain'));
-      return;
+      change({ place: 'town' });
+      return void this.scene.start('town');
     }
     if (thing === 'radio')
       return this.say(night
         ? `“${trip.name}? It's Dad. I'm home, in St. Augustine. I'm okay. Just come home. I'll leave the radio on.”`
         : `“kssh... ${trip.name}? ...it's D— ...at the house... kssh...” The signal might be clearer at night.`);
-    const close = panel('Your tent', el('p', { text: night ? 'Sleep until morning?' : 'Rest until dark?' }),
+    const rested = sleep(trip);
+    if (!rested) return this.say("You're too hungry to sleep. Find some food first. A raid passes the time too, even on an empty stomach.");
+    const close = panel('Your tent', el('p', { text: `${night ? 'Sleep until morning?' : 'Rest until dark?'} It takes ${SLEEP_FOOD} food. You have ${trip.stash.food}.` }),
       button(night ? 'Sleep until morning' : 'Rest until dark', () => {
-        change({ half: trip.half + 1 });
+        saveTrip(rested);
         close();
         this.busy = true;
         this.cameras.main.fadeOut(350, 21, 18, 40);
         this.cameras.main.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => this.scene.restart());
       }), button('Not yet', () => close(), 'plain'));
-  }
-
-  private menu() {
-    if (panelOpen()) return;
-    const close = panel('Menu', el('p', { text: practising ? "This is a practice link: nothing you do here is saved." : 'Your trip saves itself after every step.' }),
-      button('Keep going', () => close()),
-      button('Backup code', () => {
-        close();
-        openBackup(() => this.scene.start(whereYouAre()));
-      }, 'gold'),
-      button('Title screen', () => this.scene.start('title'), 'plain'));
   }
 }

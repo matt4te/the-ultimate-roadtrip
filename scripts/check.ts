@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import { DIRS, dayNumber, fair, isNight, isUsable, makeCamp, step, thingAt, USABLES } from '../src/rules/camp.ts';
 import { dice } from '../src/rules/dice.ts';
 import { play } from './bot.ts';
-import { act, BAG, chokes, clearLine, fairRaid, HEARTS, idx, isAct, newRaid, replay, searchable, tileAt, type Act, type Raid } from '../src/rules/raid.ts';
-import { cleanName, comeBack, DEFAULT_NAME, makeCode, newTrip, openRaid, readCode, readTrip, setOut } from '../src/rules/trip.ts';
+import { act, BAG, chokes, clearLine, fairRaid, HEARTS, idx, isAct, newRaid, RAID_RULES, replay, searchable, tileAt, type Act, type Raid } from '../src/rules/raid.ts';
+import { cleanName, comeBack, DEFAULT_NAME, makeCode, newTrip, openRaid, readCode, readTrip, setOut, sleep, SLEEP_FOOD } from '../src/rules/trip.ts';
 
 const roll = (seed: number, name: string) => Array.from({ length: 5 }, ((d) => () => d.next())(dice(seed, name)));
 assert.deepEqual(roll(7, 'a'), roll(7, 'a'), 'the same seed rolls the same');
@@ -39,6 +39,13 @@ assert.deepEqual(readCode(makeCode(trip).replace(/(.{20})/g, '$1\n')), trip, 'ev
 assert.equal(readCode(makeCode(trip).slice(0, -3)), null, 'half a code is refused');
 for (const bad of ['', 'hello', 'ROAD1.x.y', 'a.b.c']) assert.equal(readCode(bad), null);
 assert.deepEqual(readTrip({ v: 1, look: 1, name: 'Old', seed: 5, half: 2, at: { x: 4, y: 7 } }), { ...newTrip(1, 'Old', 5), half: 2 }, 'a save from before raids still loads');
+// Exactly as the game saved it before Forks had a street: nothing may be lost
+const beforeTown = { v: 1, look: 3, name: 'Riley', seed: 5, half: 7, at: { x: 4, y: 6 }, stash: { food: 4, scrap: 9, parts: 3 }, wins: 2, raids: 5, raid: null };
+assert.deepEqual(readTrip(beforeTown), { ...beforeTown, place: 'camp' }, 'a save from before the town carries over whole');
+const midRaid = { ...beforeTown, raid: { rules: RAID_RULES, seed: 77, night: true, hungry: false, tier: 1, paid: 1, acts: ['N', '.'] } };
+assert.deepEqual(readTrip(midRaid), { ...midRaid, place: 'camp' }, 'even in the middle of a raid');
+assert.equal(readTrip({ ...beforeTown, place: 'town' })!.place, 'town');
+assert.equal(readTrip({ ...beforeTown, place: 'moon' })!.place, 'camp');
 for (const bad of [null, 5, 'x', {}, { v: 2 }]) assert.equal(readTrip(bad), null);
 assert.deepEqual(readTrip({ v: 1, look: 99, seed: 5, half: -1, at: { x: 0, y: 0 } }), newTrip(0, DEFAULT_NAME, 5), 'a damaged save is mended');
 assert.equal(cleanName('   '), DEFAULT_NAME);
@@ -138,5 +145,10 @@ const home = { ...openRaid(t.raid!), bag: ['parts', 'parts', 'food'] as Raid['ba
 assert.deepEqual(comeBack(t, home).stash, { food: 3, scrap: 0, parts: 2 });
 assert.deepEqual(comeBack(t, { ...home, over: 'lost' }).stash, { food: 2, scrap: 0, parts: 0 }, 'lose, and only the haul and the food are gone');
 assert.equal(comeBack(t, home).half, 1);
+assert.equal(comeBack(t, home).place, 'town', 'you walk back into town');
+assert.equal(comeBack({ ...t, place: 'town' }, { ...home, over: 'lost' }).place, 'camp', 'or wake up at camp');
+const rested = sleep(newTrip(0, 'A', 3))!;
+assert.deepEqual([rested.half, rested.stash.food], [1, 3 - SLEEP_FOOD], 'sleep takes half a day and some food');
+assert.equal(sleep({ ...rested, stash: { food: 0, scrap: 5, parts: 5 } }), null, 'no food, no sleep');
 assert(setOut({ ...t, stash: { food: 0, scrap: 0, parts: 0 } }).raid!.hungry, 'broke is never stuck');
 console.log('Rules: all good');
