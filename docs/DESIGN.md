@@ -1,15 +1,57 @@
 # Design
 
+Only what Matt has said or approved is under "Decided". The rest is Claude's proposal until he agrees to it.
+
 ## Decided
-- It's a video game called The Ultimate Roadtrip, built mostly from Matt's phone.
 
-Nothing else yet. Matt will share the details in the next session.
+**The game.** A zombie apocalypse hit while you were far from home. You cross the country one town at a time, building a clan and a better vehicle, to get back.
 
-## Open questions
-First drafts. **Matt asked for these to be revised after he shares his details, and only then asked.** Drop any that his details already answer. The leanings are Claude's, not decisions.
+**Who's waiting.** Your dad is at home in St. Augustine, reaching out to you by radio. He's the reason for the trip.
 
-1. **What is the game?** What do you do minute to minute, and what makes a trip end well or badly? Leaning: a trip management roguelike (routes, gas, money, car trouble, passengers, odd roadside stops). Alternatives: arcade driving, whose handling is hard to tune remotely, or a 3D open road, which needs far more art and performance work.
-2. **Portrait or landscape?** Leaning: portrait, for one-handed play, unless steering is the core of the game.
-3. **What look?** Leaning: flat, retro travel-poster art drawn in code, distinct from the last game's pixel art.
-4. **Real USA or invented places?** Leaning: real geography with exaggerated stops.
-5. **Which engine?** Follows from the answers. Leaning: Phaser 4 for 2D, Three.js for 3D.
+**The world.** Towns are thin, and tech and resources are low. There are still people alive, and some are raiders or scammers.
+
+**Tone.** Darkly funny, with real heart.
+
+**Place.** The real USA, coast to coast: from the Pacific Northwest to home in St. Augustine, Florida.
+
+**Shape.** One linear journey that always moves forward. The only loops are the raids within a town. It's long and slow to progress, a game to kill time with, so there are 30 towns, listed in `docs/JOURNEY.md`.
+
+**The hero.** You pick a look and a name, with boy and girl options.
+
+**Day and night.** Each raid takes half a day, so a day raid is followed by night. You can sleep through to the next half, which costs food. Nothing depends on the real clock.
+
+| | Day | Night |
+|---|---|---|
+| You | See the whole site | See only as far as your flashlight |
+| Zombies | Slow, but spot you from far off | Faster and more of them, but see less far |
+| Raiders | Out on patrol | Asleep at camp, with a few guards |
+| Loot | Normal | Better, with rare finds |
+| Town | Shops and mechanic open | Night market: rare goods, more scammers |
+| Companions | The dog is at its best | Moose and the raccoon are at their best |
+
+**Look.** Sun-faded travel poster: flat shapes, no outlines, light grain (`docs/look/day.png`), with a night version. `docs/look/mockup.html` draws the mockups; `?l=a` is day and `?l=n` is night.
+
+**Screen and engine.** Portrait, in Phaser 4.
+
+**Towns.** You unlock a town on the map and settle in for a while. Milestones must be met before you can move on: unlocking a vehicle, finding a companion, collecting enough of a resource, and so on. NPCs include shops for bartering, mechanics and weapon stores, with more of them in larger towns.
+
+**Raids.** Each town has several raiding sites, which cost materials to enter. You avoid enemies, solve puzzles, fight, and collect resources, vehicle upgrade materials and other finds.
+- Turn-based on a grid: you swipe a step, then the enemies step. "Yes for now": to be confirmed by playing the first raid.
+- If a raid goes badly, you lose the haul and the entry cost, but never your vehicle, companions or town progress.
+- One poor scavenging spot is always free, so you can't get stuck broke.
+
+**Companions.** Friends and pets you find and unlock, each good at finding certain things. There's lots of dialogue and relationship building as the clan grows.
+- One comes with you on your raid and brings an ability.
+- Others can raid without you, alone or grouped together. How many you can send is limited, and the more who go together, the better their chance of success.
+- Moose the cat (early) and Gibbz the turtle (late) are among them. The rest will be refined later.
+- They return when your own raid ends. No real-world timers.
+
+**Vehicles.** Bike, then car, then van, then RV. The vehicle sets the clan's size. Cars, vans and RVs each have several tiers; the vans are a minivan, then a Sprinter.
+
+## Proposed, not yet agreed
+
+**Companion raids.** The odds are shown before you send a group. A group that fails comes back empty-handed and has to rest during your next raid. Nobody is ever lost for good.
+
+**The night look.** `docs/look/night.png`: the same poster style in dusk colors.
+
+**Dad's radio.** You can hear him from the first camp. The signal is clearer at night, as real AM radio is, and gets better the closer you are to home. Each town can have a message of its own. His lines so far, in `src/scenes/Camp.ts`, are first drafts.
