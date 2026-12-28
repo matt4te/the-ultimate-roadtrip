@@ -1,7 +1,7 @@
 // A trip: everything that's saved. Also how saves are read, and the backup code. No browser code here (src/save.ts has that).
 import { REPAIRS } from './bike.ts';
 import { makeCamp, thingAt, type Spot } from './camp.ts';
-import { isAct, RAID_RULES, replay, type Act, type Loot, type Raid } from './raid.ts';
+import { isAct, RAID_RULES, replay, type Act, type Kit, type Loot, type Raid } from './raid.ts';
 
 export const LOOKS = 6; // how many hero looks there are (src/heroes.ts)
 export const NAME_MAX = 12;
@@ -17,16 +17,21 @@ export type Trip = {
   place: Place; // where you are, when you're not on a raid
   stash: Stash; // what's at the camp
   bike: number; // how many of its repairs are done (src/rules/bike.ts)
+  bottles: number; // bought ones, on top of those every raid starts with
+  gear: Gear[]; // upgrades that last
   wins: number; // how many of them you made it out of, which decides how hard they are
   raids: number; // how many you've set out on: each has its own layout
   raid: RaidLog | null; // the one you're on
 };
 export type Place = 'camp' | 'town';
+export type Gear = 'bat' | 'bag';
 export type Stash = Record<Loot, number>;
 /** A raid as it's saved: how it began and everything you did (src/rules/raid.ts). `paid` is the food it cost. */
-export type RaidLog = { rules: number; seed: number; night: boolean; hungry: boolean; tier: number; paid: number; acts: Act[] };
+export type RaidLog = { rules: number; seed: number; night: boolean; hungry: boolean; tier: number; paid: number; kit?: Kit; acts: Act[] };
 
 export const LOOT: Loot[] = ['food', 'scrap', 'parts'];
+export const GEAR: Gear[] = ['bat', 'bag'];
+export const MAX_SPARE = 3; // how many bought bottles you can keep
 export const RAID_FOOD = 1;
 export const SLEEP_FOOD = 1;
 
@@ -34,7 +39,7 @@ export const cleanName = (text: unknown) => [...String(text ?? '').replace(/\s+/
 const whole = (n: unknown, below = Number.MAX_SAFE_INTEGER) => (Number.isInteger(n) && (n as number) >= 0 && (n as number) < below ? (n as number) : 0);
 
 export function newTrip(look: number, name: string, seed: number): Trip {
-  return { v: 1, look: whole(look, LOOKS), name: cleanName(name), seed, half: 0, at: makeCamp(seed).start, place: 'camp', stash: { food: 3, scrap: 0, parts: 0 }, bike: 0, wins: 0, raids: 0, raid: null };
+  return { v: 1, look: whole(look, LOOKS), name: cleanName(name), seed, half: 0, at: makeCamp(seed).start, place: 'camp', stash: { food: 3, scrap: 0, parts: 0 }, bike: 0, bottles: 0, gear: [], wins: 0, raids: 0, raid: null };
 }
 
 /** Turns whatever was saved into a trip that's safe to play, or null if it isn't one.
@@ -50,13 +55,19 @@ export function readTrip(raw: unknown): Trip | null {
   if (t.place === 'town') trip.place = 'town'; // missing from saves before Forks had a street
   if (t.stash) for (const l of LOOT) trip.stash[l] = whole(t.stash[l]); // missing from the first saves, like the next two
   trip.bike = whole(t.bike, REPAIRS.length + 1); // missing from saves before the mechanic: nothing's fixed yet
+  trip.bottles = whole(t.bottles, MAX_SPARE + 1); // missing from saves before the shop, like the next one
+  if (Array.isArray(t.gear)) trip.gear = GEAR.filter((g) => t.gear!.includes(g));
   trip.raids = whole(t.raids);
   trip.wins = whole(t.wins);
   const log = t.raid as Partial<RaidLog> | null | undefined;
   if (log && Array.isArray(log.acts)) {
     // A raid begun under older rules would play out differently, so it's called off and its food given back
     if (log.rules !== RAID_RULES || !log.acts.every(isAct)) trip.stash.food += whole(log.paid);
-    else trip.raid = { rules: RAID_RULES, seed: whole(log.seed), night: !!log.night, hungry: !!log.hungry, tier: whole(log.tier, 3), paid: whole(log.paid), acts: log.acts };
+    else {
+      trip.raid = { rules: RAID_RULES, seed: whole(log.seed), night: !!log.night, hungry: !!log.hungry, tier: whole(log.tier, 3), paid: whole(log.paid), acts: log.acts };
+      // Missing from raids begun before the shop: nothing extra was brought
+      if (log.kit) trip.raid.kit = { bottles: whole(log.kit.bottles), hits: whole(log.kit.hits), room: whole(log.kit.room) };
+    }
   }
   return trip;
 }
@@ -71,20 +82,24 @@ export function sleep(t: Trip): Trip | null {
 /** Raids stay gentle until you've made it out of one. */
 export const tierFor = (wins: number) => (wins < 1 ? 0 : wins < 3 ? 1 : 2);
 
+/** What your things add to a raid. The bat is as good as new every time. */
+export const kitOf = (t: Trip): Kit => ({ bottles: t.bottles, hits: t.gear.includes('bat') ? 5 : 0, room: t.gear.includes('bag') ? 1 : 0 });
+
 /** Sets out: pays the food, or goes hungry with one heart less if there's none, so you can never be stuck. */
 export function setOut(t: Trip): Trip {
   const paid = Math.min(RAID_FOOD, t.stash.food);
   const raids = t.raids + 1;
-  const raid: RaidLog = { rules: RAID_RULES, seed: (t.seed + Math.imul(raids, 7919)) >>> 0, night: t.half % 2 === 1, hungry: paid < RAID_FOOD, tier: tierFor(t.wins), paid, acts: [] };
+  const raid: RaidLog = { rules: RAID_RULES, seed: (t.seed + Math.imul(raids, 7919)) >>> 0, night: t.half % 2 === 1, hungry: paid < RAID_FOOD, tier: tierFor(t.wins), paid, kit: kitOf(t), acts: [] };
   return { ...t, raids, raid, stash: { ...t.stash, food: t.stash.food - paid } };
 }
 export const openRaid = (log: RaidLog) => replay(log, log.acts);
 
-/** Half a day later. If you left on your feet you're in town with the haul. If not, you wake up at camp without it. */
+/** Half a day later. If you left on your feet you're in town with the haul. If not, you wake up at camp without it.
+ *  Either way you keep the bought bottles you didn't throw. The free ones go first. */
 export function comeBack(t: Trip, r: Raid): Trip {
   const stash = { ...t.stash };
   if (r.over === 'left') for (const l of r.bag) stash[l]++;
-  return { ...t, stash, raid: null, place: r.over === 'left' ? 'town' : 'camp', half: t.half + 1, wins: t.wins + (r.over === 'left' && r.bag.length ? 1 : 0) };
+  return { ...t, stash, bottles: Math.min(t.bottles, r.bottles), raid: null, place: r.over === 'left' ? 'town' : 'camp', half: t.half + 1, wins: t.wins + (r.over === 'left' && r.bag.length ? 1 : 0) };
 }
 
 // ---- The backup code: the trip as text, with a checksum so half a code is refused ----

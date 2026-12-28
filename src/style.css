@@ -61,8 +61,15 @@ button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px
 .slot { flex: 1 1 36px; max-width: 48px; height: 48px; padding: 0; border-radius: 10px; background: var(--deep); display: grid; place-items: center; }
 .slot canvas { width: 34px; height: 34px; }
 .do { flex: 1.9 1 70px; min-height: 48px; padding: 0 4px; border-radius: 24px; background: var(--gold); color: var(--ink); font-weight: 800; font-size: 16px; white-space: nowrap; }
+/* A bigger bag: seven or more things in the row */
+.row.full { gap: 4px; }
+.row.full .slot { flex-basis: 34px; min-width: 0; }
+.row.full .slot canvas { width: 30px; height: 30px; }
+.row.full .do { padding: 0 2px; font-size: 15px; }
 .do.wait { background: #4b8a86; color: #fff6dc; }
 .do[aria-pressed='true'] { background: var(--red); color: #fff6dc; }
+.row.full .do.wait { flex-basis: 46px; }
+.row.full .do:not(.wait) { flex-basis: 76px; }
 .do:disabled { opacity: .4; }
 
 .panel { position: fixed; inset: 0; overflow-y: auto; background: rgba(35, 22, 40, .7); display: grid; padding: var(--top) 16px var(--bottom); }

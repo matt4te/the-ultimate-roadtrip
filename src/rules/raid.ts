@@ -10,7 +10,8 @@ export const ROWS = 12;
 export const HEARTS = 4;
 export const BAG = 5;
 export const BAT_HITS = 10;
-export const MAX_BOTTLES = 4;
+const FREE_BOTTLES = 3; // every raid starts with these
+export const MAX_BOTTLES = 4; // and you can pick up to this many, not counting any you brought
 export const THROW_RANGE = 5;
 const HEAR_BOTTLE = 9;
 const HEAR_FIGHT = 3;
@@ -31,11 +32,13 @@ export type Zombie = {
   braced: number; // until this turn, a shove won't move it
   knows: boolean; // it saw you get into your hiding place
 };
-/** `tier`: how hard it is, 0 to 2. It goes up as you make it out of raids. */
-export type Setup = { seed: number; night: boolean; hungry: boolean; tier: number };
+/** What you bring on top of what every raid starts with: more bottles, more hits in the bat, more room in the bag. */
+export type Kit = { bottles: number; hits: number; room: number };
+/** `tier`: how hard it is, 0 to 2. It goes up as you make it out of raids. No `kit` means nothing extra. */
+export type Setup = { seed: number; night: boolean; hungry: boolean; tier: number; kit?: Kit };
 export type Raid = Setup & {
   tiles: Tile[]; finds: Record<number, Find[]>; bare: number[]; zombies: Zombie[]; nextId: number;
-  at: Spot; hp: number; bag: Loot[]; bottles: number; bat: number; fuse: boolean; power: boolean;
+  at: Spot; hp: number; bag: Loot[]; room: number; bottles: number; bat: number; fuse: boolean; power: boolean;
   rest: number; rested: number[]; // turns in this hiding place, and the places already rested in
   turn: number; over: 'left' | 'lost' | null;
 };
@@ -124,7 +127,8 @@ function build(setup: Setup, n: number): Raid {
     for (const i of where('b')) finds[i].unshift('parts');
     for (const i of front.slice(1)) if (finds[i][0] === 'scrap' || (!finds[i].length && d.next() < 0.5)) finds[i] = [d.next() < 0.7 ? 'parts' : 'food'];
   }
-  const r: Raid = { ...setup, tiles, finds, bare: [], zombies: [], nextId: 1, at: start, hp: HEARTS - (setup.hungry ? 1 : 0), bag: [], bottles: 3, bat: BAT_HITS, fuse: false, power: false, rest: 0, rested: [], turn: 0, over: null };
+  const { kit } = setup;
+  const r: Raid = { ...setup, tiles, finds, bare: [], zombies: [], nextId: 1, at: start, hp: HEARTS - (setup.hungry ? 1 : 0), bag: [], room: BAG + (kit?.room ?? 0), bottles: FREE_BOTTLES + (kit?.bottles ?? 0), bat: BAT_HITS + (kit?.hits ?? 0), fuse: false, power: false, rest: 0, rested: [], turn: 0, over: null };
   // Who's there. The stock room is only guarded once you know your way around
   const inStock = new Set(where('.').filter((i) => !toward(r, spot(i), start)));
   const add = (from: number[]) => {
@@ -262,8 +266,8 @@ function search(r: Raid, i: number, ev: Event[]): boolean {
   const bare = () => r.finds[i]?.length || r.bare.includes(i) || r.bare.push(i); // you know there's nothing left
   if (!what) return bare(), ev.push({ t: 'empty', at: s }), false;
   if (what === 'bandage' && r.hp >= HEARTS) return ev.push({ t: 'keep', at: s }), false;
-  if (what === 'bottle' && r.bottles >= MAX_BOTTLES) return ev.push({ t: 'nothing', at: s }), false;
-  if ((what === 'food' || what === 'scrap' || what === 'parts') && r.bag.length >= BAG) return ev.push({ t: 'full', at: s }), false;
+  if (what === 'bottle' && r.bottles >= MAX_BOTTLES + (r.kit?.bottles ?? 0)) return ev.push({ t: 'nothing', at: s }), false;
+  if ((what === 'food' || what === 'scrap' || what === 'parts') && r.bag.length >= r.room) return ev.push({ t: 'full', at: s }), false;
   r.finds[i].shift();
   bare();
   if (what === 'bandage') r.hp++;

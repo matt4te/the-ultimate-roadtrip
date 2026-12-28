@@ -2,7 +2,7 @@
 // On a practice link (?at=camp, ?at=town or ?at=raid) it's all held in memory: nothing real is read or changed.
 import { REPAIRS } from './rules/bike.ts';
 import { makeCamp, thingAt } from './rules/camp.ts';
-import { LOOKS, newTrip, readTrip, setOut, type Trip } from './rules/trip.ts';
+import { GEAR, LOOKS, MAX_SPARE, newTrip, readTrip, setOut, type Trip } from './rules/trip.ts';
 
 const KEY = 'rt.trip';
 const BROKEN = 'rt.unreadable'; // a save that couldn't be read is kept here rather than lost
@@ -20,6 +20,9 @@ function practiceTrip() {
   t.half = q.get('time') === 'night' ? 1 : 0;
   if (q.has('food')) t.stash.food = n('food');
   if (q.has('parts')) t.stash.parts = n('parts');
+  if (q.has('scrap')) t.stash.scrap = n('scrap');
+  t.bottles = Math.min(n('bottles'), MAX_SPARE);
+  t.gear = GEAR.filter((g) => q.get('gear')?.split(',').includes(g));
   t.bike = Math.min(n('bike'), REPAIRS.length);
   t.wins = n('wins');
   if (q.get('at') !== 'camp') t.place = 'town'; // raids start from town

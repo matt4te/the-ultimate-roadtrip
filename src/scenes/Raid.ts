@@ -229,7 +229,7 @@ export class Raid extends Phaser.Scene {
     this.hearts.replaceChildren(...Array.from({ length: HEARTS }, (_, i) => el('i', { class: i < r.hp ? '' : 'gone' })), el('b', { text: r.bat ? `Bat ${r.bat}` : 'Bat broken' }));
     this.hearts.setAttribute('role', 'img');
     this.hearts.setAttribute('aria-label', `${r.hp} of ${HEARTS} hearts. ${r.bat ? `The bat has ${r.bat} hits left` : 'The bat is broken'}`);
-    const slots = Array.from({ length: BAG }, (_, i) => {
+    const slots = Array.from({ length: r.room }, (_, i) => {
       const l = r.bag[i] as Loot | undefined;
       const s = el('button', { class: 'slot', label: l ? `Bag: ${NAMES[l]}` : 'Empty bag slot', click: () => l && this.drop(i, l) });
       if (l) s.append(sheet(34, 34, 3, (g) => {
@@ -242,6 +242,7 @@ export class Raid extends Phaser.Scene {
     const toss = el('button', { class: 'do', text: this.aiming ? 'Cancel' : `Throw ${r.bottles}`, label: this.aiming ? 'Cancel the throw' : `Throw a bottle: ${r.bottles} left`, click: () => this.aim(!this.aiming) });
     toss.disabled = !r.bottles;
     toss.setAttribute('aria-pressed', String(this.aiming));
+    this.row.classList.toggle('full', r.room > BAG);
     this.row.replaceChildren(...slots, wait, toss);
   }
 

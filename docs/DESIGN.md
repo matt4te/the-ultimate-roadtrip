@@ -40,6 +40,7 @@ Only what Matt has said or approved is under "Decided". The rest is Claude's pro
 **Raids.** Each town has several raiding sites, which cost materials to enter. You avoid enemies, solve puzzles, fight, and collect resources, vehicle upgrade materials and other finds.
 - Turn-based on a grid: you swipe a step, then the enemies step. Matt found the first raid workable, and wants to reconsider this later, after a few towns.
 - If a raid goes badly, you lose the haul and the entry cost, but never your vehicle, companions or town progress.
+- Bottles and the bat start fresh each raid. Bottles you buy come along on top until you throw them, and upgrades last. A bad raid never makes the next one harder.
 - One poor scavenging spot is always free, so you can't get stuck broke.
 
 **Companions.** Friends and pets you find and unlock, each good at finding certain things. There's lots of dialogue and relationship building as the clan grows.
