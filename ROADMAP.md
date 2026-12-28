@@ -27,7 +27,7 @@ In build order. Each section should become small commits that can be tested on a
 - [x] Checked on Matt's phone
 
 ## One great raid
-We don't move on until this is fun on the phone.
+Matt's verdict on 2026-12-28, after the rework: workable, so we move on. How raids play gets another look before the car towns.
 - [x] A grid site to walk around: you step, then the zombies step
 - [x] Sneaking: enemies show what they can see, and hiding and distractions work
 - [x] Fighting: a melee weapon, a thrown one, health
@@ -36,19 +36,20 @@ We don't move on until this is fun on the phone.
 - [x] Losing: the haul and the entry cost are gone, nothing else
 - [x] Layouts that vary, so a second visit plays differently
 - [x] The same site at night: a flashlight, faster zombies, better loot
-- [ ] Tune it with Matt until it's fun
-- [ ] Decide with Matt: keep turn-based, or change it?
+- [x] Tuned with Matt until it was good enough to build on
 
 ## First town
-- [ ] A town screen with places to tap, by day and by night
-- [ ] Time passes with each raid, and you can sleep
-- [ ] Two paid raid sites and one free scavenging spot
-- [ ] A shop for bartering
-- [ ] A mechanic who upgrades the bike
-- [ ] Milestones that open the road out
+Forks, agreed with Matt on 2026-12-28 (details in `docs/DESIGN.md`). In build order, each one testable on the phone:
+- [ ] The town: a street with places to tap, by day and by night, reached from the camp's road sign
+- [ ] Sleep at camp until the next half-day, for food
+- [ ] The mechanic, who fixes up the bike with the parts you bring, and it shows
+- [ ] The shop, for bartering, with a few rarer things only at night
+- [ ] A free scavenging spot that pays little, so you can't get stuck
+- [ ] The second raid: a grocery store that plays differently from the gas station
+- [ ] Milestones, listed where you can see them, that open the road out
 
 ## First companion
-- [ ] Moose the cat, to find and win over
+- [ ] Moose the cat, found in the grocery store and won over
 - [ ] Moose joins raids: sees in the dark and slips through gaps
 - [ ] Dialogue, and a friendship that grows
 
@@ -57,6 +58,11 @@ We don't move on until this is fun on the phone.
 - [ ] A second town, which earns you the first car
 - [ ] The dog, in the third town
 - [ ] Play it start to finish and tune the pace. This is the first complete slice of the game
+
+## Rethink how raids play
+Before the car towns, because changing raids gets much more expensive once dozens of sites are built on them.
+- [ ] Decide with Matt: keep turn-based, or change it, for example to zombies that move in real time
+- [ ] Rework the raids already built to match
 
 ## Car towns (up to town 13)
 Each town from here on is mostly data, plus one new idea of its own, so that 30 of them is practical.

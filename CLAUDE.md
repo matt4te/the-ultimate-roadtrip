@@ -3,7 +3,7 @@
 A mobile-first road trip video game. Matt builds it mostly from his phone, steering Claude Code sessions on his Mac through Remote Control. He can't see the Mac screen, run a simulator or open devtools during those sessions, so every change has to be testable from a phone browser.
 
 ## Where things stand
-"Foundations" is built: title screen, hero picker, saves, and a camp to walk around by day and night. The first raid, the gas station, is playable from the camp's road sign. It's being tuned with Matt ("One great raid" in `ROADMAP.md`), and has to be fun before anything is scaled up. Update this section once it's out of date.
+"Foundations" is built: title screen, hero picker, saves, and a camp to walk around by day and night. The first raid, the gas station, is playable from the camp's road sign. Matt finds it workable, and wants to reconsider how raids play before the car towns ("Rethink how raids play" in `ROADMAP.md`). Next is "First town". Update this section once it's out of date.
 
 ## Stack
 - TypeScript (strict) + Vite. Engine: Phaser 4, portrait. Text, buttons and menus are page elements over it

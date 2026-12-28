@@ -35,8 +35,10 @@ Only what Matt has said or approved is under "Decided". The rest is Claude's pro
 
 **Towns.** You unlock a town on the map and settle in for a while. Milestones must be met before you can move on: unlocking a vehicle, finding a companion, collecting enough of a resource, and so on. NPCs include shops for bartering, mechanics and weapon stores, with more of them in larger towns.
 
+**Forks, the first town.** The camp stays as your home base on the edge of town, with Dad's radio, your bed and later Moose, and more to do there over time. Its road sign leads into town. The shopkeeper is a cheerful doomsday prepper, a little smug about being right. The mechanic is a gruff retired logger who only talks about the bike. Both are "for now". The raids are the gas station and a grocery store, which is where you find Moose.
+
 **Raids.** Each town has several raiding sites, which cost materials to enter. You avoid enemies, solve puzzles, fight, and collect resources, vehicle upgrade materials and other finds.
-- Turn-based on a grid: you swipe a step, then the enemies step. "Yes for now": to be confirmed by playing the first raid.
+- Turn-based on a grid: you swipe a step, then the enemies step. Matt found the first raid workable, and wants to reconsider this later, before the car towns.
 - If a raid goes badly, you lose the haul and the entry cost, but never your vehicle, companions or town progress.
 - One poor scavenging spot is always free, so you can't get stuck broke.
 
@@ -50,7 +52,7 @@ Only what Matt has said or approved is under "Decided". The rest is Claude's pro
 
 ## Proposed, not yet agreed
 
-**The first raid's numbers** (built, to be tuned by playing; Matt found the first version far too hard). Going costs 1 food; with none you go hungry, with 3 hearts instead of 4. The bag holds 5 things. The bat lasts 10 hits: one kills a zombie that hasn't noticed you, silently, and two kill one that has. After that you can only shove each one once in a while. You start with 3 bottles, and their noise draws zombies, even ones chasing you. Hiding shakes off anything not right next to you, and 3 turns' rest there gives a heart back, once per hiding place. Raids start with 2 zombies and get harder after your 1st and 3rd wins. Nowhere can a single zombie cut you off. The bike needs 4 parts.
+**The first raid's numbers** (built; Matt found the first version far too hard, and this one workable). Going costs 1 food; with none you go hungry, with 3 hearts instead of 4. The bag holds 5 things. The bat lasts 10 hits: one kills a zombie that hasn't noticed you, silently, and two kill one that has. After that you can only shove each one once in a while. You start with 3 bottles, and their noise draws zombies, even ones chasing you. Hiding shakes off anything not right next to you, and 3 turns' rest there gives a heart back, once per hiding place. Raids start with 2 zombies and get harder after your 1st and 3rd wins. Nowhere can a single zombie cut you off. The bike needs 4 parts.
 
 **Companion raids.** The odds are shown before you send a group. A group that fails comes back empty-handed and has to rest during your next raid. Nobody is ever lost for good.
 
