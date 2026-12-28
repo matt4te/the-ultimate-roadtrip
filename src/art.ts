@@ -295,6 +295,100 @@ export function paintZombie(g: Ctx, p: Palette, back: boolean, asleep = false, b
   box(g, '#4a3a4c', -1, -8.6, 7, 2.4, 1);
 }
 
+// ---- Moose ----
+// A big, long-haired brown tabby: dark stripes, tan belly, white chin, bushy dark-tipped tail
+const FUR = { brown: '#9c7350', dark: '#4d382f', tan: '#d8b485', white: '#fff3dc', eye: '#c3cf5e', nose: '#c9786f' };
+
+/** His head, around (0, 0), about 26 across. */
+function mooseHead(g: Ctx, blink: boolean) {
+  const { brown, dark, tan, white, eye, nose } = FUR;
+  for (const s of [-1, 1]) {
+    poly(g, brown, s * 11, -3, s * 11.5, -18, s * 2.5, -9);
+    poly(g, tan, s * 9, -7, s * 9.8, -14, s * 5, -9.5);
+    line(g, dark, 1.3, () => { g.moveTo(s * 11, -16); g.lineTo(s * 12.6, -20.5); }); // the tufts on his ears
+    poly(g, brown, s * 7, -5, s * 15.5, 2, s * 12, 3, s * 14, 7, s * 5, 9); // and his cheeks
+  }
+  oval(g, brown, 0, 0, 11.5, 10.5);
+  line(g, dark, 1.7, () => {
+    for (const x of [-4, 0, 4]) { g.moveTo(x, -9.5); g.lineTo(x * 0.8, -5.5); }
+    for (const s of [-1, 1]) { g.moveTo(s * 12.5, 1); g.lineTo(s * 8.8, 0.6); g.moveTo(s * 12, 5); g.lineTo(s * 8.6, 3.6); }
+  });
+  oval(g, tan, 0, 3.4, 6.6, 4.6);
+  oval(g, white, 0, 6.2, 4.6, 3.6);
+  for (const s of [-1, 1]) {
+    if (blink) line(g, dark, 1.5, () => g.arc(s * 4.9, -2.4, 2.5, 0.25, Math.PI - 0.25));
+    else {
+      oval(g, eye, s * 4.9, -1.6, 2.9, 2.6);
+      oval(g, '#2f2635', s * 4.9, -1.6, 1, 2.2);
+    }
+  }
+  poly(g, nose, -1.8, 2, 1.8, 2, 0, 4);
+  line(g, dark, 0.8, () => { g.moveTo(0, 4); g.lineTo(0, 5.4); g.moveTo(-2.4, 6.2); g.quadraticCurveTo(-0.8, 7, 0, 5.4); g.quadraticCurveTo(0.8, 7, 2.4, 6.2); });
+}
+
+/** Moose, sitting, his feet on y = 18. `blink`: with his eyes shut. */
+export function paintMoose(g: Ctx, blink = false) {
+  const { brown, dark, tan, white } = FUR;
+  oval(g, 'rgba(40,25,50,.28)', 2, 18, 18, 4.5);
+  const tail = (c: string, w: number, from: number) => line(g, c, w, () => {
+    if (!from) { g.moveTo(8, 14); g.quadraticCurveTo(23, 16, 21, 3); } else g.moveTo(21, 3);
+    g.quadraticCurveTo(20, -3, 23, -7);
+  });
+  tail(brown, 9.5, 0);
+  tail(dark, 8.5, 1);
+  line(g, dark, 1.8, () => { g.moveTo(17, 9); g.lineTo(24, 10); g.moveTo(14, 11); g.lineTo(16.5, 17); });
+  poly(g, brown, -9, -5, 9, -5, 14, 8, 13, 17, -13, 17, -14, 8);
+  oval(g, brown, 0, 9, 13.5, 9.5);
+  line(g, dark, 2, () => { for (const s of [-1, 1]) for (const y of [2, 6.5, 11]) { g.moveTo(s * 12.6, y); g.lineTo(s * 8.4, y + 1.2); } });
+  poly(g, tan, -7, -3, 7, -3, 8, 5, 5, 8, 5.5, 13, 0, 16, -5.5, 13, -5, 8, -8, 5);
+  poly(g, white, -5, -3, 5, -3, 3.5, 3, 0, 6.5, -3.5, 3);
+  for (const x of [-5, 5]) oval(g, white, x, 16.4, 4.4, 2.8);
+  g.save();
+  g.translate(0, -11);
+  mooseHead(g, blink);
+  g.restore();
+}
+
+/** Moose in the bike's basket, painted over paintBike() with all its repairs done. */
+export function paintMooseInBasket(g: Ctx, p: Palette) {
+  g.save();
+  g.translate(19, -21);
+  g.scale(0.72, 0.72);
+  mooseHead(g, true);
+  g.restore();
+  for (const x of [14, 24]) oval(g, FUR.white, x, -17.2, 2.6, 1.9);
+  line(g, p.gold, 1.6, () => { g.moveTo(16.8, -18); g.lineTo(21.2, -18); });
+}
+
+/** Only his eyes, in the dark. */
+export function paintEyes(g: Ctx, size = 1) {
+  if (size > 1) dot(g, '#2f2635', 0, 0, 34);
+  for (const s of [-1, 1]) {
+    oval(g, '#ffd76a', s * 3.9 * size, 0, 2.6 * size, 2.2 * size);
+    oval(g, '#2f2635', s * 3.9 * size, 0, 0.7 * size, 1.9 * size);
+  }
+}
+
+/** His gift, for its card: a tin he has licked clean, and his paw prints leaving. */
+export function paintBowl(g: Ctx, p: Palette) {
+  oval(g, p.shade, -8, 21, 24, 5);
+  box(g, p.teal, -28, 0, 40, 20, 4);
+  box(g, p.cream, -28, 6, 40, 8);
+  oval(g, p.metal, -8, 0, 20, 6);
+  oval(g, p.rock2, -8, 0.6, 16, 4);
+  for (const [x, y] of [[17, 8], [25, -6], [15, -18]]) {
+    oval(g, FUR.dark, x, y, 3.4, 2.8);
+    for (const a of [-3.6, 0, 3.6]) dot(g, FUR.dark, x + a, y - 4.4 + Math.abs(a) * 0.35, 1.4);
+  }
+}
+
+/** The gap he comes and goes by, low in the front of a wall. */
+export function paintGap(g: Ctx, p: Palette) {
+  shape(g, '#1c1526', () => { g.moveTo(-10, 25); g.lineTo(-11, 15); g.lineTo(-6, 9); g.lineTo(1, 7); g.lineTo(8, 11); g.lineTo(10, 25); g.closePath(); });
+  poly(g, p.wallTop, -16, 25, -15, 21, -10, 21, -9, 25);
+  poly(g, p.wallTop, 9, 25, 10, 22, 14, 22.5, 14, 25);
+}
+
 /** What stands on a tile. `bare`: searched, with nothing left. */
 export function paintTile(g: Ctx, t: Tile, p: Palette, bare = false) {
   const block = (front: string, top: string, h = 12) => {

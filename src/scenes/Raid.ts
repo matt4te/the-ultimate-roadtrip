@@ -1,7 +1,10 @@
 // The raid on screen. The rules are in src/rules/raid.ts: this shows what they say happened, and passes on what you do.
 import Phaser from 'phaser';
-import { grain, paintHero, paintLoot, paintTile, paintZombie, palette, sheet, type Palette } from '../art.ts';
+import { grain, paintEyes, paintGap, paintHero, paintLoot, paintMoose, paintTile, paintZombie, palette, sheet, type Palette } from '../art.ts';
 import { openBackup } from '../backup.ts';
+import { itemCard } from '../item-card.ts';
+import { STEPS } from '../moose.ts';
+import { BLINK, canGift, NEAR, seesEyes, seesMoose } from '../rules/moose.ts';
 import { dayNumber, STEP, type Dir, type Spot } from '../rules/camp.ts';
 import { act, BAG, canThrow, clearLine, COLS, HEAR_ASLEEP, hiding, idx, lit, ROWS, searchable, spot, tileAt, watched, type Act, type Event, type Loot, type Raid as State, type Tile, type Zombie } from '../rules/raid.ts';
 import { SITES, type Site } from '../rules/sites.ts';
@@ -40,6 +43,7 @@ export class Raid extends Phaser.Scene {
   private next: Dir | null = null;
   private aiming = false;
   private words!: HTMLElement;
+  private moose!: { img: Phaser.GameObjects.Image; eyes: Phaser.GameObjects.Image };
   private hearts!: HTMLElement;
   private row!: HTMLElement;
 
@@ -89,6 +93,11 @@ export class Raid extends Phaser.Scene {
     this.paint();
     const m = this.middle(r.at);
     this.hero = this.add.image(m.x, m.y, 'r-hero').setOrigin(0.5, 32 / 56);
+    const c = this.middle(r.cat?.at ?? r.at);
+    this.moose = {
+      img: this.add.image(c.x, c.y, 'r-moose').setOrigin(0.5, 50 / 80).setScale(0.86).setVisible(false),
+      eyes: this.add.image(c.x, c.y, 'r-moose-eyes').setOrigin(0.5, 0.5).setDepth(60).setVisible(false),
+    };
     r.tiles.forEach((_, i) => {
       const c = this.middle(spot(i));
       this.seen.push(this.add.rectangle(c.x, c.y, t - 6, t - 6, RED, 0.34).setDepth(0.2).setVisible(false));
@@ -159,6 +168,22 @@ export class Raid extends Phaser.Scene {
         g.fill();
       }
     });
+    make('r-moose', 60, 80, (g) => {
+      g.translate(30, 50);
+      paintMoose(g);
+    });
+    make('r-moose-eyes', 24, 12, (g) => {
+      g.translate(12, 6);
+      paintEyes(g);
+    });
+    if (r.cat) {
+      make('r-gap', 50, 66, (g) => {
+        g.translate(25, 36);
+        paintGap(g, p);
+      });
+      const m = this.middle({ x: r.cat.den.x, y: r.cat.den.y - 1 });
+      this.add.image(m.x, m.y, 'r-gap').setOrigin(0.5, 36 / 66).setDepth(r.cat.den.y + 0.1);
+    }
     r.tiles.forEach((kind, i) => {
       if (kind === '.' || kind === ',') return;
       const m = this.middle(spot(i));
@@ -197,6 +222,16 @@ export class Raid extends Phaser.Scene {
         b.eyes.destroy();
         this.tweens.add({ targets: b.img, alpha: 0, angle: 80, duration: 320, onComplete: () => b.img.destroy() });
       }
+    if (r.cat) {
+      const { img, eyes } = this.moose;
+      // Until you've had a proper look at him, he's only a pair of eyes. He doesn't slide in from wherever he hid
+      const jump = !img.visible && !eyes.visible;
+      const c = this.middle(r.cat.at);
+      if (jump) img.setPosition(c.x, c.y), eyes.setPosition(c.x, c.y);
+      else move([img, eyes], r.cat.at);
+      img.setVisible(!!r.moose && seesMoose(r)).setDepth(1.3 + r.cat.at.y);
+      eyes.setVisible(!img.visible && seesEyes(r));
+    }
     const red = new Set<number>();
     for (const z of r.zombies) {
       const b = this.body(z);
@@ -276,7 +311,24 @@ export class Raid extends Phaser.Scene {
       return this.askToLeave();
     }
     if (d === 'E' || d === 'W') this.hero.setFlipX(d === 'W');
+    const c = r.cat?.at;
+    if (canGift(r) && c && c.x === r.at.x + STEP[d].x && c.y === r.at.y + STEP[d].y) return this.offer(d);
     this.play(d);
+  }
+
+  /** Walking up to Moose with food. If you'd rather keep it, you walk on, and he makes way. */
+  private offer(d: Dir) {
+    if (this.busy || panelOpen()) return;
+    this.swipes.release();
+    const n = this.r.bag.filter((l) => l === 'food').length;
+    const close = panel('He sniffs at your bag', el('p', { text: `Leave him one food? You're carrying ${n}.` }),
+      button('Leave one food', () => {
+        close();
+        this.play('gift');
+      }), button('Keep it and walk on', () => {
+        close();
+        this.play(d);
+      }, 'plain'));
   }
 
   private aim(on: boolean) {
@@ -347,22 +399,43 @@ export class Raid extends Phaser.Scene {
     this.refresh(STEP_MS);
     this.dock();
     this.tell(ev);
-    this.time.delayedCall(STEP_MS + PAUSE, () => {
+    const met = ev.find((e) => e.t === 'glimpse' || e.t === 'gift' || e.t === 'blink');
+    if (met) this.mooseGoes(met.at, met.t === 'blink');
+    this.time.delayedCall(met ? 1000 : STEP_MS + PAUSE, () => {
       this.busy = false;
-      if (r.over) return this.finish();
       const queued = this.next;
       this.next = null;
+      if (met) return itemCard(STEPS[met.t as keyof typeof STEPS], r.night, () => r.over && this.finish());
+      if (r.over) return this.finish();
       if (queued) return this.move(queued);
       const d = this.swipes.held;
       if (d && this.safe(d)) this.move(d);
     });
   }
 
+  /** One step further with him: a last look, and he's off. Won over, he comes to you first. */
+  private mooseGoes(from: Spot, toYou: boolean) {
+    const { img, eyes } = this.moose;
+    const m = this.middle(from);
+    const h = this.middle(this.r.at);
+    img.setPosition(m.x, m.y).setDepth(toYou ? 1.6 + this.r.at.y : 1.3 + from.y);
+    eyes.setPosition(m.x, m.y);
+    const shown = this.r.moose === 1 ? eyes : img; // the first time, only his eyes
+    img.setVisible(shown === img);
+    eyes.setVisible(shown === eyes);
+    if (toYou) {
+      this.float(from, '…blink', '#ffd98a');
+      const side = Math.sign(m.x - h.x) || 1;
+      this.tweens.add({ targets: img, x: h.x + side * this.tile * 0.5, y: h.y + this.tile * 0.1, delay: 250, duration: 450 });
+      this.tweens.add({ targets: img, alpha: 0, delay: 1200, duration: 400 });
+    } else this.tweens.add({ targets: shown, alpha: 0, scaleY: 0, delay: 600, duration: 160 });
+  }
+
   /** Holding a swipe never walks you into view, onto cans, or on while something's after you. */
   private safe(d: Dir) {
     const { r } = this;
     const i = idx({ x: r.at.x + STEP[d].x, y: r.at.y + STEP[d].y });
-    return r.tiles[i] !== 'x' && !r.zombies.some((z) => lit(r, z.at) && (z.mood === 'chase' || watched(r, z).includes(i)));
+    return r.tiles[i] !== 'x' && !(seesMoose(r) && idx(r.cat!.at) === i) && !r.zombies.some((z) => lit(r, z.at) && (z.mood === 'chase' || watched(r, z).includes(i)));
   }
 
   private bump(d: Dir) {
@@ -396,7 +469,18 @@ export class Raid extends Phaser.Scene {
           for (const z of near) this.float(z.at, 'Huh?');
           lines.push(near.length ? `Crash! ${near.length === 1 ? 'One goes' : `${near.length} go`} to look. Slip past while they're busy.` : e.heard.length ? 'Crash! Something you can\'t see heard that.' : 'Crash! But nothing could hear it or get to it.');
         }
-      } else if (e.t === 'woke') {
+      } else if (e.t === 'startled') lines.push('Something small bolts. Keep quiet for a few turns, and it might come back.');
+      else if (e.t === 'flinch') lines.push('He flinches at the noise. Start again: 3 quiet turns.');
+      else if (e.t === 'still') {
+        const left = BLINK - r.cat!.still;
+        this.float(e.at, String(r.cat!.still), '#ffd98a');
+        lines.push(`He's looking right at you. ${left} more quiet turn${left === 1 ? '' : 's'}.`);
+      } else if (e.t === 'watching')
+        lines.push(r.moose === 2 ? `The cat's back. Get within ${NEAR} steps, then wait 3 turns without a sound.` : r.bag.includes('food') ? "A cat! He's eyeing the food in your bag. Walk up to him." : "A cat! He's eyeing your bag, but there's no food in it. Find some.");
+      else if (e.t === 'glimpse') lines.unshift('Two eyes, low down...');
+      else if (e.t === 'gift') lines.unshift('He eats it, and never takes his eyes off you.');
+      else if (e.t === 'blink') lines.unshift('He shuts his eyes, slowly. Then he gets up, and comes over.');
+      else if (e.t === 'woke') {
         if (lit(r, e.at)) this.float(e.at, 'Hm?!');
       } else if (e.t === 'bitten') {
         this.cameras.main.shake(160, 0.012);

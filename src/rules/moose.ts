@@ -1,0 +1,140 @@
+// Moose the cat, before he's yours: three steps to win him over, at most one on each raid, at any site. And where he sits at camp.
+// How far you've got is trip.moose: 0 not met, 1 glimpsed, 2 took your gift, 3 won over. Rules only, no visuals.
+import { REPAIRS } from './bike.ts';
+import { DIRS, fair, isNight, STEP, thingAt, type Camp, type Spot } from './camp.ts';
+import { dice } from './dice.ts';
+import { clearLine, idx, lit, same, spot, steps, tileAt, wayTo, type Act, type Event, type Raid } from './raid.ts';
+
+export const WON_OVER = 3;
+export const BLINK = 3; // quiet turns of waiting near him
+export const NEAR = 2; // how near that is, in steps
+const SIGHT = 4; // how close you have to be to make him out
+const START = 6.5; // how far off he is, at least, when a night raid starts
+const HIDES = 6; // turns he stays away after a noise
+
+/** Him, in a raid. He's in nobody's way: zombies take no notice, and he slips aside for whoever steps on his tile. */
+export type Cat = {
+  at: Spot;
+  den: Spot; // his spot in the stock room, where he sleeps by day
+  haunts: number[]; // where he prowls by night
+  goal: Spot | null; // where he's prowling to
+  gone: number; // turns until he comes back from hiding
+  still: number; // quiet turns you've waited near him
+  seen: boolean; // you've had a look at him since he last hid
+};
+
+const walkable = (r: Raid, s: Spot) => ['.', ',', 'E', 'c', 'H'].includes(tileAt(r, s)); // not the cans: he knows better
+const taken = (r: Raid, s: Spot) => same(s, r.at) || r.zombies.some((z) => same(z.at, s));
+
+const near = (r: Raid, s: Spot, reach = SIGHT) => Math.hypot(s.x - r.at.x, s.y - r.at.y) <= reach;
+
+/** Whether you can make him out. */
+export const seesMoose = (r: Raid) => !!r.cat && !r.cat.gone && near(r, r.cat.at) && lit(r, r.cat.at) && clearLine(r, r.at, r.cat.at);
+/** Whether his eyes show, from any distance. */
+export const seesEyes = (r: Raid) => !!r.cat && !r.cat.gone && clearLine(r, r.at, r.cat.at);
+/** Whether you could leave him one food from your bag: he's right beside you, and hasn't had one yet. */
+export const canGift = (r: Raid) => r.moose === 1 && r.bag.includes('food') && seesMoose(r) && steps(r.cat!.at, r.at) === 1;
+
+/** Puts him in a new raid, unless he's won over already. It changes nothing else about the raid. `stock`: the tiles behind its locked doors. */
+export function addMoose(r: Raid, den: Spot, stock: Set<number>) {
+  if (r.moose === undefined || r.moose >= WON_OVER) return;
+  const haunts = r.tiles.flatMap((t, i) => ((t === '.' || t === ',') && !stock.has(i) && spot(i).y < 10 && !near(r, spot(i)) ? [i] : []));
+  r.cat = { at: den, den, haunts, goal: null, gone: 0, still: 0, seen: false };
+  settle(r);
+}
+
+function settle(r: Raid) {
+  const c = r.cat!;
+  c.seen = false;
+  c.goal = null;
+  c.at = c.den;
+  if (!r.night) return taken(r, c.at) ? slipAside(r) : undefined;
+  const far = c.haunts.filter((i) => !taken(r, spot(i)) && !near(r, spot(i), r.turn ? SIGHT : START));
+  if (far.length) c.at = spot(dice(r.seed, `moose${r.turn}`).pick(far));
+  else if (taken(r, c.at)) slipAside(r);
+}
+
+function prowl(r: Raid) {
+  const c = r.cat!;
+  if (!c.goal || same(c.at, c.goal)) c.goal = spot(dice(r.seed, `prowl${r.turn}`).pick(c.haunts));
+  const d = wayTo(r, c.at, c.goal, (s) => !walkable(r, s) || taken(r, s));
+  const to = d && { x: c.at.x + STEP[d].x, y: c.at.y + STEP[d].y };
+  if (to && !taken(r, to)) c.at = to; // his goal itself may be taken by now
+  else c.goal = null;
+}
+
+/** Out from under whoever stepped on his tile, to the nearest free one. */
+function slipAside(r: Raid) {
+  const seen = new Set([idx(r.cat!.at)]);
+  const line = [r.cat!.at];
+  for (const s of line) {
+    if (!taken(r, s)) return void (r.cat!.at = s);
+    for (const d of DIRS) {
+      const n = { x: s.x + STEP[d].x, y: s.y + STEP[d].y };
+      if (!walkable(r, n) || seen.has(idx(n))) continue;
+      seen.add(idx(n));
+      line.push(n);
+    }
+  }
+}
+
+/** One step further with him. That's all for this raid. */
+function closer(r: Raid, t: 'glimpse' | 'gift' | 'blink', ev: Event[]) {
+  ev.push({ t, at: r.cat!.at });
+  r.moose = r.moose! + 1;
+  r.cat = null;
+}
+
+export function gift(r: Raid, ev: Event[]) {
+  if (!canGift(r)) return false;
+  r.bag.splice(r.bag.indexOf('food'), 1);
+  closer(r, 'gift', ev);
+  return true;
+}
+
+/** His part of a turn, after everyone else's. `ev`: what has happened in it so far. */
+export function mooseTurn(r: Raid, a: Act, ev: Event[]) {
+  const c = r.cat;
+  if (!c) return;
+  const noisy = ev.some((e) => e.t === 'noise');
+  if (noisy && r.moose! < 2) {
+    if (seesMoose(r)) ev.push({ t: 'startled', at: c.at });
+    c.gone = HIDES;
+    return;
+  }
+  if (c.gone) {
+    if (--c.gone) return;
+    settle(r);
+  }
+  if (taken(r, c.at)) slipAside(r);
+  // By night he wanders, until he notices you: then he sits and watches
+  else if (r.night && r.turn % 2 && !seesMoose(r)) prowl(r);
+  const waited = c.still;
+  c.still = 0;
+  if (!seesMoose(r)) return;
+  if (r.moose === 0) return closer(r, 'glimpse', ev);
+  if (r.moose === 2 && noisy && waited) ev.push({ t: 'flinch', at: c.at });
+  if (r.moose === 2 && !noisy && a === '.' && steps(c.at, r.at) <= NEAR) {
+    c.still = waited + 1;
+    c.seen = true;
+    if (c.still >= BLINK) return closer(r, 'blink', ev);
+    ev.push({ t: 'still', at: c.at });
+  } else if (!c.seen) {
+    c.seen = true;
+    ev.push({ t: 'watching', at: c.at });
+  }
+}
+
+// ---- At camp ----
+/** By day he naps in the bike's basket, once it has one. */
+export const inBasket = (t: { bike: number; half: number }) => t.bike >= REPAIRS.length && !isNight(t.half);
+
+/** Otherwise he sits by Dad's radio: as near as he can without being in the way, or where you stand. */
+export function seat(c: Camp, you: Spot): Spot | null {
+  const radio = c.cells.indexOf('radio');
+  const [x, y] = [radio % c.w, Math.floor(radio / c.w)];
+  const off = (s: Spot) => Math.hypot(s.x - x, s.y - y) + (s.y < y ? 0.2 : 0); // rather beside it or in front than behind
+  const free = c.cells.map((_, i) => ({ x: i % c.w, y: Math.floor(i / c.w) })).filter((s) => off(s) < 3 && !same(s, you) && !thingAt(c, s)).sort((a, b) => off(a) - off(b));
+  // As if he were a stump: everything else must still be in reach
+  return free.find((s) => fair({ ...c, cells: c.cells.map((t, i) => (i === s.y * c.w + s.x ? 'stump' : t)) })) ?? null;
+}

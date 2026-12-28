@@ -35,7 +35,7 @@ Every raid starts with 3 free bottles, a fresh 10-hit bat and a bag for 5. `kit`
 ## Sites
 `SITES` holds each site's plans and what sets it apart: how much is indoors, where and how many late arrivals come, and how far a clean hit echoes. Its loot and zombies are in `build()`, in `raid.ts`. To add a site: an entry in `SITES`, its loot and zombies, its title and hint in `src/scenes/Raid.ts`, and its panel in `Town.ts`. `trip.wins` counts wins at the gas station, and `trip.won` those everywhere else.
 
-**The grocery** has cans (`x`), locked doors (`K`) and checkouts (`R`). `quietWay()` makes sure everything can be reached without stepping on a can or passing through a sleeper. Its stock rooms each keep an empty corner with two ways in, for Moose, and `check.ts` tests that. Practice links: `&at=raid&site=grocery`, with `&wins=3` for a harder one.
+**The grocery** has cans (`x`), locked doors (`K`) and checkouts (`R`). `quietWay()` makes sure everything can be reached without stepping on a can or passing through a sleeper. Practice links: `&at=raid&site=grocery`, with `&wins=3` for a harder one.
 
 **The gas station** has three plans, mirrored or not, with random tires, loot and zombies. Its fairness rules hold everywhere. The whole bottom row is the road, and you can leave from any of it. `fairRaid()` rejects any site where:
 - one zombie could cut you off (`chokes()`), with the stock room shut or open. Every room needs two ways in
@@ -48,6 +48,9 @@ At the gas station there's always one fuse in the front, and one food.
 
 ## Throwing on a phone
 While aiming, `Swipes.tapsOnly` makes a finger that slides count as a tap where it lifts. Without it, a slightly sloppy tap was read as a swipe and quietly cancelled the throw. Test touch with a finger that moves, not only with clicks.
+
+## Moose
+He turns up at every site until he's won over: see `moose.md`.
 
 ## Balance
 `npm run sim 150` on 2026-12-28 (the `clumsy` bot slips up on one turn in five):

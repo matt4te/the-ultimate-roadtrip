@@ -49,7 +49,7 @@ Forks, agreed with Matt on 2026-12-28 (details in `docs/DESIGN.md`). In build or
 - [ ] Milestones, listed where you can see them, that open the road out
 
 ## First companion
-- [ ] Moose the cat, found in the grocery store and won over in three visits (the plan is in `docs/DESIGN.md`)
+- [x] Moose the cat, found on raids and won over in three visits, then living at camp
 - [ ] Moose joins raids: sees in the dark and slips through gaps
 - [ ] Dialogue, and a friendship that grows
 

@@ -35,16 +35,16 @@ Only what Matt has said or approved is under "Decided". The rest is Claude's pro
 
 **Towns.** You unlock a town on the map and settle in for a while. Milestones must be met before you can move on: unlocking a vehicle, finding a companion, collecting enough of a resource, and so on. NPCs include shops for bartering, mechanics and weapon stores, with more of them in larger towns.
 
-**Forks, the first town.** The camp stays as your home base on the edge of town, with Dad's radio, your bed and later Moose, and more to do there over time. Its road sign leads into town. The shopkeeper is a cheerful doomsday prepper, a little smug about being right. The mechanic is a gruff retired logger who only talks about the bike. Both are "for now". The raids are the gas station and a grocery store, which is where you find Moose.
+**Forks, the first town.** The camp stays as your home base on the edge of town, with Dad's radio, your bed and later Moose, and more to do there over time. Its road sign leads into town. The shopkeeper is a cheerful doomsday prepper, a little smug about being right. The mechanic is a gruff retired logger who only talks about the bike. Both are "for now". The raids are the gas station and a grocery store, and Moose can turn up at either.
 
 **The grocery.** At the gas station you avoid being seen; here you avoid being heard. Most zombies are asleep on their feet until a noise wakes them. Spilled cans crunch underfoot, bottles wake sleepers, and every bat hit echoes, but there's always a quiet way round. The manager, in a tie, is awake and doing his rounds, and has the key to the stock room. It's mostly food; bike parts are only in the stock room. At night more of them are up, and the stock room is better. It gets harder only with wins there. It's open from the start, with a hint to try the gas station first.
 
-**Finding Moose** (planned, not built). Noise scares cats too, so what you learn in the grocery wins him over. It takes three visits, at most one step on each, and each step gets a pop-up card:
-1. The glimpse: two eyes, low down. Get close or make a noise and he's gone through a gap in the wall.
-2. The gift: leave one food from your bag in his corner of the stock room.
-3. The slow blink: wait near him for three turns without a sound, and he comes to you. Any noise starts the three turns again.
+**Finding Moose.** Noise scares cats too, so what you learn on raids wins him over. It takes three visits, at most one step on each, and each step gets a pop-up card. Each can happen at the gas station or the grocery, in any mix, so you needn't raid one place three times.
+1. The glimpse: two eyes, low down. Get close and he's gone.
+2. The gift: walk up to him and leave one food from your bag.
+3. The slow blink: wait near him for three turns without a sound, and he comes to you. Any noise, or moving, starts the three turns again.
 
-By day he sleeps in the stock room, so you need the key. By night he prowls the aisles. Losing a raid never loses his trust, and he can't be hurt. Afterwards he lives at camp by Dad's radio, and rides in the bike's basket. Finding him and fixing the bike open the road out.
+By day he sleeps in the stock room, so you have to open it. By night he prowls the rest of the place, and his eyes show in the dark. Before the third step, a noise makes him hide for a few turns. Losing a raid never loses his trust, and he can't be hurt. He doesn't talk until he's won over. Afterwards he lives at camp: by Dad's radio, or by day in the bike's basket once it has one. He'll ride in it when you take the road. Finding him and fixing the bike open the road out.
 
 **Moose himself.** Matt's real cat, a Maine Coon and tabby mix: a big, long-haired brown tabby with dark stripes, a tan belly, a white chin and a bushy, dark-tipped tail. He talks, and often says "freaking", "stinking" and "freaking even".
 
@@ -75,6 +75,8 @@ By day he sleeps in the stock room, so you need the key. By night he prowls the 
 **The shop's stock.** Agreed: prices are in scrap, and a bike part swaps for 2. Day and night: food (1) and a bottle (1, up to 3 spare). Only at night: a tough bat, 15 hits instead of 10 (5), and a big bag, for 6 things instead of 5 (6). Each upgrade is bought once and lasts. A day raid on the gas station brings back about 1 scrap and 2 parts, a night one 3 parts and no scrap. The shopkeeper wears a colander. The lines, in `src/shopkeeper.ts`, are first drafts.
 
 **The free scavenging spot.** Agreed: the wreck at the front of Forks' street. Searching it takes half a day, costs nothing, and always turns up one thing: scrap two times in three, otherwise food, never bike parts. The lines, in `src/wreck.ts`, are first drafts.
+
+**Moose's numbers and words** (built, for Matt to try). You make him out within 4 tiles, and near means 2 steps. He hides for 6 turns after a noise. His lines and cards, in `src/moose.ts`, and what the raid says about him, in `src/scenes/Raid.ts`, are first drafts, except the words on his last card.
 
 **Companion raids.** The odds are shown before you send a group. A group that fails comes back empty-handed and has to rest during your next raid. Nobody is ever lost for good.
 

@@ -3,6 +3,7 @@
 import { REPAIRS } from './rules/bike.ts';
 import { makeCamp, thingAt } from './rules/camp.ts';
 import { HEROES, PARTS, readLook } from './rules/look.ts';
+import { WON_OVER } from './rules/moose.ts';
 import { GEAR, MAX_SPARE, newTrip, readTrip, setOut, type Trip } from './rules/trip.ts';
 
 const KEY = 'rt.trip';
@@ -27,6 +28,7 @@ function practiceTrip() {
   t.gear = GEAR.filter((g) => q.get('gear')?.split(',').includes(g));
   t.rested = q.has('rested');
   t.bike = Math.min(n('bike'), REPAIRS.length);
+  t.moose = Math.min(n('moose'), WON_OVER);
   t.wins = n('wins');
   const site = q.get('site') === 'grocery' ? 'grocery' : 'gas';
   if (site !== 'gas') t.won = { [site]: n('wins') };

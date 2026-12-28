@@ -1,9 +1,11 @@
 // The camp outside Forks: a first place to walk around, to try the controls, the look, and day and night.
 import Phaser from 'phaser';
-import { grain, paintHero, paintThing, palette, sheet } from '../art.ts';
+import { grain, paintHero, paintMoose, paintMooseInBasket, paintThing, palette, sheet } from '../art.ts';
 import { tripHead } from '../hud.ts';
 import { BIKE } from '../mechanic.ts';
+import { BY_DAY, BY_NIGHT, IN_BASKET } from '../moose.ts';
 import { isNight, isUsable, makeCamp, step, type Camp as Place, type Dir, type Spot, type Thing, type Usable } from '../rules/camp.ts';
+import { inBasket, seat, WON_OVER } from '../rules/moose.ts';
 import { mechanicIn, nextRepair, partsToGo } from '../rules/bike.ts';
 import { sleep, SLEEP_FOOD } from '../rules/trip.ts';
 import { change, saveTrip, savingFails, theTrip } from '../save.ts';
@@ -24,6 +26,9 @@ export class Camp extends Phaser.Scene {
   private tile = 0;
   private corner = { x: 0, y: 0 };
   private words!: HTMLElement;
+  private moose: Spot | null = null; // where he is, if he's here: on a tile of his own, or in the bike's basket
+  private napping = false; // in the basket
+  private said = 0; // how many things he has said
 
   constructor() {
     super('camp');
@@ -88,6 +93,22 @@ export class Camp extends Phaser.Scene {
       g.translate(22, 32);
       paintHero(g, trip.look);
     });
+    this.moose = null;
+    this.napping = false;
+    if (trip.moose >= WON_OVER) {
+      this.napping = inBasket(trip);
+      const b = this.place.cells.indexOf('bike');
+      this.moose = this.napping ? { x: b % cols, y: Math.floor(b / cols) } : seat(this.place, this.at);
+      if (this.moose) {
+        make('moose', 60, 80, (g) => {
+          g.translate(30, 50);
+          if (this.napping) paintMooseInBasket(g, p);
+          else paintMoose(g);
+        });
+        const c = this.middle(this.moose);
+        this.add.image(c.x, c.y, 'moose').setOrigin(0.5, 50 / 80).setDepth(this.moose.y + 0.1);
+      }
+    }
     const m = this.middle(this.at);
     this.hero = this.add.image(m.x, m.y, 'hero').setOrigin(0.5, 32 / 56).setDepth(this.at.y + 0.5);
 
@@ -124,16 +145,20 @@ export class Camp extends Phaser.Scene {
   private move(d: Dir) {
     if (panelOpen()) return;
     const from = this.at;
-    const { at, hit } = step(this.place, from, d);
+    const walked = step(this.place, from, d);
+    const onMoose = !!this.moose && !this.napping && walked.at.x === this.moose.x && walked.at.y === this.moose.y;
+    const at = onMoose ? from : walked.at;
+    const { hit } = walked;
     if (d === 'E' || d === 'W') this.hero.setFlipX(d === 'W');
     this.busy = true;
-    if (hit) {
+    if (hit || onMoose) {
       this.swipes.release(); // one bump for each swipe
       const m = this.middle(from);
       const reach = this.tile * 0.16;
       const [dx, dy] = { N: [0, -reach], E: [reach, 0], S: [0, reach], W: [-reach, 0] }[d];
       this.tweens.add({ targets: this.hero, x: m.x + dx, y: m.y + dy, duration: 70, yoyo: true, onComplete: () => this.arrive() });
-      if (isUsable(hit)) this.use(hit);
+      if (onMoose) this.mooseTalks();
+      else if (isUsable(hit)) this.use(hit);
       return;
     }
     this.at = at;
@@ -151,15 +176,22 @@ export class Camp extends Phaser.Scene {
     });
   }
 
-  /** The tent and the road sign also work from anywhere, with a tap on or near them. */
+  /** The tent, the road sign and Moose also work from anywhere, with a tap on or near them. */
   private tap(x: number, y: number) {
     if (panelOpen() || this.cameras.main.fadeEffect.isRunning) return;
     const { w, cells } = this.place;
+    const off = (s: Spot) => Math.max(Math.abs(x - this.middle(s).x), Math.abs(y - this.middle(s).y));
+    if (this.moose && off(this.moose) < this.tile * 0.5) return this.mooseTalks();
     for (const thing of ['sign', 'tent'] as const) {
       const i = cells.indexOf(thing);
-      const m = this.middle({ x: i % w, y: Math.floor(i / w) });
-      if (Math.max(Math.abs(x - m.x), Math.abs(y - m.y)) < this.tile * 0.8) return this.use(thing);
+      if (off({ x: i % w, y: Math.floor(i / w) }) < this.tile * 0.8) return this.use(thing);
     }
+    if (this.moose && off(this.moose) < this.tile * 0.8) this.mooseTalks();
+  }
+
+  private mooseTalks() {
+    const lines = this.napping ? IN_BASKET : isNight(theTrip()!.half) ? BY_NIGHT : BY_DAY;
+    this.say(`Moose: ${lines[this.said++ % lines.length]}`);
   }
 
   private arrive() {
@@ -178,6 +210,7 @@ export class Camp extends Phaser.Scene {
     const trip = theTrip()!;
     const night = isNight(trip.half);
     if (thing === 'bike') {
+      if (this.napping) return this.mooseTalks();
       const next = nextRepair(trip);
       const { parts } = trip.stash;
       return this.say(BIKE[trip.bike] + (!next ? '' : parts < next.parts ? ` You have ${parts} of the ${partsToGo(trip)} parts it still needs.`
