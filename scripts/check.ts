@@ -1,6 +1,7 @@
 // npm run check: tests the rules (src/rules) without a screen. It also runs as part of every build.
 import assert from 'node:assert/strict';
 import { DIRS, dayNumber, fair, isNight, isUsable, makeCamp, step, thingAt, USABLES } from '../src/rules/camp.ts';
+import { mechanicIn, nextRepair, partsToGo, repair, REPAIRS, repairState } from '../src/rules/bike.ts';
 import { dice } from '../src/rules/dice.ts';
 import { play } from './bot.ts';
 import { act, BAG, chokes, clearLine, fairRaid, HEARTS, idx, isAct, newRaid, RAID_RULES, replay, searchable, tileAt, type Act, type Raid } from '../src/rules/raid.ts';
@@ -41,11 +42,18 @@ for (const bad of ['', 'hello', 'ROAD1.x.y', 'a.b.c']) assert.equal(readCode(bad
 assert.deepEqual(readTrip({ v: 1, look: 1, name: 'Old', seed: 5, half: 2, at: { x: 4, y: 7 } }), { ...newTrip(1, 'Old', 5), half: 2 }, 'a save from before raids still loads');
 // Exactly as the game saved it before Forks had a street: nothing may be lost
 const beforeTown = { v: 1, look: 3, name: 'Riley', seed: 5, half: 7, at: { x: 4, y: 6 }, stash: { food: 4, scrap: 9, parts: 3 }, wins: 2, raids: 5, raid: null };
-assert.deepEqual(readTrip(beforeTown), { ...beforeTown, place: 'camp' }, 'a save from before the town carries over whole');
+assert.deepEqual(readTrip(beforeTown), { ...beforeTown, place: 'camp', bike: 0 }, 'a save from before the town carries over whole');
 const midRaid = { ...beforeTown, raid: { rules: RAID_RULES, seed: 77, night: true, hungry: false, tier: 1, paid: 1, acts: ['N', '.'] } };
-assert.deepEqual(readTrip(midRaid), { ...midRaid, place: 'camp' }, 'even in the middle of a raid');
+assert.deepEqual(readTrip(midRaid), { ...midRaid, place: 'camp', bike: 0 }, 'even in the middle of a raid');
 assert.equal(readTrip({ ...beforeTown, place: 'town' })!.place, 'town');
 assert.equal(readTrip({ ...beforeTown, place: 'moon' })!.place, 'camp');
+// Exactly as it was saved before the mechanic: the parts you'd found still count
+const beforeMechanic = { ...beforeTown, place: 'town' };
+const carried = readTrip(beforeMechanic)!;
+assert.deepEqual(carried, { ...beforeMechanic, bike: 0 }, 'a save from before the mechanic carries over whole');
+assert.equal(repair({ ...carried, half: 8 })!.stash.parts, 2, 'and its parts pay for repairs');
+assert.deepEqual(readCode(makeCode({ ...carried, bike: 2 })), { ...carried, bike: 2 }, 'repairs are in the save and the code');
+for (const bike of [-1, 1.5, REPAIRS.length + 1, 'x']) assert.equal(readTrip({ ...beforeTown, bike })!.bike, 0);
 for (const bad of [null, 5, 'x', {}, { v: 2 }]) assert.equal(readTrip(bad), null);
 assert.deepEqual(readTrip({ v: 1, look: 99, seed: 5, half: -1, at: { x: 0, y: 0 } }), newTrip(0, DEFAULT_NAME, 5), 'a damaged save is mended');
 assert.equal(cleanName('   '), DEFAULT_NAME);
@@ -151,4 +159,27 @@ const rested = sleep(newTrip(0, 'A', 3))!;
 assert.deepEqual([rested.half, rested.stash.food], [1, 3 - SLEEP_FOOD], 'sleep takes half a day and some food');
 assert.equal(sleep({ ...rested, stash: { food: 0, scrap: 5, parts: 5 } }), null, 'no food, no sleep');
 assert(setOut({ ...t, stash: { food: 0, scrap: 0, parts: 0 } }).raid!.hungry, 'broke is never stuck');
+
+// ---- The mechanic ----
+let b = { ...newTrip(0, 'A', 3), stash: { food: 3, scrap: 9, parts: 5 } };
+assert.equal(partsToGo(b), 4, 'four parts in all');
+assert.deepEqual(REPAIRS.map((r) => r.parts), [1, 1, 2]);
+const left: number[] = [];
+while (nextRepair(b)) {
+  assert.equal(repair({ ...b, half: 1 }), null, 'never at night');
+  assert.equal(repair({ ...b, stash: { ...b.stash, parts: nextRepair(b)!.parts - 1 } }), null, 'never short of parts');
+  const was = b;
+  b = repair(b)!;
+  assert.deepEqual(b, { ...was, bike: was.bike + 1, stash: { ...was.stash, parts: b.stash.parts } }, 'only parts change hands');
+  left.push(b.stash.parts);
+}
+const states = (bike: number, parts: number) => REPAIRS.map((_, i) => repairState({ ...b, bike, stash: { ...b.stash, parts } }, i));
+assert.deepEqual(states(0, 9), ['ready', 'later', 'later'], 'however many parts you have, they go in order');
+assert.deepEqual(states(2, 1), ['done', 'done', 'short']);
+assert.deepEqual(states(3, 9), ['done', 'done', 'done']);
+assert.deepEqual(left, [4, 3, 1], 'one repair at a time, in order');
+assert.equal(partsToGo(b), 0);
+assert.equal(repair(b), null, 'a finished bike takes no more parts');
+assert.deepEqual([0, 1, 2].map(mechanicIn), [true, false, true]);
+assert.equal(comeBack(setOut(b), { ...home, over: 'lost' }).bike, 3, 'a lost raid never undoes a repair');
 console.log('Rules: all good');

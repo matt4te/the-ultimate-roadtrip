@@ -90,7 +90,8 @@ export function paintHero(g: Ctx, l: Look) {
 }
 
 // ---- Things in the camp ----
-export function paintThing(g: Ctx, thing: Thing, p: Palette, night: boolean) {
+/** `bike`: how many of its repairs are done. */
+export function paintThing(g: Ctx, thing: Thing, p: Palette, night: boolean, bike = 0) {
   if (thing === 'tree') {
     oval(g, p.shade, 4, 19, 18, 6);
     box(g, p.trunk, -3.5, 8, 7, 12, 2);
@@ -114,25 +115,7 @@ export function paintThing(g: Ctx, thing: Thing, p: Palette, night: boolean) {
     poly(g, p.cloth2, -24, 18, 0, -22, -3, 18);
     poly(g, night ? '#ffd98a' : p.ink, 1, 18, 3, -8, 15, 18);
   } else if (thing === 'bike') {
-    oval(g, p.shade, 0, 17, 24, 5);
-    for (const x of [-13, 13]) line(g, p.ink, 3, () => g.arc(x, 7, 9.5, x > 0 ? 0.9 : 0, x > 0 ? 6.1 : TAU)); // the front wheel is bent
-    line(g, p.red, 3.6, () => {
-      g.moveTo(-13, 7);
-      g.lineTo(-5, -7);
-      g.lineTo(9, -7);
-      g.lineTo(0, 7);
-      g.closePath();
-      g.moveTo(-6, -10);
-      g.lineTo(0, 7);
-      g.moveTo(13, 7);
-      g.lineTo(8, -14);
-    });
-    line(g, p.ink, 3.4, () => {
-      g.moveTo(4, -15);
-      g.lineTo(12, -13);
-      g.moveTo(-11, -11);
-      g.lineTo(-2, -11);
-    });
+    paintBike(g, p, bike);
   } else if (thing === 'sign') {
     oval(g, p.shade, 3, 18, 14, 4.5);
     box(g, p.trunk, -2.5, -8, 5, 26, 1);
@@ -153,6 +136,88 @@ export function paintThing(g: Ctx, thing: Thing, p: Palette, night: boolean) {
     dot(g, p.gold, 11, 9, 2.4);
   }
 }
+
+/** The bike, by how many repairs are done: 1 the front wheel, 2 the chain and brakes, 3 the rack and basket. Stands on y = 17. */
+export function paintBike(g: Ctx, p: Palette, fixed: number) {
+  oval(g, p.shade, fixed < 2 ? 2 : 0, 17, 24, 5);
+  g.save();
+  if (fixed < 2) g.transform(1, 0, -0.4, 0.8, 2.8, 3.4); // it can't stand up yet
+  line(g, p.ink, 3, () => g.arc(-13, 7, 9.5, 0, TAU));
+  line(g, p.ink, 3, () => {
+    if (fixed) return g.arc(13, 7, 9.5, 0, TAU);
+    g.moveTo(7, -4); // bent like a taco
+    g.bezierCurveTo(12, 6, 17, 7, 25, 1);
+    g.bezierCurveTo(27, 13, 19, 18, 12, 16);
+    g.bezierCurveTo(5, 14, 3, 4, 7, -4);
+  });
+  if (fixed > 2) line(g, p.metal, 2.4, () => { g.moveTo(-24, -5); g.lineTo(-7, -5); g.moveTo(-21, -5); g.lineTo(-13, 7); }); // the rack
+  line(g, p.red, 3.6, () => {
+    g.moveTo(-13, 7);
+    g.lineTo(-5, -7);
+    g.lineTo(9, -7);
+    g.lineTo(0, 7);
+    g.closePath();
+    g.moveTo(-6, -10);
+    g.lineTo(0, 7);
+    g.moveTo(13, 7);
+    g.lineTo(8, -14);
+  });
+  line(g, p.ink, 3.4, () => {
+    g.moveTo(4, -15);
+    g.lineTo(12, -13);
+    g.moveTo(-11, -11);
+    g.lineTo(-2, -11);
+  });
+  if (fixed > 1) {
+    line(g, '#fff6dc', 1.8, () => { g.moveTo(-13, 4.6); g.lineTo(0, 3.4); g.moveTo(-13, 9.4); g.lineTo(0, 10.6); }); // the chain
+    dot(g, '#fff6dc', 0, 7, 3.6);
+    dot(g, p.metal, 0, 7, 1.7);
+  }
+  if (fixed > 2) {
+    poly(g, p.trunk, 10, -18, 28, -18, 25, -5, 13, -5);
+    line(g, p.gold, 1.5, () => { g.moveTo(11.5, -12); g.lineTo(26.5, -12); g.moveTo(16, -17); g.lineTo(17, -6); g.moveTo(22, -17); g.lineTo(21, -6); });
+    line(g, p.gold, 2.6, () => { g.moveTo(10, -18); g.lineTo(28, -18); });
+  }
+  g.restore();
+}
+
+/** What each repair adds to the bike, for its item card. In the order of REPAIRS, about 60 across. */
+export const UPGRADES: ((g: Ctx, p: Palette) => void)[] = [
+  (g, p) => {
+    line(g, p.metal, 1.4, () => { for (let i = 0; i < 12; i++) { const a = (i * TAU) / 12; g.moveTo(0, 0); g.lineTo(Math.cos(a) * 25, Math.sin(a) * 25); } });
+    line(g, p.ink, 6, () => g.arc(0, 0, 28, 0, TAU));
+    line(g, p.gold, 2, () => g.arc(0, 0, 23.5, 0, TAU));
+    dot(g, p.red, 0, 0, 5);
+    dot(g, p.cream, 0, 0, 2);
+  },
+  (g, p) => {
+    // The chain runs around a big cog and a small one
+    const chain = (c: string, w: number, dash: number[]) => {
+      g.setLineDash(dash);
+      line(g, c, w, () => { g.arc(-14, 3, 17, Math.PI / 2, -Math.PI / 2); g.lineTo(20, -5); g.arc(20, 3, 8, -Math.PI / 2, Math.PI / 2); g.closePath(); });
+      g.setLineDash([]);
+    };
+    dot(g, p.red, -14, 3, 13);
+    dot(g, p.cream, -14, 3, 7);
+    dot(g, p.ink, -14, 3, 3);
+    dot(g, p.metal, 20, 3, 5);
+    chain(p.ink, 6, []);
+    chain('#fff6dc', 3, [1, 5]);
+    // A brake lever above
+    line(g, p.ink, 6, () => { g.moveTo(-16, -26); g.lineTo(10, -26); });
+    line(g, p.metal, 3, () => { g.moveTo(10, -25); g.quadraticCurveTo(4, -17, -14, -18.5); });
+  },
+  (g, p) => {
+    line(g, p.metal, 3, () => { g.moveTo(-28, 24); g.lineTo(28, 24); g.moveTo(-20, 24); g.lineTo(-14, 32); g.moveTo(20, 24); g.lineTo(14, 32); }); // the rack
+    line(g, p.trunk, 3, () => { g.moveTo(-20, -14); g.bezierCurveTo(-16, -36, 16, -36, 20, -14); });
+    poly(g, p.trunk, -30, -14, 30, -14, 23, 21, -23, 21);
+    line(g, p.gold, 2.4, () => {
+      for (const y of [-5, 4, 13]) { const x = 28 - (y + 14) / 5; g.moveTo(-x + 1, y); g.lineTo(x - 1, y); }
+      for (const x of [-18, -6, 6, 18]) { g.moveTo(x, -12); g.lineTo(x * 0.8, 19); }
+    });
+    line(g, p.gold, 5, () => { g.moveTo(-30, -14); g.lineTo(30, -14); });
+  },
+];
 
 // ---- The raid ----
 /** `back`: seen from behind, when it's facing away. */

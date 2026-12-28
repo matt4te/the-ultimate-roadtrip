@@ -1,5 +1,6 @@
 // The one place that touches what the browser keeps. The trip saves itself after every step.
 // On a practice link (?at=camp, ?at=town or ?at=raid) it's all held in memory: nothing real is read or changed.
+import { REPAIRS } from './rules/bike.ts';
 import { makeCamp, thingAt } from './rules/camp.ts';
 import { LOOKS, newTrip, readTrip, setOut, type Trip } from './rules/trip.ts';
 
@@ -19,6 +20,7 @@ function practiceTrip() {
   t.half = q.get('time') === 'night' ? 1 : 0;
   if (q.has('food')) t.stash.food = n('food');
   if (q.has('parts')) t.stash.parts = n('parts');
+  t.bike = Math.min(n('bike'), REPAIRS.length);
   t.wins = n('wins');
   if (q.get('at') !== 'camp') t.place = 'town'; // raids start from town
   if (q.get('at') !== 'raid') return t;

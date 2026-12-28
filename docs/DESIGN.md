@@ -56,6 +56,8 @@ Only what Matt has said or approved is under "Decided". The rest is Claude's pro
 
 **Forks' street** (built; Matt likes it). Sleeping costs 1 food, and without any you can't. Making it out of a raid brings you back to town; losing means waking up at camp. The shop's sign says "Told You So". The lines in `src/scenes/Town.ts` are first drafts.
 
+**The mechanic's repairs.** Agreed: the front wheel (1 part), then the chain and brakes (1), then the rack and basket (2). You pick from a menu, where later repairs wait their turn. Every new upgrade shows an item card. Repairs cost bike parts only, and give no raid bonus: the reward is getting closer to opening the road out. He's there by day only. His lines, in `src/mechanic.ts`, are first drafts.
+
 **Companion raids.** The odds are shown before you send a group. A group that fails comes back empty-handed and has to rest during your next raid. Nobody is ever lost for good.
 
 **The night look.** `docs/look/night.png`: the same poster style in dusk colors.

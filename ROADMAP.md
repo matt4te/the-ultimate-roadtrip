@@ -42,7 +42,7 @@ Matt's verdict on 2026-12-28, after the rework: workable, so we move on. How rai
 Forks, agreed with Matt on 2026-12-28 (details in `docs/DESIGN.md`). In build order, each one testable on the phone:
 - [x] The town: a street with places to tap, by day and by night, reached from the camp's road sign
 - [x] Sleep at camp until the next half-day, for food
-- [ ] The mechanic, who fixes up the bike with the parts you bring, and it shows
+- [x] The mechanic, who fixes up the bike with the parts you bring, and it shows
 - [ ] The shop, for bartering, with a few rarer things only at night
 - [ ] A free scavenging spot that pays little, so you can't get stuck
 - [ ] The second raid: a grocery store that plays differently from the gas station

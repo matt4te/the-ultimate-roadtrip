@@ -68,6 +68,23 @@ button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px
 .panel { position: fixed; inset: 0; overflow-y: auto; background: rgba(35, 22, 40, .7); display: grid; padding: var(--top) 16px var(--bottom); }
 .sheet { margin: auto; width: 100%; max-width: 400px; box-sizing: border-box; padding: 20px; border-radius: 22px; background: var(--dark); display: grid; gap: 12px; }
 .sheet h2 { font-weight: 800; font-size: 26px; line-height: 1.1; }
+.sheet.item { border: 4px solid var(--gold); text-align: center; animation: deal .28s ease-out; }
+.sheet.item canvas { display: block; width: 100%; border-radius: 12px; }
+@keyframes deal { from { transform: translateY(40px) scale(.85) rotate(-3deg); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .sheet.item { animation: none; } }
+.talk { display: grid; grid-template-columns: 104px 1fr; gap: 14px; }
+.talk canvas { display: block; width: 104px; height: 124px; border-radius: 14px; }
+.bubble { position: relative; display: grid; align-items: center; padding: 6px 10px 6px 12px; border-radius: 14px; background: var(--cream); color: var(--ink); font-size: 16px; line-height: 1.28; }
+.bubble::before { content: ''; position: absolute; left: -9px; top: 50px; border: solid transparent; border-width: 8px 10px 8px 0; border-right-color: var(--cream); }
+.picks { display: grid; gap: 8px; }
+.pick { display: grid; grid-template-columns: 46px 1fr auto; align-items: center; gap: 12px; min-height: 58px; padding: 4px 14px 4px 6px; border: 3px solid transparent; border-radius: 14px; background: var(--deep); color: var(--cream); text-align: left; }
+.pick canvas { width: 46px; height: 46px; border-radius: 50%; background: #f8e3b8; }
+.pick strong { font-weight: 800; }
+.pick span { font-size: 15px; color: var(--gold); }
+.pick.off canvas { opacity: .5; }
+.pick[aria-pressed='true'] { border-color: var(--gold); }
+@media (max-height: 639px) { .sheet:has(.picks) { gap: 7px; padding: 14px 20px 8px; } .picks { gap: 6px; } .pick { min-height: 52px; } .pick canvas { width: 40px; height: 40px; } }
+.btn:disabled { background: var(--deep); color: var(--cream); opacity: .75; transform: none; }
 .heroes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 .hero { border-radius: 14px; background: var(--cream); color: var(--ink); padding: 6px 4px; border: 4px solid transparent; font-size: 15px; }
 .hero[aria-pressed='true'] { border-color: var(--red); background: #fff3d2; }

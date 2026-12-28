@@ -1,9 +1,14 @@
 // Forks: one street running off to the mountains, with places to tap on both sides.
 import Phaser from 'phaser';
-import { grain, paintHero, paintTile, paintVista, palette, pine, poly, sheet } from '../art.ts';
+import { grain, paintBike, paintHero, paintTile, paintVista, palette, pine, poly, sheet, UPGRADES } from '../art.ts';
 import { HEROES } from '../heroes.ts';
 import { tripHead } from '../hud.ts';
+import { itemCard } from '../item-card.ts';
+import { ABOUT, ALREADY, DONE, FIXED, LATER, OFFER, ROAD, SHORT, SHUT, SHUT_DONE } from '../mechanic.ts';
+import { MECHANIC } from '../people.ts';
+import { pickMenu } from '../pick-menu.ts';
 import { isNight } from '../rules/camp.ts';
+import { mechanicIn, nextRepair, repair, REPAIRS, repairState } from '../rules/bike.ts';
 import { RAID_FOOD, setOut } from '../rules/trip.ts';
 import { change, saveTrip, savingFails, theTrip } from '../save.ts';
 import { paintSite, type Site } from '../town-art.ts';
@@ -15,7 +20,11 @@ const WIDE: Record<Site, number> = { road: 130, gas: 200, grocery: 200, garage: 
 
 export class Town extends Phaser.Scene {
   private words!: HTMLElement;
+  private head!: HTMLElement;
   private hero!: Phaser.GameObjects.Image;
+  private bike!: Phaser.GameObjects.Image;
+  private size = 1; // of the buildings, and the bike with them
+  private visits = 0; // to the mechanic, so he doesn't repeat himself
 
   constructor() {
     super('town');
@@ -28,7 +37,7 @@ export class Town extends Phaser.Scene {
     const p = palette(night);
     setNight(night);
 
-    const head = tripHead(this, 'Forks', 'poster');
+    const head = (this.head = tripHead(this, 'Forks', 'poster'));
     this.words = el('p');
     this.words.setAttribute('aria-live', 'polite');
     const card = el('div', { class: 'card' }, this.words);
@@ -88,6 +97,9 @@ export class Town extends Phaser.Scene {
     }));
     this.add.image(0, 0, 'street').setOrigin(0);
 
+    this.size = k;
+    this.bike = this.add.image(spots.garage.x + 60 * k, spots.garage.y, this.bikeAt(trip.bike)).setOrigin(0.5, 57 / 70);
+
     if (night) {
       const glow = this.add.circle(spots.shop.x, spots.shop.y - 48 * k, 100 * k, 0xffcf73, 0.1);
       this.tweens.add({ targets: glow, alpha: 0.5, duration: 1400, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
@@ -110,6 +122,17 @@ export class Town extends Phaser.Scene {
     }), head, card);
   }
 
+  /** The bike as it stands outside the garage, with this many repairs done. */
+  private bikeAt(fixed: number) {
+    const key = `parked${fixed}`;
+    if (this.textures.exists(key)) this.textures.remove(key);
+    this.textures.addCanvas(key, sheet(60, 70, 1.25 * this.size, (g) => {
+      g.translate(30, 40);
+      paintBike(g, palette(isNight(theTrip()!.half)), fixed);
+    }));
+    return key;
+  }
+
   private say(text: string) {
     this.words.textContent = text;
   }
@@ -129,12 +152,11 @@ export class Town extends Phaser.Scene {
       change({ place: 'camp' });
       return void this.scene.start('camp');
     }
-    if (site === 'garage')
-      return this.say(night ? "The mechanic's garage. The door's down for the night. (Coming in the next step.)" : "The mechanic's garage. Someone in there is swearing at a wheel. (Coming in the next step.)");
+    if (site === 'garage') return this.mechanic();
     if (site === 'shop')
       return this.say(night ? 'The shop, all lit up. Someone in there is humming. (Coming soon.)' : 'The shop. Sandbags, an antenna, and a sign with a point to make. (Coming soon.)');
     if (site === 'grocery') return this.say('The grocery store. Something moves behind the glass, low to the ground. (Coming soon.)');
-    if (site === 'road') return this.say("The road out, blocked by logs and a wreck. You wouldn't get far on that bike anyway.");
+    if (site === 'road') return this.say(ROAD[nextRepair(trip) ? 0 : 1]);
     const paid = trip.stash.food >= RAID_FOOD;
     const shut = panel('Gas station',
       el('p', { text: night ? "It's dark. They're faster at night and there are more of them, but they can't see far, and there's better loot." : "They're slow by day, but they can spot you from far off." }),
@@ -143,5 +165,40 @@ export class Town extends Phaser.Scene {
         saveTrip(setOut(theTrip()!));
         this.scene.start('raid');
       }), button('Not now', () => shut(), 'plain'));
+  }
+
+  private mechanic() {
+    const trip = theTrip()!;
+    if (!mechanicIn(trip.half)) return this.say(nextRepair(trip) ? SHUT : SHUT_DONE);
+    const { parts } = trip.stash;
+    const count = (n: number) => `${n} ${n === 1 ? 'part' : 'parts'}`;
+    const turn = this.visits++;
+    pickMenu(MECHANIC, `You have ${count(parts)}`, REPAIRS.map((r, i) => {
+      const state = repairState(trip, i);
+      return {
+        name: r.name,
+        price: state === 'done' ? 'Done' : count(r.parts),
+        line: { done: nextRepair(trip) ? ALREADY : DONE[turn % DONE.length], later: LATER[i], short: SHORT[turn % SHORT.length], ready: OFFER[i] }[state],
+        paint: UPGRADES[i],
+        action: { done: 'Already done', later: 'Not yet', short: 'Not enough parts', ready: 'Fix it' }[state],
+        buy: state === 'ready' ? () => this.fix() : null,
+      };
+    }), Math.min(trip.bike, REPAIRS.length - 1));
+  }
+
+  private fix() {
+    const trip = theTrip()!;
+    const fixed = repair(trip);
+    if (!fixed) return;
+    saveTrip(fixed);
+    this.visits = 0;
+    const head = tripHead(this, 'Forks', 'poster'); // you have fewer parts now
+    this.head.replaceWith(head);
+    this.head = head;
+    this.say(FIXED[trip.bike]);
+    itemCard({ name: REPAIRS[trip.bike].name, about: ABOUT[trip.bike], note: `Bike: ${fixed.bike} of ${REPAIRS.length} repairs done`, paint: UPGRADES[trip.bike] }, isNight(fixed.half), () => {
+      this.bike.setTexture(this.bikeAt(fixed.bike));
+      this.tweens.add({ targets: this.bike, scale: 1.25, duration: 160, yoyo: true, ease: 'Sine.inOut' });
+    });
   }
 }

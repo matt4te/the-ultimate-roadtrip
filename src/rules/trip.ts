@@ -1,4 +1,5 @@
 // A trip: everything that's saved. Also how saves are read, and the backup code. No browser code here (src/save.ts has that).
+import { REPAIRS } from './bike.ts';
 import { makeCamp, thingAt, type Spot } from './camp.ts';
 import { isAct, RAID_RULES, replay, type Act, type Loot, type Raid } from './raid.ts';
 
@@ -15,6 +16,7 @@ export type Trip = {
   at: Spot; // where you stand in the camp
   place: Place; // where you are, when you're not on a raid
   stash: Stash; // what's at the camp
+  bike: number; // how many of its repairs are done (src/rules/bike.ts)
   wins: number; // how many of them you made it out of, which decides how hard they are
   raids: number; // how many you've set out on: each has its own layout
   raid: RaidLog | null; // the one you're on
@@ -27,13 +29,12 @@ export type RaidLog = { rules: number; seed: number; night: boolean; hungry: boo
 export const LOOT: Loot[] = ['food', 'scrap', 'parts'];
 export const RAID_FOOD = 1;
 export const SLEEP_FOOD = 1;
-export const BIKE_PARTS = 4;
 
 export const cleanName = (text: unknown) => [...String(text ?? '').replace(/\s+/g, ' ').trim()].slice(0, NAME_MAX).join('').trim() || DEFAULT_NAME;
 const whole = (n: unknown, below = Number.MAX_SAFE_INTEGER) => (Number.isInteger(n) && (n as number) >= 0 && (n as number) < below ? (n as number) : 0);
 
 export function newTrip(look: number, name: string, seed: number): Trip {
-  return { v: 1, look: whole(look, LOOKS), name: cleanName(name), seed, half: 0, at: makeCamp(seed).start, place: 'camp', stash: { food: 3, scrap: 0, parts: 0 }, wins: 0, raids: 0, raid: null };
+  return { v: 1, look: whole(look, LOOKS), name: cleanName(name), seed, half: 0, at: makeCamp(seed).start, place: 'camp', stash: { food: 3, scrap: 0, parts: 0 }, bike: 0, wins: 0, raids: 0, raid: null };
 }
 
 /** Turns whatever was saved into a trip that's safe to play, or null if it isn't one.
@@ -48,6 +49,7 @@ export function readTrip(raw: unknown): Trip | null {
   if (!thingAt(makeCamp(trip.seed), at)) trip.at = at;
   if (t.place === 'town') trip.place = 'town'; // missing from saves before Forks had a street
   if (t.stash) for (const l of LOOT) trip.stash[l] = whole(t.stash[l]); // missing from the first saves, like the next two
+  trip.bike = whole(t.bike, REPAIRS.length + 1); // missing from saves before the mechanic: nothing's fixed yet
   trip.raids = whole(t.raids);
   trip.wins = whole(t.wins);
   const log = t.raid as Partial<RaidLog> | null | undefined;

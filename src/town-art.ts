@@ -61,13 +61,13 @@ const PAINT: Record<Site, (g: Ctx, p: Palette, night: boolean) => void> = {
       box(g, p.metal, -54, -68, 82, 12, 1);
       dot(g, p.gold, -13, -48, 5);
       line(g, p.metal, 3, () => { g.moveTo(-40, -30); g.lineTo(-4, -30); g.moveTo(-36, -30); g.lineTo(-36, 0); g.moveTo(-8, -30); g.lineTo(-8, 0); });
-      line(g, p.red, 3, () => { g.arc(12, -14, 11, 0, Math.PI * 2); }); // a wheel waiting its turn
+      line(g, p.metal, 3, () => { g.arc(12, -14, 11, 0, Math.PI * 2); }); // a wheel waiting its turn
     }
     box(g, night ? p.ink : p.cream, 40, -62, 20, 20, 2);
     box(g, p.gold, -48, -106, 86, 22, 3);
     words(g, 'REPAIRS', -5, -94, 17, '#3a2838');
-    // He was a logger, after all
-    for (const [x, y] of [[62, -9], [80, -9], [71, -24]]) {
+    // He was a logger, after all. Your bike stands on the other side of the door (src/scenes/Town.ts)
+    for (const [x, y] of [[-83, -9], [-65, -9], [-74, -24]]) {
       dot(g, p.trunk, x, y, 9.5);
       dot(g, p.cloth2, x, y, 7);
       dot(g, p.trunk, x, y, 2.5);

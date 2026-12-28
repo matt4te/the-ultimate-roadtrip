@@ -3,8 +3,10 @@ import Phaser from 'phaser';
 import { grain, paintHero, paintThing, palette, sheet } from '../art.ts';
 import { HEROES } from '../heroes.ts';
 import { tripHead } from '../hud.ts';
+import { BIKE } from '../mechanic.ts';
 import { isNight, isUsable, makeCamp, step, type Camp as Place, type Dir, type Spot, type Thing, type Usable } from '../rules/camp.ts';
-import { BIKE_PARTS, sleep, SLEEP_FOOD } from '../rules/trip.ts';
+import { mechanicIn, nextRepair, partsToGo } from '../rules/bike.ts';
+import { sleep, SLEEP_FOOD } from '../rules/trip.ts';
 import { change, saveTrip, savingFails, theTrip } from '../save.ts';
 import { Swipes } from '../swipe.ts';
 import { button, el, panel, panelOpen, setNight, show } from '../ui.ts';
@@ -75,7 +77,7 @@ export class Camp extends Phaser.Scene {
     for (const thing of new Set(this.place.cells.filter((c): c is Thing => !!c)))
       make(thing, 60, 70, (g) => {
         g.translate(30, 40);
-        paintThing(g, thing, p, night);
+        paintThing(g, thing, p, night, trip.bike);
       });
     this.place.cells.forEach((thing, i) => {
       if (!thing) return;
@@ -165,9 +167,12 @@ export class Camp extends Phaser.Scene {
   private use(thing: Usable) {
     const trip = theTrip()!;
     const night = isNight(trip.half);
-    if (thing === 'bike') return this.say(trip.stash.parts >= BIKE_PARTS
-        ? "Your bike, and enough parts to fix it. Now you need someone who knows bikes."
-        : `Your bike. The front wheel is bent like a taco. You have ${trip.stash.parts} of the ${BIKE_PARTS} parts it needs.`);
+    if (thing === 'bike') {
+      const next = nextRepair(trip);
+      const { parts } = trip.stash;
+      return this.say(BIKE[trip.bike] + (!next ? '' : parts < next.parts ? ` You have ${parts} of the ${partsToGo(trip)} parts it still needs.`
+        : mechanicIn(trip.half) ? ' You have parts: see the mechanic in town.' : ' You have parts: see the mechanic by day.'));
+    }
     if (thing === 'sign') {
       change({ place: 'town' });
       return void this.scene.start('town');

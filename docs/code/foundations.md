@@ -20,6 +20,10 @@
 ## The town
 - `src/scenes/Town.ts` lays out Forks between the header and the card, as parts of the height left over, and says what each place does when tapped. `src/town-art.ts` draws the buildings. The camp's road sign leads in, raids start here, and you come back here if you made it out (or to camp if you didn't).
 - Each place is a `tapSpot()` (`src/ui.ts`): an unseen button over the picture. It counts where the finger lifts, so a finger that slides still works. Use it for anything drawn that can be tapped.
+- The mechanic: the repairs, their order and cost are in `src/rules/bike.ts`, and everything he says is in `src/mechanic.ts`. `trip.bike` counts the repairs done, and `paintBike()` in `src/art.ts` draws each stage, at camp and outside the garage. Lines on the card have to fit in three rows at 375 wide.
+- Buying is `pickMenu()` in `src/pick-menu.ts`: pick a thing, hear about it, get it. The mechanic uses it, and the shop can.
+- Anyone you talk to is a `Person` in `src/people.ts`: a name and a portrait. `talk()` puts them beside a bubble with their words. Words have to fit beside the portrait at 375 wide.
+- Every new upgrade gets an item card: `itemCard()` in `src/item-card.ts`. The bike's pictures are `UPGRADES` in `src/art.ts`.
 - The header and menu it shares with the camp are in `src/hud.ts`.
 - Check a new town at 375x553 too: that's a small iPhone with Safari's bars showing.
 
