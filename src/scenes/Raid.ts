@@ -434,7 +434,7 @@ export class Raid extends Phaser.Scene {
     if (this.busy || panelOpen()) return;
     this.swipes.release();
     const n = this.r.bag.filter((l) => l === 'food').length;
-    const close = panel('He sniffs at your bag', el('p', { text: `Leave him one food? You're carrying ${n}.` }),
+    const close = panel('Moose sniffs at your bag', el('p', { text: `Leave him one food? You're carrying ${n}.` }),
       button('Leave one food', () => {
         close();
         this.play('gift');
@@ -605,14 +605,14 @@ export class Raid extends Phaser.Scene {
       else if (e.t === 'delayed') lines.push(ON_RAID.DELAYED);
       else if (e.t === 'bolted') lines.push(ON_RAID.BOLTED);
       else if (e.t === 'back') lines.push(ON_RAID.BACK);
-      else if (e.t === 'startled') lines.push('Something small bolts. Keep quiet for a few turns, and it might come back.');
+      else if (e.t === 'startled') lines.push(r.moose ? 'Moose bolts. Keep quiet for a few turns, and he might come back.' : 'Something small bolts. Keep quiet for a few turns, and it might come back.');
       else if (e.t === 'flinch') lines.push('He flinches at the noise. Start again: 3 quiet turns.');
       else if (e.t === 'still') {
         const left = BLINK - r.cat!.still;
         this.float(e.at, String(r.cat!.still), '#ffd98a');
         lines.push(`He's looking right at you. ${left} more quiet turn${left === 1 ? '' : 's'}.`);
       } else if (e.t === 'watching')
-        lines.push(r.moose === 2 ? `The cat's back. Get within ${NEAR} steps, then wait 3 turns without a sound.` : r.bag.includes('food') ? "A cat! He's eyeing the food in your bag. Walk up to him." : "A cat! He's eyeing your bag, but there's no food in it. Find some.");
+        lines.push(r.moose === 2 ? `Moose again! Get within ${NEAR} steps, then wait 3 turns without a sound.` : r.bag.includes('food') ? "It's Moose! He's eyeing the food in your bag. Walk up to him." : "It's Moose! He's eyeing your bag, but there's no food in it. Find some.");
       else if (e.t === 'glimpse') lines.unshift('Two eyes, low down...');
       else if (e.t === 'gift') lines.unshift('He eats it, and never takes his eyes off you.');
       else if (e.t === 'blink') lines.unshift('He shuts his eyes, slowly. Then he gets up, and comes over.');
