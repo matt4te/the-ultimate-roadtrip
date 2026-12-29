@@ -33,20 +33,20 @@ Zombies end the first two visits, but only on screen: `mooseScared()` in `src/sc
 - Balance on 2026-12-28, with `MOOSE=1 npm run sim 150`: full raids bring home the same as without him. `MOOSE=grab`, where bots only send him in and leave: 1 part at the gas station in about half the turns (a full raid by day gets 2.2).
 
 ## The friendship
-Made for every companion: rules in `src/rules/friends.ts`, the panel in `src/friends.ts`, and each one's words in `src/talks/`. Moose is the first.
+Made for every companion: rules in `src/rules/friends.ts`, the panel in `src/friends.ts`, and each one's words in `src/talks/`. Moose is the first. What's different for Cumin is in `cumin-camp.md`.
 - `trip.friends.moose` holds his level (1 to 5), the points towards the next one, the half-day of the last conversation and the last snack, and the conversations you've had, by id. A save without it starts at level 1. It means nothing until he's won over (`joined()`).
 - Points come from `talked()`, `feed()` and, for a raid with him, `comeBack()`. `closer()` adds them only while the next level is open (`canGrow()`: `opens` in `BONDS` says which town opens each). Points past a full level are lost, on purpose. Not those of `headStart()`, for the heater in the car (`HEATER_PUSH`): what doesn't fit counts for the next level, and waits if that one isn't open yet. So `points` can be more than `needed()`.
 - With enough points he's `isReady()`: a "!" over him, and tapping him tells the level's story. `levelUp()` comes at its end, so closing it halfway only means hearing it again.
 - `nextTalk()` picks the conversation: one about something new in the car (`fitted`) first, then this town's, then new ones in the order of the list, then the one from longest ago. A new one needs an id of its own, and an id can never change. `check.ts` tests that they fit and that he likes one reply in each.
-- `sleep()` puts what he leaves (`leftFor()`) in the stash. It hangs on the trip's seed and the time, so trying again changes nothing.
-- From level 4 he leaves something one sleep in two, instead of one in three (`GIFT_ODDS`).
+- `sleep()` puts what he leaves (`leftFor()`) in the stash. How often, and from what, is `gives` in `BONDS`. It hangs on the trip's seed and the time, so trying again changes nothing.
+- From level 4 he leaves something one sleep in two, instead of one in three.
 - **To open level 5:** write its story in `STORIES` and its card in `MOOSE.cards` (`src/moose.ts`), then put the town in `opens`.
 - **A new companion:** add them to `Companion`, `COMPANIONS`, `BONDS` and `newTrip()`, write a file in `src/talks/` and a `FriendLook`, and call `openFriend()` from the camp.
 
 ## At camp
 Once he's back, he doesn't talk until you've heard Dad's call about it (`holds(t, 'moose')`, in `src/rules/calls.ts`).
 
-`seat()` finds a free tile that blocks nothing: by the radio at level 1, halfway to the tent at 2, and by the tent from 3. It isn't part of the camp's layout, so old camps stay as they were. `inBasket()` says when he naps in the bike instead.
+`seat()` finds a free tile that blocks nothing: by the radio at level 1, halfway to the tent at 2, and by the tent from 3. It isn't part of the camp's layout, so old camps stay as they were. `inBasket()` says when he naps in the bike instead. Once Cumin is there, he gives up the basket and sits nearer and nearer to him: see `cumin-camp.md`.
 
 ## In the rain
 Where a town has `rain`, he's never out in it. Only pictures: no raid rule knows of it, so `RAID_RULES` stayed as it was.

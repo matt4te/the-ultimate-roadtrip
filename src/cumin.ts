@@ -1,8 +1,10 @@
 // What Cumin says, and the cards for winning him over. The rules are in src/rules/cumin.ts. First drafts: Matt has approved how he talks, but not these lines.
 // His barks land inside words that already have the sound: scARFed, sARFdines, pARFect. Never the lines of any dog from a cartoon.
-import type { Ctx } from './art.ts';
+import { box, dot, oval, poly, type Ctx } from './art.ts';
 import { paintCumin, paintCuminSide, paintWedged } from './cumin-art.ts';
+import type { FriendLook } from './friends.ts';
 import type { Item } from './item-card.ts';
+import { FED, LEVELS, STORIES, TALKS } from './talks/cumin.ts';
 
 /** A card for each step, shown once it's done. */
 export const CUMIN_STEPS: Record<'bored' | 'soothed' | 'joined', Item> = {
@@ -104,3 +106,35 @@ export const DOG_BY_NIGHT = [
   '“Did you hear that? That was me. Okay. Did you hear THAT?”',
   '“There used to be a lot of big wet friends to sleep on. This is nice too. Is that your foot?”',
 ];
+
+/** The friend, for the panel at camp. What you talk about is in src/talks/cumin.ts. */
+export const CUMIN: FriendLook = {
+  person: {
+    name: 'Cumin',
+    paint(g, p) {
+      // The river, with some friends of his on a rock
+      box(g, p.sky[2], -52, -62, 104, 124);
+      dot(g, p.sky[3], 26, -34, 17);
+      box(g, p.teal, -52, -6, 104, 68);
+      for (const [x, y] of [[-44, 2], [30, 6], [-36, 18], [38, 22]]) box(g, 'rgba(255,255,255,.25)', x, y, 14, 2, 1);
+      oval(g, p.rock, -40, -5, 17, 5);
+      for (const [x, y] of [[-46, -9], [-35, -10]]) { oval(g, '#6a4a40', x, y, 7, 3.6); oval(g, '#6a4a40', x + 5, y - 4, 2.8, 4.4, 0.3); }
+      poly(g, p.leaf, -52, 40, 52, 34, 52, 62, -52, 62);
+      g.translate(0, 26);
+      g.scale(2.05, 2.05);
+      paintCumin(g);
+    },
+  },
+  levels: LEVELS,
+  talks: TALKS,
+  stories: STORIES,
+  fed: FED,
+  cards: {
+    2: {
+      name: 'Scared of the dark',
+      about: "“I'm not scARFed of the tent any more! I went IN it. There's a pillow in there. The dark is still very big, though.”",
+      note: 'Some mornings and evenings, he may leave you something. It may even be useful.',
+      paint: (g) => paintCumin(big(g)),
+    },
+  },
+};

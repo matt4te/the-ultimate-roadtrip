@@ -1,8 +1,8 @@
 // The camp outside the town you're in: your home base, to walk around by day and by night. What it looks like is in src/towns/.
 import Phaser from 'phaser';
 import { grain, paintHero, paintMoose, paintMooseInBasket, paintTarp, sheet } from '../art.ts';
-import { DOG_BY_DAY, DOG_BY_NIGHT } from '../cumin.ts';
-import { paintCumin } from '../cumin-art.ts';
+import { CUMIN, DOG_BY_DAY, DOG_BY_NIGHT } from '../cumin.ts';
+import { paintCumin, paintCuminSide } from '../cumin-art.ts';
 import { jobsDone, nextRepair } from '../rules/bike.ts';
 import { openFriend, paintBubble } from '../friends.ts';
 import { tripHead } from '../hud.ts';
@@ -13,10 +13,11 @@ import { readouts, type Readouts } from '../readouts.ts';
 import { holds, nextCall, onRadio, signWaits, tuneIn } from '../rules/calls.ts';
 import { isNight, isUsable, STEP, step, type Camp as Place, type Dir, type Spot, type Thing, type Usable } from '../rules/camp.ts';
 import { dogSeat, YOURS } from '../rules/cumin.ts';
-import { canTalk, isReady, leftFor } from '../rules/friends.ts';
+import { canTalk, COMPANIONS, isReady, leftFor } from '../rules/friends.ts';
 import { TOWNS } from '../rules/journey.ts';
 import { restsAt, seat, WON_OVER, type Rest } from '../rules/moose.ts';
 import { newLoot, wantsTip } from '../rules/tips.ts';
+import { nearness, sawScene, sceneDue, sitBy } from '../rules/together.ts';
 import { campOf, sleep, SLEEP_FOOD, type Trip } from '../rules/trip.ts';
 import { askedToSettle, change, practising, saveTrip, savingFails, theTrip } from '../save.ts';
 import { settle, type Settling } from '../settle.ts';
@@ -24,7 +25,10 @@ import { ambience, play } from '../sound.ts';
 import { Swipes } from '../swipe.ts';
 import { showLoot, showTip } from '../tips.ts';
 import { lookOf } from '../towns/index.ts';
+import * as cuminLeft from '../talks/cumin.ts';
 import { LEFT } from '../talks/moose.ts';
+import { SCENES } from '../talks/together.ts';
+import { paintBall, playTogether } from '../together.ts';
 import { button, el, panel, panelOpen, setNight, show } from '../ui.ts';
 
 const STEP_MS = 130;
@@ -49,6 +53,8 @@ export class Camp extends Phaser.Scene {
   private said = 0; // how many things he has said
   private arriving: { news: string } | null = askedToSettle ? { news: '' } : null; // you're just finding this place. Kept if the screen changes size
   private barked = 0; // and how many Cumin has
+  private ball: { foot: Spot; play: () => void } | null = null; // he and Moose have a scene for you
+  private together: { tap: () => void } | null = null; // that scene, while it plays
   private settling: Settling | null = null; // the scene of that, while it plays
 
   constructor() {
@@ -67,6 +73,8 @@ export class Camp extends Phaser.Scene {
     this.at = trip.at;
     this.busy = false;
     this.next = null;
+    this.ball = this.together = null;
+    const waiting = found || this.arriving ? null : sceneDue(trip, SCENES.length);
     if (found) this.arriving = { news };
     setNight(night);
 
@@ -75,7 +83,8 @@ export class Camp extends Phaser.Scene {
     this.top = readouts(head);
     show(this.top.all);
     this.say(savingFails() ? "This browser isn't letting the game save. A private window can cause that." : news || (signWaits(trip) ? "The radio's crackling: tap it to listen."
-      : nextCall(trip) ? "The radio's crackling. Dad has something to say." : 'Swipe to take a step, and hold to keep walking. Walk into things to use them, or tap the tent, radio or road sign.'));
+      : nextCall(trip) ? "The radio's crackling. Dad has something to say."
+      : waiting !== null ? 'Cumin has found a ball, and he keeps looking at Moose. Tap the ball to see what happens.' : 'Swipe to take a step, and hold to keep walking. Walk into things to use them, or tap the tent, radio or road sign.'));
 
     const w = this.scale.width;
     const perPx = w / this.scale.displaySize.width;
@@ -144,15 +153,26 @@ export class Camp extends Phaser.Scene {
       g.translate(22, 32);
       paintHero(g, trip.look);
     });
-    this.moose = null;
+    this.moose = this.cumin = null;
     this.rest = 'open';
     if (trip.moose >= WON_OVER) {
       const { level } = trip.friends.moose;
       const on = (i: number) => ({ x: i % cols, y: Math.floor(i / cols) });
-      this.rest = restsAt(trip, level, look.rain, c >= 0 && !!look.camp.car?.moose);
+      // Nearer to Cumin as time goes on. Nobody may ever mention it
+      const near = this.arriving ? 0 : nearness(trip);
+      this.rest = restsAt(trip, level, look.rain, c >= 0 && !!look.camp.car?.moose, near);
       this.moose = this.rest === 'basket' ? on(this.place.cells.indexOf('bike')) : this.rest === 'car' ? on(c) : seat(this.place, this.at, level);
+      let lean = 0;
+      if (trip.cumin >= YOURS && !this.arriving) {
+        this.cumin = dogSeat(this.place, this.at, this.onOwnTile ? this.moose : null);
+        if (near && this.rest === 'open' && this.moose && this.cumin) {
+          this.moose = sitBy(this.place, this.at, this.cumin, this.moose, near);
+          if (near === 3 && this.moose.y === this.cumin.y) lean = Math.sign(this.cumin.x - this.moose.x) * t * 0.1;
+        }
+      }
       if (this.moose) {
         const m = this.middle(this.moose);
+        m.x += lean;
         if (this.rest === 'car') {
           // Laid over the car's own picture
           make('moose', 140, 90, (g) => {
@@ -182,15 +202,26 @@ export class Camp extends Phaser.Scene {
         }
       }
     }
-    // Not while you're only just finding the place
-    this.cumin = trip.cumin >= YOURS && !this.arriving ? dogSeat(this.place, this.at, this.onOwnTile ? this.moose : null) : null;
     if (this.cumin) {
       make('cumin', 80, 76, (g) => {
         g.translate(40, 48);
         paintCumin(g, night ? 'scared' : 'happy');
       });
       const c = this.middle(this.cumin);
-      this.add.image(c.x, c.y, 'cumin').setOrigin(0.5, 48 / 76).setDepth(this.cumin.y + 0.1);
+      const dog = this.add.image(c.x, c.y, 'cumin').setOrigin(0.5, 48 / 76).setDepth(this.cumin.y + 0.1);
+      const over: Phaser.GameObjects.Image[] = (things.get('moose') ?? []).slice(1) as Phaser.GameObjects.Image[];
+      const ready = isReady(trip, 'cumin');
+      if (ready || canTalk(trip, 'cumin')) {
+        make('cumin-bubble', 40, 40, (g) => {
+          g.translate(20, 18);
+          paintBubble(g, ready);
+        });
+        const b = this.add.image(c.x + t * 0.46, c.y - t * 0.92, 'cumin-bubble').setDepth(102);
+        this.tweens.add({ targets: b, y: b.y - t * 0.08, duration: 700, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
+        over.push(b);
+      }
+      const cat = things.get('moose')?.[0] as Phaser.GameObjects.Image | undefined;
+      if (waiting !== null && cat) this.bringBall(make, dog, cat, over, SCENES[waiting]);
     }
     const m = this.middle(this.at);
     this.hero = this.add.image(m.x, m.y, 'hero').setOrigin(0.5, 32 / 56).setDepth(this.at.y + 0.5);
@@ -289,6 +320,41 @@ export class Camp extends Phaser.Scene {
     this.signal.push(bubble);
   }
 
+  /** A ball by Cumin, on Moose's side. Tapping it plays the scene. `over`: the bubbles, which are gone meanwhile. */
+  private bringBall(make: (key: string, w: number, h: number, paint: (g: CanvasRenderingContext2D) => void) => void, cumin: Phaser.GameObjects.Image, moose: Phaser.GameObjects.Image, over: Phaser.GameObjects.Image[], beats: (typeof SCENES)[number]) {
+    const t = this.tile;
+    make('ball', 20, 20, (g) => {
+      g.translate(10, 10);
+      paintBall(g);
+    });
+    for (const [key, how] of [['cumin-run', 'run'], ['cumin-shut', 'shut']] as const)
+      make(key, 80, 76, (g) => {
+        g.translate(40, 48);
+        if (how === 'run') paintCuminSide(g, 'run');
+        else paintCumin(g, 'asleep');
+      });
+    const pic = this.add.image(cumin.x + (Math.sign(moose.x - cumin.x) || -1) * t * 0.5, cumin.y + t * 0.32, 'ball').setDepth(99.5);
+    this.tweens.add({ targets: pic, y: pic.y - t * 0.3, duration: 380, yoyo: true, repeat: -1, ease: 'Quad.easeOut' });
+    const foot = { x: pic.x, y: pic.y };
+    this.ball = { foot, play: () => {
+      this.swipes.release();
+      this.ball = null;
+      for (const o of over) o.setVisible(false);
+      pic.setPosition(foot.x, foot.y);
+      this.together = playTogether({
+        scene: this, tile: t, beats, moose, cumin, ball: pic, looks: { sit: 'cumin', run: 'cumin-run', shut: 'cumin-shut' },
+        say: (text) => this.top.say(text, { hint: 'Tap to go on' }),
+        done: () => {
+          this.together = null;
+          saveTrip(sawScene(theTrip()!));
+          this.top.calm();
+          for (const o of over) o.setVisible(true);
+          this.tweens.add({ targets: pic, alpha: 0, duration: 400 });
+        },
+      });
+    } };
+  }
+
   /** Something waits until you've listened: says why, and the radio hops. */
   private pointToRadio(why: string) {
     this.swipes.release();
@@ -307,7 +373,7 @@ export class Camp extends Phaser.Scene {
   }
 
   private move(d: Dir) {
-    if (this.settling || panelOpen()) return;
+    if (this.settling || this.together || panelOpen()) return;
     this.top.calm();
     const from = this.at;
     const walked = step(this.place, from, d);
@@ -348,9 +414,16 @@ export class Camp extends Phaser.Scene {
   private tap(x: number, y: number) {
     if (this.settling) return this.settling.tap();
     if (panelOpen() || this.cameras.main.fadeEffect.isRunning) return;
+    if (this.together) return this.together.tap();
     this.top.calm();
     const { w, cells } = this.place;
     const off = (s: Spot) => Math.max(Math.abs(x - this.middle(s).x), Math.abs(y - this.middle(s).y));
+    // The ball is small, so it counts whenever it's nearer than either of them
+    if (this.ball) {
+      const far = (o: Spot) => Math.hypot(x - o.x, y - o.y);
+      const { foot, play } = this.ball;
+      if (far(foot) < this.tile * 0.8 && ![this.moose, this.cumin].some((s) => s && far(this.middle(s)) < far(foot))) return play();
+    }
     const up = this.rest === 'car' ? this.tile * 0.4 : 0; // he's in its window
     if (this.moose && Math.max(Math.abs(x - this.middle(this.moose).x), Math.abs(y + up - this.middle(this.moose).y)) < this.tile * 0.5) return this.mooseTalks();
     if (this.cumin && off(this.cumin) < this.tile * 0.5) return this.cuminTalks();
@@ -362,12 +435,11 @@ export class Camp extends Phaser.Scene {
     if (cells.some((c, i) => c === 'car' && off({ x: i % w, y: Math.floor(i / w) }) < this.tile * 0.6)) this.use('car');
   }
 
-  /** Only a line for now: his conversations come later. */
   private cuminTalks() {
     const lines = isNight(theTrip()!.half) ? DOG_BY_NIGHT : DOG_BY_DAY;
     this.swipes.release();
     play(isNight(theTrip()!.half) ? 'whine' : 'woof', { vol: 0.6, gap: 0.9 });
-    this.say(`Cumin: ${lines[this.barked++ % lines.length]}`);
+    openFriend('cumin', CUMIN, lines[this.barked++ % lines.length], () => this.scene.restart({ news: `Cumin: ${lines[this.barked++ % lines.length]}` }));
   }
 
   private mooseTalks() {
@@ -381,11 +453,15 @@ export class Camp extends Phaser.Scene {
     openFriend('moose', MOOSE, lines[this.said++ % lines.length], () => this.scene.restart({ news: `Moose: ${lines[this.said++ % lines.length]}` }));
   }
 
-  /** What he left while you slept, in words. It's in the stash already. */
-  private leftByMoose(t: Trip) {
-    const left = leftFor(t, 'moose');
-    const what = { food: 'some food', scrap: 'a bit of scrap', parts: 'a part' };
-    return left ? LEFT[t.half % LEFT.length].replace('{}', what[left]) : '';
+  /** What they left while you slept, in words. It's in the stash already. */
+  private leftByFriends(t: Trip) {
+    const what = { food: 'some food', scrap: 'a bit of scrap', parts: 'a part', silly: '' };
+    return COMPANIONS.flatMap((who) => {
+      const left = leftFor(t, who);
+      if (!left) return [];
+      const lines = who === 'moose' ? LEFT : left === 'silly' ? cuminLeft.LEFT_SILLY : cuminLeft.LEFT;
+      return [lines[t.half % lines.length].replace('{}', what[left])];
+    }).join(' ');
   }
 
   private arrive() {
@@ -438,7 +514,7 @@ export class Camp extends Phaser.Scene {
         close();
         this.busy = true;
         this.cameras.main.fadeOut(350, 21, 18, 40);
-        this.cameras.main.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => this.scene.restart({ news: this.leftByMoose(rested) }));
+        this.cameras.main.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => this.scene.restart({ news: this.leftByFriends(rested) }));
       }), button('Not yet', () => close(), 'plain'));
   }
 }

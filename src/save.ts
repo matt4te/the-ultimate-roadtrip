@@ -11,7 +11,9 @@ import { WON_OVER } from './rules/moose.ts';
 import { isAct } from './rules/raid.ts';
 import { SITES, type Site } from './rules/sites.ts';
 import { TIPS } from './rules/tips.ts';
+import { SCENE_EVERY } from './rules/together.ts';
 import { ride } from './rules/travel.ts';
+import { SCENES } from './talks/together.ts';
 import { campOf, GEAR, LOOT, MATES, MAX_HEADS, MAX_SPARE, newTrip, readTrip, setOut, type Trip } from './rules/trip.ts';
 
 const KEY = 'rt.trip';
@@ -64,6 +66,18 @@ function practiceTrip() {
     t.moose = WON_OVER;
     const level = Math.min(Math.max(n('friend'), 1), TOP);
     t.friends.moose = { ...t.friends.moose, level, points: q.has('ready') ? needed(level) : 0 };
+  }
+  if (q.has('dog')) {
+    Object.assign(t, { moose: WON_OVER, cumin: YOURS });
+    const level = Math.min(Math.max(n('dog'), 1), TOP);
+    t.friends.cumin = { ...t.friends.cumin, level, points: q.has('ready') ? needed(level) : 0 };
+  }
+  if (q.has('scene')) {
+    // That one is waiting, and you've seen those before it
+    Object.assign(t, { moose: WON_OVER, cumin: YOURS });
+    const seen = Math.min(Math.max(n('scene'), 1), SCENES.length + 1) - 1;
+    t.scenes = Array.from({ length: seen }, (_, i) => i * SCENE_EVERY);
+    t.half += seen * SCENE_EVERY;
   }
   // Every call is heard, unless the link asks for one, or shows you getting here
   for (const id of ALL_CALLS) t.calls[id] = HEARD;

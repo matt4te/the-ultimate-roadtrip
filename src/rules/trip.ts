@@ -48,6 +48,7 @@ export type Trip = {
   tuned: number; // the half-day you last listened to the radio, plus one. 0: never
   tips: TipId[]; // the tutorial cards you've seen (src/rules/tips.ts)
   foundFood: boolean; // on top of what you set out with, for its card
+  scenes: number[]; // the half-day of each scene of Moose and Cumin you've seen, in order (src/rules/together.ts)
   friends: Record<Companion, Friend>; // how close you are, once they've joined you (src/rules/friends.ts)
 };
 export type Mate = 'moose' | 'cumin' | 'nobody';
@@ -71,7 +72,7 @@ const whole = (n: unknown, below = Number.MAX_SAFE_INTEGER) => (Number.isInteger
 
 /** `look`: its parts, or the number of a ready-made one. */
 export function newTrip(look: Look | number, name: string, seed: number): Trip {
-  return { v: 2, look: readLook(look), name: cleanName(name), seed, half: 0, town: 0, reached: 0, at: makeCamp(seed).start, place: 'camp', stash: { food: 3, scrap: 0, parts: 0 }, bike: 0, car: 0, fitted: [], crank: false, packed: false, opened: false, bottles: 0, heads: 0, gear: [], crates: 0, rested: false, wins: 0, won: {}, raids: 0, raid: null, moose: 0, cumin: 0, mate: 'moose', calls: {}, tuned: 0, tips: [], foundFood: false, friends: { moose: newFriend(), cumin: newFriend() } };
+  return { v: 2, look: readLook(look), name: cleanName(name), seed, half: 0, town: 0, reached: 0, at: makeCamp(seed).start, place: 'camp', stash: { food: 3, scrap: 0, parts: 0 }, bike: 0, car: 0, fitted: [], crank: false, packed: false, opened: false, bottles: 0, heads: 0, gear: [], crates: 0, rested: false, wins: 0, won: {}, raids: 0, raid: null, moose: 0, cumin: 0, mate: 'moose', calls: {}, tuned: 0, tips: [], foundFood: false, scenes: [], friends: { moose: newFriend(), cumin: newFriend() } };
 }
 
 /** The camp you're at, or that belongs to the town you're in. */
@@ -123,6 +124,7 @@ export function readTrip(raw: unknown): Trip | null {
   trip.foundFood = t.foundFood === true;
   trip.tips = readTips(t.tips); // missing from saves before the cards: none are shown then
   for (const who of COMPANIONS) trip.friends[who] = readFriend((t.friends as Partial<Trip['friends']> | undefined)?.[who], trip.half);
+  if (Array.isArray(t.scenes)) trip.scenes = t.scenes.filter((h) => Number.isInteger(h) && h >= 0 && h <= trip.half); // missing from saves before Cumin's life at camp
   const log = t.raid as Partial<RaidLog> | null | undefined;
   if (log && Array.isArray(log.acts)) {
     // A raid begun under older rules would play out differently, so it's called off and its food given back
@@ -155,7 +157,7 @@ export function sleep(t: Trip): Trip | null {
   const up: Trip = { ...t, half: t.half + 1, rested: true, stash: { ...t.stash, food: t.stash.food - SLEEP_FOOD } };
   for (const who of COMPANIONS) {
     const left = leftFor(up, who);
-    if (left) up.stash[left]++;
+    if (left && left !== 'silly') up.stash[left]++;
     if (left === 'food') up.foundFood = true;
   }
   return up;
@@ -193,7 +195,8 @@ export function comeBack(t: Trip, r: Raid): Trip {
   if (r.over === 'left') for (const l of r.bag) stash[l]++;
   const site = r.site ?? 'gas';
   const wins = winsAt(t, site) + (r.over === 'left' && r.bag.length ? 1 : 0);
-  const together = t.raid?.withMoose && joined(t, 'moose') ? closer(t, 'moose', 1) : t;
+  const mate = t.raid?.withMoose ? 'moose' : t.raid?.withCumin ? 'cumin' : null;
+  const together = mate && joined(t, mate) ? closer(t, mate, 1) : t;
   return { ...together, ...(site === 'gas' ? { wins } : wins ? { won: { ...t.won, [site]: wins } } : {}), stash, foundFood: t.foundFood || stash.food > t.stash.food, crank: t.crank || (r.over === 'left' && !!r.gotCrank), bottles: Math.min(t.bottles, r.bottles), heads: Math.min(t.heads, r.heads), moose: Math.max(t.moose, r.moose ?? 0), cumin: Math.max(t.cumin, r.cumin ?? 0), raid: null, place: r.over === 'left' ? 'town' : 'camp', half: t.half + 1 };
 }
 

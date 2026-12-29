@@ -26,21 +26,23 @@ export const LIKED = 2; // for a reply they like
 export const SNACK_FOOD = 1;
 export const HEATER_PUSH = 9; // Moose's heater in the car: half of what his fourth level takes
 const GIFTS_FROM = 2; // the level they start leaving you things
-const PARTS_FROM = 3; // and the level those can be parts
-const OFTEN_FROM = 4; // and the level they do it more often
-const GIFT_ODDS = [1 / 3, 1 / 2]; // each time you sleep, before that level and from it on
+
+/** `silly`: a stick, say. It's only words, and nothing goes in the stash. */
+export type Gift = Loot | 'silly';
 
 const BONDS: Record<Companion, {
   joined: (t: Trip) => boolean;
   /** The town, by its place in TOWNS, that opens each level. Null: not written yet. A level needs its story in src/talks/ too. */
   opens: readonly (number | null)[];
+  /** How often they leave you something as you sleep, at that level, and what it's picked from. */
+  gives: (level: number) => { odds: number; from: readonly Gift[] };
 }> = {
-  moose: { joined: (t) => t.moose >= WON_OVER, opens: [0, 0, 1, 2, null] },
-  cumin: { joined: (t) => t.cumin >= YOURS, opens: [2, 2, null, null, null] },
+  moose: { joined: (t) => t.moose >= WON_OVER, opens: [0, 0, 1, 2, null], gives: (level) => ({ odds: level < 4 ? 1 / 3 : 1 / 2, from: level < 3 ? ['food', 'scrap'] : ['food', 'scrap', 'parts'] }) },
+  cumin: { joined: (t) => t.cumin >= YOURS, opens: [2, 2, null, null, null], gives: () => ({ odds: 1 / 4, from: ['silly', 'silly', 'silly', 'silly', 'food', 'scrap'] }) }, // useful one time in three
 };
 
 /** A conversation. They say `line`, you pick a reply, and they answer. They like one of the replies. */
-export type Talk = { id: string; when?: 'day' | 'night'; town?: number; /** Only with this in the car. */ fitted?: Fitting; line: string; replies: readonly Reply[] };
+export type Talk = { id: string; when?: 'day' | 'night'; town?: number; /** Only with this in the car. */ fitted?: Fitting; /** Only until this level. */ below?: number; line: string; replies: readonly Reply[] };
 export type Reply = { say: string; back: string; liked?: true };
 /** What they tell you when you get closer: line by line. Any of your replies leads to the next one. */
 export type Story = readonly { line: string; replies: readonly string[] }[];
@@ -84,8 +86,8 @@ export const canTalk = (t: Trip, who: Companion) => joined(t, who) && t.friends[
 /** What they want to talk about now, or null if you've talked already. What's new in the car first, then this town's, then new ones, then the one from longest ago. */
 export function nextTalk(t: Trip, who: Companion, talks: readonly Talk[]): Talk | null {
   if (!canTalk(t, who)) return null;
-  const { heard } = t.friends[who];
-  const now = talks.filter((k) => (!k.when || (k.when === 'night') === (t.half % 2 === 1)) && (k.town === undefined || k.town === t.town) && (!k.fitted || t.fitted.includes(k.fitted)));
+  const { heard, level } = t.friends[who];
+  const now = talks.filter((k) => (!k.when || (k.when === 'night') === (t.half % 2 === 1)) && (k.town === undefined || k.town === t.town) && (!k.fitted || t.fitted.includes(k.fitted)) && level < (k.below ?? Infinity));
   const fresh = now.filter((k) => !heard.includes(k.id));
   return fresh.find((k) => k.fitted) ?? fresh.find((k) => k.town !== undefined) ?? fresh[0] ?? now.sort((a, b) => heard.indexOf(a.id) - heard.indexOf(b.id))[0] ?? null;
 }
@@ -104,12 +106,12 @@ export function feed(t: Trip, who: Companion): Trip | null {
 }
 
 /** What they left by your bed while you slept, if anything. `t.half` is when you wake up. The same however often you try. */
-export function leftFor(t: Trip, who: Companion): Loot | null {
+export function leftFor(t: Trip, who: Companion): Gift | null {
   const { level } = t.friends[who];
   if (!joined(t, who) || level < GIFTS_FROM) return null;
   const d = dice(t.seed, `gift ${who} ${t.half}`);
-  if (d.next() >= GIFT_ODDS[level < OFTEN_FROM ? 0 : 1]) return null;
-  return d.pick<Loot>(level < PARTS_FROM ? ['food', 'scrap'] : ['food', 'scrap', 'parts']);
+  const { odds, from } = BONDS[who].gives(level);
+  return d.next() < odds ? d.pick(from) : null;
 }
 
 // ---- Saves ----

@@ -238,4 +238,10 @@ By day he sleeps in the stock room, so you have to open it. By night he prowls t
 
 **Astoria's shop, the rest** (built, for Matt to try). All its lines and cards, in `src/towns/astoria.ts`, and what a raid says about the rod, are first drafts. The rod doesn't reach into sealed crates or locked cells, and a cast at something empty isn't used up.
 
+**Cumin at camp** (built, for Matt to try; he chose these on 2026-12-29). All the words are first drafts.
+- His second level takes 8 points, as Moose's does.
+- Scenes with Moose: a ball bounces by Cumin when one is waiting, by day, at most every other day. Tap it to watch. There are six, each seen once.
+- From his second level he leaves you something about one sleep in four. Mostly it's silly, such as a wet shoe, and one time in three it's food or scrap.
+- After their first scene Moose gives up his basket and sits nearer to Cumin, and in the end right beside him. Nobody mentions it.
+
 **Still open in Astoria.** Every number and price, and how much the road takes. Cumin's exact words, without borrowing any catchphrases from Scooby-Doo.
