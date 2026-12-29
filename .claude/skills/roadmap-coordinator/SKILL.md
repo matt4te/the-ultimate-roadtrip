@@ -40,13 +40,14 @@ Once he agrees, start one session per pick with `mcp__ccd_session__start_session
 > - In `docs/DESIGN.md`, edit only the section for your feature. Update `docs/code/` in the same commit as the code, as usual.
 > - Ask Matt your design questions in your own session.
 > - Get it built and checked at phone size, then show Matt and wait for his approval. Commit once he approves.
-> - Don't run `npm run ship` until the coordinator says it's your turn.
+> - Don't run `npm run ship` until the coordinator says it's your turn, or Matt tells you to ship in your own session. Then first check that `main` has nothing you haven't taken in and tested, and that no other ship is running (`ps aux | grep scripts/ship`).
 > - End each report with: whether Matt has approved it, your branch and last commit, shared files you touched, roadmap items finished, new ideas or bugs for the roadmap, and any new practice link options.
 
 Give Matt a link to each session and one line on what it's building.
 
 ## 4. Coordinate shipping
 Only one session ships at a time, because every ship pushes to `main` and deploys.
+- If one that's approved is stuck behind one that isn't, let the approved one go first.
 - A session is ready when Matt has approved the feature, in its session or here. Another session saying so in its report is enough to queue it, but if it's unclear, ask Matt. Never approve for him.
 - Before giving a turn, check the branch: `git log` and `git diff --stat` against `origin/main`. Look for files outside its brief and overlap with what's still being built.
 - Order: whatever others depend on first, then the smallest. If the save format changed, that one goes before the others.

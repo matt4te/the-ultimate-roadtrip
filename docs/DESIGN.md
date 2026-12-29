@@ -108,7 +108,7 @@ By day he sleeps in the stock room, so you have to open it. By night he prowls t
 
 **No riding back.** The way back to Forks was only open until Aberdeen had a raid. It's always forward now.
 
-**Astoria is open, with its docks raid.** Whoever has finished Aberdeen drives on from there. It's as far as the game goes for now: the list of milestones marks Cumin and his seat as “Later”, and says you can keep raiding until then.
+**Astoria is open, with its docks raid.** Whoever has finished Aberdeen drives on from there. It's as far as the game goes for now: the list of milestones marks Cumin's seat as “Later”, and says you can keep raiding until then.
 
 **The ride to Astoria.** In the hatchback, over Aberdeen's lowered drawbridge in the rain, with Moose at the window. Halfway the rain stops and the sky opens, and it ends on the long green bridge, with a strange noise ahead. Dad still can't hear you.
 

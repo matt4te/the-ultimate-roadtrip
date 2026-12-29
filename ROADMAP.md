@@ -88,10 +88,12 @@ Astoria, where Cumin the dog is. Designed with Matt on 2026-12-28 (details in `d
   - [ ] Batteries, an idea from Matt, still to be designed. One way: they boost the flashlight for one night raid, so they're cheap and worth buying again
   - [ ] Room in the shop's menu for more than eight goods, which is all that fits on a small phone
 - [x] The second raid: the film museum, where zombies stand among the wax figures, and the parts are in the cells
-- [ ] Winning Cumin over at the docks, with Moose along: the chase, the dark and the tug of war. The main milestone
-- [ ] The mechanic's three jobs: Moose's heater, the roof rack, and Cumin's seat once he's won over. Until then the museum's parts pile up at camp
-- [ ] Cumin at camp and on raids: the charge by day and the nerves by night, a snack for courage, the row of faces to choose who comes, his conversations and friendship, his scenes with Moose, and Dad's second call
-- [ ] Its milestones, and the road out, where Cumin clears the sea lions
+- [x] Winning Cumin over at the docks, with Moose along: the chase, the dark and the tug of war. The main milestone
+- [x] The mechanic's first two jobs: Moose's heater and the roof rack. Astoria also opens Moose's fourth level, with its story
+- [ ] Cumin's seat, the mechanic's third job and the last milestone still to build, and Dad's second call
+- [ ] The road out, where Cumin clears the sea lions. The roof rack does nothing on a real trip until then
+- [ ] Cumin on raids: the charge by day and the nerves by night, a snack for courage, and the row of faces to choose who comes
+- [ ] Cumin at camp: his conversations and friendship, and his scenes with Moose. For now he only has a line or two
 - [x] A small extra: tap a sea lion on the street, and it barks at you
 
 ## Second playtest
@@ -124,7 +126,9 @@ Matt wants to get through a few towns first. It sits before the van towns becaus
 - [ ] The finale in St. Augustine: home to Dad
 
 ## Polish
-Sound and effects also get a first pass in the sections above.
+- [x] A first pass at sound, made in code: raids, the radio, the campfire and taps, with a switch in the menu
+- [ ] Sound for the intro and the rides
+- [ ] A campfire you can see at camp: at night you can only hear it
 - [ ] Music for each stretch of the country
 - [ ] Balance over the whole journey
 - [ ] In-game help

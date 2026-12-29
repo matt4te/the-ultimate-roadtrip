@@ -1,33 +1,37 @@
 # Handoff for the next round
 
-Written at the end of the round of 2026-12-29. `ROADMAP.md` is the plan; this is what it doesn't say.
+Written at the end of the second round of 2026-12-29. `ROADMAP.md` is the plan; this is what it doesn't say.
 
 ## Shipped
-- **The shops.** Ordinary gear is sold all day. Forks has the bat and the bag, and a flashlight at night. Aberdeen has a storm coat (one more heart on every raid), and at night an unmarked crate with a surprise in it. Later towns also sell what you skipped.
-- **The film museum**, Astoria's second raid: wax figures, some of them real, and parts in the cells. You can whistle to see whose head turns, and hit a real one from behind.
-- Tapping a sea lion on Astoria's street makes it bark.
+- **Winning Cumin over** at the docks: the chase, the dark and the tug of war. Then he sits at Astoria's camp with a line or two.
+- **The mechanic's heater and roof rack**, and Moose's fourth level, "Trusts you", with its story.
+- **A first pass at sound**, made in code, Cumin included. It starts on, with a switch in the menu.
 
 Nothing is unfinished on a branch.
 
 ## What Matt decided
-- The upgrades above, with the coat at 10 scrap, the flashlight at 5 and the crate at 3.
-- The mechanic's jobs move up, ahead of Cumin at camp and on raids.
-- Batteries are an idea for a shop, not designed yet.
+- Prices in parts: heater 2, rack 3 (keeps up to 3 parts when you move on), Cumin's seat 4.
+- The heater gives 9 points, half of Moose's fourth level. At that level he leaves you something one sleep in two.
+- Sound: quiet, with loud moments. Music stays under Polish.
+- How Cumin looks, how each step works, and his voice: his barks land inside words. The lines are first drafts.
 
 ## Still open
-- Does barking matter enough at the docks? Does the intro run smoothly on his phone? Matt hasn't said.
+- Does barking matter enough at the docks? Matt hasn't said.
 - Does the lighthouse lamp replace the flashlight? The coordinator leans yes.
+- On an iPhone: does a podcast play on, does the silent switch mute the game, does sound come back after switching apps? The code is meant to do all three, but nobody has reported trying it.
+- In the tug of war, wasting all your food means trying again on another raid. Matt was asked whether that's fair, and raised nothing.
 - Left off the roadmap: hiding by standing still among the wax figures. Bring it up when raids are rethought.
 
 ## Picks to lean toward
-1. **Winning Cumin over at the docks.** The main milestone, and what most of Astoria waits for. Mostly raid code: `src/rules/raid.ts`, `lions.ts`, `pal.ts`, `src/scenes/Raid.ts`. `docs/code/raids.md` lists what he needs there.
-2. **The mechanic's heater and roof rack.** They give the museum's parts a use. Mostly `src/rules/bike.ts`, `travel.ts`, `friends.ts` and the garage in `src/scenes/Town.ts`. Cumin's seat waits until he's won over. Settle with Matt first: what each costs, and how many parts the rack keeps.
+1. **Cumin's seat and the road out.** Finishes Astoria, and makes the roof rack count. Mostly `src/rules/bike.ts`, `milestones.ts`, `calls.ts` and `src/scenes/Town.ts`. `docs/code/foundations.md` says how to open the seat in the menu. Settle with Matt first: Portland isn't built, so where does the road lead for now?
+2. **Cumin on raids.** Mostly `src/rules/raid.ts`, `pal.ts`, `cumin.ts` and `src/scenes/Raid.ts`, and the raid card in `Town.ts`. Any change to his rules means raising `RAID_RULES`.
 
-They share little code, but both add something to the save, and the skill allows only one pick to do that. Either have one session add both fields and ship first, or run them one after the other.
+They share little code except `Town.ts`, in different parts of it. Only the second should need to change the save (who comes along); the seat can go in `fitted`.
 
-Leave Astoria's shop goods for later: the rod and fish heads rework the same raid screen as Cumin.
+Leave for later: Cumin at camp, which also adds to the save, and Astoria's shop goods, which rework the same raid screen as the second pick. After Astoria comes the second playtest.
 
 ## Coordinating
-- The shops session shipped as soon as Matt told it to, without waiting for its turn. It checked first that nobody else was shipping, and it went fine.
-- Telling the museum session exactly what changed on `main` kept its merge to two small conflicts.
-- Only one session raised `RAID_RULES`. Name which one in the briefs.
+- Having the first session to ship add the save fields for both worked: no save conflicts.
+- Sound was approved while Cumin waited for Matt, so it went first. Cumin's sounds followed as a small second version.
+- The mechanic session shipped on Matt's word, as the shops did last time. The skill now allows that, with checks.
+- Preview servers left by earlier sessions still hold ports 5175 and 5176, which `game-2` and `game-3` need. Archiving those sessions should free them.
