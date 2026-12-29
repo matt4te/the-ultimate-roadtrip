@@ -1,12 +1,12 @@
 // Forks: what it looks like and what everyone there says. Its rules are in src/rules/journey.ts.
 // First drafts: Matt hasn't approved these lines yet.
 import { paintBike, paintThing, paintVista, palette, pine, poly, UPGRADES } from '../art.ts';
-import { mechanicIn, partsToGo, nextRepair } from '../rules/bike.ts';
 import { inTurn, isNight } from '../rules/camp.ts';
 import { WON_OVER } from '../rules/moose.ts';
 import { MECHANIC, SHOPKEEPER } from '../people.ts';
 import { paintSite } from '../town-art.ts';
 import type { TownLook } from './index.ts';
+import { workLeft } from './work.ts';
 
 /** The bike at camp, by how many repairs are done. */
 const BIKE = [
@@ -44,11 +44,10 @@ export const FORKS: TownLook = {
   camp: {
     title: 'Camp near Forks',
     thing: paintThing,
-    bike(t) {
-      const next = nextRepair(t);
-      const { parts } = t.stash;
-      return BIKE[t.bike] + (!next ? '' : parts < next.parts ? ` You have ${parts} of the ${partsToGo(t)} parts it still needs.`
-        : mechanicIn(t.half) ? ' You have parts: see the mechanic in town.' : ' You have parts: see the mechanic by day.');
+    bike: (t) => BIKE[t.bike] + workLeft(t),
+    settle: {
+      enter: 'Trees, a clearing, and nobody trying to eat you. This could work.',
+      camp: 'Tent up. And someone left a radio, still crackling. Home, for now.',
     },
     radio: (t) => t.moose >= WON_OVER ? inTurn(t, isNight(t.half) ? [
       `“Is that MOOSE? My Moose?! Oh, buddy. ${t.name}, I freaking even LOVE that cat. Bring him home.”`,

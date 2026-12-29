@@ -43,6 +43,11 @@ What isn't data yet: a new vehicle needs its jobs in `src/rules/bike.ts`, its co
 - While a town has no `raids`, `canRideBack()` lets you return to the one before, so nobody is stuck without parts. **Giving Aberdeen raids ends that by itself.** Someone back in Forks by then can still ride forward.
 - `src/scenes/Ride.ts` is the scene on the way, the first time only. The trip is saved as arrived before it starts, so closing the game only skips it.
 
+## Finding where to camp
+`src/settle.ts` plays it on the camp's board, after the ride or a new game (`settle: true` when starting the camp). The trip already has you there, so closing the game only skips it. `Camp.ts` hands it the pictures of each thing, and it hides them and brings them in. When it ends, you stand where you walked to. A town only needs its `settle` lines. `&settle` on a practice link shows it.
+
+A town whose `vehicle` isn't the bike has that car in its camp: `parkCar()` in `src/rules/camp.ts` puts it on two tiles by the tent, after everything else is laid out. How it looks and what's said about it is `camp.car` in the town's file.
+
 ## The map
 - `src/scenes/Map.ts`, painted by `src/map-art.ts`. The open road leads there. It isn't a `place` in the save: closing the game on the map brings you back in town.
 - Towns are in `src/rules/journey.ts` by their real latitude and longitude, and the coasts and roads are drawn from the same, so a new town lands where it belongs. The close-up only covers the coast between Forks and Aberdeen: `projection()` decides what's in view, so it has to move or grow for Astoria.

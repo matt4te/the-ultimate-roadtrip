@@ -4,14 +4,14 @@ import { TOWNS } from './journey.ts';
 
 export type Dir = 'N' | 'E' | 'S' | 'W';
 export type Spot = { x: number; y: number };
-export type Thing = 'tree' | 'rock' | 'stump' | 'water' | 'tent' | 'bike' | 'radio' | 'sign';
+export type Thing = 'tree' | 'rock' | 'stump' | 'water' | 'tent' | 'bike' | 'radio' | 'sign' | 'car'; // a car takes two tiles, side by side
 /** What you use by walking into it. */
-export type Usable = 'tent' | 'bike' | 'radio' | 'sign';
+export type Usable = 'tent' | 'bike' | 'radio' | 'sign' | 'car';
 export type Camp = { w: number; h: number; cells: (Thing | null)[]; start: Spot };
 
 export const STEP: Record<Dir, Spot> = { N: { x: 0, y: -1 }, E: { x: 1, y: 0 }, S: { x: 0, y: 1 }, W: { x: -1, y: 0 } };
 export const DIRS: Dir[] = ['N', 'E', 'S', 'W'];
-export const USABLES: Usable[] = ['tent', 'bike', 'radio', 'sign'];
+export const USABLES: Usable[] = ['tent', 'bike', 'radio', 'sign', 'car'];
 export const isUsable = (t: Thing | null): t is Usable => USABLES.includes(t as Usable);
 
 const W = 9;
@@ -34,6 +34,27 @@ export function reachable(c: Camp): Set<number> {
     }
   return seen;
 }
+
+/** The shortest way on foot, without `from`, or null if there's none. */
+export function pathTo(c: Camp, from: Spot, to: Spot): Spot[] | null {
+  const ways = [[from]];
+  const seen = new Set([from.y * c.w + from.x]);
+  for (const way of ways) {
+    const at = way[way.length - 1];
+    if (at.x === to.x && at.y === to.y) return way.slice(1);
+    for (const d of DIRS) {
+      const next = { x: at.x + STEP[d].x, y: at.y + STEP[d].y };
+      const i = next.y * c.w + next.x;
+      if (thingAt(c, next) || seen.has(i)) continue;
+      seen.add(i);
+      ways.push([...way, next]);
+    }
+  }
+  return null;
+}
+
+/** The free tiles right beside a thing. */
+export const besideThing = (c: Camp, thing: Thing): Spot[] => c.cells.flatMap((t, i) => (t === thing ? DIRS.map((d) => ({ x: (i % c.w) + STEP[d].x, y: Math.floor(i / c.w) + STEP[d].y })).filter((s) => !thingAt(c, s)) : []));
 
 /** What a camp's dice are called. The first town's had no number, and its camps have to stay as they are. */
 const named = (what: string, town: number) => (town ? `town${town}-${what}` : what);
@@ -81,7 +102,25 @@ export function makeCamp(seed: number, town = 0): Camp {
       return inward >= 0 && !(y === H - 1 && (x === 0 || x === W - 1)) && can.has(inward) ? [i] : [];
     });
     c.cells[dice(seed, named('sign', town)).pick(edge)] = 'sign';
+    if (TOWNS[town].vehicle !== 'bike') parkCar(c);
     return c;
+  }
+}
+
+/** The car you found, as near to the tent as there's room for, in place of a rock or two if need be. After everything else, so the rest of a camp stays as it was. */
+function parkCar(c: Camp) {
+  const tent = c.cells.indexOf('tent');
+  const [tx, ty] = [tent % W, Math.floor(tent / W)];
+  const spots: { i: number; off: number }[] = [];
+  for (let y = 1; y < H - 1; y++)
+    for (let x = 1; x < W - 2; x++) {
+      const i = y * W + x;
+      const free = [i, i + 1].every((k) => !isUsable(c.cells[k]) && k !== c.start.y * W + c.start.x);
+      if (free) spots.push({ i, off: Math.min(Math.hypot(x - tx, y - ty), Math.hypot(x + 1 - tx, y - ty)) + (y === ty ? 0 : 0.2) }); // rather in line with it
+    }
+  for (const { i } of spots.sort((a, b) => a.off - b.off)) {
+    const cells = c.cells.map((t, k) => (k === i || k === i + 1 ? 'car' : t));
+    if (fair({ ...c, cells })) return void (c.cells = cells);
   }
 }
 

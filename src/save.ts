@@ -17,6 +17,8 @@ const q = new URLSearchParams(location.search);
 export const practising = q.has('at');
 /** The scenes that aren't a place in the save, so a practice link has to ask for them. */
 export const askedFor = (['map', 'ride'] as const).find((s) => s === q.get('at'));
+/** To see the scene of finding where to camp. */
+export const askedToSettle = practising && q.has('settle');
 let trip: Trip | null = null;
 let failed = false;
 

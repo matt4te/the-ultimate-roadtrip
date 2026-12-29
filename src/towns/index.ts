@@ -38,6 +38,10 @@ export type TownLook = {
     /** Painted over the plain floor, in tiles of 50. */
     floor?: (g: Ctx, c: Camp, p: Palette, seed: number) => void;
     bike: (t: Trip) => string;
+    /** The car you find here, on two tiles of its own: painted as `parked` is, by how many of its jobs are done. */
+    car?: { paint: (g: Ctx, p: Palette, done: number) => void; about: (t: Trip) => string };
+    /** The scene of finding where to camp (src/settle.ts): two lines on the card at most, so there's room to say how to go on. `hidden` and `found` are for the car. */
+    settle: { enter: string; hidden?: string; found?: string; camp: string };
     /** Dad. */
     radio: (t: Trip) => string;
     /** What Moose says here, instead of his usual lines (src/moose.ts). */

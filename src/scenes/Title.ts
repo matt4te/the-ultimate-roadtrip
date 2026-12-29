@@ -145,7 +145,7 @@ export class Title extends Phaser.Scene {
     const note = trip && !practising ? el('p', { class: 'note', text: `This replaces your trip as ${trip.name}.` }) : null;
     const go = button('Hit the road', () => {
       saveTrip(newTrip(look, cleanName(name.value), newSeed()));
-      this.scene.start('camp');
+      this.scene.start('camp', { settle: true });
     });
     const close = panel('Who are you?',
       el('div', { class: 'maker' }, el('div', { class: 'me' }, mirror, el('button', { text: 'Shuffle', click: () => wear(shuffled(Math.random)) })), el('div', { class: 'heroes' }, ...heroes)),

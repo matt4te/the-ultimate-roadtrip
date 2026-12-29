@@ -160,3 +160,4 @@ textarea { height: 76px; resize: none; font: 14px/1.35 ui-monospace, monospace; 
 .replies { display: grid; gap: 8px; }
 .reply { min-height: 48px; padding: 6px 16px; border-radius: 14px; background: var(--cream); color: var(--ink); font-weight: 600; font-size: 17px; line-height: 1.2; text-align: left; }
 .reply:active { transform: scale(.98); }
+.card .hint { display: block; color: var(--gold); font-size: 14px; }

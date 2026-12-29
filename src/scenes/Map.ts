@@ -99,7 +99,7 @@ export class RoadMap extends Phaser.Scene {
         saveTrip(there); // before the ride: closing the game on the way only skips it
         show(); // nothing left to tap on the way
         this.cameras.main.fadeOut(350, 21, 18, 40);
-        this.cameras.main.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => (first && LOOKS[to].ride ? this.scene.start('ride') : this.scene.start('camp', { news: LOOKS[to].arrive })));
+        this.cameras.main.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => (first && LOOKS[to].ride ? this.scene.start('ride') : this.scene.start('camp', { news: LOOKS[to].arrive, settle: first })));
       }), button('Not now', () => close(), 'plain'));
   }
 }

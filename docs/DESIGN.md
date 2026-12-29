@@ -70,6 +70,8 @@ By day he sleeps in the stock room, so you have to open it. By night he prowls t
 
 **The ride between towns.** A short scene to tap through or skip, not a minigame. On the way to Aberdeen you pedal down the coast with Moose in the basket while he and Dad trade a few lines, and it starts dry and ends in rain. It takes half a day. Everything comes along, except that leftover parts become 2 scrap each, so nobody stockpiles parts for the next vehicle.
 
+**Finding where to camp.** Every new town starts with a short scene of you finding your camp there. In Aberdeen that's where you find the car, and it stands right by your tent from then on.
+
 **Aberdeen, the second town.** It rains day and night. The camp is an old boatyard by the river, with the tent under an upturned boat, and the bike, the radio and a new message from Dad. The street runs to a gray harbor with cranes. The shopkeeper is a former TV weatherman, wrong for 20 years, who now says rain every day and is right. The mechanic is a cheerful boat builder who has never fixed a car and keeps calling yours a boat, there by day only. The free scavenging spot is a beached fishing boat. The raids are the cannery and the sawmill, which is shut until it's built. The milestones are building the hatchback and packing 10 food and 6 scrap, with a third to come with the sawmill: the drawbridge's missing crank, in its locked office. The hatchback takes 8 parts: tires (2), battery (1), engine (3), doors and seats (2).
 
 **The rain on raids.** Downpours come and go on a rhythm you can see, with a countdown. While it pours nobody hears anything; in the drizzle, noise carries as usual. They see just as well either way. The two raids use it in opposite ways.
@@ -111,5 +113,7 @@ By day he sleeps in the stock room, so you have to open it. By night he prowls t
 **The night look.** `docs/look/night.png`: the same poster style in dusk colors.
 
 **Dad's radio.** You can hear him from the first camp. The signal is clearer at night, as real AM radio is, and gets better the closer you are to home. Each town can have a message of its own. His lines so far, in `src/towns/`, are first drafts.
+
+**The scene of finding camp** (built, for Matt to try). You walk in from the road with Moose behind you, find what's there, and set up. It plays on the camp's own board, and you tap through or skip it. Forks has one too, at the start of a new trip. In Aberdeen the car is under a tarp. The lines, `settle` in `src/towns/`, are first drafts.
 
 **Aberdeen's words** (built, for Matt to try). All of them, in `src/towns/aberdeen.ts`, are first drafts, and so is its drawbridge, stuck up until the milestones are done.

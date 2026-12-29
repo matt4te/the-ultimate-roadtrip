@@ -170,6 +170,6 @@ export class Ride extends Phaser.Scene {
 
   private arrive() {
     this.said = 0;
-    this.scene.start('camp', { news: lookOf(theTrip()!).arrive });
+    this.scene.start('camp', { news: lookOf(theTrip()!).arrive, settle: true });
   }
 }

@@ -1,6 +1,6 @@
 // npm run check: tests the rules (src/rules) without a screen. It also runs as part of every build.
 import assert from 'node:assert/strict';
-import { DIRS, dayNumber, fair, isNight, isUsable, makeCamp, step, thingAt, USABLES } from '../src/rules/camp.ts';
+import { besideThing, DIRS, dayNumber, fair, isNight, isUsable, makeCamp, pathTo, step, thingAt, USABLES } from '../src/rules/camp.ts';
 import { CAR_JOBS, jobsOf, mechanicIn, nextRepair, partsToGo, repair, REPAIRS, repairState } from '../src/rules/bike.ts';
 import { dice } from '../src/rules/dice.ts';
 import { canFeed, canGrow, canTalk, closer, feed, isReady, leftFor, levelUp, LIKED, needed, newFriend, nextTalk, readFriend, talked, TOP, type Friend } from '../src/rules/friends.ts';
@@ -24,7 +24,8 @@ assert.notDeepEqual(roll(7, 'a'), roll(8, 'a'), 'another seed rolls something el
 assert.notDeepEqual(roll(7, 'a'), roll(7, 'b'), 'another name rolls something else');
 
 const seen = new Set<string>();
-for (const [town, { name, shore }] of TOWNS.entries())
+let beside = 0;
+for (const [town, { name, shore, vehicle }] of TOWNS.entries())
   for (let seed = 0; seed < 2000; seed++) {
     const c = makeCamp(seed, town);
     assert(fair(c), `${name} ${seed}: everything can be reached`);
@@ -32,10 +33,23 @@ for (const [town, { name, shore }] of TOWNS.entries())
       const by = seat(c, c.start, level);
       assert(by && !thingAt(c, by), `${name} ${seed}: Moose has somewhere to sit at level ${level}`);
     }
-    for (const u of USABLES) assert.equal(c.cells.filter((t) => t === u).length, 1, `${name} ${seed}: one ${u}`);
+    const cars = c.cells.flatMap((t, i) => (t === 'car' ? [i] : []));
+    assert.equal(cars.length, vehicle === 'bike' ? 0 : 2, `${name} ${seed}: a car, if you find one here`);
+    if (cars.length) {
+      const tent = c.cells.indexOf('tent');
+      const off = Math.min(...cars.map((i) => Math.max(Math.abs((i % c.w) - (tent % c.w)), Math.abs(Math.floor(i / c.w) - Math.floor(tent / c.w)))));
+      assert(cars[1] === cars[0] + 1 && Math.floor(cars[0] / c.w) === Math.floor(cars[1] / c.w) && off <= 2, `${name} ${seed}: it stands by the tent, not ${off} away`);
+      if (off === 1) beside++;
+    }
+    for (const u of USABLES) {
+      if (u !== 'car') assert.equal(c.cells.filter((t) => t === u).length, 1, `${name} ${seed}: one ${u}`);
+      // Settling in: you can walk up to each thing from the road
+      for (const s of besideThing(c, u).slice(0, 1)) assert(pathTo(c, c.start, s), `${name} ${seed}: a way to the ${u}`);
+    }
     assert.equal(c.cells.filter((t) => t === 'water').length, shore ? c.w : 0);
     if (town) assert.notDeepEqual(c.cells, makeCamp(seed).cells, 'every town has a camp of its own');
   }
+assert(beside > 1900, `the car is nearly always right by the tent, not ${beside} times in 2000`);
 for (let seed = 0; seed < 2000; seed++) {
   const c = makeCamp(seed);
   assert.deepEqual(c, makeCamp(seed));

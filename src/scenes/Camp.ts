@@ -1,6 +1,7 @@
 // The camp outside the town you're in: your home base, to walk around by day and by night. What it looks like is in src/towns/.
 import Phaser from 'phaser';
 import { grain, paintHero, paintMoose, paintMooseInBasket, sheet } from '../art.ts';
+import { jobsDone } from '../rules/bike.ts';
 import { openFriend, paintBubble } from '../friends.ts';
 import { tripHead } from '../hud.ts';
 import { BY_DAY, BY_NIGHT, IN_BASKET, MOOSE } from '../moose.ts';
@@ -9,7 +10,8 @@ import { isNight, isUsable, step, type Camp as Place, type Dir, type Spot, type 
 import { canTalk, isReady, leftFor } from '../rules/friends.ts';
 import { inBasket, seat, WON_OVER } from '../rules/moose.ts';
 import { campOf, sleep, SLEEP_FOOD, type Trip } from '../rules/trip.ts';
-import { change, saveTrip, savingFails, theTrip } from '../save.ts';
+import { askedToSettle, change, saveTrip, savingFails, theTrip } from '../save.ts';
+import { settle, type Settling } from '../settle.ts';
 import { Swipes } from '../swipe.ts';
 import { lookOf } from '../towns/index.ts';
 import { LEFT } from '../talks/moose.ts';
@@ -32,13 +34,15 @@ export class Camp extends Phaser.Scene {
   private moose: Spot | null = null; // where he is, if he's here: on a tile of his own, or in the bike's basket
   private napping = false; // in the basket
   private said = 0; // how many things he has said
+  private arriving: { news: string } | null = askedToSettle ? { news: '' } : null; // you're just finding this place. Kept if the screen changes size
+  private settling: Settling | null = null; // the scene of that, while it plays
 
   constructor() {
     super('camp');
   }
 
-  /** `news`: what to say first, when you've just got here. */
-  create({ news = '' }: { news?: string }) {
+  /** `news`: what to say first, when you've just got here. `settle`: first show how you found the place. */
+  create({ news = '', settle: found = false }: { news?: string; settle?: boolean }) {
     this.scene.settings.data = {}; // said once: the scene starts again after a sleep
     const trip = theTrip();
     if (!trip) return void this.scene.start('title');
@@ -49,6 +53,7 @@ export class Camp extends Phaser.Scene {
     this.at = trip.at;
     this.busy = false;
     this.next = null;
+    if (found) this.arriving = { news };
     setNight(night);
 
     // ---- The page parts first: the board fits between them ----
@@ -85,17 +90,32 @@ export class Camp extends Phaser.Scene {
       grain(g, cols * 50, rows * 50, 1.4);
     });
     this.add.image(this.corner.x, this.corner.y, 'floor').setOrigin(0);
-    for (const thing of new Set(this.place.cells.filter((c): c is Thing => !!c)))
+    // What belongs to each thing, to bring it in later when you're just settling in
+    const things = new Map<Thing | 'moose', (Phaser.GameObjects.Image | Phaser.GameObjects.Arc)[]>();
+    const keep = <T extends Phaser.GameObjects.Image | Phaser.GameObjects.Arc>(thing: Thing | 'moose', o: T) => {
+      things.set(thing, [...(things.get(thing) ?? []), o]);
+      return o;
+    };
+    for (const thing of new Set(this.place.cells.filter((c): c is Thing => !!c && c !== 'car')))
       make(thing, 60, 70, (g) => {
         g.translate(30, 40);
         look.camp.thing(g, thing, p, night, trip.bike);
       });
     this.place.cells.forEach((thing, i) => {
-      if (!thing) return;
+      if (!thing || thing === 'car') return;
       const s = { x: i % cols, y: Math.floor(i / cols) };
       const { x, y } = this.middle(s);
-      this.add.image(x, y, thing).setOrigin(0.5, 40 / 70).setDepth(s.y);
+      keep(thing, this.add.image(x, y, thing).setOrigin(0.5, 40 / 70).setDepth(s.y));
     });
+    const c = this.place.cells.indexOf('car');
+    if (c >= 0 && look.camp.car) {
+      make('car', 140, 90, (g) => {
+        g.translate(68, 68);
+        look.camp.car!.paint(g, p, jobsDone(trip));
+      });
+      const { x, y } = this.middle({ x: c % cols, y: Math.floor(c / cols) });
+      keep('car', this.add.image(x + t / 2, y, 'car').setOrigin(68 / 140, 50 / 90).setDepth(Math.floor(c / cols)));
+    }
     make('hero', 44, 56, (g) => {
       g.translate(22, 32);
       paintHero(g, trip.look);
@@ -113,7 +133,7 @@ export class Camp extends Phaser.Scene {
           else paintMoose(g);
         });
         const c = this.middle(this.moose);
-        this.add.image(c.x, c.y, 'moose').setOrigin(0.5, 50 / 80).setDepth(this.moose.y + 0.1);
+        keep('moose', this.add.image(c.x, c.y, 'moose').setOrigin(0.5, 50 / 80).setDepth(this.moose.y + 0.1));
         // A bubble when he wants to talk, and a "!" when he has something to tell you
         const ready = isReady(trip, 'moose');
         if (ready || canTalk(trip, 'moose')) {
@@ -121,7 +141,7 @@ export class Camp extends Phaser.Scene {
             g.translate(20, 18);
             paintBubble(g, ready);
           });
-          const b = this.add.image(c.x + t * (this.napping ? 0.7 : 0.42), c.y - t * (this.napping ? 1.2 : 0.86), 'bubble').setDepth(102);
+          const b = keep('moose', this.add.image(c.x + t * (this.napping ? 0.7 : 0.42), c.y - t * (this.napping ? 1.2 : 0.86), 'bubble').setDepth(102));
           this.tweens.add({ targets: b, y: b.y - t * 0.08, duration: 700, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
         }
       }
@@ -146,7 +166,7 @@ export class Camp extends Phaser.Scene {
       this.place.cells.forEach((thing, i) => {
         if (thing !== 'tent' && thing !== 'radio') return;
         const s = this.middle({ x: i % cols, y: Math.floor(i / cols) });
-        const glow = this.add.circle(s.x + t * 0.14, s.y, t * 0.42, 0xffcf73, 0.2).setDepth(101);
+        const glow = keep(thing, this.add.circle(s.x + t * 0.14, s.y, t * 0.42, 0xffcf73, 0.2).setDepth(101));
         this.tweens.add({ targets: glow, alpha: 0.5, duration: 1100, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
       });
     }
@@ -155,6 +175,27 @@ export class Camp extends Phaser.Scene {
 
     this.swipes = new Swipes(document.querySelector<HTMLElement>('#game')!, (d) => (this.busy ? (this.next = d) : this.move(d)), (x, y) => this.tap(x * perPx, y * perPx));
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.swipes.destroy());
+
+    this.settling = null;
+    if (!this.arriving) return;
+    const after = this.arriving.news;
+    if (trip.moose >= WON_OVER)
+      make('walking', 60, 80, (g) => {
+        g.translate(30, 50);
+        paintMoose(g);
+      });
+    this.settling = settle({
+      scene: this, place: this.place, tile: t, p, things, hero: this.hero, dark: this.dark, words: look.camp.settle,
+      companion: trip.moose >= WON_OVER ? 'walking' : null, keepOff: this.napping ? null : this.moose,
+      middle: (s) => this.middle(s),
+      say: (text) => this.words.replaceChildren(text, el('span', { class: 'hint', text: 'Tap to go on' })),
+      done: (at) => {
+        this.arriving = null;
+        change({ at });
+        this.scene.restart({ news: after });
+      },
+    });
+    head.querySelector('.menu')!.replaceWith(el('button', { class: 'menu', text: 'Skip', click: () => this.settling?.skip() }));
   }
 
   private middle(s: Spot) {
@@ -162,7 +203,7 @@ export class Camp extends Phaser.Scene {
   }
 
   private move(d: Dir) {
-    if (panelOpen()) return;
+    if (this.settling || panelOpen()) return;
     const from = this.at;
     const walked = step(this.place, from, d);
     const onMoose = !!this.moose && !this.napping && walked.at.x === this.moose.x && walked.at.y === this.moose.y;
@@ -197,6 +238,7 @@ export class Camp extends Phaser.Scene {
 
   /** The tent, the road sign and Moose also work from anywhere, with a tap on or near them. */
   private tap(x: number, y: number) {
+    if (this.settling) return this.settling.tap();
     if (panelOpen() || this.cameras.main.fadeEffect.isRunning) return;
     const { w, cells } = this.place;
     const off = (s: Spot) => Math.max(Math.abs(x - this.middle(s).x), Math.abs(y - this.middle(s).y));
@@ -205,7 +247,8 @@ export class Camp extends Phaser.Scene {
       const i = cells.indexOf(thing);
       if (off({ x: i % w, y: Math.floor(i / w) }) < this.tile * 0.8) return this.use(thing);
     }
-    if (this.moose && off(this.moose) < this.tile * 0.8) this.mooseTalks();
+    if (this.moose && off(this.moose) < this.tile * 0.8) return this.mooseTalks();
+    if (cells.some((c, i) => c === 'car' && off({ x: i % w, y: Math.floor(i / w) }) < this.tile * 0.6)) this.use('car');
   }
 
   private mooseTalks() {
@@ -243,6 +286,7 @@ export class Camp extends Phaser.Scene {
       if (this.napping) return this.mooseTalks();
       return this.say(lookOf(trip).camp.bike(trip));
     }
+    if (thing === 'car') return this.say(lookOf(trip).camp.car!.about(trip));
     if (thing === 'sign') {
       change({ place: 'town' });
       return void this.scene.start('town');

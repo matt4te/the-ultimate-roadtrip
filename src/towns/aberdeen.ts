@@ -7,6 +7,16 @@ import {
   CAR_CARDS, paintBoatworks, paintBoatyard, paintBridge, paintCannery, paintCar, paintEdges, paintHarbor, paintSawmill, paintStation, paintTrawler, paintYardFloor, paintYardThing, wetPalette,
 } from './aberdeen-art.ts';
 import type { TownLook } from './index.ts';
+import { workLeft } from './work.ts';
+
+/** At camp, by how many of its jobs are done. */
+const CAR = [
+  'Your car. No tires, no engine, no doors. Great roof.',
+  'Your car, on four tires. It rolls, mostly downhill.',
+  'Your car. The headlights work, so you can see what\'s missing.',
+  'Your car. It runs! You can tell, because there are no doors.',
+  'Your car. It runs, it shuts, and some of it is one color.',
+];
 
 export const ABERDEEN: TownLook = {
   state: 'Washington',
@@ -33,7 +43,14 @@ export const ABERDEEN: TownLook = {
     title: 'Camp near Aberdeen',
     thing: paintYardThing,
     floor: paintYardFloor,
-    bike: () => 'Your bike. It got you here, and it squeaks about it. Something with a roof would be nice.',
+    bike: () => 'Your bike. It got you here, and it squeaks about it. It looks a bit jealous of the car.',
+    car: { paint: paintCar, about: (t) => CAR[t.car] + workLeft(t) },
+    settle: {
+      enter: 'An old boatyard, down by the river. Nobody home.',
+      hidden: "There's something under that tarp. Something car-shaped.",
+      found: "A hatchback! Most of one. Moose: “It's freaking even got a ROOF.”",
+      camp: 'You set up right beside it, under a boat. Two roofs in one day.',
+    },
     radio: (t) => inTurn(t, isNight(t.half) ? [
       `“${t.name}! You're clearer tonight. Aberdeen? It rained on me there for nine days. Is Moose dry?”`,
       '“Put Moose on. Moose? It\'s me. I freaking even LOVE you, buddy. Okay. Put the kid back on.”',
@@ -55,7 +72,7 @@ export const ABERDEEN: TownLook = {
       basket: [
         '“The basket has holes in it. In the BOTTOM. Who freaking even does that?”',
         "“I'm not wet. I'm marinating.”",
-        '“Get a car. With a roof. And a heater. And stinking snacks.”',
+        '“Fix that car. I want a heater. And a window. And stinking snacks.”',
       ],
     },
   },
@@ -188,5 +205,5 @@ export const ABERDEEN: TownLook = {
     { who: 'Dad', text: (name) => `“You'll want something with a roof, ${name}. See who's good with their hands there.”` },
     { who: 'Moose', text: () => '“I\'m not talking to him. I\'m just listening. Pedal faster.”' },
   ],
-  arrive: 'Aberdeen. An old boatyard, and a boat to sleep under. Tap the sign to go to town.',
+  arrive: 'Your camp in Aberdeen, right by your new car. Tap the sign to go to town.',
 };
