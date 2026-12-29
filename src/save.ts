@@ -12,7 +12,7 @@ import { isAct } from './rules/raid.ts';
 import { SITES, type Site } from './rules/sites.ts';
 import { TIPS } from './rules/tips.ts';
 import { ride } from './rules/travel.ts';
-import { campOf, GEAR, LOOT, MAX_SPARE, newTrip, readTrip, setOut, type Trip } from './rules/trip.ts';
+import { campOf, GEAR, LOOT, MATES, MAX_SPARE, newTrip, readTrip, setOut, type Trip } from './rules/trip.ts';
 
 const KEY = 'rt.trip';
 const BROKEN = 'rt.unreadable'; // a save that couldn't be read is kept here rather than lost
@@ -46,7 +46,8 @@ function practiceTrip() {
   t.packed = q.has('packed');
   t.moose = Math.min(n('moose'), WON_OVER);
   t.cumin = Math.min(n('cumin'), YOURS);
-  t.bring = q.get('bring') !== '0';
+  t.mate = MATES.find((m) => m === q.get('with')) ?? (q.get('bring') === '0' ? 'nobody' : 'moose');
+  if (t.mate === 'cumin') Object.assign(t, { moose: WON_OVER, cumin: YOURS });
   const site = (Object.keys(SITES) as Site[]).find((s) => s === q.get('site')) ?? 'gas';
   // A raid is in the town that has it
   const town = q.get('at') === 'raid' ? TOWNS.findIndex((p) => p.raids.includes(site)) : TOWNS.findIndex((p) => p.name.toLowerCase() === q.get('town')?.toLowerCase());
@@ -86,7 +87,7 @@ function practiceTrip() {
   if (q.get('at') !== 'raid') return t;
   const out = setOut(t, site);
   if (q.has('seed')) out.raid!.seed = n('seed'); // the very raid asked for
-  out.raid!.acts = (q.get('did')?.match(/[ft]\d+|./g) ?? []).map((a) => (a === 'w' ? 'whistle' : a)).filter(isAct); // steps already taken, such as `NNE.`, with `w` for a whistle and `f15` for food tossed to tile 15
+  out.raid!.acts = (q.get('did')?.match(/[ft]\d+|c[NESW]|./g) ?? []).map((a) => (a === 'w' ? 'whistle' : a)).filter(isAct); // steps already taken, such as `NNE.`, with `w` for a whistle `f15` for food tossed to tile 15 and `cN` for sending Cumin up
   return out;
 }
 

@@ -47,11 +47,11 @@ export const canFetch = (r: Raid) => palHere(r) && !r.pal!.sent && !r.over && wi
 export function addPal(r: Raid) {
   if (!r.withMoose) return;
   r.pal = { at: r.at, gone: 0, away: 0, sent: false, has: null };
-  besideYou(r);
+  r.pal.at = nearYou(r);
 }
 
 /** The free tile nearest to you, rather not a hiding place. */
-function besideYou(r: Raid) {
+export function nearYou(r: Raid): Spot {
   const seen = new Set([idx(r.at)]);
   const line = [r.at];
   const free: Spot[] = [];
@@ -64,7 +64,13 @@ function besideYou(r: Raid) {
       line.push(n);
     }
   }
-  r.pal!.at = free.find((s) => !['c', 'H'].includes(tileAt(r, s))) ?? free[0] ?? r.at;
+  return free.find((s) => !['c', 'H'].includes(tileAt(r, s))) ?? free[0] ?? r.at;
+}
+/** Where whoever follows you goes, from `at`: a step behind you, or wherever there's room if that's taken. `was`: where you stood before this turn. */
+export function heel(r: Raid, at: Spot, was: Spot): Spot {
+  const taken = (s: Spot) => same(s, r.at) || r.zombies.some((z) => same(z.at, s)) || standing(r, s);
+  if (!same(was, r.at) && !taken(was)) return was;
+  return taken(at) || steps(at, r.at) > 2 ? nearYou(r) : at;
 }
 
 /** Sends him in. What he'll bring is out of its crate at once, so it can't be found twice. */
@@ -105,7 +111,7 @@ export function palTurn(r: Raid, was: Spot, ev: Event[]) {
       ev.push({ t: 'delayed', at: r.at });
     }
     if (--pal.away) return;
-    besideYou(r);
+    pal.at = nearYou(r);
     if (!handOver(r, ev)) ev.push({ t: 'holding', at: pal.at });
     return;
   }
@@ -116,13 +122,8 @@ export function palTurn(r: Raid, was: Spot, ev: Event[]) {
   }
   if (pal.gone) {
     if (--pal.gone) return;
-    besideYou(r);
+    pal.at = nearYou(r);
     ev.push({ t: 'back', at: pal.at });
-  } else {
-    // A step behind you, or wherever there's room if that's taken
-    const taken = (s: Spot) => same(s, r.at) || r.zombies.some((z) => same(z.at, s)) || standing(r, s);
-    if (!same(was, r.at) && !taken(was)) pal.at = was;
-    else if (taken(pal.at) || steps(pal.at, r.at) > 2) besideYou(r);
-  }
+  } else pal.at = heel(r, pal.at, was);
   handOver(r, ev);
 }

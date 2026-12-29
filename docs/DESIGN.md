@@ -147,8 +147,8 @@ By day he sleeps in the stock room, so you have to open it. By night he prowls t
 3. The tug of war, by day: each turn he goes toward whichever is more fun, Moose or the sea lions barking for him to come back. You lead Moose toward the road, and toss food to hush the sea lions. Reach the road together and he's yours.
 
 **Cumin on raids.** Loud, blunt and best by day, where Moose is quiet, precise and best at night.
-- By day, the charge: once or twice a raid you point him down a straight line. Zombies in the way are knocked flat for a few turns, and sea lions shuffle aside. It's loud.
-- By night, the nerves: he won't charge. He presses against your leg and whines when a zombie is close, even through a wall, but can't tell you where.
+- By day, the charge: twice a raid you point him down a straight line. Zombies in the way are knocked flat for 5 turns, and one hit finishes one that's down. Sea lions shuffle aside. It's loud. You tap his button and his ways light up, then swipe or tap one.
+- By night, the nerves: he won't charge. He presses against your leg and whines when a zombie is within 5 steps, and shakes when it's within 3, even through a wall, but can't tell you where. Sleeping ones don't bother him.
 - Courage by snack: at night, one food makes him brave enough to charge anyway, once a raid.
 
 **Choosing who comes along.** The raid's card has a row of faces instead of Moose's switch: Moose, Cumin or nobody, with a line on what each is good for right now. It remembers your last pick, and has room for more. Whoever stays home has something to say about it.
@@ -224,5 +224,7 @@ By day he sleeps in the stock room, so you have to open it. By night he prowls t
 - The tug of war: he follows Moose, but on a gold tile he goes to the sea lion, until you feed it.
 - His look: tan, a dark muzzle, soft ears, the ridge, and a collar of dock rope with an orange float. He sits up straight, like a sea lion.
 - His voice: his barks land inside words that already have the sound. “I wasn't scARFed. The crates were. I was keeping them company.” The lines themselves are first drafts.
+
+**Cumin on raids, the rest** (built, for Matt to try; he chose the numbers under Decided on 2026-12-29). The zombies he hits land beside his way if there's room. Sea lions roll into the water for 8 turns. In the film museum he whines at a real figure within 2 steps, day or night, and a charge topples wax and flattens real ones. By night the food for his courage comes out of your bag, so you have to find it on that raid. All his lines, and what he and Moose say when they stay home, are first drafts.
 
 **Still open in Astoria.** Every number and price, and how much the road takes. Cumin's exact words, without borrowing any catchphrases from Scooby-Doo.

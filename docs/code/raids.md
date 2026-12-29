@@ -56,7 +56,7 @@ Every raid starts with 3 free bottles, a fresh 10-hit bat and a bag for 5. `kit`
 - **The whistle** (the act `whistle`) is free, tests figures within 4 steps and is heard by zombies 8 steps off. A bottle tests all 9 steps it carries, and dazes a real one it hits for 4 turns.
 - **Hitting one**: from behind, or dazed, a real one dies without a sound. Wax topples, heard 5 steps off, and leaves its tile free.
 - **Moose**, by night and at your side, knows any within 4 steps that he can see. He goes between the bars as he does into a stock room.
-- **Cumin**, once he's here, only has to call `tell()` for the ones he whines at, from `figuresTurn()`.
+- **Cumin**, day or night and at your side, knows any within 2 steps (`CUMIN_TELLS`), walls or not.
 - `figuresFair()`: there's a way to everything round every real one, but none to the cells without crossing gold. `roomy()`: nobody can cut you off with all of them standing there. If a plan makes `newRaid()` slow, not enough layouts pass: aim for 20 ms.
 - `costume` goes by a figure's number and says nothing about what it is. Never let anything on screen depend on `real` before it's `known`.
 - Practice links: `&at=raid&site=museum`, `&time=night`, `&wins=3`. In `&did=`, `w` is a whistle. `&seed=1&did=ENN`, then Whistle: a head turns. `&seed=2&did=ENNN`, then up: a lunge. `&seed=1&did=ENNN`, then right: wax topples. `&seed=1&did=ENNNN`, then left: a quiet hit from behind. `&seed=3&time=night&did=W`, then up: Moose tells.
@@ -70,6 +70,17 @@ Every raid starts with 3 free bottles, a fresh 10-hit bat and a bag for 5. `kit`
 - **The tug of war**, by day: he follows Moose from up to 6 steps off, 2 tiles a turn if he's behind, and goes round gold tiles if that's hardly farther. On one, a sea lion calls him: he goes all the way to it and stays until it's after food (`dog.called`). It barks for him as for anyone who comes close, as number `DOG` in its `near`. Without that he ran back and forth at the edge of the gold, barking every time.
 - A simple bot does the first two on nearly every raid, in about 25 turns, and the third on 87 to 97% of them, in about 50. It misses when it has wasted all the food.
 - Practice links: `&cumin=0` to `3` (without it, 0). One swipe or so from each: `&seed=57&did=NEN` (the chase starts, then wait), `&time=night&seed=18&cumin=1&did=NNNNNWW`, then left and wait, and `&seed=57&cumin=2&did=WWWNNN`, then toss food to the bottom left. All with `?at=raid&site=docks`. `&time=night&seed=5&cumin=1` starts with a zombie in the ring. `?at=camp&town=astoria&cumin=3` has him at camp, on `dogSeat()`.
+
+**Cumin along**, once he's yours: rules in `src/rules/hound.ts`, words in `ALONG` in `src/cumin.ts`. `withCumin` in the raid's setup, and he's `r.hound` (never `r.dog`, which is him before he's won over). A raid without it plays out as before, so adding this didn't raise `RAID_RULES`. **Changing `hound.ts` now does.** Matt chose the numbers on 2026-12-29.
+- **The charge** is the act `cN`, `cE`, `cS` or `cW`: 2 a raid by day. `lane()` is where he'd run, from you to whatever is solid or a hiding place. `canRun()` refuses a single empty step. It's heard 8 steps off, from where you stand, before anyone goes down.
+- **Flat** zombies (`z.flat`, with `z.stun` counting down 5 turns) see nothing and have forgotten you, so one hit is a clean kill. They land beside his way if there's room, and otherwise stay on it. `flatten()` does it.
+- **Sea lions** in his way go `aside`, into the water, for 8 turns, then home. **Figures** in his way: wax topples, and a real one becomes a zombie that's already flat (`bowlOver()`).
+- He's `out` until he has run back to you, 4 tiles a turn, and can't sense or charge meanwhile.
+- **The nerves**, by night: `nerves` is 1 with a zombie within 5 steps and 2 within 3, through walls. Sleepers and flat ones don't count. The screen never says where.
+- **Courage**, by night: a charge takes one food from your bag, once a raid. No food, no charge.
+- On screen, the Cumin button lights up his ways (`aim('charge')`). A swipe picks one, so `tapsOnly` stays off, and so does a tap on one.
+- **Who comes** is `trip.mate`: `moose`, `cumin` or `nobody`. `mateOf()` says who really can, and `src/mates.ts` is the row of faces on the raid's card. Saves from before have `bring` instead, which `readTrip()` still reads. To add someone: `MATES`, `matesOf()` and `setOut()` in `trip.ts`, then a face, a name and lines in `mates.ts`.
+- Practice links: `&with=cumin` (or `moose`, `nobody`) wins him over too. In `&did=`, `cN` is a charge up. `?at=raid&with=cumin&seed=7&did=NNNE`, then Cumin and up: two go flat. `&site=docks&seed=1&did=E`, then Cumin and up: a sea lion rolls off and a zombie goes flat. `&site=museum&seed=1&did=W`, then Cumin and up: wax topples, and a real one goes flat. `&site=museum&seed=1&did=ENN`, then up: he whines at one. `&time=night&seed=2&did=NN`, then left: he shakes. `&time=night&seed=42&did=NNW`, then Cumin and right: a snack, and a charge.
 
 **The rain** falls at sites with `rain` in `SITES`: 8 turns of drizzle, then 4 of downpour, from the first turn (`rain()`). What's shown is what goes for your next act. In a downpour `noise()` does nothing but say `drowned`, so nobody hears it, Moose included. Sight stays the same.
 
@@ -148,6 +159,15 @@ The film museum, on 28 December 2026, with `npm run sim 100 museum`:
 | Tier 2, day / night | 96% / 88% | 99% / 91% | 30% / 38% |
 
 They bring home about 1.9 parts by day and 2.4 by night, with 2 food and 2 or 3 scrap. Clumsy ones whistle and go round, and reckless ones walk straight through: done in 60 turns, not 90, for hardly any more bites by day. With a third zombie walking about on the hardest nights, clumsy ones only got home 63% of the time.
+
+Cumin along, on 29 December 2026, with `CUMIN=along npm run sim 60`, clumsy bots over all six sites. They charge at whatever is after them or in their way:
+
+| | Gets home | Hearts left | Parts | Food |
+|---|---|---|---|---|
+| Day: nobody / Moose / Cumin | 99% / 99% / 99% | 3.5 / 3.5 / 3.6 | 1.3 / 1.3 / 1.3 | 2.6 / 2.6 / 2.6 |
+| Night: nobody / Moose / Cumin | 97% / 97% / 97% | 3.3 / 3.3 / 3.3 | 1.8 / 1.9 / 2.0 | 2.4 / 2.5 / 1.7 |
+
+So he doesn't make raids easier. Bots see every zombie, so his whining is worth nothing to them. With the noise at the far end of his run instead, the odds were the same.
 
 In narrow aisles you're cut off more often, but rarely for long. Sleepers don't count, since one hit moves them. Run this again before adding walkers or narrowing a layout: an early version with more of both got the clumsy bot home only about 75% of the time on the hardest nights.
 
