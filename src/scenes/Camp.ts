@@ -219,6 +219,7 @@ export class Camp extends Phaser.Scene {
     this.settling = settle({
       scene: this, place: this.place, tile: t, p, things, hero: this.hero, dark: this.dark, words: look.camp.settle,
       companion: trip.moose >= WON_OVER ? 'walking' : null, keepOff: this.onOwnTile ? this.moose : null,
+      carries: trip.bike < 2, // it can't stand up yet
       middle: (s) => this.middle(s),
       say: (text) => this.top.say(text, { hint: 'Tap to go on' }),
       done: (at) => {

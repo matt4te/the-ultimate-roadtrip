@@ -935,9 +935,8 @@ for (const town of TOWNS.keys()) {
 }
 
 // ---- The intro ----
-for (const { text, ms } of INTRO) {
+for (const { text } of INTRO) {
   assert(text.length <= 90, `fits in three rows: ${text}`);
-  assert(ms >= 1500 + text.length * 40, `time to read it: ${text}`);
   assert(!/tracker/i.test(text), 'Dad tells you about that himself');
 }
 

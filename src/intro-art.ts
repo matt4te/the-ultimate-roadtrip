@@ -1,5 +1,6 @@
 // What only the intro needs, drawn in the style of src/art.ts, around (0, 0) with a tile 50 wide. Everything faces right.
-import { box, dot, line, mooseHead, oval, poly, shape, type Ctx, type Palette } from './art.ts';
+import { box, dot, line, mooseHead, oval, paintHero, paintZombie, poly, shape, type Ctx, type Palette } from './art.ts';
+import { CLOTH, SKINS, type Look } from './rules/look.ts';
 import { paintSite } from './town-art.ts';
 
 const FUR = { brown: '#9c7350', dark: '#4d382f', tan: '#d8b485', white: '#fff3dc' }; // as in src/art.ts
@@ -129,7 +130,7 @@ export function paintSnacks(g: Ctx, p: Palette) {
 }
 
 /** The shop from the inside, `w` by `h`, with its window cut out so that the street shows. */
-export function paintInside(g: Ctx, p: Palette, w: number, h: number, pane: { x: number; y: number; w: number; h: number }, shelf: { x: number; y: number; w: number; h: number }, floor: number) {
+export function paintInside(g: Ctx, p: Palette, w: number, h: number, pane: { x: number; y: number; w: number; h: number }, shelf: { x: number; y: number; w: number; h: number }, floor: number, smashed = false) {
   box(g, '#d9a066', 0, 0, w, h);
   box(g, '#c98e58', 0, floor - 130, w, 130);
   box(g, '#8d5f52', 0, floor, w, h - floor);
@@ -147,6 +148,7 @@ export function paintInside(g: Ctx, p: Palette, w: number, h: number, pane: { x:
     }
   }
   g.clearRect(pane.x, pane.y, pane.w, pane.h);
+  if (smashed) return paintShards(g, pane.x, pane.y, pane.w, pane.h);
   g.save();
   g.globalAlpha = 0.16;
   poly(g, '#fff6dc', pane.x + pane.w * 0.1, pane.y + pane.h, pane.x + pane.w * 0.42, pane.y, pane.x + pane.w * 0.6, pane.y, pane.x + pane.w * 0.28, pane.y + pane.h);
@@ -197,4 +199,43 @@ export function paintLog(g: Ctx, p: Palette, x: number, y: number, long: number)
   line(g, 'rgba(255,240,210,.16)', 2, () => { g.moveTo(x - long / 2 + 12, y - 3); g.lineTo(x + long * 0.2, y - 3); g.moveTo(x - long * 0.1, y + 3); g.lineTo(x + long / 2 - 22, y + 3); });
   dot(g, p.cloth2, x + long / 2 - 7, y, 7);
   dot(g, p.trunk, x + long / 2 - 7, y, 3);
+}
+
+/** You, with one arm out in front. `phone`: taking a picture. */
+export function paintReaching(g: Ctx, look: Look, phone = false) {
+  g.save();
+  g.beginPath();
+  g.rect(-60, -60, 120, 120);
+  g.rect(9, -5, 5, 16); // the arm that's hanging down, which is the one that's up
+  g.clip('evenodd');
+  paintHero(g, look);
+  g.restore();
+  g.save();
+  g.translate(8, -2);
+  g.rotate(phone ? -0.45 : -0.2);
+  box(g, CLOTH[look.shirt][1], -3, -2.5, 15, 5, 2.5);
+  dot(g, SKINS[look.skin][1], 13, 0, 2.7);
+  if (phone) box(g, '#2f2635', 12, -8, 3, 10, 1);
+  g.restore();
+}
+
+/** A zombie that means it. */
+export function paintBiter(g: Ctx, p: Palette) {
+  paintZombie(g, p, false);
+  box(g, '#3a1626', -3.5, -10.2, 11.5, 7.4, 2.6);
+  for (const x of [-2.6, 0.1, 2.8, 5.5]) {
+    poly(g, '#fff6dc', x, -10.2, x + 2.2, -10.2, x + 1.1, -7.4);
+    poly(g, '#fff6dc', x, -2.8, x + 2.2, -2.8, x + 1.1, -5.4);
+  }
+  line(g, '#2f3a2a', 1.9, () => { g.moveTo(-5, -19); g.lineTo(1.4, -16.2); g.moveTo(9.4, -19.4); g.lineTo(3.4, -16.2); });
+  for (const y of [-3.4, 2.6]) for (const d of [-1.4, 0.8, 3]) line(g, p.zombie, 1.3, () => { g.moveTo(y < 0 ? 19 : 17, y + d); g.lineTo(y < 0 ? 23 : 21, y + d + 0.8); }); // fingers
+}
+
+/** What's left of the window's glass, along the edges of a pane. */
+export function paintShards(g: Ctx, x: number, y: number, w: number, h: number) {
+  const c = '#cfe3dc';
+  for (const [a, b, d] of [[0, 0.16, 0.2], [0.2, 0.34, 0.1], [0.62, 0.78, 0.16], [0.82, 1, 0.26]]) {
+    poly(g, c, x + a * w, y, x + b * w, y, x + (a + b) / 2 * w - 14, y + d * h);
+    poly(g, c, x + a * w, y + h, x + b * w, y + h, x + (a + b) / 2 * w + 16, y + h - d * h * 0.7);
+  }
 }

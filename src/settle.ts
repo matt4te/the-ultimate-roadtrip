@@ -9,7 +9,7 @@ const STEP_MS = 190;
 type Pic = Phaser.GameObjects.Image | Phaser.GameObjects.Arc;
 export type Settling = { tap: () => void; skip: () => void };
 
-export function settle({ scene, place, tile, p, things, hero, dark, words, companion, keepOff, middle, say, done }: {
+export function settle({ scene, place, tile, p, things, hero, dark, words, companion, keepOff, carries, middle, say, done }: {
   scene: Phaser.Scene;
   place: Camp;
   tile: number;
@@ -22,6 +22,8 @@ export function settle({ scene, place, tile, p, things, hero, dark, words, compa
   companion: string | null;
   /** Where they'll sit, so you don't end up there. */
   keepOff: Spot | null;
+  /** You walk in with the bike on your back. */
+  carries: boolean;
   middle: (s: Spot) => { x: number; y: number };
   say: (text: string) => void;
   done: (at: Spot) => void;
@@ -46,6 +48,12 @@ export function settle({ scene, place, tile, p, things, hero, dark, words, compa
   dark?.setPosition(hero.x, hero.y);
   const pal = companion ? put(scene.add.image(0, 0, companion).setOrigin(0.5, 50 / 80), at, 0.4).setVisible(false) : null;
 
+  // Until it's fixed you carry it, as in the intro. It goes where you go
+  const [bike] = all('bike') as Phaser.GameObjects.Image[];
+  const load = bike && carries ? scene.add.image(0, 0, bike.texture.key, bike.frame.name).setOrigin(bike.originX, bike.originY).setScale(bike.scaleX * 0.85, bike.scaleY * 0.85).setAngle(-14) : null;
+  const shoulder = () => load?.setPosition(hero.x, hero.y - tile * 0.42).setDepth(hero.depth - 0.05);
+  shoulder();
+
   const walk = async (to: Spot) => {
     for (const s of pathTo(place, at, to) ?? []) {
       if (over) return;
@@ -62,7 +70,7 @@ export function settle({ scene, place, tile, p, things, hero, dark, words, compa
       }
       if (dark) scene.tweens.add({ targets: dark, x: m.x, y: m.y, duration: STEP_MS });
       scene.tweens.add({ targets: hero, scaleY: 1.07, duration: STEP_MS / 2, yoyo: true });
-      await move(hero, { x: m.x, y: m.y, duration: STEP_MS });
+      await move(hero, { x: m.x, y: m.y, duration: STEP_MS, onUpdate: shoulder });
     }
   };
   /** The nearest free tile beside a thing. */
@@ -165,6 +173,7 @@ export function settle({ scene, place, tile, p, things, hero, dark, words, compa
     await walk(nextTo('tent'));
     if (over) return;
     hero.setFlipX(all('tent')[0].x < hero.x);
+    load?.destroy();
     brought.forEach((t, i) => all(t).forEach((o) => pop(o, i * 260)));
     if (pal) scene.tweens.add({ targets: pal, alpha: 0, duration: 200, delay: 780 });
     await tap;

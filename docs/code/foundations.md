@@ -57,15 +57,15 @@ What isn't data yet: a new vehicle needs its jobs in `src/rules/bike.ts`, its co
 
 ## The intro
 `src/scenes/Intro.ts` plays between "Hit the road" and finding where to camp, and only then: "Continue" never leads there. The trip is saved before it starts, so closing the game only skips it, and nothing about it is in the save.
-- The words and how long each shot lasts: `src/talks/intro.ts`. The shots, in the same order: `SHOTS` in `src/intro.ts`. What only they need drawn: `src/intro-art.ts`.
-- It goes on by itself, unlike the ride. A tap or Next goes on sooner, and Skip leaves for the camp. A tap right after it cut by itself is ignored, since it was meant for the shot before.
-- Each shot paints its own textures, and the next cut throws them away along with everything that moves. So a shot has to stand on its own, and can't count on the one before having finished. A new screen size starts the current shot again.
+- The words: `src/talks/intro.ts`. The shots, in the same order: `SHOTS` in `src/intro.ts`. What only they need drawn: `src/intro-art.ts`.
+- A shot replays until you tap or press Next, and Skip leaves for the camp. `again` is when it starts over, with a blink if it has `fade`. A shot without `again` has to keep going by itself.
+- Each shot paints its own textures, and the next cut throws them away along with everything that moves. A replay uses the ones already painted, by the order they're asked for, so a shot can't ask for different ones each time. So a shot has to stand on its own, and can't count on the one before having finished. A new screen size starts the current shot again.
 - `top` and `foot` in a shot come from the page parts, as on the ride. Check a new one at 375x553 and 375x812.
 - `?at=intro` plays it as a new trip, always in Forks, with `&name=` and any part of a look. It goes on into finding camp, with every card, as `&settle` does.
 - To check a certain moment in the preview pane, take over `requestAnimationFrame`, `performance.now` and `Date.now` together: tweens go by `Date.now`.
 
 ## Finding where to camp
-`src/settle.ts` plays it on the camp's board, after the ride or the intro (`settle: true` when starting the camp). The trip already has you there, so closing the game only skips it. `Camp.ts` hands it the pictures of each thing, and it hides them and brings them in. When it ends, you stand where you walked to. A town only needs its `settle` lines. With `hidden` and `found` you find the car there, as in Aberdeen. With `look` and `seen` you drive in, walk to the top and look at the view up close, as in Astoria. `&settle` on a practice link shows it.
+`src/settle.ts` plays it on the camp's board, after the ride or the intro (`settle: true` when starting the camp). The trip already has you there, so closing the game only skips it. `Camp.ts` hands it the pictures of each thing, and it hides them and brings them in. When it ends, you stand where you walked to. A town only needs its `settle` lines. While the bike can't stand up yet (`carries`), you walk in with it on your back, as at the end of the intro. With `hidden` and `found` you find the car there, as in Aberdeen. With `look` and `seen` you drive in, walk to the top and look at the view up close, as in Astoria. `&settle` on a practice link shows it.
 
 A town whose `vehicle` isn't the bike has that car in its camp: `parkCar()` in `src/rules/camp.ts` puts it on two tiles by the tent, after everything else is laid out. How it looks and what's said about it is `camp.car` in the town's file.
 
