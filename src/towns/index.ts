@@ -6,7 +6,7 @@ import type { Camp, Thing } from '../rules/camp.ts';
 import type { Scrounged } from '../rules/scavenge.ts';
 import type { Ware } from '../rules/shop.ts';
 import type { Site } from '../rules/sites.ts';
-import type { Trip } from '../rules/trip.ts';
+import type { Gear, Trip } from '../rules/trip.ts';
 import { ABERDEEN } from './aberdeen.ts';
 import { ASTORIA } from './astoria.ts';
 import { FORKS } from './forks.ts';
@@ -22,7 +22,7 @@ export type Building = {
 };
 
 /** Someone lying in the street. `x`: 0 is the middle of the road and 1 its edge. `y`: how far down the street. Or `on` a building: from its foot, in its own units. */
-export type Lounger = { on?: Slot; x: number; y: number; /** Lying on (0, 0), up to 64 wide and 34 tall. */ paint: (g: Ctx) => void };
+export type Lounger = { on?: Slot; x: number; y: number; /** Lying on (0, 0), up to 64 wide and 34 tall. `up`: its head is, to bark at you. */ paint: (g: Ctx, up?: boolean) => void };
 
 /** What changes on a ride: it starts raining, it stops, or you come to the long bridge. */
 export type Cue = 'rain' | 'dry' | 'bridge';
@@ -63,6 +63,8 @@ export type TownLook = {
   street: Record<Slot, Building>;
   /** Who lies about there right now. */
   loungers?: (t: Trip) => Lounger[];
+  /** What's said when you tap one of them, in turn. */
+  barks?: { day: string[]; night: string[] };
   camp: {
     title: string;
     thing: (g: Ctx, thing: Thing, p: Palette, night: boolean, bike: number) => void;
@@ -84,11 +86,14 @@ export type TownLook = {
   shop: {
     who: Person;
     hello: { day: string[]; night: string[] };
-    pitch: Record<Ware, { name: string; line: string }>;
+    /** For everything sold here, and every upgrade from the towns before. `dark`: why it isn't out by day, for what's only sold at night. */
+    pitch: Partial<Record<Ware, { name: string; line: string; dark?: string }>>;
     swapNeeded: string; // the swap, when you could still use the part
+    /** What came out of an unmarked crate, where they're sold. The duds are taken in turn. */
+    crate?: { food: string; part: string; parts: string; scrap: string; duds: string[] };
     sold: Partial<Record<Ware, string>>; // an upgrade shows its item card instead
-    notNow: { dark: string; full: string; short: string; noParts: string; owned: string };
-    about: Record<'bat' | 'bag', { about: string; note: string }>;
+    notNow: { full: string; short: string; noParts: string; owned: string };
+    about: Partial<Record<Gear, { about: string; note: string }>>; // on the item card
   };
   wreck: { title: string; about: string; finds: Record<Scrounged, string[]> };
   road: { blocked: string; packed: string; opened: Item };

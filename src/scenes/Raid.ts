@@ -450,7 +450,7 @@ export class Raid extends Phaser.Scene {
     this.shade.forEach((o, i) => {
       const s = spot(i);
       const d = Math.hypot(s.x - r.at.x, s.y - r.at.y);
-      const alpha = !lit(r, s) ? 0.66 : r.power && s.y < 7 ? 0 : Math.max(0, d - 1.5) * 0.12;
+      const alpha = !lit(r, s) ? 0.66 : r.power && s.y < 7 ? 0 : Math.max(0, d - 1.5 - (r.kit?.light ?? 0)) * 0.12;
       if (ms) this.tweens.add({ targets: o, fillAlpha: alpha, duration: ms });
       else o.setFillStyle(0x17112f, alpha);
     });
@@ -470,7 +470,7 @@ export class Raid extends Phaser.Scene {
 
   private dock() {
     const { r, p } = this;
-    this.hearts.replaceChildren(...Array.from({ length: r.hearts }, (_, i) => el('i', { class: i < r.hp ? '' : 'gone' })), el('b', { text: `${r.bat ? `Bat ${r.bat}` : 'Bat broken'}${r.key ? ' · Key' : ''}${r.gotCrank ? ' · Crank' : ''}${r.saw ? ` · Saw ${r.saw}` : ''}${this.catNote()}` }));
+    this.hearts.replaceChildren(...Array.from({ length: r.hearts }, (_, i) => el('i', { class: `${i < (r.kit?.coat ?? 0) ? 'coat' : ''} ${i < r.hp ? '' : 'gone'}` })), el('b', { text: `${r.bat ? `Bat ${r.bat}` : 'Bat broken'}${r.key ? ' · Key' : ''}${r.gotCrank ? ' · Crank' : ''}${r.saw ? ` · Saw ${r.saw}` : ''}${this.catNote()}` }));
     this.hearts.setAttribute('role', 'img');
     this.hearts.setAttribute('aria-label', `${r.hp} of ${r.hearts} hearts. ${r.bat ? `The bat has ${r.bat} hits left` : 'The bat is broken'}${r.key ? `. You have the key to the ${this.locked}` : ''}${r.gotCrank ? '. You have the crank' : ''}${r.saw ? `. The saw runs for ${r.saw} more turns` : ''}`);
     const sky = rain(r);

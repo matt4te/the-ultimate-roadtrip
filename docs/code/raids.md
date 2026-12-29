@@ -10,11 +10,11 @@ Only its seed, its conditions, and the list of what you did (`RaidLog` in `src/r
 - Every act is saved before it's shown, and so is the end of a raid, so closing the game undoes nothing.
 
 ## What you bring
-Every raid starts with 3 free bottles, a fresh 10-hit bat and a bag for 5. `kit` in the raid's setup adds to that: `bottles` (bought ones, `trip.bottles`), `hits` and `room` (upgrades, `trip.gear`), and `hearts` (1 if you've slept since your last raid, `trip.rested`). The most hearts you can have is `r.hearts`, not `HEARTS`. `kitOf()` in `trip.ts` works it out as you set out, and it's saved with the raid. No `kit` means nothing extra, so bots and older raids needn't give one.
+Every raid starts with 3 free bottles, a fresh 10-hit bat and a bag for 5. `kit` in the raid's setup adds to that: `bottles` (bought ones, `trip.bottles`), `hits` and `room` (upgrades, `trip.gear`), `hearts` (1 if you've slept since your last raid, `trip.rested`), `light` (steps farther you see at night, with the better flashlight: `lit()`) and `coat` (a heart from the storm coat, on top of `hearts`, and shown in yellow). The last two are left out when you don't have them. The most hearts you can have is `r.hearts`, not `HEARTS`. `kitOf()` in `trip.ts` works it out as you set out, and it's saved with the raid. No `kit` means nothing extra, so bots and older raids needn't give one.
 - The bag's size in slots is `r.room`, not `BAG`.
 - `r.bag` is a flat list, in the order you found things. `stacks()` works out the slots from it, with `STACK` of each kind in one, and `fits()` says whether one more would go in. Never compare `r.bag.length` with `r.room`. `d2` drops one thing from the third slot, and what's left closes up, so the slot that empties may be another.
 - The free bottles go first. Bought ones you didn't throw come home with you, won or lost. Found ones stay behind.
-- Practice links: `&bottles=2&gear=bat,bag`. `&did=NNE.` starts a raid with those steps taken, so it needs a `&seed`, and only holds for the current rules.
+- Practice links: `&bottles=2&gear=bat,bag,light,coat`. `&did=NNE.` starts a raid with those steps taken, so it needs a `&seed`, and only holds for the current rules.
 
 ## A turn
 1. You act. A step, a wait, a throw, a hit, or finding something takes a turn. Dropping things, bumping into walls, and searching something empty don't.
@@ -123,5 +123,7 @@ The docks, on 28 December 2026, with `npm run sim 100 docks`:
 They bring home about 2 food by day and 3 by night, and 4 scrap. Clumsy ones toss 2 or 3 food by day. Reckless ones let them bark, and keep 4 to 5 food for hardly any more bites. Being cut off counts sea lions too, which move again. With one more zombie from the first win and another latecomer, clumsy ones only got home 75% of the time at tier 2 by day.
 
 In narrow aisles you're cut off more often, but rarely for long. Sleepers don't count, since one hit moves them. Run this again before adding walkers or narrowing a layout: an early version with more of both got the clumsy bot home only about 75% of the time on the hardest nights.
+
+The storm coat, on 28 December 2026: a clumsy bot that slips up on every other turn gets home 1 to 5 points more often with it, 3 on average over the five sites, and with about one more heart. Without `light` or `coat`, every raid plays out as it did before them.
 
 **Bots do far better than people.** They know every rule and see every zombie. When they got home about half the time, Matt never did. Trust what he says over these numbers, and use them to compare one version with another.

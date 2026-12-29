@@ -418,7 +418,7 @@ export function astoriaLoungers(t: Trip): Lounger[] {
   const d = dice(t.seed, `sea lions${t.half}`);
   return lying(t.seed, t.half, PLACES.length, 8).map((i) => {
     const [size, way, up, coat] = [0.9 + d.next() * 0.15, d.next() < 0.5 ? 1 : -1, d.next() < (night ? 0.1 : 0.4), d.below(3)] as const;
-    return { ...PLACES[i], paint: (g) => paintSleeper(g, night, 0, 0, size, way, up, coat) };
+    return { ...PLACES[i], paint: (g, awake) => paintSleeper(g, night, 0, 0, size, way, up || awake, coat) };
   });
 }
 

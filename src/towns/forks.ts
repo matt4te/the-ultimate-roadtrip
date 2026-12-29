@@ -127,6 +127,7 @@ export const FORKS: TownLook = {
       bottle: { name: 'Bottle', line: "“Empty bottle. Throw it, they all go look. Dumbest apocalypse I ever trained for.”" },
       bat: { name: 'Tough bat', line: "“Wrapped it myself. Good for 15 hits, not 10. I call it ‘the I-told-you-so’.”" },
       bag: { name: 'Big bag', line: "“My own bug-out bag! It has 6 pockets, not 5. I've got four more. Obviously.”" },
+      light: { name: 'Flashlight', line: "“Brighter than yours! You'll see one step farther. So will I. I'll be watching.”", dark: "“A flashlight, in broad daylight? You'd never know if it works! Come back after dark.”" },
       swap: { name: 'Swap a part', line: "“A bike part for two scrap? Deal. I'm building something. Don't ask.”" },
     },
     swapNeeded: "“Two scrap for a part, sure. But doesn't that bike of yours still need it?”",
@@ -136,7 +137,6 @@ export const FORKS: TownLook = {
       swap: '“Pleasure! This is going to look great on the bunker.”',
     },
     notNow: {
-      dark: "“That one? Only after dark. I can't have the whole street knowing what I've got.”",
       full: "“Three spares is plenty. You'll clink. They like clinking.”",
       short: "“A little short on scrap! It's fine. I planned for everyone else not planning.”",
       noParts: "“Bring me a bike part, and I'll give you two scrap. I'm building something.”",
@@ -145,6 +145,7 @@ export const FORKS: TownLook = {
     about: {
       bat: { about: 'Wire, tape and eleven years of waiting. It breaks later than the old one.', note: 'Every raid: 15 hits instead of 10' },
       bag: { about: 'Straps, pockets, and a whistle you should never blow.', note: 'Every raid: 6 slots in your bag instead of 5' },
+      light: { about: 'It has four settings: bright, brighter, SOS, and one he says is only for owls.', note: 'Night raids: you see one step farther' },
     },
   },
   wreck: {

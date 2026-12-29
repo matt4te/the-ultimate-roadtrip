@@ -31,6 +31,19 @@ export const ASTORIA: TownLook = {
     wreck: { name: 'Tour bus', tall: 92, wide: 180, paint: paintTourBus },
   },
   loungers: astoriaLoungers,
+  barks: {
+    day: [
+      'ARF! It barks at you, and lies back down. That was all it had to say.',
+      'ARF! Its breath gets to you a moment later. Fish.',
+      'ARF! You say sorry. You are not sure what for.',
+      'ARF! Somewhere down by the docks, another one agrees.',
+    ],
+    night: [
+      'Arf. It barks without opening its eyes, and goes back to sleep.',
+      '...arf. You woke it up, and it wants you to know that.',
+      'Arf! Then a long, wet sigh. You feel judged.',
+    ],
+  },
   camp: {
     title: 'Camp above Astoria',
     thing: paintHilltopThing,
@@ -98,7 +111,7 @@ export const ASTORIA: TownLook = {
       ],
       night: [
         "“Shh. The manager is working late. He does his best thinking with his eyes shut.”",
-        "“Night stock's out! He counted it himself. Then he lay down on it.”",
+        "“Yes, we're open late! He insisted. Well, he didn't leave, and I can't lock up around him.”",
       ],
     },
     pitch: {
@@ -106,6 +119,8 @@ export const ASTORIA: TownLook = {
       bottle: { name: 'Bottle', line: '“Washed up on Tuesday. No message in it. The manager checked, with his whole face.”' },
       bat: { name: 'Tough bat', line: '“Good for 15 hits, not 10. The manager chewed on it for a week, and it won.”' },
       bag: { name: 'Big bag', line: '“It has 6 pockets, not 5. The manager slept on it all winter, so it\'s broken in.”' },
+      light: { name: 'Flashlight', line: "“You'll see one step farther. The manager hates it. He says it's rude to point.”", dark: '“I only sell those at night. By day, the manager follows the dot, and he breaks things.”' },
+      coat: { name: 'Storm coat', line: "“One extra heart, every raid. It's the only coat here he hasn't slept on. Too slippery.”" },
       swap: { name: 'Swap a part', line: '“Two scrap for a part? Let me ask. ...He burped. That\'s a yes.”' },
     },
     swapNeeded: '“Two scrap for it. But the manager thinks you should keep that one. Look at his face.”',
@@ -115,7 +130,6 @@ export const ASTORIA: TownLook = {
       swap: '“Done! He never says so, but he loves a bit of metal.”',
     },
     notNow: {
-      dark: '“Not in daylight. Company policy. I asked him why, and he rolled over.”',
       full: "“You have three spares already. The manager says you clink. He's right.”",
       short: "“That's not enough scrap. I'd let it go, but I'm not the one in charge.”",
       noParts: '“No parts on you? Two scrap for each, when you have some. He\'s very firm. Well, he\'s very large.”',
@@ -124,6 +138,8 @@ export const ASTORIA: TownLook = {
     about: {
       bat: { about: 'It was half of an oar. Nobody has asked about the other half.', note: 'Every raid: 15 hits instead of 10' },
       bag: { about: 'It came in on the tide. It has dried out, mostly, and smells like management.', note: 'Every raid: 6 slots in your bag instead of 5' },
+      light: { about: 'Waterproof, fishproof, and approved by the manager, who turned his back on it.', note: 'Night raids: you see one step farther' },
+      coat: { about: 'Bright yellow, and proof against rain, wind and teeth. Mostly rain and wind.', note: 'Every raid: one extra heart, the yellow one' },
     },
   },
   wreck: {
