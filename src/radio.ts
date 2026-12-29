@@ -7,6 +7,7 @@ import { talk, type Person } from './people.ts';
 import { hear, type CallId } from './rules/calls.ts';
 import { isNight } from './rules/camp.ts';
 import { saveTrip, theTrip } from './save.ts';
+import { hush, play } from './sound.ts';
 import { callFor, HELLO, MOOSE_BACK, type Ask, type Said } from './talks/dad.ts';
 import { button, el, panel } from './ui.ts';
 
@@ -49,6 +50,7 @@ function paintHim(g: Ctx) {
 
 /** `onClose` runs once it's heard to the end and its card is closed. Closing the game halfway only means hearing it again. */
 export function playCall(id: CallId, onClose: () => void) {
+  hush('radio'); // you've picked up
   const { name, half } = theTrip()!;
   const night = isNight(half);
   const { lines, tip } = callFor(id);
@@ -63,6 +65,7 @@ export function playCall(id: CallId, onClose: () => void) {
     const isMoose = typeof now !== 'string' && 'moose' in now;
     dad.row.hidden = isMoose;
     moose.row.hidden = !isMoose;
+    if (!isMoose) play('crackle');
     (isMoose ? moose : dad).say((typeof now === 'string' ? now : 'moose' in now ? now.moose : now.line).replace('{name}', name));
     const asks = typeof now !== 'string' && 'replies' in now ? now.replies : [];
     replies.replaceChildren(...asks.map(({ say, back }) => el('button', { class: 'reply', text: say, click: () => {

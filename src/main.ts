@@ -10,7 +10,9 @@ import { Ride } from './scenes/Ride.ts';
 import { Raid } from './scenes/Raid.ts';
 import { Title } from './scenes/Title.ts';
 import { Town } from './scenes/Town.ts';
+import { initSound } from './sound.ts';
 
+initSound();
 loadTrip();
 // The signs in town are painted in this font, and messages are measured in it (src/readouts.ts), so it has to be there first. If it's slow, go on without it
 await Promise.race([Promise.all([document.fonts.load('800 20px Jost'), document.fonts.load('600 16px Jost')]).catch(() => {}), new Promise((ok) => setTimeout(ok, 1500))]);
@@ -23,7 +25,7 @@ const game = new Phaser.Game({
   // At least 1080x1920, and more of whichever way the screen is longer
   scale: { mode: Phaser.Scale.EXPAND, width: 1080, height: 1920 },
   input: { mouse: false, touch: false, keyboard: false }, // src/swipe.ts reads the finger
-  audio: { noAudio: true }, // until there's sound
+  audio: { noAudio: true }, // src/sound.ts does it
   scene: [first, ...Object.values(scenes).filter((s) => s !== first)],
 });
 

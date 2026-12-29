@@ -17,6 +17,7 @@ import { newLoot, wantsTip } from '../rules/tips.ts';
 import { campOf, sleep, SLEEP_FOOD, type Trip } from '../rules/trip.ts';
 import { askedToSettle, change, practising, saveTrip, savingFails, theTrip } from '../save.ts';
 import { settle, type Settling } from '../settle.ts';
+import { ambience, play } from '../sound.ts';
 import { Swipes } from '../swipe.ts';
 import { showLoot, showTip } from '../tips.ts';
 import { lookOf } from '../towns/index.ts';
@@ -204,6 +205,7 @@ export class Camp extends Phaser.Scene {
     this.signal = [];
     if (!this.arriving) this.showSignal(make);
     if (look.rain) addRain(this, 50, night);
+    ambience(this, [...(look.rain ? ['drizzle' as const] : night ? ['fire' as const] : []), ...(!this.arriving && nextCall(trip) ? ['radio' as const] : [])]);
 
     this.swipes = new Swipes(document.querySelector<HTMLElement>('#game')!, (d) => (this.busy ? (this.next = d) : this.move(d)), (x, y) => this.tap(x * perPx, y * perPx));
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.swipes.destroy());
@@ -311,6 +313,7 @@ export class Camp extends Phaser.Scene {
     }
     this.at = at;
     change({ at });
+    play('gravel', { vol: 0.8 });
     const m = this.middle(at);
     this.hero.setDepth(Math.max(from.y, at.y) + 0.5);
     if (this.dark) this.tweens.add({ targets: this.dark, x: m.x, y: m.y, duration: STEP_MS });
@@ -392,6 +395,7 @@ export class Camp extends Phaser.Scene {
       this.swipes.release();
       if (call) return playCall(call, () => this.scene.restart());
       saveTrip(tuneIn(trip));
+      play('crackle');
       for (const o of this.signal) {
         this.tweens.killTweensOf(o);
         o.destroy();

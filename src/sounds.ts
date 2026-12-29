@@ -1,0 +1,350 @@
+// What each sound is made of. Everything is made here in code (Web Audio), so there's nothing to download or license.
+// Recipes only know where to play, not when: src/sound.ts plays them in the game, and they can be rendered offline to check them.
+
+/** Where and when a recipe plays. */
+export type Out = { ctx: BaseAudioContext; dest: AudioNode; t: number };
+
+const rnd = (a: number, b: number) => a + Math.random() * (b - a);
+
+// ---- What sounds are built from ----
+// Phone speakers lose most of what's below 300 Hz, so anything low needs something higher in it too.
+
+function envelope({ ctx, dest }: Out, start: number, len: number, vol: number, attack: number) {
+  const g = ctx.createGain();
+  g.gain.setValueAtTime(0, start);
+  g.gain.linearRampToValueAtTime(vol, start + attack);
+  g.gain.exponentialRampToValueAtTime(Math.max(vol * 0.02, 1e-5), start + len);
+  g.gain.linearRampToValueAtTime(0, start + len + 0.015); // no click at the end
+  g.connect(dest);
+  return g;
+}
+
+type Tone = { f: number; to?: number; type?: OscillatorType; at?: number; len: number; vol: number; attack?: number };
+function tone(o: Out, { f, to = f, type = 'sine', at = 0, len, vol, attack = 0.003 }: Tone) {
+  const start = o.t + at;
+  const osc = o.ctx.createOscillator();
+  osc.type = type;
+  osc.frequency.setValueAtTime(f, start);
+  if (to !== f) osc.frequency.exponentialRampToValueAtTime(to, start + len);
+  osc.connect(envelope(o, start, len, vol, attack));
+  osc.start(start);
+  osc.stop(start + len + 0.02);
+}
+
+const RATE = 44100;
+let white: AudioBuffer | undefined;
+function hiss(ctx: BaseAudioContext) {
+  if (!white) {
+    white = new AudioBuffer({ length: RATE * 2, sampleRate: RATE });
+    const d = white.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  }
+  const src = ctx.createBufferSource();
+  src.buffer = white;
+  src.loop = true;
+  return src;
+}
+
+type Puff = { f: number; to?: number; type?: BiquadFilterType; q?: number; at?: number; len: number; vol: number; attack?: number };
+function puff(o: Out, { f, to = f, type = 'bandpass', q = 1, at = 0, len, vol, attack = 0.002 }: Puff) {
+  const start = o.t + at;
+  const src = hiss(o.ctx);
+  const filter = o.ctx.createBiquadFilter();
+  filter.type = type;
+  filter.Q.value = q;
+  filter.frequency.setValueAtTime(f, start);
+  if (to !== f) filter.frequency.exponentialRampToValueAtTime(to, start + len);
+  src.connect(filter).connect(envelope(o, start, len, vol, attack));
+  src.start(start, Math.random() * 1.9);
+  src.stop(start + len + 0.02);
+}
+
+/** A curve through `points` (values spread evenly over its length) that shakes by up to `shake` of itself, `rate` times a second. */
+function shaky(points: number[], len: number, shake: number, rate: number) {
+  const n = Math.max(3, Math.round(len * rate));
+  return Float32Array.from({ length: n }, (_, i) => {
+    const p = (i / (n - 1)) * (points.length - 1);
+    const a = points[Math.floor(p)];
+    const b = points[Math.min(Math.floor(p) + 1, points.length - 1)];
+    return (a + (b - a) * (p % 1)) * (1 + rnd(-shake, shake));
+  });
+}
+
+/** A throat: a buzz and some breath, through the resonances that make a vowel. `pitch`, `loud` and each vowel move through their values over its length. */
+type Voice = { at?: number; len: number; pitch: number[]; loud: number[]; vowel: [from: number, to: number, q: number, vol: number][]; buzz?: number; breath: number; rasp: number; raspRate?: number; vol: number };
+function voice(o: Out, { at = 0, len, pitch, loud, vowel, buzz = 1, breath, rasp, raspRate = 40, vol }: Voice) {
+  const start = o.t + at;
+  const { ctx } = o;
+  const throat = ctx.createGain();
+  // The rasp is the voice cutting in and out, unevenly
+  throat.gain.setValueCurveAtTime(shaky([1, 1], len, rasp, raspRate), start, len);
+  const curve = shaky(pitch, len, 0.025, 45);
+  for (const [times, level] of [[1, 0.5], [0.5, 0.3], [1.012, 0.25]]) { // the second an octave down, and the third a little out of tune
+    const osc = ctx.createOscillator();
+    osc.type = 'sawtooth';
+    osc.frequency.setValueCurveAtTime(curve.map((f) => f * times), start, len);
+    const g = ctx.createGain();
+    g.gain.value = level * buzz;
+    osc.connect(g).connect(throat);
+    osc.start(start);
+    osc.stop(start + len);
+  }
+  const air = hiss(ctx);
+  const airy = ctx.createGain();
+  airy.gain.value = breath;
+  air.connect(airy).connect(throat);
+  air.start(start, Math.random() * 1.9);
+  air.stop(start + len);
+  const mouth = ctx.createGain();
+  mouth.gain.setValueCurveAtTime(Float32Array.from([0, ...loud, 0], (v) => v * vol), start, len);
+  for (const [from, to, q, level] of vowel) {
+    const f = ctx.createBiquadFilter();
+    f.type = 'bandpass';
+    f.Q.value = q;
+    f.frequency.setValueAtTime(from, start);
+    f.frequency.linearRampToValueAtTime(to, start + len);
+    const g = ctx.createGain();
+    g.gain.value = level;
+    throat.connect(f).connect(g).connect(mouth);
+  }
+  mouth.connect(o.dest);
+}
+
+// ---- The sounds ----
+
+/** Heel, then toe, with grit under it. */
+function step(o: Out, { thud, grit, vol }: { thud: number; grit: number; vol: number }) {
+  const p = rnd(0.88, 1.12); // you hear a lot of these, so no two are the same
+  for (const [at, v] of [[0, 1], [rnd(0.05, 0.07), 0.55]]) {
+    tone(o, { f: 210 * p, to: 95 * p, type: 'triangle', at, len: 0.07, vol: vol * thud * v });
+    puff(o, { f: 900 * p, to: 420, q: 0.7, at, len: 0.06, vol: vol * 0.8 * v });
+  }
+  for (let i = 0; i < grit; i++) puff(o, { f: rnd(2200, 5200), q: 2.5, at: rnd(0, 0.11), len: rnd(0.008, 0.02), vol: vol * rnd(0.3, 0.9) });
+}
+
+function groan(o: Out, raspy: boolean) {
+  const p = rnd(0.86, 1.14);
+  const len = rnd(1.1, 1.4);
+  if (raspy) voice(o, { len, pitch: [70 * p, 88 * p, 74 * p, 60 * p], loud: [0.5, 1, 0.7, 0.9, 0.3], vowel: [[520, 700, 4, 1.2], [1250, 1050, 6, 0.9], [2500, 2700, 7, 0.6]], buzz: 0.7, breath: 0.45, rasp: 0.85, raspRate: 34, vol: 0.75 });
+  else voice(o, { len, pitch: [92 * p, 112 * p, 100 * p, 72 * p], loud: [0.6, 1, 0.8, 0.35], vowel: [[380, 640, 5, 1.3], [820, 1080, 7, 0.8], [2400, 2300, 8, 0.25]], breath: 0.12, rasp: 0.4, raspRate: 26, vol: 0.75 });
+}
+
+/** The knock, the break, then pieces landing. */
+function bottle(o: Out, { shards, spread, low }: { shards: number; spread: number; low: number }) {
+  puff(o, { f: 3200, type: 'highpass', len: 0.09, vol: 1.1, attack: 0.001 });
+  puff(o, { f: 1500, to: 700, q: 0.8, len: 0.07, vol: low });
+  tone(o, { f: 1150, to: 880, type: 'triangle', len: 0.06, vol: low * 0.6 });
+  for (let i = 0; i < shards; i++) {
+    const at = 0.008 + Math.random() ** 2 * spread;
+    const f = rnd(2100, 7600);
+    const v = 0.36 * (1 - (at / spread) * 0.75) * rnd(0.4, 1);
+    const len = rnd(0.04, 0.2);
+    tone(o, { f, at, len, vol: v, attack: 0.001 });
+    tone(o, { f: f * rnd(1.4, 1.7), at, len: len * 0.5, vol: v * 0.4, attack: 0.001 });
+    puff(o, { f: 6500, type: 'highpass', at, len: 0.012, vol: v * 0.8, attack: 0.001 });
+  }
+}
+
+function bark(o: Out, { times, gap, pitch, breath }: { times: number; gap: number; pitch: number; breath: number }) {
+  const p = rnd(0.93, 1.07);
+  for (let i = 0; i < times; i++) {
+    const h = pitch * p * rnd(0.96, 1.04);
+    voice(o, { at: i * gap + rnd(0, 0.02), len: gap * 0.68, pitch: [h * 0.72, h * 1.1, h, h * 0.62], loud: [0.9, 1, 0.8, 0.25], vowel: [[480, 760, 3, 1.3], [1250, 1500, 4, 1.1], [2600, 2500, 5, 0.6]], breath, rasp: 0.6, raspRate: 75, vol: i ? rnd(0.8, 1) : 0.9 });
+  }
+}
+
+/** A bat on something that groans: the swing, then the thump. */
+function hit(o: Out) {
+  puff(o, { f: 700, to: 1900, len: 0.07, vol: 0.18, attack: 0.05 });
+  tone(o, { f: 260 * rnd(0.9, 1.1), to: 85, type: 'triangle', at: 0.06, len: 0.13, vol: 0.55 });
+  puff(o, { f: 1300, to: 380, q: 0.7, at: 0.06, len: 0.1, vol: 0.9 });
+}
+
+/** One that has seen you, short and angry. */
+const snarl = (o: Out, at = 0) => voice(o, { at, len: 0.7, pitch: [95, 165, 150, 85].map((f) => f * rnd(0.94, 1.06)), loud: [0.8, 1, 0.9, 0.3], vowel: [[600, 900, 3, 1.3], [1400, 1250, 5, 1], [2700, 2600, 6, 0.6]], buzz: 0.9, breath: 0.4, rasp: 0.8, raspRate: 42, vol: 0.8 });
+
+/** Tin cans underfoot, rolling off. */
+function cans(o: Out) {
+  puff(o, { f: 2400, to: 1200, q: 0.8, len: 0.07, vol: 0.7 });
+  for (let i = 0; i < 9; i++) {
+    const at = i ? rnd(0.03, 0.5) : 0;
+    const f = rnd(780, 1500);
+    const v = 0.24 * (1 - at) * rnd(0.6, 1);
+    for (const [times, part] of [[1, 1], [2.32, 0.7], [3.87, 0.4]]) tone(o, { f: f * times, at, len: 0.09 / times ** 0.4, vol: v * part, attack: 0.001 });
+  }
+}
+
+/** Nails giving way: wood that sticks and slips, faster and faster, then the crack. */
+function creak(o: Out) {
+  let at = 0;
+  for (let gap = 0.034; at < 0.42; gap *= 0.965) {
+    tone(o, { f: 420 + at * 700, to: 330 + at * 500, type: 'sawtooth', at, len: 0.022, vol: 0.2 + at * 0.3 });
+    puff(o, { f: 1700 + at * 1800, q: 5, at, len: 0.02, vol: 0.9 });
+    at += gap * rnd(0.85, 1.15);
+  }
+  puff(o, { f: 1900, to: 500, q: 0.6, at, len: 0.09, vol: 1.1 });
+  tone(o, { f: 330, to: 130, type: 'triangle', at, len: 0.09, vol: 0.4 });
+}
+
+/** The generator: a cough, a cough, and it catches. */
+function power(o: Out) {
+  for (const at of [0, 0.24]) puff(o, { f: 420, to: 240, q: 0.8, at, len: 0.13, vol: 1 });
+  const n = 34;
+  for (let i = 0; i < n; i++) {
+    const at = 0.46 + i * 0.036;
+    const v = Math.min(1, (i + 1) / 7) * Math.min(1, (n - i) / 14);
+    tone(o, { f: 190, to: 110, type: 'sawtooth', at, len: 0.032, vol: 0.34 * v });
+    puff(o, { f: 850, q: 0.8, at, len: 0.028, vol: 0.6 * v });
+  }
+}
+
+/** Two notes through your teeth. */
+function whistle(o: Out) {
+  for (const [f, to, at, len] of [[1500, 2300, 0, 0.16], [2350, 1650, 0.2, 0.3]]) {
+    tone(o, { f, to, at, len, vol: 0.2, attack: 0.03 });
+    puff(o, { f, to, q: 9, at, len, vol: 0.32, attack: 0.03 });
+  }
+}
+
+/** A wax figure goes over: a heavy thud, then bits. */
+function topple(o: Out) {
+  tone(o, { f: 240, to: 70, type: 'triangle', len: 0.24, vol: 0.7 });
+  puff(o, { f: 1100, to: 300, q: 0.6, len: 0.2, vol: 1.3 });
+  for (let i = 0; i < 9; i++) puff(o, { f: rnd(900, 2600), q: 2.5, at: rnd(0.09, 0.5), len: rnd(0.02, 0.05), vol: rnd(0.2, 0.6) });
+}
+
+/** Between stations, with a whistle that slides about in it. */
+function crackle(o: Out) {
+  puff(o, { f: 2100, to: 1500, q: 0.9, len: 0.34, vol: 0.32, attack: 0.02 });
+  tone(o, { f: rnd(900, 1300), to: rnd(1500, 2100), at: 0.03, len: 0.2, vol: 0.035, attack: 0.04 });
+  for (let i = 0; i < 9; i++) puff(o, { f: rnd(1500, 4000), q: 1.5, at: rnd(0, 0.4), len: 0.012, vol: rnd(0.3, 0.8) });
+}
+
+/** To add one: a line here, then `play('its name')`. See docs/code/sound.md. */
+export const SOUNDS = {
+  tap: (o: Out) => {
+    tone(o, { f: 620, to: 430, type: 'triangle', len: 0.045, vol: 0.22 });
+    puff(o, { f: 2400, q: 1.5, len: 0.015, vol: 0.25 });
+  },
+  floor: (o: Out) => step(o, { thud: 0.45, grit: 3, vol: 0.42 }),
+  gravel: (o: Out) => step(o, { thud: 0.15, grit: 14, vol: 0.6 }),
+  planks: (o: Out) => {
+    step(o, { thud: 0.45, grit: 1, vol: 0.4 });
+    tone(o, { f: 330 * rnd(0.9, 1.1), to: 270, type: 'triangle', len: 0.09, vol: 0.14 }); // hollow underneath
+  },
+  bump: (o: Out) => {
+    tone(o, { f: 250 * rnd(0.92, 1.08), to: 110, type: 'triangle', len: 0.08, vol: 0.22 });
+    puff(o, { f: 700, to: 350, len: 0.06, vol: 0.3 });
+  },
+  groan: (o: Out) => groan(o, Math.random() < 0.5),
+  snarl: (o: Out) => snarl(o),
+  bite: (o: Out) => {
+    hit(o);
+    snarl(o, 0.05);
+  },
+  hit,
+  bottle: (o: Out) => bottle(o, { shards: 26, spread: 0.55, low: 0.9 }),
+  bark: (o: Out) => bark(o, { times: 4, gap: 0.27, pitch: 330, breath: 0.25 }),
+  cans, creak, power, whistle, topple, crackle,
+};
+export type Sound = keyof typeof SOUNDS;
+
+// ---- Sounds that go on ----
+/** Some seconds of sound that can start over without a seam. */
+function loop(secs: number, fill: (d: Float32Array, n: number) => void) {
+  const n = Math.round(RATE * secs);
+  const buffer = new AudioBuffer({ length: n, sampleRate: RATE });
+  fill(buffer.getChannelData(0), n);
+  return buffer;
+}
+
+/** Noise, with some of its low end brought up. */
+function wash(d: Float32Array, high: number, low: number) {
+  let l = 0;
+  for (let i = 0; i < d.length; i++) {
+    const w = Math.random() * 2 - 1;
+    l += (w - l) * 0.12;
+    d[i] += w * high + l * low;
+  }
+}
+
+/** Little rings that die away, over the seam too: raindrops, or embers. Worked out without sines, or a phone would stall on thousands of them. */
+function rings(d: Float32Array, n: number, count: number, [f1, f2]: number[], [fade1, fade2]: number[], vol: number) {
+  for (let k = 0; k < count; k++) {
+    let at = Math.floor(Math.random() * n);
+    const w = (rnd(f1, f2) * Math.PI * 2) / RATE;
+    const fade = rnd(fade1, fade2);
+    const keep = Math.exp(-1 / fade);
+    const [a, b] = [2 * Math.cos(w) * keep, keep * keep];
+    let [y, before] = [Math.sin(w) * Math.random() ** 2 * vol, 0];
+    for (let i = fade * 5; i > 0; i--) {
+      d[at] += y;
+      [y, before] = [a * y - b * before, y];
+      if (++at === n) at = 0;
+    }
+  }
+}
+
+const rainfall = (drops: number, vol: number) => () => loop(4, (d, n) => {
+  wash(d, vol * 0.35, vol * 1.3);
+  rings(d, n, drops, [900, 5200], [60, 340], 0.3);
+});
+
+/** Each is made the first time it's needed. `vol` is how loud it is in the game. A downpour comes on top of the drizzle. */
+export const LOOPS = {
+  drizzle: { vol: 0.45, make: rainfall(420, 0.035) },
+  pour: { vol: 0.75, make: rainfall(3200, 0.24) },
+  // Whole numbers of waves, so it joins up
+  saw: { vol: 0.4, make: () => loop(2, (d, n) => {
+    for (let i = 0; i < n; i++) {
+      const t = (i / RATE) * Math.PI * 2;
+      const teeth = 0.65 + 0.35 * Math.sin(t * 43);
+      const p = t * 610 + Math.sin(t * 1.5) * 6;
+      d[i] = (Math.sin(p) * 0.3 + Math.sin(p * 2) * 0.22 + Math.sin(p * 3) * 0.16 + Math.sin(p * 5) * 0.07 + (Math.random() * 2 - 1) * 0.3) * teeth;
+    }
+  }) },
+  fire: { vol: 0.5, make: () => loop(6, (d, n) => {
+    wash(d, 0.006, 0.09);
+    rings(d, n, 70, [1200, 4200], [15, 60], 0.5);
+    rings(d, n, 14, [500, 1400], [60, 200], 0.5);
+  }) },
+  // Two bursts and a pause, as the rings over the radio come
+  radio: { vol: 0.22, make: () => loop(3.2, (d, n) => {
+    wash(d, 0.4, 0.2);
+    for (let i = 0; i < n; i++) {
+      const t = i / RATE;
+      const on = Math.max(0, Math.sin(Math.min(t / 0.5, 1) * Math.PI), t > 0.8 ? Math.sin(Math.min((t - 0.8) / 0.5, 1) * Math.PI) : 0);
+      d[i] = (d[i] + Math.sin(t * 6900 + Math.sin(t * 9) * 40) * 0.05) * on * (0.6 + 0.4 * Math.sin(t * 150));
+    }
+    rings(d, n, 14, [1500, 4000], [8, 25], 0.25);
+  }) },
+};
+export type Loop = keyof typeof LOOPS;
+
+// ---- The way out ----
+/** Everything goes through here: a little echo, so sounds share a place, and a limit, so a lot at once can't distort. Returns where to play. */
+export function desk(ctx: BaseAudioContext, dest: AudioNode = ctx.destination) {
+  const into = ctx.createGain();
+  const limit = ctx.createDynamicsCompressor();
+  limit.threshold.value = -9;
+  limit.knee.value = 6;
+  limit.ratio.value = 14;
+  limit.attack.value = 0.002;
+  limit.release.value = 0.15;
+  const out = ctx.createGain();
+  out.gain.value = 0.95;
+  const n = Math.round(ctx.sampleRate * 0.45);
+  const place = ctx.createBuffer(2, n, ctx.sampleRate);
+  for (const c of [0, 1]) {
+    const d = place.getChannelData(c);
+    for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n) ** 4;
+  }
+  const echo = ctx.createConvolver();
+  echo.buffer = place;
+  const wet = ctx.createGain();
+  wet.gain.value = 0.22;
+  into.connect(limit);
+  into.connect(echo).connect(wet).connect(limit);
+  limit.connect(out).connect(dest);
+  return into;
+}

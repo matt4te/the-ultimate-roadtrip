@@ -1,0 +1,32 @@
+# Sound
+
+Everything is made in code with Web Audio: no files to download or license. There's no music yet.
+
+- `src/sounds.ts`: what each sound is made of. `SOUNDS` play once, `LOOPS` go on (rain, the saw, the campfire, the radio).
+- `src/sound.ts`: plays them, and deals with what phones allow.
+- `src/raid-sounds.ts`: which sounds a turn of a raid makes, from what the rules say happened.
+
+## Rules
+- **Sound never tells you something the screen doesn't.** The game has to be just as playable on mute. A zombie you can't see is silent, and nothing may depend on whether a figure is `real`.
+- **What carries is loud.** Footsteps and groans sit low. A bottle, a bark, the saw and the downpour are loud, since loudness goes by how far zombies hear it.
+- Sound starts on. The switch is `soundSwitch()` in `src/hud.ts`, in the menus of the camp, the town and raids. It's kept under `rt.sound`, apart from the trip, by `src/save.ts`. Practice links go by it too.
+
+## To add a sound
+1. A line in `SOUNDS`: a recipe from `tone()` (a note), `puff()` (noise through a filter) and `voice()` (a throat). Use `rnd()` for a little pitch and timing, so one you hear often isn't the same each time. Phone speakers lose what's below 300 Hz, so a low sound needs something higher in it too.
+2. `play('its name')` where it happens, with `vol`, `at` (seconds from now) or `gap` (not again within that many seconds) if needed.
+3. On a raid, don't call `play()`: add the event to `EVENTS` in `src/raid-sounds.ts`, or the noise to `NOISES`. Each is then heard once a turn however often it happens, quieter the farther off it is, and only one zombie speaks at a time.
+
+Something that goes on is a line in `LOOPS`. A scene names its own with `ambience(this, [...])` in `create()`, and they end with the scene. `goOn()` changes them, as each turn of a raid does. Its end has to join up with its start: `rings()` wraps round, and waves need a whole number of turns.
+
+Buttons made with `el()` or `button()`, and every `tapSpot()`, make the tap by themselves.
+
+## What phones do
+- Nothing can play before the first touch, so `wake()` runs on every one. Touches before that make no sound, and nothing piles up to play later.
+- Hiding the page stops all sound. It comes back with the first touch afterwards, on a new connection: an iPhone can say the old one is running while nothing comes out.
+- `audioSession.type = 'ambient'` lets a podcast or music play on, and means the iPhone's silent switch mutes the game. Only Safari's engine has it, which is what every iPhone browser uses. On Android the browser decides.
+- Without audio, or if the browser refuses it, everything here does nothing. Keep it that way: `safely()`.
+
+## Checking one without hearing it
+Render it offline in the preview pane's page, then look at its length, peak and loudness: `import('/src/sounds.ts')`, an `OfflineAudioContext`, `desk(ctx)` for where to play. For the loudest 50 ms, footsteps are around -26 dB, groans -20, and a bottle or a bark -14. That says whether it can be heard, not whether it's any good: only Matt can.
+
+Practice links: `&at=raid&site=docks&seed=1&did=EEN` has sea lions near. `&site=cannery&seed=0&bring=0`: Wait until the rain comes. `&site=grocery` has cans, `&site=sawmill` the saw. `?at=camp&time=night` has the campfire, and `&call=hello` the radio.

@@ -1,5 +1,5 @@
 // The one place that touches what the browser keeps. The trip saves itself after every step.
-// On a practice link (?at=camp, ?at=town, ?at=raid, ?at=map, ?at=ride or ?at=intro) it's all held in memory: nothing real is read or changed.
+// On a practice link (?at=camp, ?at=town, ?at=raid, ?at=map, ?at=ride or ?at=intro) it's all held in memory: nothing real is read or changed, except whether sound is on.
 import { CAR_JOBS, REPAIRS } from './rules/bike.ts';
 import { ALL_CALLS, goalsCall, HEARD } from './rules/calls.ts';
 import { thingAt } from './rules/camp.ts';
@@ -102,6 +102,26 @@ export function loadTrip() {
     failed = true; // the browser won't let us keep anything, as in some private windows
   }
   return trip;
+}
+
+// ---- Sound, on or off ----
+// Not part of the trip: it's about this phone, so a backup code or a new trip leaves it alone. Practice links go by it too, or a muted game would make noise there.
+const SOUND = 'rt.sound'; // 'off', or nothing
+let muted = false;
+try {
+  muted = localStorage.getItem(SOUND) === 'off';
+} catch {
+  // then it's on until you say otherwise
+}
+export const soundOn = () => !muted;
+export function setSound(on: boolean) {
+  muted = !on;
+  try {
+    if (on) localStorage.removeItem(SOUND);
+    else localStorage.setItem(SOUND, 'off');
+  } catch {
+    // it still holds until the page closes
+  }
 }
 
 export const theTrip = () => trip;

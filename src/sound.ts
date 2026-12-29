@@ -1,0 +1,138 @@
+// Plays the game's sounds: one at a time with `play()`, and what goes on around you with `ambience()`. What they're made of is in src/sounds.ts.
+// Nothing here may ever stop the game: without audio, or before the first touch, it all does nothing.
+import type Phaser from 'phaser';
+import { setSound, soundOn } from './save.ts';
+import { whenTapped } from './ui.ts';
+import { desk, LOOPS, SOUNDS, type Loop, type Sound } from './sounds.ts';
+
+let ctx: AudioContext | null = null;
+let into: AudioNode; // where everything on this connection plays
+let stale = false; // the page has been hidden since this connection was made
+let wokeAt = -Infinity;
+let clock: { at: number; t: number } | null = null; // when the last touch came, and what the audio clock said then
+let around: Loop[] = []; // what should be going on
+const going = new Map<Loop, { src: AudioBufferSourceNode; g: GainNode }>();
+const made = new Map<Loop, AudioBuffer>();
+const last = new Map<Sound, number>();
+
+function safely(f: () => void) {
+  try {
+    f();
+  } catch {
+    // no sound, then
+  }
+}
+
+function hangUp() {
+  going.clear();
+  clock = null;
+  ctx?.close().catch(() => {});
+  ctx = null;
+}
+
+/** It says it's running, but its clock has stood still since the last touch. */
+function stuck() {
+  if (ctx?.state !== 'running') return void (clock = null);
+  const was = clock;
+  clock = { at: performance.now(), t: ctx.currentTime };
+  return !!was && clock.at - was.at > 500 && clock.t - was.t < 0.05;
+}
+
+// Phones keep audio locked until a touch, and iPhones lock it again after a call or a spell in the background. They can also say
+// it's running while nothing comes out. So every touch checks, and the first one back makes a new connection.
+const wake = () => safely(() => {
+  if (!soundOn() || typeof AudioContext === 'undefined') return;
+  if (stale || stuck()) hangUp();
+  stale = false;
+  if (!ctx) {
+    ctx = new AudioContext();
+    // Lets a podcast play on, and obeys the iPhone's silent switch. Only Safari's engine has it
+    const session = (navigator as Navigator & { audioSession?: { type: string } }).audioSession;
+    if (session) session.type = 'ambient';
+    into = desk(ctx);
+    settle();
+  }
+  if (ctx.state === 'running') return;
+  wokeAt = performance.now();
+  ctx.resume().catch(() => {});
+});
+
+/** Called once, before the game starts, so the very first tap can make a sound. */
+export function initSound() {
+  whenTapped(() => play('tap'));
+  for (const ev of ['pointerup', 'touchend', 'keydown', 'click']) addEventListener(ev, wake, { capture: true, passive: true });
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) return;
+    stale = true;
+    ctx?.suspend().catch(() => {});
+  });
+}
+
+/** True if something played now would be heard now, and not all at once later. */
+const ready = () => !!ctx && !stale && (ctx.state === 'running' || performance.now() - wokeAt < 400);
+
+/** One thing to play. `vol`: 1 is as loud as it gets. `at`: seconds from now. `gap`: only if that many seconds have passed since the last one of these. */
+export type Cue = { sound: Sound; vol?: number; at?: number; gap?: number };
+
+export function play(sound: Sound, { vol = 1, at = 0, gap = 0.06 }: Omit<Cue, 'sound'> = {}) {
+  if (!soundOn() || !ready()) return;
+  safely(() => {
+    const now = performance.now() / 1000 + at;
+    if (now - (last.get(sound) ?? -Infinity) < gap) return;
+    last.set(sound, now);
+    const g = ctx!.createGain();
+    g.gain.value = vol;
+    g.connect(into);
+    SOUNDS[sound]({ ctx: ctx!, dest: g, t: ctx!.currentTime + 0.01 + at });
+  });
+}
+export const playAll = (cues: Cue[]) => cues.forEach(({ sound, ...how }) => play(sound, how));
+
+/** Brings in what should be going on, and fades out the rest. */
+function settle() {
+  if (!ctx) return;
+  const now = ctx.currentTime;
+  for (const [name, { src, g }] of going)
+    if (!around.includes(name)) {
+      g.gain.setTargetAtTime(0, now, 0.15);
+      src.stop(now + 1);
+      going.delete(name);
+    }
+  for (const name of around) {
+    if (going.has(name)) continue;
+    const { vol, make } = LOOPS[name];
+    if (!made.has(name)) made.set(name, make());
+    const src = ctx.createBufferSource();
+    src.buffer = made.get(name)!;
+    src.loop = true;
+    const g = ctx.createGain();
+    g.gain.value = 0;
+    g.gain.setTargetAtTime(vol, now, 0.2);
+    src.connect(g).connect(into);
+    src.start(now);
+    going.set(name, { src, g });
+  }
+}
+
+/** What goes on from now on, such as rain. Whatever isn't in the list stops. */
+export function goOn(loops: Loop[]) {
+  around = loops;
+  safely(settle);
+}
+
+/** The same for a scene, as it opens. It ends with the scene. */
+export function ambience(scene: Phaser.Scene, loops: Loop[]) {
+  goOn(loops);
+  scene.events.once('shutdown', () => goOn([]));
+}
+
+/** Ends one of them early. */
+export const hush = (name: Loop) => goOn(around.filter((l) => l !== name));
+
+/** The switch in the menu. */
+export function switchSound() {
+  setSound(!soundOn());
+  if (!soundOn()) return hangUp();
+  wake(); // the tap that turns it on is also what unlocks it
+  play('tap');
+}
