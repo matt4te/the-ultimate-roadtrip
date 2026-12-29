@@ -159,7 +159,7 @@ export function setOut(t: Trip, site: Site = 'gas'): Trip {
 }
 export const openRaid = (log: RaidLog) => replay(log, log.acts);
 
-/** Half a day later. If you left on your feet you're in town with the haul (or at camp, in a town that isn't finished). If not, you wake up at camp without it.
+/** Half a day later. If you left on your feet you're in town with the haul. If not, you wake up at camp without it.
  *  Either way you keep the bought bottles you didn't throw. The free ones go first.
  *  And however it went, Moose remembers, and going together brings you closer. */
 export function comeBack(t: Trip, r: Raid): Trip {
@@ -168,7 +168,7 @@ export function comeBack(t: Trip, r: Raid): Trip {
   const site = r.site ?? 'gas';
   const wins = winsAt(t, site) + (r.over === 'left' && r.bag.length ? 1 : 0);
   const together = t.raid?.withMoose && joined(t, 'moose') ? closer(t, 'moose', 1) : t;
-  return { ...together, ...(site === 'gas' ? { wins } : wins ? { won: { ...t.won, [site]: wins } } : {}), stash, foundFood: t.foundFood || stash.food > t.stash.food, crank: t.crank || (r.over === 'left' && !!r.gotCrank), bottles: Math.min(t.bottles, r.bottles), moose: Math.max(t.moose, r.moose ?? 0), raid: null, place: r.over === 'left' && !TOWNS[t.town].closed ? 'town' : 'camp', half: t.half + 1 };
+  return { ...together, ...(site === 'gas' ? { wins } : wins ? { won: { ...t.won, [site]: wins } } : {}), stash, foundFood: t.foundFood || stash.food > t.stash.food, crank: t.crank || (r.over === 'left' && !!r.gotCrank), bottles: Math.min(t.bottles, r.bottles), moose: Math.max(t.moose, r.moose ?? 0), raid: null, place: r.over === 'left' ? 'town' : 'camp', half: t.half + 1 };
 }
 
 // ---- The backup code: the trip as text, with a checksum so half a code is refused ----

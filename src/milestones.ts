@@ -1,6 +1,6 @@
 // The list of what opens the road out: at the road itself, where you also pack, and in the menu. First drafts: Matt hasn't approved these lines yet.
 import { TOWNS } from './rules/journey.ts';
-import { canPack, isPacked, milestones, pack, roadOpen, suppliesFor, type Goal } from './rules/milestones.ts';
+import { canPack, endOfTheRoad, isPacked, milestones, NOT_BUILT, pack, roadOpen, suppliesFor, type Goal } from './rules/milestones.ts';
 import { canRideBack } from './rules/travel.ts';
 import type { Trip } from './rules/trip.ts';
 import { saveTrip, theTrip } from './save.ts';
@@ -24,7 +24,7 @@ function list(t: Trip) {
     const tick = el('i', { text: done ? '✓' : '' });
     tick.setAttribute('aria-hidden', 'true');
     return el('div', { class: `goal ${done ? 'done' : ''}` }, tick,
-      el('strong', { text: NAMES[id] }), el('b', { text: done ? 'Done' : of > 1 ? `${n}/${of}` : '' }), el('span', { text: HINTS[id](t) }));
+      el('strong', { text: NAMES[id] }), el('b', { text: NOT_BUILT.includes(id) ? 'Later' : done ? 'Done' : of > 1 ? `${n}/${of}` : '' }), el('span', { text: HINTS[id](t) }));
   }));
 }
 
@@ -44,6 +44,7 @@ export function openMilestones(atRoad?: { onPack: () => void; onMap: () => void 
   const close = panel(afterCall ? `The way out of ${TOWNS[t.town].name}` : 'The road out',
     el('p', { text: roadOpen(t) ? `Clear, all the way out of ${TOWNS[t.town].name}.` : atRoad ? lookOf(t).road.blocked : 'Blocked, until you have all of these.' }),
     list(t),
+    endOfTheRoad(t) ? el('p', { class: 'note', text: `The game stops here for now. What's marked “Later” comes in a later version, and your trip will carry on from ${TOWNS[t.town].name}. Until then you can keep raiding.` }) : null,
     afterCall ? el('p', { class: 'note', text: afterCall.tip }) : packing ? el('p', { class: 'note', text: `You have ${food} food · ${scrap} scrap` }) : !isPacked(t) ? el('p', { class: 'note', text: 'Pack your supplies at the road out, in town' }) : null,
     get, atRoad && canRideBack(t) ? button('Look at the map', () => { close(); atRoad.onMap(); }, 'gold') : null, button(afterCall ? 'Got it' : atRoad ? 'Not now' : 'Close', () => {
       close();

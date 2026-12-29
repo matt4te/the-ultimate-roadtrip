@@ -18,7 +18,6 @@ import { showTip } from '../tips.ts';
 import { readouts, type Readouts } from '../readouts.ts';
 import { paintSeaLion } from '../towns/astoria-art.ts';
 import { lookOf } from '../towns/index.ts';
-import { TOWNS } from '../rules/journey.ts';
 import { change, practising, saveTrip, theTrip, whereYouAre } from '../save.ts';
 import { Swipes } from '../swipe.ts';
 import { button, el, panel, panelOpen, setNight, show } from '../ui.ts';
@@ -902,7 +901,7 @@ export class Raid extends Phaser.Scene {
   private askToLeave() {
     if (this.busy || panelOpen()) return;
     const haul = this.haul();
-    const close = panel(TOWNS[theTrip()!.town].closed ? 'Head back to camp?' : 'Head back to town?', el('p', { text: `${haul ? `You're carrying ${haul}.` : 'Your bag is empty.'}${this.r.gotCrank ? ' And you have the crank.' : ''}` }),
+    const close = panel('Head back to town?', el('p', { text: `${haul ? `You're carrying ${haul}.` : 'Your bag is empty.'}${this.r.gotCrank ? ' And you have the crank.' : ''}` }),
       this.r.pal?.has ? el('p', { text: this.r.pal.away ? "Moose isn't back yet. He'll catch up, but with nothing." : `Moose still has ${this.names[this.r.pal.has]} for you, but it won't fit in your bag.` }) : null,
       button('Leave', () => {
         close();
@@ -914,12 +913,10 @@ export class Raid extends Phaser.Scene {
     const won = this.r.over === 'left';
     const haul = this.haul();
     const night = theTrip()!.half % 2 === 1;
-    const shut = !!TOWNS[theTrip()!.town].closed; // no street to come back to yet
-    const back = shut ? 'Back at camp' : 'Back in town';
     panel(won ? 'You made it out' : 'They got you',
-      el('p', { text: won ? (haul || this.r.gotCrank ? `${back} with ${[this.r.gotCrank ? "the drawbridge's crank" : '', haul].filter(Boolean).join(', ')}.` : `${back} with nothing but your skin.`) : `You wake up back at camp, sore${haul ? `. ${haul[0].toUpperCase()}${haul.slice(1)}: gone` : ''}. Everything at camp is safe.${this.r.gotCrank ? ' The crank is back in the office.' : ''}` }),
+      el('p', { text: won ? (haul || this.r.gotCrank ? `Back in town with ${[this.r.gotCrank ? "the drawbridge's crank" : '', haul].filter(Boolean).join(', ')}.` : 'Back in town with nothing but your skin.') : `You wake up back at camp, sore${haul ? `. ${haul[0].toUpperCase()}${haul.slice(1)}: gone` : ''}. Everything at camp is safe.${this.r.gotCrank ? ' The crank is back in the office.' : ''}` }),
       el('p', { text: night ? 'Night is falling.' : 'The sun is coming up.' }),
-      button(won && !shut ? 'Back to town' : 'Back to camp', () => this.scene.start(whereYouAre())));
+      button(won ? 'Back to town' : 'Back to camp', () => this.scene.start(whereYouAre())));
   }
 
   private menu() {

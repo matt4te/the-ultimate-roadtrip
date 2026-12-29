@@ -48,7 +48,6 @@ Every raid starts with 3 free bottles, a fresh 10-hit bat and a bag for 5. `kit`
 - **They always go home**, so they can't shut you in for good. `lionsFair()` treats every home as a wall, and everything must still be in reach with no choke point. So a plan needs plenty of loops, and a link can only take one if it leaves no more than one tile of dead end on either side: three planks long works, four doesn't.
 - **Fish heads**, once the shop sells them: count them in `baits()`, use them first in `toss()`, and bring them in with `Kit`. The act stays the same.
 - Practice links: `&at=raid&site=docks`, `&time=night`, `&wins=3`. `&seed=1&did=EEN` has food in the bag and two sea lions near. `&seed=24&did=N`, then right: a zombie sets one off. `&seed=4&did=WNN`, then up: Moose and the boat. `&seed=1&time=night&did=ENN`, then up: walking into one.
-- In a town that's still `closed`, the end of a raid leads to camp, since there's no street (`comeBack()`).
 
 **What Cumin will need there** (`docs/DESIGN.md`, "Winning Cumin over"). His step goes in the raid's setup, as Moose's does in `setOut()`, and only counts `withMoose`. He must be added last, with dice of his own, so older raids stay the same.
 1. The chase, by day: a post in each plan for Moose to go up. `palTurn()` needs a state for it, besides `gone` and `away`.

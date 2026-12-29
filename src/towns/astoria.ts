@@ -24,7 +24,7 @@ export const ASTORIA: TownLook = {
   street: {
     road: { name: 'Road out', tall: 58, wide: 130, paint: paintSealedRoad },
     raid1: { name: 'Film museum', tall: 156, wide: 196, paint: paintMuseum, shut: "The film museum, in the old jail. It's locked, which jails are good at. Somebody at the window is standing very still." },
-    raid2: { name: 'Docks', tall: 122, wide: 200, paint: paintDocks, shut: "The sheds are full of good stuff, and the docks are full of sea lions. You'll need a plan before you go out there." },
+    raid2: { name: 'Docks', tall: 122, wide: 200, paint: paintDocks, raid: 'docks' },
     garage: { name: 'Mechanic', tall: 136, wide: 190, paint: paintBarn },
     shop: { name: 'Shop', tall: 158, wide: 196, paint: paintFishShop },
     camp: { name: 'Camp', tall: 108, wide: 184, paint: paintHillCamp },
