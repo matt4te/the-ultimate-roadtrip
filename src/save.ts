@@ -6,6 +6,7 @@ import { needed, TOP } from './rules/friends.ts';
 import { TOWNS } from './rules/journey.ts';
 import { HEROES, PARTS, readLook } from './rules/look.ts';
 import { WON_OVER } from './rules/moose.ts';
+import { isAct } from './rules/raid.ts';
 import { SITES, type Site } from './rules/sites.ts';
 import { ride } from './rules/travel.ts';
 import { campOf, GEAR, MAX_SPARE, newTrip, readTrip, setOut, type Trip } from './rules/trip.ts';
@@ -60,6 +61,7 @@ function practiceTrip() {
   if (q.get('at') !== 'raid') return t;
   const out = setOut(t, site);
   if (q.has('seed')) out.raid!.seed = n('seed'); // the very raid asked for
+  out.raid!.acts = [...(q.get('did') ?? '')].filter(isAct); // steps already taken, such as `NNE.`
   return out;
 }
 

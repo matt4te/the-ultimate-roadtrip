@@ -2,7 +2,7 @@
 // How he's won over is in src/rules/moose.ts. Rules only, no visuals.
 import { DIRS, STEP, type Spot } from './camp.ts';
 import { dice } from './dice.ts';
-import { clearLine, idx, lit, open, same, shutDoor, spot, steps, tileAt, type Event, type Loot, type Raid } from './raid.ts';
+import { clearLine, fits, idx, lit, open, same, shutDoor, spot, steps, tileAt, type Event, type Loot, type Raid } from './raid.ts';
 
 export const FETCH = 6; // turns he's in the stock room
 export const BOLT = 4; // turns he hides after a noise, or takes longer if he's in there
@@ -77,7 +77,7 @@ export function fetch(r: Raid, ev: Event[]) {
 /** Hands over what he has, once he's beside you and there's room for it. */
 export function handOver(r: Raid, ev: Event[]) {
   const { pal } = r;
-  if (!pal?.has || !palHere(r) || r.bag.length >= r.room) return false;
+  if (!pal?.has || !palHere(r) || !fits(r, pal.has)) return false;
   r.bag.push(pal.has);
   ev.push({ t: 'fetched', what: pal.has, at: pal.at });
   pal.has = null;

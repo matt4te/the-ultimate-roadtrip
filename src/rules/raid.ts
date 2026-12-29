@@ -7,11 +7,13 @@ import { addMoose, gift, mooseTurn, type Cat } from './moose.ts';
 import { addPal, fetch, handOver, palTurn, type Pal } from './pal.ts';
 import { SITES, type Site } from './sites.ts';
 
-export const RAID_RULES = 4;
+export const RAID_RULES = 5;
 export const COLS = 9;
 export const ROWS = 12;
 export const HEARTS = 4;
-export const BAG = 5;
+export const BAG = 5; // slots
+/** How many of each go in one slot. */
+export const STACK: Record<Loot, number> = { food: 2, scrap: 2, parts: 1 };
 export const BAT_HITS = 10;
 const FREE_BOTTLES = 3; // every raid starts with these
 export const MAX_BOTTLES = 4; // and you can pick up to this many, not counting any you brought
@@ -55,7 +57,7 @@ export type Kit = { bottles: number; hits: number; room: number; hearts: number 
 export type Setup = { seed: number; night: boolean; hungry: boolean; tier: number; site?: Site; kit?: Kit; moose?: number; crank?: boolean; withMoose?: boolean };
 export type Raid = Setup & {
   tiles: Tile[]; finds: Record<number, Find[]>; bare: number[]; zombies: Zombie[]; nextId: number;
-  at: Spot; hp: number; hearts: number; bag: Loot[]; room: number; bottles: number; bat: number; fuse: boolean; key: boolean; power: boolean;
+  at: Spot; hp: number; hearts: number; bag: Loot[]; /* in the order you found it: stacks() has the slots */ room: number; bottles: number; bat: number; fuse: boolean; key: boolean; power: boolean;
   rest: number; rested: number[]; // turns in this hiding place, and the places already rested in
   turn: number; over: 'left' | 'lost' | null;
   loose: number[]; // sealed crates you've started on
@@ -69,14 +71,15 @@ type Noise = 'bottle' | 'fight' | 'power' | 'cans' | 'pry' | 'saw';
 export type Event =
   | { t: 'spotted' | 'killed' | 'bashed' | 'shoved' | 'bitten' | 'arrived' | 'woke'; id: number; at: Spot }
   | { t: 'found'; what: Find; at: Spot }
-  | { t: 'empty' | 'full' | 'keep' | 'batbroke' | 'nofuse' | 'power' | 'nopower' | 'hid' | 'lost' | 'rested' | 'nothing' | 'locked' | 'unlocked'; at: Spot }
+  | { t: 'full'; what: Loot; at: Spot } // no room for it
+  | { t: 'empty' | 'keep' | 'batbroke' | 'nofuse' | 'power' | 'nopower' | 'hid' | 'lost' | 'rested' | 'nothing' | 'locked' | 'unlocked'; at: Spot }
   | { t: 'glimpse' | 'gift' | 'blink' | 'startled' | 'flinch' | 'still' | 'watching'; at: Spot } // Moose
   | { t: 'sent' | 'holding' | 'delayed' | 'bolted' | 'back'; at: Spot } // and when he's along
   | { t: 'fetched'; what: Loot; at: Spot }
   | { t: 'prying' | 'pried' | 'sawing' | 'sawed' | 'running' | 'nofuel'; at: Spot }
   | { t: 'drowned'; at: Spot; from: Noise } // a noise nobody heard, for the rain
   | { t: 'noise'; at: Spot; size: number; from: Noise; heard: number[] };
-/** A step, a wait, leaving, a food for Moose, sending him into the stock room, a throw at a tile, or dropping something from the bag. */
+/** A step, a wait, leaving, a food for Moose, sending him into the stock room, a throw at a tile, or dropping one thing from a slot of the bag. */
 export type Act = Dir | '.' | 'leave' | 'gift' | 'fetch' | `t${number}` | `d${number}`;
 
 // ---- The site ----
@@ -420,6 +423,25 @@ function bash(r: Raid, z: Zombie, d: Dir, ev: Event[]) {
   else if (echo) noise(r, r.at, echo, 'fight', ev);
 }
 
+// ---- The bag ----
+const isLoot = (what: Find): what is Loot => what in STACK;
+/** What's in each slot. Things join a slot of their kind that has room, so there's never more than one that's partly full. */
+export function stacks(bag: Loot[]) {
+  const slots: { what: Loot; n: number }[] = [];
+  for (const what of bag) {
+    const s = slots.find((s) => s.what === what && s.n < STACK[what]);
+    if (s) s.n++;
+    else slots.push({ what, n: 1 });
+  }
+  return slots;
+}
+export const fits = (r: Pick<Raid, 'bag' | 'room'>, what: Loot) => stacks([...r.bag, what]).length <= r.room;
+/** Takes one out: the last of its kind, so the other slots stay where they are. */
+export function takeOut(r: Raid, what: Loot) {
+  const i = r.bag.lastIndexOf(what);
+  if (i >= 0) r.bag.splice(i, 1);
+}
+
 function search(r: Raid, i: number, ev: Event[]): boolean {
   const s = spot(i);
   const what = r.finds[i]?.[0];
@@ -427,7 +449,7 @@ function search(r: Raid, i: number, ev: Event[]): boolean {
   if (!what) return bare(), ev.push({ t: 'empty', at: s }), false;
   if (what === 'bandage' && r.hp >= r.hearts) return ev.push({ t: 'keep', at: s }), false;
   if (what === 'bottle' && r.bottles >= MAX_BOTTLES + (r.kit?.bottles ?? 0)) return ev.push({ t: 'nothing', at: s }), false;
-  if ((what === 'food' || what === 'scrap' || what === 'parts') && r.bag.length >= r.room) return ev.push({ t: 'full', at: s }), false;
+  if (isLoot(what) && !fits(r, what)) return ev.push({ t: 'full', what, at: s }), false;
   r.finds[i].shift();
   bare();
   if (what === 'bandage') r.hp++;
@@ -466,7 +488,8 @@ function yours(r: Raid, a: Act, ev: Event[]): boolean {
     return true;
   }
   if (a[0] === 'd') {
-    r.bag.splice(Number(a.slice(1)), 1);
+    const slot = stacks(r.bag)[Number(a.slice(1))];
+    if (slot) takeOut(r, slot.what);
     handOver(r, ev); // Moose may be waiting for the room
     return false;
   }

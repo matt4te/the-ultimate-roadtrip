@@ -3,7 +3,7 @@
 import { REPAIRS } from './bike.ts';
 import { DIRS, fair, isNight, STEP, thingAt, type Camp, type Spot } from './camp.ts';
 import { dice } from './dice.ts';
-import { clearLine, idx, lit, same, spot, steps, tileAt, wayTo, type Act, type Event, type Raid } from './raid.ts';
+import { clearLine, idx, lit, same, spot, steps, takeOut, tileAt, wayTo, type Act, type Event, type Raid } from './raid.ts';
 
 export const WON_OVER = 3;
 export const BLINK = 3; // quiet turns of waiting near him
@@ -87,7 +87,7 @@ function closer(r: Raid, t: 'glimpse' | 'gift' | 'blink', ev: Event[]) {
 
 export function gift(r: Raid, ev: Event[]) {
   if (!canGift(r)) return false;
-  r.bag.splice(r.bag.indexOf('food'), 1);
+  takeOut(r, 'food');
   closer(r, 'gift', ev);
   return true;
 }

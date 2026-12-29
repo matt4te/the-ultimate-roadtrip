@@ -66,7 +66,7 @@ By day he sleeps in the stock room, so you have to open it. By night he prowls t
 - Turn-based on a grid: you swipe a step, then the enemies step. Matt found the first raid workable, and wants to reconsider this later, after a few towns.
 - If a raid goes badly, you lose the haul and the entry cost, but never your vehicle, companions or town progress.
 - Bottles and the bat start fresh each raid. Bottles you buy come along on top until you throw them, and upgrades last. A bad raid never makes the next one harder.
-- Food and scrap stack in the bag. Parts don't.
+- Food and scrap stack in the bag, two to a slot. Parts take a slot each. Dropping takes out one thing at a time.
 - One poor scavenging spot is always free, so you can't get stuck broke.
 
 **Companions.** Friends and pets you find and unlock, each good at finding certain things. There's lots of dialogue and relationship building as the clan grows.
@@ -81,7 +81,7 @@ By day he sleeps in the stock room, so you have to open it. By night he prowls t
 
 **Finding where to camp.** Every new town starts with a short scene of you finding your camp there. In Aberdeen that's where you find the car, and it stands right by your tent from then on.
 
-**Aberdeen, the second town.** It rains day and night. The camp is an old boatyard by the river, with the tent under an upturned boat, and the bike, the radio and a new message from Dad. The street runs to a gray harbor with cranes. The shopkeeper is a former TV weatherman, wrong for 20 years, who now says rain every day and is right. The mechanic is a cheerful boat builder who has never fixed a car and keeps calling yours a boat, there by day only. The free scavenging spot is a beached fishing boat. The raids are the cannery and the sawmill. The milestones are building the hatchback, packing 10 food and 6 scrap, and the drawbridge's missing crank, in the sawmill's locked office. The hatchback takes 8 parts: tires (2), battery (1), engine (3), doors and seats (2).
+**Aberdeen, the second town.** It rains day and night. The camp is an old boatyard by the river, with the tent under an upturned boat, and the bike, the radio and a new message from Dad. The street runs to a gray harbor with cranes. The shopkeeper is a former TV weatherman, wrong for 20 years, who now says rain every day and is right. The mechanic is a cheerful boat builder who has never fixed a car and keeps calling yours a boat, there by day only. The free scavenging spot is a beached fishing boat. The raids are the cannery and the sawmill. The milestones are building the hatchback, packing 12 food and 8 scrap, and the drawbridge's missing crank, in the sawmill's locked office. The hatchback takes 8 parts: tires (2), battery (1), engine (3), doors and seats (2).
 
 **The rain on raids.** Downpours come and go on a rhythm you can see, with a countdown. While it pours nobody hears anything; in the drizzle, noise carries as usual. They see just as well either way. The two raids use it in opposite ways.
 - The cannery: be loud while it pours. The best loot is in sealed crates you have to pry open, which is noisy.
@@ -97,17 +97,15 @@ By day he sleeps in the stock room, so you have to open it. By night he prowls t
 
 **The grocery's numbers** (built, for Matt to try). By day there are 3 sleepers and the manager; by night 2, the manager and one more awake; harder raids add sleepers. Noise wakes any within 3 steps, or 2 for a clean hit, and you get a move before they come round. The words in `src/scenes/Raid.ts` and `src/scenes/Town.ts` are first drafts.
 
-**The first raid's numbers** (built; Matt found the first version far too hard, and this one workable). Going costs 1 food; with none you go hungry, with 3 hearts instead of 4. The bag holds 5 things. The bat lasts 10 hits: one kills a zombie that hasn't noticed you, silently, and two kill one that has. After that you can only shove each one once in a while. You start with 3 bottles, and their noise draws zombies, even ones chasing you. Hiding shakes off anything not right next to you, and 3 turns' rest there gives a heart back, once per hiding place. Raids start with 2 zombies and get harder after your 1st and 3rd wins. Nowhere can a single zombie cut you off. The bike needs 4 parts, and Forks' raids have 1 by day and 2 by night, all in the stock rooms: Matt found the first version gave way too many.
+**The first raid's numbers** (built; Matt found the first version far too hard, and this one workable). Going costs 1 food; with none you go hungry, with 3 hearts instead of 4. The bag has 5 slots. The bat lasts 10 hits: one kills a zombie that hasn't noticed you, silently, and two kill one that has. After that you can only shove each one once in a while. You start with 3 bottles, and their noise draws zombies, even ones chasing you. Hiding shakes off anything not right next to you, and 3 turns' rest there gives a heart back, once per hiding place. Raids start with 2 zombies and get harder after your 1st and 3rd wins. Nowhere can a single zombie cut you off. The bike needs 4 parts, and Forks' raids have 1 by day and 2 by night, all in the stock rooms: Matt found the first version gave way too many.
 
 **Forks' street** (built; Matt likes it). Sleeping costs 1 food, and without any you can't. Making it out of a raid brings you back to town; losing means waking up at camp. The shop's sign says "Told You So". The lines in `src/scenes/Town.ts` and `src/towns/forks.ts` are first drafts.
 
 **The mechanic's repairs.** Agreed: the front wheel (1 part), then the chain and brakes (1), then the rack and basket (2). You pick from a menu, where later repairs wait their turn. Every new upgrade shows an item card. Repairs cost bike parts only, and give no raid bonus: the reward is getting closer to opening the road out. He's there by day only. His lines, in `src/towns/forks.ts`, are first drafts.
 
-**The shop's stock.** Agreed: prices are in scrap, and a bike part swaps for 2. Day and night: food (1) and a bottle (1, up to 3 spare). Only at night: a tough bat, 15 hits instead of 10 (5), and a big bag, for 6 things instead of 5 (6). Each upgrade is bought once and lasts. A raid on the gas station brings back about 1 part and 1 to 2 scrap by day, and 1 to 2 parts and 2 scrap by night. The shopkeeper wears a colander. The lines, in `src/towns/forks.ts`, are first drafts.
+**The shop's stock.** Agreed: prices are in scrap, and a bike part swaps for 2. Day and night: food (1) and a bottle (1, up to 3 spare). Only at night: a tough bat, 15 hits instead of 10 (5), and a big bag, with 6 slots instead of 5 (6). Each upgrade is bought once and lasts. A raid on the gas station brings back about 1 part and 1 to 2 scrap by day, and 2 parts and 3 scrap by night. The shopkeeper wears a colander. The lines, in `src/towns/forks.ts`, are first drafts.
 
 **Shops from here on** (Matt found that ordinary things sold only at night, and the same upgrades in both towns, don't make sense). Ordinary gear is sold all day. Night is for things that belong to it, such as a better flashlight, or a shady deal. Each town has upgrades of its own, and still sells any you skipped.
-
-**Stacks in the bag.** Up to 3 food or scrap to a slot at first, then balanced with the bots.
 
 **What the radio calls hold back.** The road sign into town, at each new camp, and your first talk with Moose. Tapping either points you to the radio. The list of milestones appears after the call.
 
@@ -123,7 +121,7 @@ By day he sleeps in the stock room, so you have to open it. By night he prowls t
 
 **Moose along on raids.** Agreed: a switch on the raid's card, on at first and remembered, and bringing him costs nothing. He follows a step behind, is never in the way and can't be hurt. At night he sees zombies and what they're watching up to 7 tiles off, though not through walls. Once a raid, at the shut stock room door, you can send him through the gap: 6 turns later he brings one thing from the crates. Any noise makes him hide for 4 turns, or takes him 4 turns longer. The numbers are for Matt to try, and the lines, in `src/moose.ts`, are first drafts.
 
-**The road out of Forks.** Agreed: three milestones, in any order, each done for good: find Moose, fix the bike, and pack 8 food and 4 scrap, which are used up. Tapping Road out lists them, its name counts them ("Road out 1/3"), and the menu has the list too. When all three are done the logs are cleared and the road leads to the map. The lines, in `src/milestones.ts`, are first drafts.
+**The road out of Forks.** Agreed: three milestones, in any order, each done for good: find Moose, fix the bike, and pack 10 food and 6 scrap, which are used up. Tapping Road out lists them, its name counts them ("Road out 1/3"), and the menu has the list too. When all three are done the logs are cleared and the road leads to the map. The lines, in `src/milestones.ts`, are first drafts.
 
 **The map.** Agreed: a close-up of the coast from Forks to Aberdeen, with the road fading out past it so later towns stay a surprise, and a strip with the whole country and how far it is to Dad. The lines, in `src/scenes/Map.ts`, are first drafts.
 

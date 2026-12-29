@@ -18,8 +18,8 @@ export type Town = Place & {
   shore: boolean;
 };
 export const TOWNS: readonly Town[] = [
-  { name: 'Forks', lat: 47.95, lon: -124.385, goals: ['moose', 'bike', 'supplies'], supplies: { food: 8, scrap: 4 }, vehicle: 'bike', raids: ['gas', 'grocery'], shore: false },
-  { name: 'Aberdeen', lat: 46.975, lon: -123.815, goals: ['car', 'crank', 'supplies'], supplies: { food: 10, scrap: 6 }, vehicle: 'car', raids: ['cannery', 'sawmill'], shore: true },
+  { name: 'Forks', lat: 47.95, lon: -124.385, goals: ['moose', 'bike', 'supplies'], supplies: { food: 10, scrap: 6 }, vehicle: 'bike', raids: ['gas', 'grocery'], shore: false },
+  { name: 'Aberdeen', lat: 46.975, lon: -123.815, goals: ['car', 'crank', 'supplies'], supplies: { food: 12, scrap: 8 }, vehicle: 'car', raids: ['cannery', 'sawmill'], shore: true },
 ];
 export const HOME: Place = { name: 'St. Augustine', lat: 29.895, lon: -81.315 };
 

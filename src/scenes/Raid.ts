@@ -9,7 +9,7 @@ import { BLINK, canGift, NEAR, seesEyes, seesMoose } from '../rules/moose.ts';
 import { addRain } from '../rain.ts';
 import { canFetch, FETCH, hasGap, palHere, senses } from '../rules/pal.ts';
 import { dayNumber, DIRS, STEP, type Dir, type Spot } from '../rules/camp.ts';
-import { act, BAG, canThrow, clearLine, COLS, DRIZZLE, HEAR_ASLEEP, hiding, idx, lit, POUR, pouring, rain, ROWS, searchable, spot, tileAt, watched, type Act, type Event, type Loot, type Raid as State, type Tile, type Zombie } from '../rules/raid.ts';
+import { act, BAG, canThrow, clearLine, COLS, DRIZZLE, HEAR_ASLEEP, hiding, idx, lit, POUR, pouring, rain, ROWS, searchable, spot, STACK, stacks, tileAt, watched, type Act, type Event, type Loot, type Raid as State, type Tile, type Zombie } from '../rules/raid.ts';
 import { SITES, type Site } from '../rules/sites.ts';
 import { comeBack, LOOT, openRaid, type RaidLog } from '../rules/trip.ts';
 import { lookOf } from '../towns/index.ts';
@@ -365,13 +365,15 @@ export class Raid extends Phaser.Scene {
       this.rainBar.replaceChildren(el('b', { text: sky.pours ? `Downpour: ${sky.left} left` : `Downpour in ${sky.left}` }),
         el('div', {}, ...Array.from({ length: DRIZZLE + POUR }, (_, i) => el('i', { class: `${i >= DRIZZLE ? 'pour' : ''}${i < now ? ' past' : i === now ? ' now' : ''}` }))));
     }
-    const slots = Array.from({ length: r.room }, (_, i) => {
-      const l = r.bag[i] as Loot | undefined;
-      const s = el('button', { class: 'slot', label: l ? `Bag: ${this.names[l]}` : 'Empty bag slot', click: () => l && this.drop(i, l) });
+    const slots = stacks(r.bag);
+    const bag = Array.from({ length: r.room }, (_, i) => {
+      const { what: l, n } = slots[i] ?? { n: 0 };
+      const s = el('button', { class: 'slot', label: l ? `Bag: ${n > 1 ? `${n} ` : ''}${this.names[l]}` : 'Empty bag slot', click: () => l && this.drop(i, l) });
       if (l) s.append(sheet(34, 34, 3, (g) => {
         g.translate(17, 17);
         paintLoot(g, l, p);
       }));
+      if (n > 1) s.append(el('b', { text: String(n) }));
       return s;
     });
     const wait = el('button', { class: 'do wait', text: 'Wait', click: () => this.play('.') });
@@ -379,7 +381,7 @@ export class Raid extends Phaser.Scene {
     toss.disabled = !r.bottles;
     toss.setAttribute('aria-pressed', String(this.aiming));
     this.row.classList.toggle('full', r.room > BAG);
-    this.row.replaceChildren(...slots, wait, toss);
+    this.row.replaceChildren(...bag, wait, toss);
   }
 
   /** Moose, when he isn't at your side. A number is how many turns until he's back from the stock room. */
@@ -482,9 +484,12 @@ export class Raid extends Phaser.Scene {
     } });
   }
 
+  /** One thing from a slot. The rest closes up, so the slot that empties may be another. */
   private drop(i: number, l: Loot) {
     if (this.busy || panelOpen()) return;
-    const close = panel(`Drop the ${this.names[l]}?`, el('p', { text: "You won't be able to pick it up again." }),
+    const have = this.r.bag.filter((b) => b === l).length;
+    const frees = have % STACK[l] === 1 % STACK[l];
+    const close = panel(STACK[l] > 1 ? `Drop one ${this.names[l]}?` : `Drop the ${this.names[l]}?`, el('p', { text: `${STACK[l] > 1 ? `You have ${have}. ${frees ? 'This frees a slot.' : 'Dropping two frees a slot.'} ` : ''}You won't be able to pick it up again.` }),
       button('Drop', () => {
         close();
         this.play(`d${i}`);
@@ -627,7 +632,7 @@ export class Raid extends Phaser.Scene {
         this.float(e.at, `+ ${this.names[e.what]}`, '#ffd98a');
         lines.push(e.what === 'crank' ? "The drawbridge's crank! Now get it out of here." : e.what === 'key' ? this.site === 'sawmill' ? 'A key, on a hook. The tag says OFFICE.' : 'You take his key. Employee of the month, too.' : e.what === 'fuse' ? 'A fuse! There was a generator outside.' : e.what === 'bandage' ? 'A bandage. You feel better.' : `You found ${this.names[e.what]}.${r.bare.includes(idx(e.at)) ? '' : " There's more in there."}`);
       } else if (e.t === 'empty') lines.push('Nothing left in there.');
-      else if (e.t === 'full') lines.push('Your bag is full. Tap something in it to drop it.');
+      else if (e.t === 'full') lines.push(`No room for ${this.names[e.what]}. Tap something in your bag to drop it.`);
       else if (e.t === 'keep') lines.push("A bandage. You're not hurt, so leave it for later.");
       else if (e.t === 'nothing') lines.push("Another bottle, but you can't carry more.");
       else if (e.t === 'nopower') lines.push('An electric door. It needs power.');

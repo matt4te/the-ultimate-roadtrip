@@ -8,7 +8,7 @@ import { HOME, miles, TOWNS } from '../src/rules/journey.ts';
 import { CHOICES, CLOTH, HEROES, PARTS, readLook, shuffled } from '../src/rules/look.ts';
 import { canPack, goalsDone, hasOpened, milestones, pack, roadOpen } from '../src/rules/milestones.ts';
 import { play } from './bot.ts';
-import { act, BAG, chokes, clearLine, DRIZZLE, fairRaid, HEARTS, idx, isAct, newRaid, POUR, pouring, PRY, rain, RAID_RULES, replay, same, SAW_LOADS, SAW_TURNS, searchable, tileAt, type Act, type Raid, type Setup } from '../src/rules/raid.ts';
+import { act, BAG, chokes, clearLine, DRIZZLE, fairRaid, HEARTS, idx, isAct, newRaid, POUR, pouring, PRY, rain, RAID_RULES, replay, same, stacks, SAW_LOADS, SAW_TURNS, searchable, tileAt, type Act, type Raid, type Setup } from '../src/rules/raid.ts';
 import { BLINK, canGift, inBasket, seat, seesMoose, WON_OVER, type Cat } from '../src/rules/moose.ts';
 import { BOLT, canFetch, FETCH, palHere, senses } from '../src/rules/pal.ts';
 import { scavenge, underTheSeats } from '../src/rules/scavenge.ts';
@@ -166,7 +166,7 @@ for (let seed = 0; seed < 600; seed++) {
     acts.push(a);
     act(r, a);
     assert(open(tileAt(r, r.at)), 'you stand somewhere you can');
-    assert(r.hp <= HEARTS && r.bag.length <= BAG && r.bottles >= 0 && r.bat >= 0);
+    assert(r.hp <= HEARTS && stacks(r.bag).length <= BAG && r.bottles >= 0 && r.bat >= 0);
     const spots = [...r.zombies.map((z) => idx(z.at)), idx(r.at), ...(r.cat && !r.cat.gone && !r.over ? [idx(r.cat.at)] : [])];
     if (palHere(r) && !r.over) assert(open(tileAt(r, r.pal!.at)) && !same(r.pal!.at, r.at) && !r.zombies.some((z) => same(z.at, r.pal!.at)), 'Moose has a tile to himself when he is along');
     assert((r.moose ?? 0) - (setup.moose ?? 0) <= 1, 'one step with Moose at most');
@@ -376,11 +376,12 @@ for (const over of ['left', 'lost'] as const)
 assert.equal(comeBack(setOut(newTrip(0, 'A', 3)), { ...out, bottles: 4, over: 'left' }).bottles, 0, 'found ones stay behind');
 assert.deepEqual(comeBack(setOut(packed), { ...out, bat: 0, over: 'lost' }).gear, ['bat', 'bag'], 'gear is never lost');
 assert.deepEqual([readTrip({ ...packed, bottles: MAX_SPARE + 1 })!.bottles, readTrip({ ...packed, gear: ['tank', 'bag', 'bag'] })!.gear], [0, ['bag']]);
-r = { ...empty(), bag: Array(BAG).fill('scrap'), room: BAG + 1 };
+r = { ...empty(), bag: Array(BAG * 2).fill('scrap'), room: BAG + 1 };
 r.tiles[idx({ x: 4, y: 5 })] = 's';
-r.finds[idx({ x: 4, y: 5 })] = ['food', 'food'];
+r.finds[idx({ x: 4, y: 5 })] = ['food', 'food', 'food'];
 act(r, 'N');
-assert(act(r, 'N').some((e) => e.t === 'full') && r.bag.length === BAG + 1, 'a bigger bag holds one more, and no more');
+act(r, 'N');
+assert(act(r, 'N').some((e) => e.t === 'full') && stacks(r.bag).length === BAG + 1, 'a bigger bag holds one slot more, and no more');
 
 // Sleep gives the next raid a heart, once
 assert(rested.rested && !newTrip(0, 'A', 3).rested);
@@ -465,6 +466,33 @@ act(r, 't13'); // a bottle, onto his very tile
 assert.deepEqual([r.moose, r.cat!.gone > 0], [0, true], 'a noise only makes him hide');
 for (let i = 0; i < 6; i++) act(r, '.');
 assert.deepEqual([r.cat!.gone, kinds(r, 'N')], [0, ['glimpse']], 'and in a while he is back');
+// Food and scrap go two to a slot, parts one
+assert.deepEqual(stacks(['food', 'parts', 'food', 'scrap', 'food', 'parts']), [{ what: 'food', n: 2 }, { what: 'parts', n: 1 }, { what: 'scrap', n: 1 }, { what: 'food', n: 1 }, { what: 'parts', n: 1 }]);
+const holding = (bag: Raid['bag'], find: Raid['bag']) => {
+  const r: Raid = { ...empty(), bag };
+  r.tiles[idx({ x: 4, y: 5 })] = 's';
+  r.finds[idx({ x: 4, y: 5 })] = find;
+  return r;
+};
+r = holding(['parts', 'parts', 'parts', 'parts', 'food'], ['food', 'food']);
+assert.deepEqual([kinds(r, 'N').includes('found'), r.bag.length], [true, 6], 'a full row still takes what stacks');
+const turnWas = r.turn;
+assert.deepEqual([act(r, 'N').find((e) => e.t === 'full'), r.turn], [{ t: 'full', what: 'food', at: { x: 4, y: 5 } }, turnWas], 'and then no more, which takes no turn');
+act(r, 'd4');
+assert.deepEqual([r.bag, r.turn], [['parts', 'parts', 'parts', 'parts', 'food'], turnWas], 'dropping takes one from the slot, and no turn');
+assert(kinds(r, 'N').includes('found'));
+r = holding(['parts', 'parts', 'parts', 'scrap', 'scrap', 'food'], ['parts']);
+assert(kinds(r, 'N').includes('full'));
+act(r, 'd3');
+assert(kinds(r, 'N').includes('full'), 'one of two leaves the slot taken');
+act(r, 'd3');
+assert(kinds(r, 'N').includes('found'), 'both of them free it');
+r = holding(['food', 'parts', 'food', 'food'], []);
+act(r, 'd0');
+assert.deepEqual(stacks(r.bag), [{ what: 'food', n: 2 }, { what: 'parts', n: 1 }], 'what is left closes up');
+act(r, 'd9');
+assert.equal(r.bag.length, 3, 'an empty slot has nothing to drop');
+
 // The gift
 r = meet(1, { at: { x: 4, y: 3 }, bag: ['scrap', 'food', 'food'] });
 assert.deepEqual([kinds(r, 'gift'), r.turn], [[], 0], 'too far to give him anything');
@@ -571,12 +599,18 @@ assert.deepEqual([kinds(r, 'fetch'), r.finds[3]], [['sent'], ['bandage']]);
 for (let i = 1; i < FETCH; i++) assert.deepEqual(kinds(r, '.'), []);
 assert.deepEqual([kinds(r, '.'), r.bag, r.pal!.has], [['fetched'], ['parts'], null], 'one thing, for you');
 assert.deepEqual([kinds(r, 'fetch'), canFetch(r)], [[], false], 'and only once');
-r = atDoor({ bag: ['food', 'food', 'food', 'food', 'food'] });
+r = atDoor({ bag: ['parts', 'parts', 'parts', 'parts', 'food', 'food'] });
 act(r, 'fetch');
 assert(kinds(r, 't67').includes('delayed'));
 for (let i = 2; i < FETCH + BOLT; i++) act(r, '.');
-assert.deepEqual([kinds(r, '.'), r.bag.length], [['holding'], 5], 'noise slows him, and he waits for room');
-assert.deepEqual([kinds(r, 'd0'), r.bag], [['fetched'], ['food', 'food', 'food', 'food', 'parts']]);
+assert.deepEqual([kinds(r, '.'), r.bag.length], [['holding'], 6], 'noise slows him, and he waits for room');
+assert.deepEqual([kinds(r, 'd4'), r.pal!.has], [[], 'parts'], 'one of two makes no room for a part');
+assert.deepEqual([kinds(r, 'd4'), r.bag], [['fetched'], ['parts', 'parts', 'parts', 'parts', 'parts']]);
+// What stacks fits in a full row, and he hands it over at once
+r = atDoor({ bag: ['parts', 'parts', 'parts', 'parts', 'food'], finds: { 3: ['food'] } });
+act(r, 'fetch');
+for (let i = 1; i < FETCH; i++) act(r, '.');
+assert.deepEqual([kinds(r, '.'), r.bag.length], [['fetched'], 6]);
 // Whether he comes is up to you, and it's kept
 assert.deepEqual([setOut(m).raid!.withMoose, setOut({ ...m, bring: false }).raid!.withMoose, setOut({ ...m, moose: 2 }).raid!.withMoose], [true, undefined, undefined]);
 for (const t of [setOut(m), { ...m, bring: false }]) assert.deepEqual(readCode(makeCode(t)), t);

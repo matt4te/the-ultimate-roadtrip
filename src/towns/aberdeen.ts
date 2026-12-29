@@ -139,7 +139,7 @@ export const ABERDEEN: TownLook = {
       food: { name: 'Food', line: "“Canned fish! It's a harbor. Outlook: fish, then more fish by the weekend.”" },
       bottle: { name: 'Bottle', line: '“One empty bottle. Expect scattered glass, and strong interest from the east.”' },
       bat: { name: 'Tough bat', line: '“Good for 15 hits, not 10. A storm front you can hold in your hands.”' },
-      bag: { name: 'Big bag', line: "“Holds 6 things, not 5. And it's waterproof! That's a forecast, not a promise.”" },
+      bag: { name: 'Big bag', line: "“It has 6 pockets, not 5. And it's waterproof! That's a forecast, not a promise.”" },
       swap: { name: 'Swap a part', line: '“A part for two scrap? Lovely. My satellite dish needs cheering up.”' },
     },
     swapNeeded: "“Two scrap, gladly. But I predict you'll want that part for your car.”",
@@ -157,7 +157,7 @@ export const ABERDEEN: TownLook = {
     },
     about: {
       bat: { about: 'It was the pointer for his weather map. He made some changes.', note: 'Every raid: 15 hits instead of 10' },
-      bag: { about: 'It says ACTION WEATHER TEAM. There was only ever him.', note: 'Every raid: room for 6 things instead of 5' },
+      bag: { about: 'It says ACTION WEATHER TEAM. There was only ever him.', note: 'Every raid: 6 slots in your bag instead of 5' },
     },
   },
   wreck: {

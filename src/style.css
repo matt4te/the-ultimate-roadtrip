@@ -57,8 +57,10 @@ button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px
 .dock { position: absolute; left: 10px; right: 10px; bottom: var(--bottom); display: grid; gap: 8px; }
 #ui > .dock { pointer-events: none; }
 .dock .words { min-height: 44px; display: grid; align-items: center; padding: 6px 14px; border-radius: 14px; background: var(--deep); font-size: 15.5px; line-height: 1.25; }
-.row { display: flex; gap: 5px; pointer-events: auto; }
-.slot { flex: 1 1 36px; max-width: 48px; height: 48px; padding: 0; border-radius: 10px; background: var(--deep); display: grid; place-items: center; }
+.row { display: flex; gap: 5px; min-width: 0; pointer-events: auto; }
+.slot { flex: 1 1 36px; min-width: 0; max-width: 48px; height: 48px; padding: 0; border-radius: 10px; background: var(--deep); display: grid; place-items: center; position: relative; }
+/* How many are in it */
+.slot b { position: absolute; right: 2px; bottom: 2px; min-width: 19px; border-radius: 10px; background: var(--gold); color: var(--ink); font-size: 15px; font-weight: 800; line-height: 19px; text-align: center; }
 .slot canvas { width: 34px; height: 34px; }
 .do { flex: 1.9 1 70px; min-height: 48px; padding: 0 4px; border-radius: 24px; background: var(--gold); color: var(--ink); font-weight: 800; font-size: 16px; white-space: nowrap; }
 /* The rain: a square for each turn, the downpour's in blue */

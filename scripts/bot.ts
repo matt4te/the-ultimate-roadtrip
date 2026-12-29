@@ -4,8 +4,9 @@ import { availableParallelism } from 'node:os';
 import { promisify } from 'node:util';
 import { DIRS, STEP, type Dir, type Spot } from '../src/rules/camp.ts';
 import { dice } from '../src/rules/dice.ts';
-import { act, BAG, COLS, HEARTS, idx, newRaid, pouring, rain, SAW_TURNS, same, searchable, spot, tileAt, watched, wayTo, type Act, type Raid } from '../src/rules/raid.ts';
+import { act, COLS, fits, HEARTS, idx, newRaid, pouring, rain, SAW_TURNS, same, searchable, spot, tileAt, watched, wayTo, type Act, type Loot, type Raid } from '../src/rules/raid.ts';
 import { canFetch } from '../src/rules/pal.ts';
+import { LOOT } from '../src/rules/trip.ts';
 import { SITES, type Site } from '../src/rules/sites.ts';
 
 // MOOSE=1 npm run sim: he comes along, and is sent into the stock room. MOOSE=grab: they only do that, then leave.
@@ -21,10 +22,10 @@ function choose(r: Raid, careful: boolean): Act {
   const foe = DIRS.map((d) => [d, r.zombies.find((z) => same(z.at, step(r.at, d)))] as const).find(([, z]) => z && z.mood !== 'asleep');
   if (foe && r.bat && (foe[1]!.mood === 'chase' || careful)) return foe[0];
   const bad = new Set(careful ? [...r.zombies.flatMap((z) => watched(r, z)), ...r.tiles.flatMap((t, i) => (t === 'x' ? [i] : []))] : []);
-  const done = r.turn > 160 || (grab && r.pal!.sent && !r.pal!.has) || r.bag.length >= BAG || (careful && r.hp === 1);
+  const done = r.turn > 160 || (grab && r.pal!.sent && !r.pal!.has) || !LOOT.some((l) => fits(r, l)) || (careful && r.hp === 1);
   const goals = new Set<number>();
   if (!done && r.pal && !r.pal.sent) r.tiles.forEach((t, i) => (t === 'D' || t === 'K' || (t === 'B' && r.finds[i]?.length)) && goals.add(i));
-  if (!done && !grab) r.tiles.forEach((t, i) => (searchable(t) && r.finds[i]?.length && !(r.finds[i][0] === 'bandage' && r.hp >= HEARTS) && !(r.finds[i][0] === 'bottle' && r.bottles >= 3) || (t === 'G' && r.fuse && !r.power) || (t === 'K' && r.key) || t === 'B') && goals.add(i));
+  if (!done && !grab) r.tiles.forEach((t, i) => (searchable(t) && r.finds[i]?.length && !(LOOT.includes(r.finds[i][0] as Loot) && !fits(r, r.finds[i][0] as Loot)) && !(r.finds[i][0] === 'bandage' && r.hp >= HEARTS) && !(r.finds[i][0] === 'bottle' && r.bottles >= 3) || (t === 'G' && r.fuse && !r.power) || (t === 'K' && r.key) || (t === 'B' && fits(r, 'parts'))) && goals.add(i));
   // The saw, once it can be heard for most of its run. Whoever is careful waits for that at the lever
   if (careful && !done && !grab && r.loads && !r.saw && r.tiles.includes('L') && r.zombies.length > 1 && goals.size) {
     goals.clear();
@@ -82,6 +83,9 @@ export function trapped(r: Raid) {
   return !r.tiles.some((t, i) => t === 'E' && !taken.has(i) && wayTo(r, r.at, spot(i), (s) => taken.has(idx(s))));
 }
 
+/** Whether something it could get at wouldn't fit. */
+const leftBehind = (r: Raid) => r.tiles.some((t, i) => searchable(t) && LOOT.includes(r.finds[i]?.[0] as Loot) && !fits(r, r.finds[i][0] as Loot));
+
 type Case = { site: Site; tier: number; night: boolean };
 function measure({ site, tier, night }: Case, N: number) {
   for (const bot of ['careful', 'clumsy', 'reckless'] as const) {
@@ -95,7 +99,7 @@ function measure({ site, tier, night }: Case, N: number) {
     const won = all.filter((r) => r.over === 'left');
     const mean = (f: (r: Raid) => number, l = won) => (l.reduce((s, r) => s + f(r), 0) / (l.length || 1)).toFixed(1);
     const share = (n: number) => String(Math.round((100 * n) / N)).padStart(3);
-    console.log(`${site.padEnd(7)} tier ${tier} ${night ? 'night' : 'day  '} ${bot.padEnd(8)} home ${share(won.length)}%  ever trapped ${share(shut)}%  stock room ${share(all.filter((r) => r.power || (r.key && !r.tiles.includes('K'))).length)}%  stuck ${all.filter((r) => !r.over).length}  turns ${mean((r) => r.turn, all)}  hearts ${mean((r) => r.hp)}  parts ${mean((r) => r.bag.filter((b) => b === 'parts').length)}  food ${mean((r) => r.bag.filter((b) => b === 'food').length)}`);
+    console.log(`${site.padEnd(7)} tier ${tier} ${night ? 'night' : 'day  '} ${bot.padEnd(8)} home ${share(won.length)}%  ever trapped ${share(shut)}%  stock room ${share(all.filter((r) => r.power || (r.key && !r.tiles.includes('K'))).length)}%  stuck ${all.filter((r) => !r.over).length}  turns ${mean((r) => r.turn, all)}  hearts ${mean((r) => r.hp)}  parts ${mean((r) => r.bag.filter((b) => b === 'parts').length)}  food ${mean((r) => r.bag.filter((b) => b === 'food').length)}  scrap ${mean((r) => r.bag.filter((b) => b === 'scrap').length)}  left behind ${share(all.filter(leftBehind).length)}%`);
   }
 }
 

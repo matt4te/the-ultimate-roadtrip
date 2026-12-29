@@ -114,7 +114,7 @@ export const FORKS: TownLook = {
       food: { name: 'Food', line: "“Beans! I have nine thousand cans. People said that was too many. People were wrong.”" },
       bottle: { name: 'Bottle', line: "“Empty bottle. Throw it, they all go look. Dumbest apocalypse I ever trained for.”" },
       bat: { name: 'Tough bat', line: "“Wrapped it myself. Good for 15 hits, not 10. I call it ‘the I-told-you-so’.”" },
-      bag: { name: 'Big bag', line: "“My own bug-out bag! Holds 6 things, not 5. I've got four more. Obviously.”" },
+      bag: { name: 'Big bag', line: "“My own bug-out bag! It has 6 pockets, not 5. I've got four more. Obviously.”" },
       swap: { name: 'Swap a part', line: "“A bike part for two scrap? Deal. I'm building something. Don't ask.”" },
     },
     swapNeeded: "“Two scrap for a part, sure. But doesn't that bike of yours still need it?”",
@@ -132,7 +132,7 @@ export const FORKS: TownLook = {
     },
     about: {
       bat: { about: 'Wire, tape and eleven years of waiting. It breaks later than the old one.', note: 'Every raid: 15 hits instead of 10' },
-      bag: { about: 'Straps, pockets, and a whistle you should never blow.', note: 'Every raid: room for 6 things instead of 5' },
+      bag: { about: 'Straps, pockets, and a whistle you should never blow.', note: 'Every raid: 6 slots in your bag instead of 5' },
     },
   },
   wreck: {

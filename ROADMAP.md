@@ -70,7 +70,7 @@ From Matt playing Forks and Aberdeen on 2026-12-28. In build order: the new stor
 - [ ] Tutorial cards the first time you're at camp, in town and on a raid
 - [ ] The intro animation: how it all went wrong, with Moose in it, and why you're camping in the woods
 - [ ] Moose stays under cover when it rains
-- [ ] Food and scrap stack in the bag, and parts don't. Then balance the raids, prices and road supplies again
+- [x] Food and scrap stack in the bag, and parts don't. Then balance the raids, prices and road supplies again
 - [ ] The shops: a reason for whatever is only sold at night, and upgrades that differ from town to town
 
 ## Third town
