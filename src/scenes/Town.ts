@@ -3,6 +3,7 @@ import Phaser from 'phaser';
 import { GOODS, grain, paintHero, poly, sheet } from '../art.ts';
 import { paintBubble } from '../friends.ts';
 import { tripHead } from '../hud.ts';
+import { paintCumin } from '../cumin-art.ts';
 import { itemCard } from '../item-card.ts';
 import { openMilestones } from '../milestones.ts';
 import { pickMenu } from '../pick-menu.ts';
@@ -16,11 +17,11 @@ import { goalsDone, hasOpened, milestones, roadOpen } from '../rules/milestones.
 import { WON_OVER } from '../rules/moose.ts';
 import { scavenge, underTheSeats } from '../rules/scavenge.ts';
 import { buy, inCrate, isGear, stockOf, SWAP_SCRAP, WARES, wareState, type Prize, type Ware } from '../rules/shop.ts';
-import { RAID_FOOD, setOut } from '../rules/trip.ts';
+import { RAID_FOOD, setOut, type Trip } from '../rules/trip.ts';
 import { change, saveTrip, savingFails, theTrip } from '../save.ts';
 import { showTip } from '../tips.ts';
 import { readouts, type Readouts } from '../readouts.ts';
-import { lookOf, type Lounger, type Slot } from '../towns/index.ts';
+import { lookOf, type Fitter, type Lounger, type Slot } from '../towns/index.ts';
 import { ambience, play } from '../sound.ts';
 import { button, el, panel, panelOpen, setNight, show, tapSpot } from '../ui.ts';
 
@@ -29,6 +30,12 @@ const WAITS = {
   gas: "Dad's watching for your dot at the gas station. Tap it to go there first.",
   radio: "Dad's calling! He must have seen your dot move. Go back to camp and listen.",
   moose: 'The road can wait. Moose is back, and the radio at camp is going wild.',
+  dog: "Cumin has been barking at the radio, and now it's going wild. Go back to camp and listen first.",
+};
+
+const fitWords = (m: Fitter, id: Fitting, t: Trip) => {
+  const words = m.fits[id]!;
+  return typeof words === 'function' ? words(t) : words;
 };
 
 export class Town extends Phaser.Scene {
@@ -44,6 +51,7 @@ export class Town extends Phaser.Scene {
   private barks = 0; // and which one about a sea lion
   private fading = false; // time is passing: taps wait
   private news = ''; // what to say once the street is back
+  private ready = false; // all is done, and someone waits at the road to clear it
 
   constructor() {
     super('town');
@@ -64,8 +72,10 @@ export class Town extends Phaser.Scene {
     this.fading = false;
     const news = this.news;
     this.news = '';
+    const held = roadOpen(trip) && !hasOpened(trip) && look.road.ready ? townWaits(trip, 'road') : null;
+    this.ready = !!look.road.ready && roadOpen(trip) && !hasOpened(trip) && !held;
     this.say(news ? news : savingFails() ? "This browser isn't letting the game save. A private window can cause that."
-      : !knowsGoals(trip) ? WAITS[townWaits(trip, 'road')!] : look.hello[hasOpened(trip) ? (night ? 'openNight' : 'open') : night ? 'night' : 'day']);
+      : !knowsGoals(trip) ? WAITS[townWaits(trip, 'road')!] : held ? WAITS[held] : this.ready ? look.road.ready! : look.hello[hasOpened(trip) ? (night ? 'openNight' : 'open') : night ? 'night' : 'day']);
 
     // ---- Where everything goes: the street fits below what's said, and its sky goes on behind that ----
     const { width: w, height: h } = this.scale;
@@ -151,7 +161,18 @@ export class Town extends Phaser.Scene {
       spot.classList.add('nameless');
       lions[l.on ? 'on' : 'road'].push(spot);
     }
-    if (nextCall(trip)) this.callFromCamp(spots.camp.x, spots.camp.y - look.street.camp.tall * k * 0.55, 100 * k);
+    if (this.ready) {
+      const { x, y } = spots.road;
+      if (this.textures.exists('waiting')) this.textures.remove('waiting');
+      this.textures.addCanvas('waiting', sheet(80, 76, 1.25 * k, (g) => {
+        g.translate(40, 48);
+        paintCumin(g, night ? 'scared' : 'happy');
+      }));
+      const dog = this.add.image(x - 62 * k, y + 14 * k, 'waiting').setOrigin(0.5, 66 / 76).setDepth(y / h + 0.02);
+      this.tweens.add({ targets: dog, y: dog.y - 9 * k, duration: 260, yoyo: true, repeat: -1, repeatDelay: 900, ease: 'Quad.easeOut' });
+      this.beckon(x, y - look.street.road.tall * k * 0.4, 100 * k);
+    }
+    if (nextCall(trip)) this.beckon(spots.camp.x, spots.camp.y - look.street.camp.tall * k * 0.55, 100 * k);
     if (look.rain) addRain(this, 50, night);
 
     // ---- What there is to tap: each building and its name ----
@@ -166,7 +187,7 @@ export class Town extends Phaser.Scene {
       if (slot === 'road') this.road = spot.querySelector('span')!;
       return spot;
     }), ...lions.on, this.top.all);
-    this.openRoad(); // if Moose was the last milestone, that happened on a raid
+    if (!look.road.ready) this.openRoad(); // if Moose was the last milestone, that happened on a raid
     if (wantsTip(trip, 'town')) showTip('town');
   }
 
@@ -200,18 +221,19 @@ export class Town extends Phaser.Scene {
     this.hero.setDepth((this.hero.y + 36 * this.size) / this.scale.height);
   }
 
-  /** Dad's on the radio at camp: the same "!" and rings as over the radio itself. */
-  private callFromCamp(x: number, y: number, size: number) {
+  /** Something waits for you there. For Dad on the radio at camp: the same "!" and rings as over the radio itself. */
+  private beckon(x: number, y: number, size: number) {
     for (const delay of [0, 800]) {
       const ring = this.add.circle(x, y, size * 0.4).setStrokeStyle(size * 0.06, 0xd9573f).setAlpha(0).setDepth(2);
       this.tweens.add({ targets: ring, scale: { from: 0.6, to: 2 }, alpha: { from: 0.95, to: 0 }, duration: 1600, delay, repeat: -1, ease: 'Sine.out' });
     }
-    if (this.textures.exists('calling')) this.textures.remove('calling');
-    this.textures.addCanvas('calling', sheet(40, 40, size / 50, (g) => {
+    const key = `calling${Math.round(x)}`;
+    if (this.textures.exists(key)) this.textures.remove(key);
+    this.textures.addCanvas(key, sheet(40, 40, size / 50, (g) => {
       g.translate(20, 18);
       paintBubble(g, true);
     }));
-    const bubble = this.add.image(x + size * 0.35, y - size * 0.45, 'calling').setDepth(2);
+    const bubble = this.add.image(x + size * 0.35, y - size * 0.45, key).setDepth(2);
     this.tweens.add({ targets: bubble, y: bubble.y - size * 0.1, duration: 700, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
   }
 
@@ -224,7 +246,7 @@ export class Town extends Phaser.Scene {
     return lookOf(trip).street.road.name + (roadOpen(trip) || !knowsGoals(trip) ? '' : ` ${goalsDone(trip)}/${milestones(trip).length}`);
   }
 
-  /** After a milestone: the count goes up, and if it was the last one, the road opens. */
+  /** After a milestone: the count goes up, and if it was the last one, the road opens, or someone goes to clear it. */
   private progress() {
     this.road.textContent = this.roadName();
     this.openRoad();
@@ -234,6 +256,12 @@ export class Town extends Phaser.Scene {
   private openRoad() {
     const trip = theTrip()!;
     if (!roadOpen(trip) || hasOpened(trip)) return;
+    if (lookOf(trip).road.ready) {
+      const waits = townWaits(trip, 'road');
+      if (waits) this.say(WAITS[waits]);
+      else if (!this.ready) this.scene.restart(); // with whoever clears it at the road
+      return;
+    }
     itemCard(lookOf(trip).road.opened, isNight(trip.half), () => {
       change({ opened: true });
       this.scene.restart();
@@ -277,6 +305,7 @@ export class Town extends Phaser.Scene {
     if (slot === 'shop') return this.shop();
     if (slot === 'wreck') return this.wreck();
     if (slot === 'road') {
+      if (this.ready) return void this.scene.start('clear');
       if (roadOpen(trip)) return void this.scene.start('map');
       return openMilestones({
         onPack: () => {
@@ -335,13 +364,13 @@ export class Town extends Phaser.Scene {
       const hellos = states.some((s) => s === 'short' || s === 'ready') ? m.talk : m.finished;
       return pickMenu(m.who, `You have ${count(parts)}`, ids.map((id, i) => {
         const state = states[i];
-        const { offer, paint } = m.fits[id]!;
+        const { offer, paint } = fitWords(m, id, trip);
         return {
           name: FITTINGS[id].name,
-          price: state === 'done' ? 'Done' : state === 'later' ? `Later · ${count(FITTINGS[id].parts)}` : count(FITTINGS[id].parts),
+          price: state === 'done' ? 'Done' : count(FITTINGS[id].parts),
           line: state === 'done' ? m.already : state === 'short' ? `${offer.slice(0, -1)} ${m.short[turn % m.short.length].slice(1)}` : offer,
           paint,
-          action: { done: 'Already done', later: 'Not yet', short: 'Not enough parts', ready: 'Put it in' }[state],
+          action: { done: 'Already done', short: 'Not enough parts', ready: 'Put it in' }[state],
           buy: state === 'ready' ? () => this.fitOut(id) : null,
         };
       }), Math.max(0, states.findIndex((s) => s !== 'done')), { hello: hellos[turn % hellos.length] });
@@ -432,14 +461,15 @@ export class Town extends Phaser.Scene {
     const m = lookOf(theTrip()!).mechanic;
     const got = fit(theTrip()!, id);
     if (!got || !('fits' in m)) return;
-    const { paint, done } = m.fits[id]!;
+    const { paint, done } = fitWords(m, id, got);
     saveTrip(got);
     this.visits = 0;
     this.recount();
-    this.say(done!.said);
-    itemCard({ name: FITTINGS[id].name, about: done!.about, note: done!.note, paint }, isNight(got.half), () => {
+    this.say(done.said);
+    itemCard({ name: FITTINGS[id].name, about: done.about, note: done.note, paint }, isNight(got.half), () => {
       this.parked.setTexture(this.parkedAt(jobsDone(got)));
       this.tweens.add({ targets: this.parked, scale: 1.25, duration: 160, yoyo: true, ease: 'Sine.inOut' });
+      this.progress();
     });
   }
 

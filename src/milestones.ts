@@ -1,6 +1,8 @@
 // The list of what opens the road out: at the road itself, where you also pack, and in the menu. First drafts: Matt hasn't approved these lines yet.
-import { TOWNS } from './rules/journey.ts';
-import { canPack, endOfTheRoad, isPacked, milestones, NOT_BUILT, pack, roadOpen, suppliesFor, type Goal } from './rules/milestones.ts';
+import { townWaits } from './rules/calls.ts';
+import { YOURS } from './rules/cumin.ts';
+import { placeAfter, TOWNS } from './rules/journey.ts';
+import { canPack, endOfTheRoad, hasOpened, isPacked, milestones, pack, roadOpen, suppliesFor, type Goal } from './rules/milestones.ts';
 import { canRideBack } from './rules/travel.ts';
 import type { Trip } from './rules/trip.ts';
 import { saveTrip, theTrip } from './save.ts';
@@ -15,7 +17,8 @@ const HINTS: Record<Goal, (t: Trip) => string> = {
   car: (t) => ['There is one at the mechanic, sort of. It needs parts.', 'It rolls. Nothing else happens yet.', 'The lights work. Now for an engine.', 'It goes! It could use some doors.', 'A car. With a roof and everything.'][t.car],
   crank: (t) => (t.crank ? 'Heavy, rusty, and exactly the right shape.' : 'Someone locked it in the sawmill office, for safekeeping.'),
   dog: (t) => ['Louder than you. Try the docks by day, and bring Moose.', "There's a dog at the docks. Go by night, with Moose.", 'Go by day, with Moose, and lead him to the road.', 'Cumin. Loud, and yours.'][t.cumin],
-  room: () => 'For whoever it turns out to be. The back seat is full of life jackets.',
+  room: (t) => t.fitted.includes('seat') ? (t.cumin >= YOURS ? 'A mattress, for Cumin. He has lent Moose a corner of it.' : 'A mattress, for whoever it turns out to be.')
+    : `${t.cumin >= YOURS ? 'For Cumin' : 'For whoever it turns out to be'}. The mechanic can put in a bed, for 4 parts.`,
   supplies: (t) => (isPacked(t) ? 'Packed, and mostly not eaten.' : `${need(t)}, for the road.`),
 };
 
@@ -24,8 +27,16 @@ function list(t: Trip) {
     const tick = el('i', { text: done ? '✓' : '' });
     tick.setAttribute('aria-hidden', 'true');
     return el('div', { class: `goal ${done ? 'done' : ''}` }, tick,
-      el('strong', { text: NAMES[id] }), el('b', { text: NOT_BUILT.includes(id) ? 'Later' : done ? 'Done' : of > 1 ? `${n}/${of}` : '' }), el('span', { text: HINTS[id](t) }));
+      el('strong', { text: NAMES[id] }), el('b', { text: done ? 'Done' : of > 1 ? `${n}/${of}` : '' }), el('span', { text: HINTS[id](t) }));
   }));
+}
+
+/** Where the road stands. In a town where someone has to clear it (`road.ready`), having done it all isn't enough. */
+function state(t: Trip, atRoad: boolean) {
+  const { blocked, ready } = lookOf(t).road;
+  if (!roadOpen(t)) return atRoad ? blocked : 'Blocked, until you have all of these.';
+  if (hasOpened(t) || !ready) return `Clear, all the way out of ${TOWNS[t.town].name}.`;
+  return townWaits(t, 'road') ? "That's everything. Now go and hear what Dad has to say: the radio at camp is going wild." : ready;
 }
 
 /** `atRoad`: given at the road itself, where you can pack, and look at the map if there's a way back. Elsewhere it's only a list. `afterCall`: Dad has just told you about it. */
@@ -42,9 +53,9 @@ export function openMilestones(atRoad?: { onPack: () => void; onMap: () => void 
   }) : null;
   if (get) get.disabled = !canPack(t);
   const close = panel(afterCall ? `The way out of ${TOWNS[t.town].name}` : 'The road out',
-    el('p', { text: roadOpen(t) ? `Clear, all the way out of ${TOWNS[t.town].name}.` : atRoad ? lookOf(t).road.blocked : 'Blocked, until you have all of these.' }),
+    el('p', { text: state(t, !!atRoad) }),
     list(t),
-    endOfTheRoad(t) ? el('p', { class: 'note', text: `The game stops here for now. What's marked “Later” comes in a later version, and your trip will carry on from ${TOWNS[t.town].name}. Until then you can keep raiding.` }) : null,
+    endOfTheRoad(t) ? el('p', { class: 'note', text: `${placeAfter(t.town)?.name ?? 'The next town'} isn't open yet. Once this road is, your trip waits in ${TOWNS[t.town].name} for now, and you can keep raiding.` }) : null,
     afterCall ? el('p', { class: 'note', text: afterCall.tip }) : packing ? el('p', { class: 'note', text: `You have ${food} food · ${scrap} scrap` }) : !isPacked(t) ? el('p', { class: 'note', text: 'Pack your supplies at the road out, in town' }) : null,
     get, atRoad && canRideBack(t) ? button('Look at the map', () => { close(); atRoad.onMap(); }, 'gold') : null, button(afterCall ? 'Got it' : atRoad ? 'Not now' : 'Close', () => {
       close();

@@ -1,13 +1,13 @@
 // Riding from one town to the next.
-import { TOWNS } from './journey.ts';
+import { placeAfter, TOWNS } from './journey.ts';
 import { roadOpen } from './milestones.ts';
 import { SWAP_SCRAP } from './shop.ts';
 import { campOf, type Trip } from './trip.ts';
 
 /** Always forward is the rule. But a town without raids yet has no parts to find, so you can go back to the one before until it has some. */
 export const canRideBack = (t: Trip) => t.town > 0 && !TOWNS[t.town].raids.length;
-/** You've done what it takes, but the town at the other end isn't finished. */
-export const waitsForTown = (t: Trip, to: number) => to === t.town + 1 && !!TOWNS[to]?.closed;
+/** It's next, but it isn't finished, or isn't more than a place on the map yet. */
+export const waitsForTown = (t: Trip, to: number) => to === t.town + 1 && !!placeAfter(t.town) && (!TOWNS[to] || !!TOWNS[to].closed);
 /** `early`: even to a town that's closed, for practice links. */
 export const canRide = (t: Trip, to: number, early = false) => !t.raid && !!TOWNS[to] && (early || !waitsForTown(t, to)) && ((to === t.town + 1 && roadOpen(t)) || (to === t.town - 1 && canRideBack(t)));
 

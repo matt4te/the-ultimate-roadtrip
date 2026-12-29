@@ -245,6 +245,12 @@ export const SOUNDS = {
     puff(o, { f: 2400, q: 1.5, len: 0.015, vol: 0.25 });
   },
   floor: (o: Out) => step(o, { thud: 0.45, grit: 3, vol: 0.42 }),
+  /** Something large, into a river. */
+  splash: (o: Out) => {
+    tone(o, { f: 300, to: 90, type: 'triangle', len: 0.14, vol: 0.35 });
+    puff(o, { f: 900, to: 2300, q: 0.6, len: 0.34, vol: 0.9, attack: 0.03 });
+    puff(o, { f: 2600, to: 1500, q: 0.8, at: 0.2, len: 0.35, vol: 0.3, attack: 0.06 });
+  },
   gravel: (o: Out) => step(o, { thud: 0.15, grit: 14, vol: 0.6 }),
   planks: (o: Out) => {
     step(o, { thud: 0.45, grit: 1, vol: 0.4 });

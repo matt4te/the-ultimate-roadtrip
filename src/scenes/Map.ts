@@ -5,7 +5,7 @@ import { tripHead } from '../hud.ts';
 import { paintCloud, paintCountry, paintMap, paintPin, projection } from '../map-art.ts';
 import { CAR_JOBS, REPAIRS } from '../rules/bike.ts';
 import { isNight } from '../rules/camp.ts';
-import { HOME, miles, TOWNS } from '../rules/journey.ts';
+import { HOME, miles, placeAfter, TOWNS, type Place } from '../rules/journey.ts';
 import { roadOpen } from '../rules/milestones.ts';
 import { canRide, partsFetch, partsKept, ride, waitsForTown } from '../rules/travel.ts';
 import { saveTrip, theTrip, whereYouAre } from '../save.ts';
@@ -43,8 +43,9 @@ export class RoadMap extends Phaser.Scene {
     const y = (head.getBoundingClientRect().bottom + 10) * u;
     const [fw, fh] = [w - 2 * x, (strip.getBoundingClientRect().top - 10) * u - y];
     const { at } = projection(x, y, fw, fh, trip.town);
-    const spot = (t: typeof here) => at(t.lat, t.lon);
-    const near = TOWNS.filter((t, i) => i <= trip.town + 1 && spot(t)[1] > y + 20 * u); // the ones after that stay a surprise
+    const spot = (t: Place) => at(t.lat, t.lon);
+    const next = placeAfter(trip.town);
+    const near: Place[] = [...TOWNS.slice(0, trip.town + 1), ...(next ? [next] : [])].filter((t) => spot(t)[1] > y + 20 * u); // the ones after that stay a surprise
     const [hx, hy] = spot(here);
     const [rx, ry] = spot(TOWNS[1]); // where it rains
     const paint = (key: string, c: HTMLCanvasElement) => {
@@ -61,11 +62,11 @@ export class RoadMap extends Phaser.Scene {
       grain(g, w, h);
     }))).setOrigin(0);
 
-    const cloud = this.add.image(rx + (here === TOWNS[1] ? -36 : 34) * u, ry - 26 * u, paint('cloud', sheet(50, 44, 1.1 * u, (g) => {
+    const cloud = !near.includes(TOWNS[1]) ? null : this.add.image(rx + (here === TOWNS[1] ? -36 : 34) * u, ry - 26 * u, paint('cloud', sheet(50, 44, 1.1 * u, (g) => {
       g.translate(25, 20);
       paintCloud(g, p);
     })));
-    this.tweens.add({ targets: cloud, x: cloud.x + 8 * u, duration: 2600, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
+    if (cloud) this.tweens.add({ targets: cloud, x: cloud.x + 8 * u, duration: 2600, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
     const driving = trip.town > 0 && trip.car >= CAR_JOBS.length;
     const bike = this.add.image(hx + (driving ? 42 : 34) * u, hy - 4 * u, paint('rider', driving ? sheet(130, 98, 0.5 * u, (g) => {
       g.translate(60, 76);
@@ -79,9 +80,9 @@ export class RoadMap extends Phaser.Scene {
 
     // ---- What there is to tap: the towns ----
     show(...near.map((t) => {
-      const i = TOWNS.indexOf(t);
+      const i = t === next ? trip.town + 1 : TOWNS.findIndex((o) => o === t);
       const [tx, ty] = spot(t);
-      return tapSpot(t.closed && t !== here ? `${t.name} · not open yet` : t.name, { x: tx / u - 55, y: ty / u - 30, w: 110, h: 70 }, () => {
+      return tapSpot(waitsForTown(trip, i) ? `${t.name} · not open yet` : t.name, { x: tx / u - 55, y: ty / u - 30, w: 110, h: 70 }, () => {
         if (panelOpen()) return;
         if (waitsForTown(trip, i) && roadOpen(trip)) this.notYet(i);
         else if (i === trip.town || !canRide(trip, i)) back();
@@ -94,8 +95,9 @@ export class RoadMap extends Phaser.Scene {
   /** You've done all it takes, but the game stops here for now. */
   private notYet(to: number) {
     const { name } = TOWNS[theTrip()!.town];
-    const close = panel(TOWNS[to].name,
-      el('p', { text: `You've done everything ${name} asked of you. The road to ${TOWNS[to].name} opens in a later version, and your trip will carry on from right here.` }),
+    const next = placeAfter(to - 1)!.name;
+    const close = panel(next,
+      el('p', { text: `You've done everything ${name} asked of you. The road to ${next} opens in a later version, and your trip will carry on from right here.` }),
       el('p', { text: `Until then you can keep raiding in ${name}. The food and scrap you find will come along.` }),
       button('Got it', () => close()));
   }

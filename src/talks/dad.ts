@@ -32,6 +32,41 @@ export const MOOSE_BACK: Call & { card: { name: string; about: string } } = {
   tip: 'Tap Moose to talk. He has something new each day and each night, and it brings you closer.',
 };
 
+/** Once Cumin has joined, in Astoria. Dad has never met him: he isn't from home, and has no tracker. */
+export const DOG: Call & { card: { name: string; about: string } } = {
+  lines: [
+    {
+      line: "“{name}? There's breathing on the line. That's not Moose. Moose doesn't breathe like that. NOBODY breathes like that.”",
+      replies: [
+        { say: "“That's Cumin. He's a dog.”", back: ['“Cumin. Like the spice?”'] },
+        { say: '“We found someone loud.”', back: ['“I meant a person! With a trumpet, or something!”'] },
+        { say: "“Dad, don't panic.”", back: ["“I'm not panicking. I'm standing up. I was going to stand up anyway.”"] },
+      ],
+    },
+    {
+      line: '“A dog? How big?”',
+      replies: [
+        { say: '“Big.”', back: ['“...How big??”', '“...That big?? Okay. Okay. Good for him.”'] },
+        { say: '“You know our couch?”', back: ['“I know our couch. ...HOW big??”', '“...With the CUSHIONS?”'] },
+        { say: "“He thinks he's a sea lion.”", back: ['“Ha! Okay. And how big is a... ...How big??”'] },
+      ],
+    },
+    {
+      line: '“Does Moose know?”',
+      replies: [
+        { say: '“Moose found him.”', back: [{ moose: '“He found ME. I was up a freaking post, minding my own business.”' }, '“Oh, he LIKES him.”'] },
+        { say: "“He says he's fine with it.”", back: [{ moose: "“I'm FINE. Everybody stop asking if I'm freaking fine.”" }, "“He's fine! I know that voice. That's his fine voice.”"] },
+        { say: '“Ask him yourself.”', back: ["“Buddy? Listen. There's a dog.”", { moose: "“I KNOW there's a dog. I can freaking even SMELL that there's a dog.”" }] },
+      ],
+    },
+    'Cumin barks at the radio. A second later the radio barks back, in your dad\'s voice. Cumin is beside himself.',
+    "“HA! Now THAT'S loud. If something large is lying in that road, {name}, let him go and say good morning to it.”",
+    "“He hasn't got a dot. I'll draw him on the map myself. ...How do you draw a dog? Never mind. He's a potato with ears.”",
+  ],
+  card: { name: 'Two dots and a potato', about: "Dad has drawn Cumin on his map, in pen. It's not to scale. He says it nearly is." },
+  tip: 'Cumin is your someone loud. The list at the road out says what else it takes',
+};
+
 /** Each town's goals, in the order of TOWNS (src/rules/journey.ts). The list of them comes up after it, with the tip. */
 export const GOALS: readonly Call[] = [
   {
@@ -87,4 +122,4 @@ export const GOALS: readonly Call[] = [
   },
 ];
 
-export const callFor = (id: CallId): Call => (id === 'hello' ? HELLO : id === 'moose' ? MOOSE_BACK : GOALS[Number(id.slice(4))]);
+export const callFor = (id: CallId): Call => (id === 'hello' ? HELLO : id === 'moose' ? MOOSE_BACK : id === 'dog' ? DOG : GOALS[Number(id.slice(4))]);

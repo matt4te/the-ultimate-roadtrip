@@ -1,7 +1,7 @@
 // The map the road out leads to: the coast around you up close, and the whole country in small. Flat shapes, in the style of src/art.ts.
 // Places are given as they are in the world, in degrees: north, then west (as a minus). The coasts are simplified by eye.
 import { box, dot, line, oval, pine, poly, shape, type Ctx, type Palette } from './art.ts';
-import { HOME, TOWNS, type Place } from './rules/journey.ts';
+import { HOME, placeAfter, TOWNS, type Place } from './rules/journey.ts';
 
 type Pts = readonly (readonly [number, number])[];
 export type Project = (lat: number, lon: number) => [number, number];
@@ -9,7 +9,7 @@ const NARROW = 0.68; // a degree west is this much of a degree north, up here
 
 /** The Olympic Peninsula and on down to the Columbia. */
 const LAND: Pts = [
-  [48.38, -124.72], [48.25, -124.26], [48.16, -123.7], [48.13, -123.42], [48.18, -123.12], [48.08, -123.02], [48.14, -122.77], [47.92, -122.62], [47.6, -122.48], [47.3, -122.5], [47.1, -122.7], [47, -121], [45, -121], [45, -123.97],
+  [48.38, -124.72], [48.25, -124.26], [48.16, -123.7], [48.13, -123.42], [48.18, -123.12], [48.08, -123.02], [48.14, -122.77], [47.92, -122.62], [47.6, -122.48], [47.3, -122.5], [47.1, -122.7], [47, -121], [43.6, -121], [43.6, -124.2], [44.3, -124.11], [44.65, -124.06], [45, -124.01], [45.33, -123.97],
   [45.75, -123.97], [45.99, -123.93], [46.18, -123.98], [46.2, -123.8], [46.16, -123.4], [46.25, -123.45], [46.27, -123.75], [46.28, -124.06], [46.64, -124.06], [46.74, -124.09],
   [46.9, -124.12], [46.94, -124.17], [47.23, -124.22], [47.35, -124.29], [47.54, -124.35], [47.71, -124.41], [47.77, -124.48], [47.91, -124.64], [48.16, -124.73],
 ];
@@ -24,19 +24,23 @@ const ROADS: Pts[] = [
   [[46.188, -123.831], [46.12, -123.6], [46.13, -123.3], [46.05, -122.92], [45.85, -122.82], [45.55, -122.68]],
 ];
 /** The Columbia, further up than the coast shows. */
-const COLUMBIA: Pts = [[46.205, -123.44], [46.15, -123.25], [46.14, -123.05], [46.05, -122.88], [45.85, -122.79], [45.65, -122.76]];
+const COLUMBIA: Pts = [[46.205, -123.44], [46.15, -123.25], [46.14, -123.05], [46.05, -122.88], [45.85, -122.79], [45.65, -122.76], [45.6, -122.5], [45.56, -122.2], [45.68, -121.8]];
 const PEAKS: [number, number, number][] = [[47.98, -123.62, 0.8], [47.93, -123.3, 0.75], [47.68, -123.32, 0.85], [47.8, -123.72, 1.25], [47.72, -123.52, 1]];
 const WOODS: [number, number][] = [
   [48.2, -124.5], [48.08, -124.5], [48.09, -124.18], [48.04, -123.95], [47.72, -124.08], [47.64, -123.88], [47.5, -123.6], [47.4, -123.42], [47.38, -124.12], [47.28, -123.75], [47.17, -123.5], [47.3, -123.2], [47.1, -123.7], [47.1, -123.2], [47.13, -124.09],
   [46.85, -123.42], [46.98, -122.98], [46.72, -123.5], [46.6, -123.2], [46.8, -123.05], [46.45, -123.55], [46.38, -123.2], [47.62, -122.68], [47.95, -122.9], [46.05, -123.5], [47.45, -122.75], [46.55, -122.8],
   [45.93, -123.75], [45.98, -123.25], [45.86, -123.5], [46.36, -122.9], [45.84, -123.12],
+  [45.6, -123.7], [45.52, -123.35], [45.3, -123.6], [45.12, -123.75], [45.24, -122.95], [45.05, -123.3], [45.3, -122.35], [44.92, -122.6], [44.85, -123.55], [45.75, -122.45],
 ];
 
 /** Fits the map to a frame, with the town you're in (by its place in TOWNS), the next one, and the sea around them. */
 export function projection(x: number, y: number, w: number, h: number, town: number): { at: Project; k: number } {
-  const north = town ? (TOWNS[town].lat + (TOWNS[town + 1] ?? TOWNS[town]).lat) / 2 : 47.42; // what's in the middle
+  // What's in the middle
+  const next = placeAfter(town) ?? TOWNS[town];
+  const north = town ? (TOWNS[town].lat + next.lat) / 2 : 47.42;
+  const west = next.lon > -123.2 ? next.lon - 0.43 : -123.98; // the coast, until the road goes inland. Then there's room for the next town's name
   const k = Math.min(h / 1.6, w / (2.05 * NARROW));
-  return { k, at: (lat, lon) => [x + w * 0.5 + (lon + 123.98) * NARROW * k, y + h * 0.5 - (lat - north) * k] };
+  return { k, at: (lat, lon) => [x + w * 0.5 + (lon - west) * NARROW * k, y + h * 0.5 - (lat - north) * k] };
 }
 
 const flat = (pts: Pts, at: Project) => pts.flatMap(([a, b]) => at(a, b));
@@ -65,7 +69,7 @@ export function paintMap(g: Ctx, x: number, y: number, w: number, h: number, u: 
   for (const b of BAYS) poly(g, p.teal, ...flat(b, at));
   line(g, p.teal, 0.045 * k, () => curve(g, COLUMBIA.map((s) => at(...s))));
   // Waves
-  for (const [a, b] of [[47.62, -124.85], [47.3, -124.62], [46.98, -124.5], [46.62, -124.4], [47.95, -125.05], [46.85, -124.78], [48.3, -124.05], [48.05, -124.9], [46.3, -124.55], [46.05, -124.3], [45.9, -124.7]]) {
+  for (const [a, b] of [[47.62, -124.85], [47.3, -124.62], [46.98, -124.5], [46.62, -124.4], [47.95, -125.05], [46.85, -124.78], [48.3, -124.05], [48.05, -124.9], [46.3, -124.55], [46.05, -124.3], [45.9, -124.7], [45.6, -124.2], [45.2, -124.25]]) {
     const [wx, wy] = at(a, b);
     const r = 5 * u;
     g.save();

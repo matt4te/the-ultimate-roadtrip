@@ -18,12 +18,12 @@ export const CAR_JOBS = [
   { name: 'Doors and seats', parts: 2 },
 ] as const;
 
-/** What's added to a car that runs already, in any order. `trip.fitted` lists what you have. `later`: nobody can get it yet. */
+/** What's added to a car that runs already, in any order. `trip.fitted` lists what you have. */
 export type Fitting = 'heater' | 'rack' | 'seat';
-export const FITTINGS: Record<Fitting, { name: string; parts: number; later?: true }> = {
+export const FITTINGS: Record<Fitting, { name: string; parts: number }> = {
   heater: { name: "Moose's heater", parts: 2 },
   rack: { name: 'Roof rack', parts: 3 },
-  seat: { name: 'Back seat', parts: 4, later: true },
+  seat: { name: 'Bed in the back', parts: 4 }, // Cumin's. It doesn't say so, since you can get it before you've met him
 };
 /** Which the mechanic in each town does, in the order of TOWNS. */
 const FITS: readonly (readonly Fitting[])[] = [[], [], ['heater', 'rack', 'seat']];
@@ -52,7 +52,7 @@ export function repair(t: Trip): Trip | null {
   return { ...t, [vehicleOf(t)]: jobsDone(t) + 1, stash: { ...t.stash, parts: t.stash.parts - next.parts } };
 }
 
-export const fittingState = (t: Trip, id: Fitting) => (t.fitted.includes(id) ? 'done' : FITTINGS[id].later ? 'later' : t.stash.parts < FITTINGS[id].parts ? 'short' : 'ready');
+export const fittingState = (t: Trip, id: Fitting) => (t.fitted.includes(id) ? 'done' : t.stash.parts < FITTINGS[id].parts ? 'short' : 'ready');
 
 /** Adds it to the car, or null if you can't right now. The heater brings you closer to Moose. */
 export function fit(t: Trip, id: Fitting): Trip | null {

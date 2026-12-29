@@ -299,6 +299,16 @@ export function paintCar(g: Ctx, p: Palette, done: number, fitted: readonly Fitt
     box(g, p.ink, 1, -67, 15, 7, 3.5);
     line(g, p.metal, 3, () => { g.moveTo(-34, -60); g.lineTo(18, -60); for (const x of [-29, -9, 5]) { g.moveTo(x, -60); g.lineTo(x, -55); } });
   }
+  const bed = (x: number, y: number, wide: number, tall: number) => {
+    box(g, '#d98d86', x, y, wide, tall, 2.5);
+    for (let s = x + 3; s < x + wide - 2; s += 6) box(g, '#fff6dc', s, y, 2.4, tall);
+  };
+  if (fitted.includes('seat')) {
+    // The mattress is longer than the car, so it sticks out the back, with a flag on it
+    bed(-61, -33, 20, 9);
+    line(g, p.ink, 1.4, () => { g.moveTo(-59, -25); g.lineTo(-59, -14); });
+    poly(g, p.red, -59, -24, -51, -20.5, -59, -16);
+  }
   // The far side shows through, until it has doors
   shape(g, body, () => { g.moveTo(-49, -12); g.lineTo(-47, -32); g.lineTo(-37, -53); g.quadraticCurveTo(-35, -56, -30, -56); g.lineTo(4, -56); g.quadraticCurveTo(9, -56, 12, -52); g.lineTo(26, -34); g.lineTo(44, -30); g.quadraticCurveTo(50, -28, 50, -20); g.lineTo(50, -12); g.closePath(); });
   if (done < 4) {
@@ -307,6 +317,15 @@ export function paintCar(g: Ctx, p: Palette, done: number, fitted: readonly Fitt
   } else {
     poly(g, p.cream, -40, -34, -32, -51, -17, -51, -17, -34);
     poly(g, p.cream, -13, -34, -13, -51, 5, -51, 19, -34);
+    if (fitted.includes('seat')) {
+      g.save();
+      g.beginPath();
+      g.moveTo(-40, -34); g.lineTo(-32, -51); g.lineTo(-17, -51); g.lineTo(-17, -34);
+      g.clip();
+      bed(-42, -40, 26, 8);
+      box(g, p.teal, -25, -45, 9, 6, 2.5); // and the pillow
+      g.restore();
+    }
     if (fitted.includes('heater')) poly(g, 'rgba(255,150,60,.5)', -40, -34, -32, -51, -17, -51, -17, -34); // the glow of it
     box(g, p.teal, -11, -44, 9, 10, 3); // seats
     inside?.();

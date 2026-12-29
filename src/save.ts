@@ -57,7 +57,7 @@ function practiceTrip() {
     Object.assign(t, { town: from, reached: from, bike: REPAIRS.length, moose: WON_OVER, car: from > 1 ? CAR_JOBS.length : Math.min(n('car'), CAR_JOBS.length), crank: t.crank || from > 1 });
     t.at = campOf(t).start;
   }
-  if (askedFor && askedFor !== 'intro') Object.assign(t, { bike: REPAIRS.length, moose: WON_OVER, packed: true, opened: true, ...(from > 0 ? { car: CAR_JOBS.length, crank: true } : {}) });
+  if (askedFor && askedFor !== 'intro') Object.assign(t, { bike: REPAIRS.length, moose: WON_OVER, packed: true, opened: true, ...(from > 0 ? { car: CAR_JOBS.length, crank: true } : {}), ...(from > 1 ? { cumin: YOURS, fitted: [...new Set<Fitting>([...t.fitted, 'seat'])] } : {}) });
   if (q.has('friend')) {
     t.moose = WON_OVER;
     const level = Math.min(Math.max(n('friend'), 1), TOP);
@@ -77,6 +77,10 @@ function practiceTrip() {
   if (call === 'moose') {
     t.moose = WON_OVER;
     delete t.calls.moose;
+  }
+  if (call === 'dog') {
+    t.cumin = YOURS;
+    delete t.calls.dog;
   }
   if (askedFor) delete t.calls[goalsCall(t.town + 1)];
   t.wins = n('wins');

@@ -54,9 +54,10 @@ export type Fitter = Garage & {
   finished: string[];
   already: string;
   short: string[]; // taken in turn
-  /** `offer` is also what's said about one that comes later. That one needs no more than that. */
-  fits: Partial<Record<Fitting, { offer: string; paint: (g: Ctx, p: Palette) => void; done?: { said: string; about: string; note: string } }>>;
+  /** What's said about each, which can depend on how far you are. */
+  fits: Partial<Record<Fitting, Fit | ((t: Trip) => Fit)>>;
 };
+type Fit = { offer: string; paint: (g: Ctx, p: Palette) => void; done: { said: string; about: string; note: string } };
 
 export type TownLook = {
   state: string;
@@ -105,7 +106,8 @@ export type TownLook = {
     about: Partial<Record<Gear, { about: string; note: string }>>; // on the item card
   };
   wreck: { title: string; about: string; finds: Record<Scrounged, string[]> };
-  road: { blocked: string; packed: string; opened: Item };
+  /** `ready`: once all is done, where someone still has to clear the road. Tapping it plays that (src/scenes/Clear.ts), and `opened` comes up after it, not by itself. */
+  road: { blocked: string; packed: string; ready?: string; opened: Item };
   /** On the map, before you've been. */
   pitch?: string;
   /** What's said on the way here, the first time. A `cue` changes the scenery from that line on: src/rides/ has what each one does. */

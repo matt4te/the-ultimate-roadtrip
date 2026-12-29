@@ -1,24 +1,26 @@
 // Dad's radio calls you have to hear, and what waits until you have. The words are in src/talks/dad.ts.
 // The radio only goes one way: he can't hear you. He sees where you and Moose are, from the trackers in your luggage and Moose's collar.
 import { isNight } from './camp.ts';
+import { YOURS } from './cumin.ts';
 import { TOWNS } from './journey.ts';
 import { movedOn, roadOpen } from './milestones.ts';
 import { WON_OVER } from './moose.ts';
 import type { Site } from './sites.ts';
 import type { Trip } from './trip.ts';
 
-/** `hello`: who he is, first of all. `moose`: once Moose is back. And each town has one with its goals, by its place in TOWNS. */
-export type CallId = 'hello' | 'moose' | `town${number}`;
+/** `hello`: who he is, first of all. `moose`: once Moose is back. `dog`: once Cumin has joined. And each town has one with its goals, by its place in TOWNS. */
+export type CallId = 'hello' | 'moose' | 'dog' | `town${number}`;
 /** FREE: not heard yet, but nothing waits for it, for trips that were under way before the calls. A call that isn't here holds things back once it's due. */
 export type Calls = Partial<Record<CallId, 1 | 2>>;
 export const FREE = 1;
 export const HEARD = 2;
 
 export const goalsCall = (town: number): CallId => `town${town}`;
-export const ALL_CALLS: readonly CallId[] = ['hello', ...TOWNS.map((_, i) => goalsCall(i)), 'moose'];
+export const ALL_CALLS: readonly CallId[] = ['hello', ...TOWNS.map((_, i) => goalsCall(i)), 'moose', 'dog'];
 
 function isDue(t: Trip, id: CallId) {
   if (id === 'moose') return t.moose >= WON_OVER;
+  if (id === 'dog') return t.cumin >= YOURS;
   if (movedOn(t)) return false;
   if (id === 'hello') return t.town === 0;
   // In the first town he gives the goals once you've been on a raid, so he knows you can hear him
@@ -36,12 +38,13 @@ export const knowsGoals = (t: Trip) => movedOn(t) || t.calls[goalsCall(t.town)] 
 export const signWaits = (t: Trip) => holds(t, 'hello') || (t.town > 0 && holds(t, goalsCall(t.town)));
 
 /** What a place in town waits for: that you go to the gas station first, as Dad asked, or that you listen to the radio. */
-export function townWaits(t: Trip, place: Site | 'road' | 'other'): 'gas' | 'radio' | 'moose' | null {
+export function townWaits(t: Trip, place: Site | 'road' | 'other'): 'gas' | 'radio' | 'moose' | 'dog' | null {
   if (!knowsGoals(t)) {
     if (t.town === 0 && t.raids === 0) return place === 'gas' ? null : 'gas';
     return place === 'other' ? null : 'radio';
   }
-  return place === 'road' && roadOpen(t) && holds(t, 'moose') ? 'moose' : null; // or you'd ride off without hearing it
+  if (place !== 'road' || !roadOpen(t)) return null;
+  return holds(t, 'moose') ? 'moose' : holds(t, 'dog') ? 'dog' : null; // or you'd ride off without hearing it
 }
 
 /** Listening counts for the rest of the half-day. */
@@ -56,6 +59,7 @@ export function readCalls(raw: unknown, t: Trip): Calls {
     const calls: Calls = { hello: t.reached ? HEARD : FREE };
     for (let i = 0; i <= t.reached; i++) calls[goalsCall(i)] = i < t.reached ? HEARD : FREE;
     if (t.moose >= WON_OVER) calls.moose = HEARD;
+    if (t.cumin >= YOURS) calls.dog = FREE;
     return calls;
   }
   const calls: Calls = {};

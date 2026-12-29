@@ -4,7 +4,7 @@ import { openBackup } from './backup.ts';
 import { openMilestones } from './milestones.ts';
 import { knowsGoals } from './rules/calls.ts';
 import { dayNumber, isNight } from './rules/camp.ts';
-import { goalsDone, milestones, roadOpen } from './rules/milestones.ts';
+import { goalsDone, hasOpened, milestones, roadOpen } from './rules/milestones.ts';
 import { practising, soundOn, theTrip, whereYouAre } from './save.ts';
 import { switchSound } from './sound.ts';
 import { button, el, panel, panelOpen } from './ui.ts';
@@ -32,7 +32,7 @@ function tripMenu(scene: Phaser.Scene) {
   const trip = theTrip()!;
   const close = panel('Menu', el('p', { text: practising ? 'This is a practice link: nothing you do here is saved.' : 'Your trip saves itself after every step.' }),
     button('Keep going', () => close()),
-    knowsGoals(trip) ? button(`Road out: ${roadOpen(trip) ? 'open' : `${goalsDone(trip)}/${milestones(trip).length}`}`, () => {
+    knowsGoals(trip) ? button(`Road out: ${hasOpened(trip) ? 'open' : roadOpen(trip) ? 'ready' : `${goalsDone(trip)}/${milestones(trip).length}`}`, () => {
       close();
       openMilestones();
     }, 'gold') : null,

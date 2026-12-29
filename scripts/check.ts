@@ -5,7 +5,7 @@ import { ALL_CALLS, FREE, goalsCall, hear, HEARD, holds, knowsGoals, nextCall, o
 import { CAR_JOBS, fit, FITTINGS, fittingsOf, fittingState, jobsOf, mechanicIn, nextRepair, partsToGo, repair, REPAIRS, repairState } from '../src/rules/bike.ts';
 import { dice } from '../src/rules/dice.ts';
 import { canFeed, canGrow, canTalk, closer, feed, headStart, HEATER_PUSH, isReady, leftFor, levelUp, LIKED, needed, newFriend, nextTalk, readFriend, talked, TOP, type Friend } from '../src/rules/friends.ts';
-import { HOME, LAST_OPEN, miles, TOWNS } from '../src/rules/journey.ts';
+import { AHEAD, HOME, LAST_OPEN, miles, placeAfter, TOWNS } from '../src/rules/journey.ts';
 import { CHOICES, CLOTH, HEROES, PARTS, readLook, shuffled } from '../src/rules/look.ts';
 import { canPack, endOfTheRoad, goalsDone, hasOpened, milestones, pack, roadOpen } from '../src/rules/milestones.ts';
 import { play } from './bot.ts';
@@ -1008,6 +1008,24 @@ assert(TOWNS.every((t, i) => !t.closed || i > LAST_OPEN), 'closed towns come las
   const heard = { ...hear(up, 'town2'), place: 'town' as const };
   const packed = pack({ ...heard, stash: { food: 99, scrap: 99, parts: 0 } })!;
   assert(endOfTheRoad(packed) && !roadOpen(packed) && !canRide(packed, 3) && !canRideBack(packed), 'the game stops here for now');
+  // All three, in any order. Then Dad's call about the dog comes before the road
+  const all = { ...packed, cumin: YOURS, fitted: ['seat'] as Trip['fitted'] };
+  for (const part of [{ packed: false }, { cumin: YOURS - 1 }, { fitted: ['heater', 'rack'] as Trip['fitted'] }]) assert(!roadOpen({ ...all, ...part }), 'not without each of them');
+  assert(roadOpen(all) && !hasOpened(all) && nextCall(all) === 'dog' && townWaits(all, 'road') === 'dog');
+  assert.deepEqual([townWaits(all, 'docks'), townWaits(all, 'other'), signWaits(all)], [null, null, false], 'nothing else waits for it');
+  assert.equal(townWaits({ ...all, packed: false }, 'road'), null, 'and you can pack before it');
+  const ready = hear(all, 'dog');
+  assert(townWaits(ready, 'road') === null && nextCall(ready) === null);
+  // A trip that already had him before that call is held up nowhere else, and hears it
+  const early = readCode(makeCode({ ...packed, cumin: YOURS }))!;
+  assert(early.calls.dog === undefined && nextCall(early) === 'dog' && !signWaits(early) && townWaits(early, 'road') === null);
+  // The road leads to the map, and no further
+  const done = { ...ready, opened: true };
+  assert(waitsForTown(done, 3) && !canRide(done, 3) && !canRide(done, 3, true) && ride(done, 3, true) === null && !canRideBack(done), 'nobody can go on to Portland');
+  assert.deepEqual(readCode(makeCode(done)), done, 'the trip waits here, whole');
+  assert(setOut({ ...done, half: 0 }, 'docks').raid, 'and you can go on raiding');
+  assert.deepEqual([placeAfter(0), placeAfter(1), placeAfter(2)?.name, placeAfter(3)], [TOWNS[1], TOWNS[2], 'Portland', null]);
+  assert(miles(AHEAD!, HOME) < miles(TOWNS[2], HOME), 'which is closer to home');
   assert(!endOfTheRoad(doneHere), 'and nowhere before');
   // With nothing at all, there's always the docks, hungry, and the bus
   const broke = { ...heard, stash: { food: 0, scrap: 0, parts: 0 } };
@@ -1032,7 +1050,7 @@ assert(TOWNS.every((t, i) => !t.closed || i > LAST_OPEN), 'closed towns come las
   for (const cumin of [0, 1, 2, 3]) assert.equal(readCode(makeCode({ ...t, cumin }))!.cumin, cumin);
   for (const cumin of [-1, 4, 1.5, 'x', null]) assert.equal(readTrip({ ...t, cumin })!.cumin, 0);
   for (const fitted of [null, 'rack', 7, ['wings']]) assert.deepEqual(readTrip({ ...t, fitted })!.fitted, []);
-  assert.deepEqual(fittingsOf(t).map((id) => [id, FITTINGS[id].parts, fittingState(t, id)]), [['heater', 2, 'ready'], ['rack', 3, 'ready'], ['seat', 4, 'later']]);
+  assert.deepEqual(fittingsOf(t).map((id) => [id, FITTINGS[id].parts, fittingState(t, id)]), [['heater', 2, 'ready'], ['rack', 3, 'ready'], ['seat', 4, 'ready']]);
   assert.deepEqual([partsToGo(t), partsToGo({ ...t, fitted: ['heater', 'rack'] })], [9, 4], 'the shop knows you still need them');
   // In either order, and only parts change hands
   for (const order of [['heater', 'rack'], ['rack', 'heater']] as const) {
@@ -1048,7 +1066,12 @@ assert(TOWNS.every((t, i) => !t.closed || i > LAST_OPEN), 'closed towns come las
   }
   assert.equal(fit({ ...t, half: 1 }, 'rack'), null, 'by day only');
   assert.equal(fit({ ...t, stash: { ...t.stash, parts: 2 } }, 'rack'), null, 'never short of parts');
-  assert.equal(fit({ ...t, stash: { ...t.stash, parts: 9 } }, 'seat'), null, 'not yet');
+  // Cumin's bed, before or after you've met him
+  for (const cumin of [0, YOURS]) {
+    const bed = fit({ ...t, cumin }, 'seat')!;
+    assert.deepEqual([bed.fitted, bed.stash.parts, bed.friends, milestones(bed).find((m) => m.id === 'room')!.done], [['seat'], 1, t.friends, true]);
+    assert.deepEqual(readCode(makeCode(bed)), bed);
+  }
   for (const town of [0, 1]) assert.deepEqual([fittingsOf({ ...t, town }), fit({ ...t, town }, 'heater')], [[], null], 'only in Astoria');
 
   // The heater's push is never wasted
@@ -1226,7 +1249,7 @@ for (const town of TOWNS.keys()) {
   for (const id of ALL_CALLS) for (const l of callFor(id).lines) {
     fits(typeof l === 'string' ? l : 'moose' in l ? l.moose : l.line);
     if (typeof l === 'string' || !('replies' in l)) continue;
-    assert(id === 'town2', 'nobody answers him before Astoria');
+    assert(id === 'town2' || id === 'dog', 'nobody answers him before Astoria');
     assert.equal(l.replies.length, 3);
     for (const { say, back } of l.replies) {
       assert(say.length <= 34 && back.length > 0, say);

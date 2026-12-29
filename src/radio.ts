@@ -1,5 +1,5 @@
 // Dad's calls, played: you tap through what he says, and answer once he can hear you. Then a card says what to do about it. The rules are in src/rules/calls.ts.
-import { box, dot, line, paintMoose, poly, type Ctx } from './art.ts';
+import { box, dot, line, oval, paintMoose, poly, type Ctx } from './art.ts';
 import { itemCard } from './item-card.ts';
 import { openMilestones } from './milestones.ts';
 import { MOOSE } from './moose.ts';
@@ -8,7 +8,7 @@ import { hear, type CallId } from './rules/calls.ts';
 import { isNight } from './rules/camp.ts';
 import { saveTrip, theTrip } from './save.ts';
 import { hush, play } from './sound.ts';
-import { callFor, HELLO, MOOSE_BACK, type Ask, type Said } from './talks/dad.ts';
+import { callFor, DOG, HELLO, MOOSE_BACK, type Ask, type Said } from './talks/dad.ts';
 import { button, el, panel } from './ui.ts';
 
 /** You only hear him, so it's the radio you see. */
@@ -40,6 +40,23 @@ function paintDots(g: Ctx) {
     dot(g, '#d9573f', x, y, 2.6);
   }
   dot(g, '#efb765', 22, 12, 3); // home
+}
+
+/** The same map, with somebody drawn on it in pen. */
+function paintPotato(g: Ctx) {
+  paintDots(g);
+  const ink = '#3a2838';
+  g.save();
+  g.translate(-14, 5);
+  oval(g, '#d9954f', 0, 0, 10, 7);
+  line(g, ink, 1.5, () => {
+    g.ellipse(0, 0, 10, 7, 0, 0, Math.PI * 2);
+    for (const s of [-1, 1]) { g.moveTo(s * 5, -6); g.quadraticCurveTo(s * 15, -11, s * 14, 2); g.quadraticCurveTo(s * 11, 3, s * 9, -3); }
+    for (const x of [-5, -2, 3, 6]) { g.moveTo(x, 6); g.lineTo(x, 11); }
+    g.moveTo(-3, 2); g.quadraticCurveTo(0, 5, 3, 2);
+  });
+  for (const x of [-3, 3]) dot(g, ink, x, -1.5, 1.2);
+  g.restore();
 }
 
 function paintHim(g: Ctx) {
@@ -85,6 +102,7 @@ export function playCall(id: CallId, onClose: () => void) {
     close();
     if (id === 'hello') itemCard({ ...HELLO.card, note: tip, paint: paintDots }, night, onClose);
     else if (id === 'moose') itemCard({ ...MOOSE_BACK.card, note: tip, paint: paintHim }, night, onClose);
+    else if (id === 'dog') itemCard({ ...DOG.card, note: tip, paint: paintPotato }, night, onClose);
     else openMilestones(undefined, { tip, onClose });
   });
   // Once there's a call you can answer, he hears you

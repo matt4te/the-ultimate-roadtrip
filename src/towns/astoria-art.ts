@@ -114,7 +114,7 @@ function words(g: Ctx, text: string, x: number, y: number, size: number, color: 
 }
 
 /** One close enough to see its face: asleep, or with its head `up`. Facing right (or left, `way` -1), about 50 wide on (0, 0). `coat`: which of three. */
-function paintSleeper(g: Ctx, night: boolean, x: number, y: number, size = 1, way: 1 | -1 = 1, up = false, coat = 0) {
+export function paintSleeper(g: Ctx, night: boolean, x: number, y: number, size = 1, way: 1 | -1 = 1, up = false, coat = 0) {
   const [fur, back, dark] = (night ? [['#2a3763', '#5a6a9e', '#18224a'], ['#33406f', '#6575a8', '#1d2850'], ['#243058', '#516193', '#141d42']] : [['#8a6049', '#b08564', '#5f3f35'], ['#74503f', '#987058', '#4d342f'], ['#a07556', '#c79b73', '#6d4a3a']])[coat];
   g.save();
   g.translate(x, y);
@@ -408,6 +408,35 @@ export const paintSealedRoad = (g: Ctx, p: Palette, night: boolean, open: boolea
   poly(g, GREEN[night ? 'night' : 'day'], 26, -56, 70, -56, 82, -45, 70, -34, 26, -34);
   line(g, p.cream, 4, () => { g.moveTo(35, -45); g.lineTo(66, -45); g.moveTo(59, -51); g.lineTo(66, -45); g.lineTo(59, -39); });
 };
+
+/** The road out from up close, for the scene where Cumin clears it (src/scenes/Clear.ts). `d`: how near, from 0 at the far end to 1 at the bottom. All in parts of the width. */
+export const ROAD_OUT = { mid: 0.43, half: (d: number) => 0.055 + 0.36 * d, bank: (d: number) => 0.53 + 0.44 * d };
+export function paintRoadOut(g: Ctx, w: number, h: number, horizon: number, p: Palette, night: boolean) {
+  paintRiverfront(g, w, h, horizon, p, night);
+  const { mid, half, bank } = ROAD_OUT;
+  const y = (d: number) => horizon + (h - horizon) * d;
+  for (let i = 0; i < 6; i++) box(g, i % 2 ? p.floor2 : p.floor, 0, y(i / 6), w, (h - horizon) / 6 + 1);
+  poly(g, night ? '#101a3c' : '#7d5a4a', bank(0) * w - 5, horizon, bank(1) * w - 22, h, w, h, w, horizon);
+  poly(g, p.teal, bank(0) * w, horizon, bank(1) * w, h, w, h, w, horizon);
+  g.save();
+  g.globalAlpha = night ? 0.4 : 0.6;
+  for (const [x, d, l] of [[0.74, 0.04, 0.14], [0.86, 0.09, 0.16], [0.7, 0.15, 0.08], [0.9, 0.2, 0.12], [0.8, 0.29, 0.1], [0.93, 0.38, 0.09], [0.84, 0.47, 0.07], [0.95, 0.58, 0.06]]) box(g, night ? p.orb : '#fbe3a0', (x - l / 2) * w, y(d), l * w, 6, 3);
+  g.restore();
+  poly(g, p.road, (mid - half(0)) * w, horizon, (mid + half(0)) * w, horizon, (mid + half(1)) * w, h, (mid - half(1)) * w, h);
+  for (let d = 0.02; d < 1; d *= 1.55) {
+    const [a, b] = [d, d * 1.27];
+    poly(g, p.line, (mid - 0.004 - a * 0.012) * w, y(a), (mid + 0.004 + a * 0.012) * w, y(a), (mid + 0.004 + b * 0.012) * w, y(b), (mid - 0.004 - b * 0.012) * w, y(b));
+  }
+  // The sign, which has been telling them for a while
+  g.save();
+  g.translate(0.15 * w, y(0.23));
+  g.scale(w / 400, w / 400);
+  box(g, p.trunk, -2, -44, 4, 44);
+  box(g, GREEN[night ? 'night' : 'day'], -36, -62, 72, 24, 3);
+  words(g, 'PORTLAND', 0, -49.5, 11.5, p.cream);
+  g.restore();
+  for (const [x, d, size] of [[0.02, 0.09, 0.11], [0.015, 0.42, 0.2]]) pine(g, p.leaf, x * w, y(d), size * w);
+}
 
 /** Where a sea lion can lie: in the road, or on something that isn't theirs. */
 const PLACES: Pick<Lounger, 'on' | 'x' | 'y'>[] = [

@@ -108,7 +108,7 @@ By day he sleeps in the stock room, so you have to open it. By night he prowls t
 
 **No riding back.** The way back to Forks was only open until Aberdeen had a raid. It's always forward now.
 
-**Astoria is open, with its docks raid.** Whoever has finished Aberdeen drives on from there. It's as far as the game goes for now: the list of milestones marks Cumin's seat as “Later”, and says you can keep raiding until then.
+**Astoria is open, and can be finished.** Whoever has finished Aberdeen drives on from there. Its road out leads to the map, which is as far as the game goes for now: Portland is marked “not open yet”, and the trip waits in Astoria, where you can keep raiding.
 
 **The ride to Astoria.** In the hatchback, over Aberdeen's lowered drawbridge in the rain, with Moose at the window. Halfway the rain stops and the sky opens, and it ends on the long green bridge, with a strange noise ahead. Dad still can't hear you.
 
@@ -119,7 +119,7 @@ By day he sleeps in the stock room, so you have to open it. By night he prowls t
 - **The mechanic** drove the riverfront trolley, and works in its barn, by day only. He has never needed a steering wheel and doesn't trust them.
 - **The free scavenging spot** is a tour bus that film fans left in a hurry, full of luggage.
 - **The milestones:** win Cumin over, make room for him in the car, and pack food and scrap.
-- **The road out** is blocked by about forty sleeping sea lions. Once the milestones are done, Cumin charges at them, barking, and they grumble off into the river.
+- **The road out** is blocked by about forty sleeping sea lions. Once the milestones are done, Cumin charges at them, barking, and they grumble off into the river. He waits at the road, and the scene plays when you tap it.
 
 **Sea lions, Astoria's new idea.** Aberdeen was about when to be loud, and Astoria is about where the noise is. They're in the way, and bark when anyone comes close, you or a zombie. Zombies go to the barking. Toss food and the nearest ones shuffle over to it, which clears your path or blocks a zombie's. Nothing can hurt them, and they don't hurt you.
 
@@ -128,7 +128,7 @@ By day he sleeps in the stock room, so you have to open it. By night he prowls t
 **The film museum: don't trust your eyes.** It's in the old jail, and had a zombie movie exhibit on when the real thing hit. The rooms are full of figures standing still. Most are wax, and some are zombies that lunge once you're close. A noise makes the real ones turn their heads. Cumin whines near one, and at night Moose can tell from across the room. The best loot, with the parts, is in the cells, and the keys are at the front desk.
 
 **What the mechanic does in Astoria.** The hatchback runs already, so he fits it out. Only the first job is needed to move on.
-- Cumin's seat, 4 parts: the back seat comes out and a mattress goes in. Not built yet: the menu shows it as “Later”.
+- Cumin's seat, 4 parts: the back seat comes out and a mattress goes in, and sticks out of the back. You can buy it before you've met Cumin: the menu calls it “Bed in the back”, and the driver doesn't say who it's for.
 - A heater for Moose, 2 parts, which brings you closer to him: 9 points, half of what his fourth level takes. What doesn't fit in the level you're at counts for the next.
 - A roof rack, 3 parts: up to 3 leftover parts stay parts when you move on, and the rest become 2 scrap each, as before.
 - The heater and the rack go in either order. Astoria also opens Moose's fourth level, “Trusts you”, which takes 18 points. He tells you that he saw you reach for him in Forks, and ran and hid, and that now he comes back every time. From then on he leaves you something about one sleep in two. Matt has approved that story's words. The driver's lines, and what Moose says about the heater, are first drafts.
@@ -137,7 +137,7 @@ By day he sleeps in the stock room, so you have to open it. By night he prowls t
 
 **Talking with Dad.** As with Moose, he speaks and you pick one of three replies, and he answers the one you picked. None is wrong, and it earns no points. In Astoria's first call you answer three times. He starts out thinking you can't hear each other. He goes on hearing you because he tapes his dial down. The list of goals says “Find someone loud”, so Cumin stays a surprise.
 
-**Dad's calls in Astoria.** So high up, he's the clearest he's ever been, and it's the first real conversation with him. He has heard that the road to Portland is blocked by "something large, and a lot of it", and tells you to stock up and find someone loud. A second call comes once Cumin has joined: "A dog? How big? ...How big?? Does Moose know?"
+**Dad's calls in Astoria.** So high up, he's the clearest he's ever been, and it's the first real conversation with him. He has heard that the road to Portland is blocked by "something large, and a lot of it", and tells you to stock up and find someone loud. A second call comes once Cumin has joined: "A dog? How big? ...How big?? Does Moose know?" Only the road out waits until you've heard it.
 
 **Cumin the dog.** The second companion, and a he. He's a big tan mutt of 100 lb, mostly ridgeback with a bit of lab, with the ridge down his back. He's a stranger you meet in Astoria, so Dad doesn't know him. He's a doofus: big and intimidating at times, nervous and anxious at others. As much as possible, he's Scooby-Doo meets a sea lion. He lives with the sea lions, and half believes he is one.
 
@@ -224,5 +224,10 @@ By day he sleeps in the stock room, so you have to open it. By night he prowls t
 - The tug of war: he follows Moose, but on a gold tile he goes to the sea lion, until you feed it.
 - His look: tan, a dark muzzle, soft ears, the ridge, and a collar of dock rope with an orange float. He sits up straight, like a sea lion.
 - His voice: his barks land inside words that already have the sound. “I wasn't scARFed. The crates were. I was keeping them company.” The lines themselves are first drafts.
+
+**Cumin's bed, Dad's second call and the road out** (built, for Matt to try). All the words are first drafts.
+- The call: you answer three times. Cumin barks at the radio, and Dad draws him on his map, since he has no tracker. The card is “Two dots and a potato”.
+- The road: a few lines from Moose and Cumin, then a button, “Go on, Cumin!”. He says goodbye to everyone, loudly, and they go into the river row by row. The biggest one sleeps through it, and leaves when he asks nicely.
+- The roof rack says its parts ride along once Portland is open.
 
 **Still open in Astoria.** Every number and price, and how much the road takes. Cumin's exact words, without borrowing any catchphrases from Scooby-Doo.

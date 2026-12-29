@@ -3,6 +3,7 @@
 import { poly } from '../art.ts';
 import { FISHMONGER, TROLLEY_DRIVER } from '../people.ts';
 import { inTurn, isNight } from '../rules/camp.ts';
+import { YOURS } from '../rules/cumin.ts';
 import { paintCar } from './aberdeen-art.ts';
 import {
   astoriaLoungers, FITTING_CARDS, hillPalette, paintBarn, paintDocks, paintFishShop, paintHillCamp, paintHilltop, paintHilltopThing, paintLookout, paintMuseum, paintRiverfront, paintSealedRoad, paintTourBus, paintWaterfront,
@@ -52,7 +53,9 @@ export const ASTORIA: TownLook = {
     bike: () => 'Your bike. It rode here on the back of the car, and thinks this is how it should always be.',
     car: {
       paint: (g, p, _, fitted) => paintCar(g, p, 4, fitted),
-      about: ({ fitted }) => fitted.includes('heater') && fitted.includes('rack') ? 'Your car. It has a chimney and an upstairs now. You are one curtain away from a house.'
+      about: ({ fitted, cumin }) => fitted.includes('seat') ? (fitted.length > 2 ? 'Your car: a stove, an upstairs, and a bed. You are one curtain away from a house.'
+        : `Your car. The bed sticks out the back a little. ${cumin >= YOURS ? 'So does Cumin.' : 'It has a flag on it, and nobody in it yet.'}`)
+        : fitted.includes('heater') && fitted.includes('rack') ? 'Your car. It has a chimney and an upstairs now. You are one curtain away from a house.'
         : fitted.includes('heater') ? 'Your car. It has a chimney now. There is cat hair on the good side of the stove.'
         : fitted.includes('rack') ? 'Your car, with a rack on the roof. You have ducked under it twice. It is over your head.'
         : 'Your car. It made it up the hill. It would like you to know that it was a big hill.',
@@ -123,10 +126,26 @@ export const ASTORIA: TownLook = {
         done: {
           said: '“Tied down at both ends. Things only fall off when you turn. So, you know. Do not.”',
           about: 'Brass, and polished every Friday since 1954. Your suitcase has never looked so important.',
-          note: 'When you move on, 3 spare parts stay parts. Any more still turn into scrap.',
+          note: "Once Portland is open, 3 spare parts can ride along. Any more turn into scrap.",
         },
       },
-      seat: { offer: "“That back seat could come out. But who's it for? Come back when there's a passenger.”", paint: FITTING_CARDS.seat },
+      seat: (t) => t.cumin >= YOURS ? {
+        offer: '“The back seat comes out, a mattress goes in. I have seen your dog. Take the mattress.”',
+        paint: FITTING_CARDS.seat,
+        done: {
+          said: '“It sticks out the back. So will he. I tied a flag on it. Breathe in when you go around a corner.”',
+          about: 'Off the night trolley. Cumin turned round on it three times, lay down across all of it, and asked where everyone else would sit.',
+          note: "There's room for Cumin in the car",
+        },
+      } : {
+        offer: "“The back seat comes out, a mattress goes in. Who's it for? ...You don't KNOW?”",
+        paint: FITTING_CARDS.seat,
+        done: {
+          said: '“There. A bed for nobody. We had a night trolley like that. Ran it for eleven years.”',
+          about: 'Off the night trolley, with a pillow. It sticks out the back a little, so whoever it is for had better not be tall.',
+          note: "There's room in the car. Now you need someone to fill it",
+        },
+      },
     },
     shut: 'The trolley barn is shut. A note on the door: “Last trolley has left. Next one: morning. Do NOT steer anything while I am out.”',
     parked: { x: 44, y: 6, w: 136, h: 86, foot: 78, scale: 1, paint(g, p, _, fitted) {
@@ -195,10 +214,11 @@ export const ASTORIA: TownLook = {
   road: {
     blocked: 'About forty sea lions are asleep on the only road out. You tried asking. Do all of these and it clears.',
     packed: 'Packed. In the road, one sea lion opens an eye, sniffs, and shuts it again.',
+    ready: "That's everything! Cumin is at the road out, looking at forty sea lions. Tap the road out.",
     opened: {
       name: 'The road is clear',
       about: 'Forty sea lions, moved by one very loud dog. They grumbled all the way down to the river.',
-      note: "Portland is next, once it's built",
+      note: "Portland is next, but it isn't open yet",
       paint(g, p) {
         poly(g, p.road, -16, -16, 6, -16, 24, 30, -36, 30);
         poly(g, p.line, -6, -10, -4, -10, -4, 0, -7, 0);
