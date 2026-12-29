@@ -232,4 +232,10 @@ By day he sleeps in the stock room, so you have to open it. By night he prowls t
 
 **Cumin on raids, the rest** (built, for Matt to try; he chose the numbers under Decided on 2026-12-29). The zombies he hits land beside his way if there's room. Sea lions roll into the water for 8 turns. In the film museum he whines at a real figure within 2 steps, day or night, and a charge topples wax and flattens real ones. By night the food for his courage comes out of your bag, so you have to find it on that raid. All his lines, and what he and Moose say when they stay home, are first drafts.
 
+**Cumin at camp** (built, for Matt to try; he chose these on 2026-12-29). All the words are first drafts.
+- His second level takes 8 points, as Moose's does.
+- Scenes with Moose: a ball bounces by Cumin when one is waiting, by day, at most every other day. Tap it to watch. There are six, each seen once.
+- From his second level he leaves you something about one sleep in four. Mostly it's silly, such as a wet shoe, and one time in three it's food or scrap.
+- After their first scene Moose gives up his basket and sits nearer to Cumin, and in the end right beside him. Nobody mentions it.
+
 **Still open in Astoria.** Every number and price, and how much the road takes. Cumin's exact words, without borrowing any catchphrases from Scooby-Doo.

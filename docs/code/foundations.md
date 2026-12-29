@@ -99,7 +99,7 @@ A town whose `vehicle` isn't the bike has that car in its camp: `parkCar()` in `
 - Towns are in `src/rules/journey.ts` by their real latitude and longitude, and the coasts and roads are drawn from the same, so a new town lands where it belongs. The close-up shows the town you're in and the next one: `projection()` decides that. The road past the next one fades out. Once the next one is inland, as Portland is, it moves east. The land is drawn down to 43.6° north.
 
 ## Input
-`src/swipe.ts`: a swipe is a step, and holding it keeps walking. Bumping into something lets go of it, so you never use a thing twice by accident. In camp, a tap on the tent, the radio or the road sign uses it from anywhere.
+`src/swipe.ts`: a swipe is a step, and holding it keeps walking. Bumping into something lets go of it, so you never use a thing twice by accident. In camp, a tap on the tent, the radio, the road sign, Moose, Cumin or his ball uses it from anywhere.
 
 Nothing on the page can be selected except in fields (`src/style.css`). Handle keys with `addEventListener`: an `onkeydown` that returns false cancels the key, which once made the name field refuse every letter.
 
