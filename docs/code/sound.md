@@ -29,4 +29,4 @@ Buttons made with `el()` or `button()`, and every `tapSpot()`, make the tap by t
 ## Checking one without hearing it
 Render it offline in the preview pane's page, then look at its length, peak and loudness: `import('/src/sounds.ts')`, an `OfflineAudioContext`, `desk(ctx)` for where to play. For the loudest 50 ms, footsteps are around -26 dB, groans -20, and a bottle or a bark -14. That says whether it can be heard, not whether it's any good: only Matt can.
 
-Practice links: `&at=raid&site=docks&seed=1&did=EEN` has sea lions near. `&site=cannery&seed=0&bring=0`: Wait until the rain comes. `&site=grocery` has cans, `&site=sawmill` the saw. `?at=camp&time=night` has the campfire, and `&call=hello` the radio.
+Practice links: `&at=raid&site=docks&seed=1&did=EEN` has sea lions near. `&site=cannery&seed=0&bring=0`: Wait until the rain comes. `&site=grocery` has cans, `&site=sawmill` the saw. Cumin: `&site=docks&seed=57&did=NE`, then up, for his woof, `&site=docks&time=night&seed=18&cumin=1&did=NNNNNWW` for his whimper, and `?at=camp&town=astoria&cumin=3`. `?at=camp&time=night` has the campfire, and `&call=hello` the radio.

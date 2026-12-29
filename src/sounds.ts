@@ -220,6 +220,24 @@ function crackle(o: Out) {
   for (let i = 0; i < 9; i++) puff(o, { f: rnd(1500, 4000), q: 1.5, at: rnd(0, 0.4), len: 0.012, vol: rnd(0.3, 0.8) });
 }
 
+/** Cumin: two woofs of a very big dog, and a third that comes out as a sea lion's. */
+function woof(o: Out) {
+  const p = rnd(0.95, 1.05);
+  for (const at of [0, 0.27]) {
+    puff(o, { f: 900, to: 400, q: 0.7, at, len: 0.06, vol: 0.5 });
+    voice(o, { at, len: 0.19, pitch: [130, 205, 185, 105].map((f) => f * p), loud: [1, 1, 0.7, 0.2], vowel: [[520, 820, 3, 1.4], [1100, 1300, 4, 1], [2300, 2200, 5, 0.5]], breath: 0.3, rasp: 0.5, raspRate: 60, vol: 1.05 });
+  }
+  voice(o, { at: 0.56, len: 0.3, pitch: [190, 345, 325, 300, 190].map((f) => f * p), loud: [0.8, 1, 0.9, 0.7, 0.2], vowel: [[480, 760, 3, 1.3], [1250, 1550, 4, 1.1], [2600, 2500, 5, 0.6]], breath: 0.25, rasp: 0.6, raspRate: 75, vol: 0.95 });
+}
+
+/** Cumin, not so brave: up, and sadly down again. */
+const whine = (o: Out) => voice(o, { len: 0.6, pitch: [560, 840, 800, 640, 470].map((f) => f * rnd(0.97, 1.03)), loud: [0.4, 1, 0.8, 0.5, 0.2], vowel: [[800, 700, 2, 1], [1700, 1500, 5, 0.5]], buzz: 0.5, breath: 0.05, rasp: 0.12, raspRate: 24, vol: 0.5 });
+
+/** Cumin, delighted: tongue out, in and out. */
+function pant(o: Out) {
+  for (let i = 0; i < 6; i++) puff(o, { f: i % 2 ? 1900 : 1150, to: i % 2 ? 1500 : 800, q: 1.3, at: i * 0.145, len: 0.12, vol: 0.55 * (1 - i * 0.1), attack: 0.035 });
+}
+
 /** To add one: a line here, then `play('its name')`. See docs/code/sound.md. */
 export const SOUNDS = {
   tap: (o: Out) => {
@@ -245,7 +263,7 @@ export const SOUNDS = {
   hit,
   bottle: (o: Out) => bottle(o, { shards: 26, spread: 0.55, low: 0.9 }),
   bark: (o: Out) => bark(o, { times: 4, gap: 0.27, pitch: 330, breath: 0.25 }),
-  cans, creak, power, whistle, topple, crackle,
+  cans, creak, power, whistle, topple, crackle, woof, whine, pant,
 };
 export type Sound = keyof typeof SOUNDS;
 
@@ -317,6 +335,18 @@ export const LOOPS = {
       d[i] = (d[i] + Math.sin(t * 6900 + Math.sin(t * 9) * 40) * 0.05) * on * (0.6 + 0.4 * Math.sin(t * 150));
     }
     rings(d, n, 14, [1500, 4000], [8, 25], 0.25);
+  }) },
+  // Cumin behind his crates: three small whines that shake as he does, and a pause
+  whimper: { vol: 0.13, make: () => loop(4.4, (d) => {
+    for (const [at, len, f] of [[0.1, 0.5, 700], [0.8, 0.35, 780], [1.35, 0.75, 640]]) {
+      let p = 0;
+      for (let i = 0; i < len * RATE; i++) {
+        const t = i / RATE;
+        const k = t / len;
+        p += ((f * (1 + 0.28 * Math.sin(k * Math.PI)) * (1 - k * 0.18) + Math.sin(t * 70) * 9) * Math.PI * 2) / RATE;
+        d[Math.round(at * RATE) + i] = (Math.sin(p) + Math.sin(p * 2) * 0.45 + Math.sin(p * 3) * 0.2) * 0.4 * Math.sin(k * Math.PI) ** 0.7 * (0.68 + 0.32 * Math.sin(t * 70));
+      }
+    }
   }) },
 };
 export type Loop = keyof typeof LOOPS;

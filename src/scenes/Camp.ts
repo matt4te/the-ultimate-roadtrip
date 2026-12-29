@@ -366,6 +366,7 @@ export class Camp extends Phaser.Scene {
   private cuminTalks() {
     const lines = isNight(theTrip()!.half) ? DOG_BY_NIGHT : DOG_BY_DAY;
     this.swipes.release();
+    play(isNight(theTrip()!.half) ? 'whine' : 'woof', { vol: 0.6, gap: 0.9 });
     this.say(`Cumin: ${lines[this.barked++ % lines.length]}`);
   }
 

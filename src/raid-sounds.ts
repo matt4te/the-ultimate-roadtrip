@@ -13,12 +13,16 @@ const NOISES: Partial<Record<Extract<Event, { t: 'noise' }>['from'], Sound>> = {
 /** Events with a sound of their own, and how loud. */
 const EVENTS: Partial<Record<Event['t'], [Sound, number]>> = {
   bark: ['bark', 1], killed: ['hit', 0.6], bashed: ['hit', 0.8], shoved: ['hit', 0.6], bitten: ['bite', 1], spotted: ['snarl', 0.8], lunged: ['snarl', 1],
+  // Cumin. He only barks when zombies can hear it, so spotting Moose is all breath
+  woof: ['woof', 1], chase: ['pant', 0.9], follows: ['pant', 0.7], bored: ['pant', 0.7], soothed: ['pant', 0.6], joined: ['pant', 1],
 };
 const VOICES: Sound[] = ['bite', 'snarl', 'groan']; // one a turn, the first of these
 
 export function raidLoops(r: Raid): Loop[] {
   if (r.over) return [];
-  return [...(rain(r) ? ['drizzle' as const] : []), ...(pouring(r) ? ['pour' as const] : []), ...(r.saw ? ['saw' as const] : [])];
+  return [...(rain(r) ? ['drizzle' as const] : []), ...(pouring(r) ? ['pour' as const] : []), ...(r.saw ? ['saw' as const] : []),
+    // Once the screen has said there's something shaking back there
+    ...(r.dog?.mood === 'shaking' && !r.dog.done && (r.pal || r.dog.met) ? ['whimper' as const] : [])];
 }
 
 /** `from` is where you stood before. */
