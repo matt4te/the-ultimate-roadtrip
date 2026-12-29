@@ -1,17 +1,20 @@
 // The one place that touches what the browser keeps. The trip saves itself after every step.
-// On a practice link (?at=camp, ?at=town, ?at=raid or ?at=map) it's all held in memory: nothing real is read or changed.
-import { REPAIRS } from './rules/bike.ts';
-import { makeCamp, thingAt } from './rules/camp.ts';
+// On a practice link (?at=camp, ?at=town, ?at=raid, ?at=map or ?at=ride) it's all held in memory: nothing real is read or changed.
+import { CAR_JOBS, REPAIRS } from './rules/bike.ts';
+import { thingAt } from './rules/camp.ts';
+import { TOWNS } from './rules/journey.ts';
 import { HEROES, PARTS, readLook } from './rules/look.ts';
 import { WON_OVER } from './rules/moose.ts';
-import { GEAR, MAX_SPARE, newTrip, readTrip, setOut, type Trip } from './rules/trip.ts';
+import { ride } from './rules/travel.ts';
+import { campOf, GEAR, MAX_SPARE, newTrip, readTrip, setOut, type Trip } from './rules/trip.ts';
 
 const KEY = 'rt.trip';
 const BROKEN = 'rt.unreadable'; // a save that couldn't be read is kept here rather than lost
 
 const q = new URLSearchParams(location.search);
 export const practising = q.has('at');
-export const onMap = q.get('at') === 'map';
+/** The scenes that aren't a place in the save, so a practice link has to ask for them. */
+export const askedFor = (['map', 'ride'] as const).find((s) => s === q.get('at'));
 let trip: Trip | null = null;
 let failed = false;
 
@@ -32,10 +35,16 @@ function practiceTrip() {
   t.packed = q.has('packed');
   t.moose = Math.min(n('moose'), WON_OVER);
   t.bring = q.get('bring') !== '0';
-  if (onMap) Object.assign(t, { bike: REPAIRS.length, moose: WON_OVER, packed: true, opened: true });
+  const town = q.get('at') === 'raid' ? 0 : TOWNS.findIndex((p) => p.name.toLowerCase() === q.get('town')?.toLowerCase());
+  if (town > 0) {
+    // Whatever it took to get there is done
+    Object.assign(t, { town, reached: town, bike: REPAIRS.length, moose: WON_OVER, car: Math.min(n('car'), CAR_JOBS.length) });
+    t.at = campOf(t).start;
+  } else if (askedFor) Object.assign(t, { bike: REPAIRS.length, moose: WON_OVER, packed: true, opened: true });
   t.wins = n('wins');
   const site = q.get('site') === 'grocery' ? 'grocery' : 'gas';
   if (site !== 'gas') t.won = { [site]: n('wins') };
+  if (askedFor === 'ride') return ride(t, t.town + 1) ?? t; // already there, as when it plays for real
   if (q.get('at') !== 'camp') t.place = 'town'; // raids start from town
   if (q.get('at') !== 'raid') return t;
   const out = setOut(t, site);
@@ -80,6 +89,6 @@ export function saveTrip(t: Trip) {
 export function change(part: Partial<Trip>) {
   if (!trip) return;
   const next = { ...trip, ...part };
-  if (thingAt(makeCamp(next.seed), next.at)) throw new Error('standing in something');
+  if (thingAt(campOf(next), next.at)) throw new Error('standing in something');
   saveTrip(next);
 }

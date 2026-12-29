@@ -1,0 +1,166 @@
+// Forks: what it looks like and what everyone there says. Its rules are in src/rules/journey.ts.
+// First drafts: Matt hasn't approved these lines yet.
+import { paintBike, paintThing, paintVista, palette, pine, poly, UPGRADES } from '../art.ts';
+import { mechanicIn, partsToGo, nextRepair } from '../rules/bike.ts';
+import { isNight } from '../rules/camp.ts';
+import { MECHANIC, SHOPKEEPER } from '../people.ts';
+import { paintSite } from '../town-art.ts';
+import type { TownLook } from './index.ts';
+
+/** The bike at camp, by how many repairs are done. */
+const BIKE = [
+  'Your bike, flat on its side. The front wheel is bent like a taco.',
+  "Your bike. The wheel is round again, but the chain is rusted and it won't stand up.",
+  "Your bike, standing up, with a shiny chain. There's nowhere to put things.",
+  'Your bike, good as new. The basket on the front looks a little empty.',
+];
+
+export const FORKS: TownLook = {
+  state: 'Washington',
+  palette,
+  rain: false,
+  vista: paintVista,
+  // Woods behind the houses, and at the edge of town
+  around(g, p, w, at, span) {
+    for (const [x, y, size] of [[0.03, 0.4, 0.2], [0.16, 0.37, 0.17], [0.86, 0.37, 0.18], [0.97, 0.4, 0.21], [0.02, 0.62, 0.22], [0.98, 0.62, 0.2], [0.04, 0.84, 0.17], [0.95, 0.88, 0.2], [0.8, 0.86, 0.17]])
+      pine(g, x * 100 % 2 < 1 ? p.leaf : p.leaf2, x * w, at(y), size * span * 0.62);
+  },
+  hello: {
+    day: 'Forks, Washington. Population: fewer. Tap a place to go there.',
+    night: 'Forks after dark. A few lights are on. Tap a place to go there.',
+    open: 'Forks, Washington. The road out is clear. Tap a place to go there.',
+    openNight: 'Forks after dark. The road out is clear. Tap a place to go there.',
+  },
+  street: {
+    road: { name: 'Road out', tall: 58, wide: 130, paint: (g, p, night, open) => paintSite(g, open ? 'open' : 'road', p, night) },
+    raid1: { name: 'Gas station', tall: 160, wide: 200, raid: 'gas', paint: (g, p, night) => paintSite(g, 'gas', p, night) },
+    raid2: { name: 'Grocery', tall: 134, wide: 200, raid: 'grocery', paint: (g, p, night) => paintSite(g, 'grocery', p, night) },
+    garage: { name: 'Mechanic', tall: 142, wide: 190, paint: (g, p, night) => paintSite(g, 'garage', p, night) },
+    shop: { name: 'Shop', tall: 160, wide: 200, paint: (g, p, night) => paintSite(g, 'shop', p, night) },
+    camp: { name: 'Camp', tall: 106, wide: 180, paint: (g, p, night) => paintSite(g, 'camp', p, night) },
+    wreck: { name: 'Wreck', tall: 100, wide: 180, paint: (g, p, night) => paintSite(g, 'wreck', p, night) },
+  },
+  camp: {
+    title: 'Camp near Forks',
+    thing: paintThing,
+    bike(t) {
+      const next = nextRepair(t);
+      const { parts } = t.stash;
+      return BIKE[t.bike] + (!next ? '' : parts < next.parts ? ` You have ${parts} of the ${partsToGo(t)} parts it still needs.`
+        : mechanicIn(t.half) ? ' You have parts: see the mechanic in town.' : ' You have parts: see the mechanic by day.');
+    },
+    radio: (t) => isNight(t.half)
+      ? `“${t.name}? It's Dad. I'm home, in St. Augustine. I'm okay. Just come home. I'll leave the radio on.”`
+      : `“kssh... ${t.name}? ...it's D— ...at the house... kssh...” The signal might be clearer at night.`,
+  },
+  mechanic: {
+    who: MECHANIC,
+    vehicle: 'Bike',
+    offer: [
+      "“That's not a wheel. That's a potato chip. One part, and I'll make it round.”",
+      "“Chain's all rust. Brakes are a rumor. One part, and it'll stand up like a bike should.”",
+      "“Needs a rack. And a basket, up front. Two parts. A bike ought to carry something.”",
+    ],
+    fixed: [
+      "“There. Round. That's the whole idea of a wheel.”",
+      "“Chain's clean. Brakes bite. Squeeze 'em gentle, or you'll meet the road.”",
+      "“Basket's good for ten pounds. Leave it out and something'll nap in it. Something always does.”",
+    ],
+    about: [
+      'Round again, and it rolls where you point it.',
+      'Goes when you pedal. Stops when you squeeze.',
+      'A rack on the back and a basket on the front. Room to bring something along.',
+    ],
+    later: ['', "“Wheel first. No use in a chain if it won't roll.”", '“One thing at a time. The basket goes on last.”'],
+    already: "“Did that one already. It's good.”",
+    short: [
+      "“Can't fix a bike with good intentions.”",
+      "“I've got the wrench. You bring the parts.”",
+      "“Come back when your pockets rattle.”",
+    ],
+    done: [
+      "“Bike's done. Quit looking for things wrong with it.”",
+      "“Rides straight. More than I can say for the road.”",
+      "“Keep the chain oiled. That's all I've got to say.”",
+    ],
+    shut: "The garage is shut. A note on the door: “DAYLIGHT ONLY. Bike'll still be broke in the morning.”",
+    shutDone: "The garage is shut. A note on the door: “DAYLIGHT ONLY. Your bike's fine. Go to bed.”",
+    cards: UPGRADES,
+    parked: { x: 60, y: 0, w: 60, h: 70, foot: 57, scale: 1.25, paint(g, p, done) {
+      g.translate(30, 40);
+      paintBike(g, p, done);
+    } },
+  },
+  shop: {
+    who: SHOPKEEPER,
+    hello: {
+      day: [
+        "“Welcome! Eleven years I said this was coming. Eleven! Anyway. Beans?”",
+        '“Back again! My brother-in-law laughed at this shop. Great laugh. I miss it.”',
+        "“Come in, come in! Mind the sandbags. Everyone minds them now.”",
+      ],
+      night: [
+        "“You came after dark! Good. That's when I bring out the nice things.”",
+        "“Shh. Night stock. I don't show it to people who called me ‘intense’.”",
+      ],
+    },
+    pitch: {
+      food: { name: 'Food', line: "“Beans! I have nine thousand cans. People said that was too many. People were wrong.”" },
+      bottle: { name: 'Bottle', line: "“Empty bottle. Throw it, they all go look. Dumbest apocalypse I ever trained for.”" },
+      bat: { name: 'Tough bat', line: "“Wrapped it myself. Good for 15 hits, not 10. I call it ‘the I-told-you-so’.”" },
+      bag: { name: 'Big bag', line: "“My own bug-out bag! Holds 6 things, not 5. I've got four more. Obviously.”" },
+      swap: { name: 'Swap a part', line: "“A bike part for two scrap? Deal. I'm building something. Don't ask.”" },
+    },
+    swapNeeded: "“Two scrap for a part, sure. But doesn't that bike of yours still need it?”",
+    sold: {
+      food: '“Best before last March. Then again, so was everything.”',
+      bottle: "“Aim away from yourself. You'd be surprised.”",
+      swap: '“Pleasure! This is going to look great on the bunker.”',
+    },
+    notNow: {
+      dark: "“That one? Only after dark. I can't have the whole street knowing what I've got.”",
+      full: "“Three spares is plenty. You'll clink. They like clinking.”",
+      short: "“A little short on scrap! It's fine. I planned for everyone else not planning.”",
+      noParts: "“Bring me a bike part, and I'll give you two scrap. I'm building something.”",
+      owned: "“You've got mine already! Looks good on you. Looks prepared.”",
+    },
+    about: {
+      bat: { about: 'Wire, tape and eleven years of waiting. It breaks later than the old one.', note: 'Every raid: 15 hits instead of 10' },
+      bag: { about: 'Straps, pockets, and a whistle you should never blow.', note: 'Every raid: room for 6 things instead of 5' },
+    },
+  },
+  wreck: {
+    title: 'The wreck',
+    about: 'Everyone in Forks has been through this car at least once. Nobody has ever left with nothing.',
+    finds: {
+      scrap: [
+        "Half a bumper, and most of a sticker: “HONK IF YOU'RE”.",
+        'Four hubcaps. None of them are from this car.',
+        'A license plate that says GR8 DAY.',
+        "A jack. Now it's just you, the car, and gravity.",
+      ],
+      food: [
+        "A granola bar under the seat. Best before: don't.",
+        'Soup in the glove box. Someone had priorities.',
+        'A lunchbox, with a note: “Have a great day, bug.”',
+      ],
+    },
+  },
+  road: {
+    blocked: 'Blocked by logs and a wreck. Do all of these and it opens.',
+    packed: "Packed. It's a lot of cans for one bike.",
+    opened: {
+      name: 'The road is open',
+      about: 'The mechanic went through those logs like toast. He called it “clearing my throat.”',
+      note: 'Tap Road out when you want to go',
+      paint(g, p) {
+        poly(g, p.road, -5, -24, 5, -24, 24, 32, -24, 32);
+        poly(g, p.line, -1, -14, 1, -14, 2, 0, -2, 0, -2.4, 8, 2.4, 8, 3.4, 24, -3.4, 24);
+        g.translate(-4, 22);
+        g.scale(0.8, 0.8);
+        paintSite(g, 'open', p, false);
+      },
+    },
+  },
+  arrive: 'Back in Forks. Moose says it smells the same.',
+};

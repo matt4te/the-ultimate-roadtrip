@@ -55,8 +55,9 @@ Forks, agreed with Matt on 2026-12-28 (details in `docs/DESIGN.md`). In build or
 
 ## The road
 - [x] The map, with the next town on it
-- [ ] Travelling between towns
-- [ ] A second town, which earns you the first car
+- [x] Travelling between towns
+- [x] Aberdeen, the second town: its camp, street, people and milestones
+- [ ] Raids in the rain in Aberdeen, which bring the parts for the first car. Then the way back to Forks closes
 - [ ] The dog, in the third town
 - [ ] Play it start to finish and tune the pace. This is the first complete slice of the game
 

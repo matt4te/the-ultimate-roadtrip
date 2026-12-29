@@ -3,7 +3,7 @@
 A mobile-first road trip video game. Matt builds it mostly from his phone, steering Claude Code sessions on his Mac through Remote Control. He can't see the Mac screen, run a simulator or open devtools during those sessions, so every change has to be testable from a phone browser.
 
 ## Where things stand
-"Foundations" is built: title screen, hero picker, saves, and a camp to walk around by day and night. Two raids, the gas station (don't be seen) and the grocery (don't be heard), are playable from the town, which the camp's road sign leads into. Matt finds the first workable, and wants to reconsider how raids play after a few towns ("Rethink how raids play" in `ROADMAP.md`). Moose the cat can be won over on raids, and then lives at camp and can come along on raids. The milestones that open the road out of Forks, and the map it leads to, are built. Next are the second town and Moose's friendship. Update this section once it's out of date.
+"Foundations" is built: title screen, hero picker, saves, and a camp to walk around by day and night. Two raids, the gas station (don't be seen) and the grocery (don't be heard), are playable from the town, which the camp's road sign leads into. Matt finds the first workable, and wants to reconsider how raids play after a few towns ("Rethink how raids play" in `ROADMAP.md`). Moose the cat can be won over on raids, and then lives at camp and can come along on raids. The milestones open the road out of Forks, and you can ride to Aberdeen, the second town, and walk around its camp and street. It has no raids yet, so you can ride back to Forks for now. Next are Aberdeen's raids in the rain and Moose's friendship. Update this section once it's out of date.
 
 ## Stack
 - TypeScript (strict) + Vite. Engine: Phaser 4, portrait. Text, buttons and menus are page elements over it
@@ -13,7 +13,8 @@ A mobile-first road trip video game. Matt builds it mostly from his phone, steer
 ## Layout
 - `src/rules/`: the game's rules, with no visuals or browser code, tested by `scripts/check.ts`
 - `src/scenes/`: one file per Phaser scene
-- `docs/code/`: how each system works. Read `foundations.md` before changing saves, art, input or layout, `raids.md` before changing raids, and `moose.md` before changing Moose
+- `src/towns/`: what each town looks like and what's said there, one file for each
+- `docs/code/`: how each system works. Read `foundations.md` before changing saves, art, input, layout or towns, `raids.md` before changing raids, and `moose.md` before changing Moose
 - `scripts/`: shipping, packages, cleaning up
 - `docs/DESIGN.md`: what the game is. Only what Matt has said or approved goes in as decided
 - `docs/JOURNEY.md`: the 30 towns, vehicles, companions and milestones
@@ -36,7 +37,7 @@ A mobile-first road trip video game. Matt builds it mostly from his phone, steer
 2. When Matt approves, Claude commits and runs `npm run ship`, which reports when it's live.
 3. Matt reloads the Pages URL on his phone.
 
-Practice link: `/?at=camp&time=night&seed=5&look=4&name=Riley` (or `at=town`, `at=map`, `at=raid`, `at=raid&site=grocery`; also `&food=0`, `&parts=4`, `&bike=2` for repairs done, `&scrap=9`, `&bottles=2`, `&gear=bat,bag`, `&rested=1`, `&moose=2` for how far you've got with him, `&bring=0` to leave him at camp, `&packed=1` for the road's supplies, or any part of a look, like `&hat=2`) opens a place directly and saves nothing. Give Matt one whenever a change isn't on the way in, and add options for what's new.
+Practice link: `/?at=camp&time=night&seed=5&look=4&name=Riley` (or `at=town`, `at=map`, `at=ride`, `at=raid`, `at=raid&site=grocery`; also `&food=0`, `&parts=4`, `&bike=2` for repairs done, `&scrap=9`, `&bottles=2`, `&gear=bat,bag`, `&rested=1`, `&moose=2` for how far you've got with him, `&bring=0` to leave him at camp, `&packed=1` for the road's supplies, `&town=aberdeen`, `&car=2` for the hatchback's jobs done, or any part of a look, like `&hat=2`) opens a place directly and saves nothing. Give Matt one whenever a change isn't on the way in, and add options for what's new.
 
 ## Working rules for remote sessions
 - Keep replies short and scannable. Matt is reading on a phone.

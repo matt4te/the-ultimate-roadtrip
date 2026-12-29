@@ -1,20 +1,19 @@
 // The list of what opens the road out: at the road itself, where you also pack, and in the menu. First drafts: Matt hasn't approved these lines yet.
-import { canPack, milestones, pack, roadOpen, SUPPLIES, type Goal } from './rules/milestones.ts';
+import { TOWNS } from './rules/journey.ts';
+import { canPack, isPacked, milestones, pack, roadOpen, suppliesFor, type Goal } from './rules/milestones.ts';
+import { canRideBack } from './rules/travel.ts';
 import type { Trip } from './rules/trip.ts';
 import { saveTrip, theTrip } from './save.ts';
+import { lookOf } from './towns/index.ts';
 import { button, el, panel } from './ui.ts';
 
-const NAMES: Record<Goal, string> = { moose: 'Find Moose', bike: 'Fix the bike', supplies: 'Pack supplies' };
-const NEED = `${SUPPLIES.food} food and ${SUPPLIES.scrap} scrap`;
+const NAMES: Record<Goal, string> = { moose: 'Find Moose', bike: 'Fix the bike', car: 'Build the hatchback', supplies: 'Pack supplies' };
+const need = (t: Trip) => `${suppliesFor(t).food} food and ${suppliesFor(t).scrap} scrap`;
 const HINTS: Record<Goal, (t: Trip) => string> = {
   moose: (t) => ['Something with two eyes hides where you raid.', 'You saw his eyes. He might like some food.', 'He took your food. Now wait near him, quietly.', 'He lives with you now. It was his idea.'][t.moose],
   bike: (t) => ['The mechanic needs bike parts.', 'It rolls. That was the easy part.', 'Just the rack and basket to go.', 'Good as new.'][t.bike],
-  supplies: (t) => (t.packed ? 'Packed, and mostly not eaten.' : `${NEED}, for the road.`),
-};
-export const OPENED = {
-  name: 'The road is open',
-  about: 'The mechanic went through those logs like toast. He called it “clearing my throat.”',
-  note: 'Tap Road out when you want to go',
+  car: (t) => ['There is one at the mechanic, sort of. It needs parts.', 'It rolls. Nothing else happens yet.', 'The lights work. Now for an engine.', 'It goes! It could use some doors.', 'A car. With a roof and everything.'][t.car],
+  supplies: (t) => (isPacked(t) ? 'Packed, and mostly not eaten.' : `${need(t)}, for the road.`),
 };
 
 function list(t: Trip) {
@@ -26,22 +25,22 @@ function list(t: Trip) {
   }));
 }
 
-/** `onPack`: given at the road itself, where you can pack. Elsewhere it's only a list. */
-export function openMilestones(onPack?: () => void) {
+/** `atRoad`: given at the road itself, where you can pack, and look at the map if there's a way back. Elsewhere it's only a list. */
+export function openMilestones(atRoad?: { onPack: () => void; onMap: () => void }) {
   const t = theTrip()!;
   const { food, scrap } = t.stash;
-  const packing = onPack && !t.packed;
-  const get = packing ? button(canPack(t) ? `Pack ${NEED}` : 'Not enough to pack yet', () => {
+  const packing = atRoad && !isPacked(t);
+  const get = packing ? button(canPack(t) ? `Pack ${need(t)}` : 'Not enough to pack yet', () => {
     const packed = pack(theTrip()!);
     if (!packed) return;
     saveTrip(packed);
     close();
-    onPack();
+    atRoad!.onPack();
   }) : null;
   if (get) get.disabled = !canPack(t);
   const close = panel('The road out',
-    el('p', { text: roadOpen(t) ? 'Clear, all the way out of Forks.' : onPack ? "Blocked by logs and a wreck. Do all of these and it opens." : 'Blocked, until you have all of these.' }),
+    el('p', { text: roadOpen(t) ? `Clear, all the way out of ${TOWNS[t.town].name}.` : atRoad ? lookOf(t).road.blocked : 'Blocked, until you have all of these.' }),
     list(t),
-    packing ? el('p', { class: 'note', text: `You have ${food} food · ${scrap} scrap` }) : !t.packed ? el('p', { class: 'note', text: 'Pack your supplies at the road out, in town' }) : null,
-    get, button(onPack ? 'Not now' : 'Close', () => close(), 'plain'));
+    packing ? el('p', { class: 'note', text: `You have ${food} food · ${scrap} scrap` }) : !isPacked(t) ? el('p', { class: 'note', text: 'Pack your supplies at the road out, in town' }) : null,
+    get, atRoad && canRideBack(t) ? button('Look at the map', () => { close(); atRoad.onMap(); }, 'gold') : null, button(atRoad ? 'Not now' : 'Close', () => close(), 'plain'));
 }

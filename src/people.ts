@@ -118,3 +118,82 @@ export const SHOPKEEPER: Person = {
     for (const [x, y] of [[-17, -40], [-6, -40], [6, -40], [17, -40], [-11, -48], [0, -49], [11, -48]]) dot(g, p.ink, x, y, 1.8);
   },
 };
+
+/** A cheerful boat builder in Aberdeen, who has never fixed a car and isn't worried. */
+export const BOATBUILDER: Person = {
+  name: 'Boat builder',
+  paint(g, p) {
+    const [skin, shade, hair] = ['#8d5a3f', '#74462f', '#2f2230'];
+    // The ribs of a boat, going up behind her
+    box(g, p.trunk, -52, -62, 104, 124);
+    line(g, p.cloth2, 6, () => { for (const x of [-46, -26, 26, 46]) { g.moveTo(x, -64); g.quadraticCurveTo(x * 1.25, 0, x * 0.7, 64); } });
+    line(g, p.cloth, 5, () => { for (const y of [-44, -14, 16]) { g.moveTo(-54, y); g.quadraticCurveTo(0, y + 10, 54, y); } });
+    // A yellow raincoat over a striped shirt
+    for (const s of [-1, 1]) dot(g, hair, 23 * s, 3, 13);
+    box(g, p.gold, -45, 28, 90, 50, 22);
+    poly(g, p.cream, -14, 27, 14, 27, 7, 64, -7, 64);
+    for (const y of [36, 46, 56]) box(g, p.teal, -11, y, 22, 4);
+    line(g, '#c98a35', 3, () => { g.moveTo(-15, 28); g.lineTo(-8, 64); g.moveTo(15, 28); g.lineTo(8, 64); });
+    box(g, shade, -9, 16, 18, 16, 6);
+    for (const x of [-25, 25]) dot(g, shade, x, -5, 6);
+    box(g, skin, -25, -36, 50, 60, 23);
+    // The widest smile on the harbor
+    shape(g, '#5b2430', () => { g.moveTo(-15, 5); g.quadraticCurveTo(0, 9, 15, 5); g.quadraticCurveTo(11, 19, 0, 19); g.quadraticCurveTo(-11, 19, -15, 5); });
+    shape(g, '#fff6dc', () => { g.moveTo(-14, 5.4); g.quadraticCurveTo(0, 9, 14, 5.4); g.quadraticCurveTo(11, 11.5, 0, 12); g.quadraticCurveTo(-11, 11.5, -14, 5.4); });
+    oval(g, shade, 0, -2, 6, 5);
+    for (const s of [-1, 1]) {
+      dot(g, 'rgba(217,87,63,.35)', 17 * s, 3, 5);
+      dot(g, p.ink, 10.5 * s, -10, 3);
+      dot(g, '#fff6dc', 10.5 * s + 1, -11, 1);
+      line(g, hair, 3.4, () => { g.moveTo(5 * s, -18); g.quadraticCurveTo(11 * s, -23, 18 * s, -18); });
+    }
+    oval(g, p.ink, 15, 0, 5, 2, 0.6); // a smudge of tar
+    // A red bandana, knotted at the side
+    shape(g, p.red, () => { g.moveTo(-27, -22); g.bezierCurveTo(-28, -54, 28, -54, 27, -22); g.quadraticCurveTo(0, -32, -27, -22); });
+    poly(g, p.red, 24, -27, 41, -35, 35, -24, 42, -16);
+    for (const [x, y] of [[-14, -34], [0, -40], [14, -34], [-4, -31]]) dot(g, p.cream, x, y, 2.2);
+  },
+};
+
+/** A TV weatherman in Aberdeen, wrong for twenty years. Then he started saying rain. */
+export const WEATHERMAN: Person = {
+  name: 'Rain Today',
+  paint(g, p) {
+    const [skin, shade, hair] = ['#e2b08d', '#c98e6b', '#5a3b2e'];
+    // His map: every sun crossed out
+    box(g, p.teal, -52, -62, 104, 124);
+    poly(g, p.floor, -52, -62, -14, -62, -24, -34, -12, -8, -30, 18, -22, 62, -52, 62);
+    for (const [x, y] of [[-40, -42], [38, -44], [-40, 6]]) {
+      dot(g, p.gold, x, y, 7);
+      line(g, p.red, 3, () => { g.moveTo(x - 7, y - 7); g.lineTo(x + 7, y + 7); g.moveTo(x + 7, y - 7); g.lineTo(x - 7, y + 7); });
+    }
+    for (const [x, y] of [[-6, -7], [0, -10], [7, -7]]) dot(g, p.cream, 38 + x, 2 + y, 6);
+    line(g, p.cream, 2.4, () => { for (const x of [31, 38, 45]) { g.moveTo(x, 4); g.lineTo(x - 3, 11); } });
+    // A good suit
+    box(g, '#4b5a78', -44, 29, 88, 50, 20);
+    poly(g, '#fff6dc', -13, 28, 13, 28, 0, 60);
+    poly(g, p.red, -4, 33, 4, 33, 6, 54, 0, 62, -6, 54);
+    poly(g, '#3a4762', -15, 28, -4, 60, -20, 46);
+    poly(g, '#3a4762', 15, 28, 4, 60, 20, 46);
+    box(g, shade, -9, 17, 18, 16, 6);
+    for (const x of [-25, 25]) dot(g, shade, x, -4, 6);
+    box(g, skin, -25, -36, 50, 60, 21);
+    // A smile for the camera, held a bit too long
+    box(g, '#7a2f35', -13, 6, 26, 10, 4);
+    box(g, '#fff6dc', -12, 6.5, 24, 6, 2);
+    line(g, shade, 1.6, () => { g.moveTo(-17, 5); g.quadraticCurveTo(-19, 10, -16, 15); g.moveTo(17, 5); g.quadraticCurveTo(19, 10, 16, 15); });
+    poly(g, shade, 0, -9, 5, 2, -5, 2);
+    for (const s of [-1, 1]) {
+      dot(g, '#fff6dc', 10.5 * s, -9, 5);
+      dot(g, p.ink, 10.5 * s, -9, 2.7);
+      line(g, hair, 3.6, () => { g.moveTo(5 * s, -19); g.quadraticCurveTo(12 * s, -23, 17 * s, -18); });
+    }
+    // Hair that no weather has ever moved
+    shape(g, hair, () => { g.moveTo(-28, -12); g.bezierCurveTo(-36, -58, -4, -60, 10, -54); g.bezierCurveTo(32, -54, 32, -30, 27, -12); g.bezierCurveTo(25, -24, 20, -29, 10, -30); g.bezierCurveTo(-4, -30, -20, -32, -23, -22); g.closePath(); });
+    line(g, '#7d5542', 2.4, () => { g.moveTo(-19, -40); g.bezierCurveTo(-8, -52, 10, -50, 21, -40); });
+    // And a microphone that isn't plugged into anything
+    line(g, p.ink, 6, () => { g.moveTo(30, 62); g.lineTo(26, 36); });
+    dot(g, p.metal, 25, 29, 8.5);
+    line(g, p.rock2, 1.4, () => { g.moveTo(18, 27); g.lineTo(32, 30); g.moveTo(24, 21); g.lineTo(26, 37); });
+  },
+};

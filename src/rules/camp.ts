@@ -1,9 +1,10 @@
-// The camp outside Forks, where the trip starts: a clearing in the woods to walk around. Rules only, no visuals.
+// The camp outside each town: a clearing to walk around. Rules only, no visuals: a town may paint a tree as something else.
 import { dice } from './dice.ts';
+import { TOWNS } from './journey.ts';
 
 export type Dir = 'N' | 'E' | 'S' | 'W';
 export type Spot = { x: number; y: number };
-export type Thing = 'tree' | 'rock' | 'stump' | 'tent' | 'bike' | 'radio' | 'sign';
+export type Thing = 'tree' | 'rock' | 'stump' | 'water' | 'tent' | 'bike' | 'radio' | 'sign';
 /** What you use by walking into it. */
 export type Usable = 'tent' | 'bike' | 'radio' | 'sign';
 export type Camp = { w: number; h: number; cells: (Thing | null)[]; start: Spot };
@@ -34,8 +35,11 @@ export function reachable(c: Camp): Set<number> {
   return seen;
 }
 
-function attempt(seed: number, n: number): Camp {
-  const d = dice(seed, `camp${n}`);
+/** What a camp's dice are called. The first town's had no number, and its camps have to stay as they are. */
+const named = (what: string, town: number) => (town ? `town${town}-${what}` : what);
+
+function attempt(seed: number, n: number, town: number): Camp {
+  const d = dice(seed, named(`camp${n}`, town));
   const c: Camp = { w: W, h: H, cells: Array(W * H).fill(null), start: { x: 4, y: 7 } };
   const put = (x: number, y: number, t: Thing) => (c.cells[y * W + x] = t);
   // Woods around the edge, two trees deep in places
@@ -44,6 +48,7 @@ function attempt(seed: number, n: number): Camp {
       const edge = Math.min(x, y, W - 1 - x, H - 1 - y);
       if (edge === 0 || (edge === 1 && d.next() < 0.3)) put(x, y, 'tree');
     }
+  if (TOWNS[town].shore) for (let x = 0; x < W; x++) put(x, 0, 'water');
   // The three things to use, each in its own part of the clearing
   const [a, b, e] = d.shuffle([{ x: 2, y: 3 }, { x: 5, y: 2 }, { x: 5, y: 8 }]);
   put(a.x + d.below(2), a.y + d.below(2), 'tent');
@@ -64,9 +69,9 @@ export function fair(c: Camp) {
   return c.cells.every((t, i) => !isUsable(t) || DIRS.some((d) => can.has((Math.floor(i / c.w) + STEP[d].y) * c.w + (i % c.w) + STEP[d].x)));
 }
 
-export function makeCamp(seed: number): Camp {
+export function makeCamp(seed: number, town = 0): Camp {
   for (let n = 0; ; n++) {
-    const c = attempt(seed, n);
+    const c = attempt(seed, n, town);
     if (!fair(c)) continue;
     // The road sign replaces a tree at the edge. It's chosen last, so camps from before it was added keep their layout
     const can = reachable(c);
@@ -75,7 +80,7 @@ export function makeCamp(seed: number): Camp {
       const inward = y === H - 1 ? i - W : x === 0 ? i + 1 : x === W - 1 ? i - 1 : -1;
       return inward >= 0 && !(y === H - 1 && (x === 0 || x === W - 1)) && can.has(inward) ? [i] : [];
     });
-    c.cells[dice(seed, 'sign').pick(edge)] = 'sign';
+    c.cells[dice(seed, named('sign', town)).pick(edge)] = 'sign';
     return c;
   }
 }

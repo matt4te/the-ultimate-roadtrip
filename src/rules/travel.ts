@@ -1,0 +1,22 @@
+// Riding from one town to the next.
+import { TOWNS } from './journey.ts';
+import { roadOpen } from './milestones.ts';
+import { SWAP_SCRAP } from './shop.ts';
+import { campOf, type Trip } from './trip.ts';
+
+/** Always forward is the rule. But a town without raids yet has no parts to find, so you can go back to the one before until it has some. */
+export const canRideBack = (t: Trip) => t.town > 0 && !TOWNS[t.town].raids.length;
+export const canRide = (t: Trip, to: number) => !t.raid && !!TOWNS[to] && ((to === t.town + 1 && roadOpen(t)) || (to === t.town - 1 && canRideBack(t)));
+
+/** What your leftover parts fetch when you move on: they don't fit the next vehicle, and piling them up would build it on the first day. */
+export const partsFetch = (t: Trip) => t.stash.parts * SWAP_SCRAP;
+
+/** Half a day later, at the next town's camp, or null if you can't go there. Everything else comes along. */
+export function ride(t: Trip, to: number): Trip | null {
+  if (!canRide(t, to)) return null;
+  const there: Trip = { ...t, town: to, place: 'camp', half: t.half + 1 };
+  there.at = campOf(there).start;
+  if (to > t.town) there.stash = { ...t.stash, parts: 0, scrap: t.stash.scrap + partsFetch(t) };
+  if (to > t.reached) Object.assign(there, { reached: to, packed: false, opened: false });
+  return there;
+}

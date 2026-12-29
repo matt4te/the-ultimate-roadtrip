@@ -1,8 +1,25 @@
-// The towns along the way, where they really are. Only the ones that can be on the map so far (docs/JOURNEY.md has them all).
+// The towns along the way: where they really are, and what each asks of you. Only the ones built so far (docs/JOURNEY.md has them all).
+// Their looks and words are in src/towns/. The save holds a town's place in this list, so only add to the end.
+import type { Vehicle } from './bike.ts';
+import type { Goal } from './milestones.ts';
+import type { Site } from './sites.ts';
+
 export type Place = { name: string; lat: number; lon: number };
-export const TOWNS: Place[] = [
-  { name: 'Forks', lat: 47.95, lon: -124.385 },
-  { name: 'Aberdeen', lat: 46.975, lon: -123.815 },
+export type Town = Place & {
+  /** What opens the road out, in the order it's listed. */
+  goals: readonly Goal[];
+  /** What the road takes. It's spent when you pack it. */
+  supplies: { food: number; scrap: number };
+  /** What the mechanic here works on (src/rules/bike.ts). */
+  vehicle: Vehicle;
+  /** Where you can raid. While a town has none, you can ride back to the one before (src/rules/travel.ts). */
+  raids: readonly Site[];
+  /** Its camp is by the water, which takes the place of the trees along the top. */
+  shore: boolean;
+};
+export const TOWNS: readonly Town[] = [
+  { name: 'Forks', lat: 47.95, lon: -124.385, goals: ['moose', 'bike', 'supplies'], supplies: { food: 8, scrap: 4 }, vehicle: 'bike', raids: ['gas', 'grocery'], shore: false },
+  { name: 'Aberdeen', lat: 46.975, lon: -123.815, goals: ['car', 'supplies'], supplies: { food: 10, scrap: 6 }, vehicle: 'car', raids: [], shore: true },
 ];
 export const HOME: Place = { name: 'St. Augustine', lat: 29.895, lon: -81.315 };
 

@@ -1,6 +1,7 @@
 // A trip: everything that's saved. Also how saves are read, and the backup code. No browser code here (src/save.ts has that).
-import { REPAIRS } from './bike.ts';
+import { CAR_JOBS, REPAIRS } from './bike.ts';
 import { makeCamp, thingAt, type Spot } from './camp.ts';
+import { TOWNS } from './journey.ts';
 import { readLook, type Look } from './look.ts';
 import { WON_OVER } from './moose.ts';
 import { isAct, RAID_RULES, replay, type Act, type Kit, type Loot, type Raid } from './raid.ts';
@@ -15,12 +16,15 @@ export type Trip = {
   name: string;
   seed: number;
   half: number; // time, in half days (src/rules/camp.ts)
-  at: Spot; // where you stand in the camp
+  town: number; // the one you're in, by its place in TOWNS (src/rules/journey.ts)
+  reached: number; // the furthest one you've been to
+  at: Spot; // where you stand in its camp
   place: Place; // where you are, when you're not on a raid
   stash: Stash; // what's at the camp
   bike: number; // how many of its repairs are done (src/rules/bike.ts)
-  packed: boolean; // supplies for the road out are packed (src/rules/milestones.ts)
-  opened: boolean; // you've seen the card that says the road is open
+  car: number; // the same, for the hatchback
+  packed: boolean; // supplies for the road out of the furthest town are packed (src/rules/milestones.ts)
+  opened: boolean; // you've seen the card that says that road is open
   bottles: number; // bought ones, on top of those every raid starts with
   gear: Gear[]; // upgrades that last
   rested: boolean; // you've slept since your last raid, which gives the next one an extra heart
@@ -49,8 +53,11 @@ const whole = (n: unknown, below = Number.MAX_SAFE_INTEGER) => (Number.isInteger
 
 /** `look`: its parts, or the number of a ready-made one. */
 export function newTrip(look: Look | number, name: string, seed: number): Trip {
-  return { v: 2, look: readLook(look), name: cleanName(name), seed, half: 0, at: makeCamp(seed).start, place: 'camp', stash: { food: 3, scrap: 0, parts: 0 }, bike: 0, packed: false, opened: false, bottles: 0, gear: [], rested: false, wins: 0, won: {}, raids: 0, raid: null, moose: 0, bring: true };
+  return { v: 2, look: readLook(look), name: cleanName(name), seed, half: 0, town: 0, reached: 0, at: makeCamp(seed).start, place: 'camp', stash: { food: 3, scrap: 0, parts: 0 }, bike: 0, car: 0, packed: false, opened: false, bottles: 0, gear: [], rested: false, wins: 0, won: {}, raids: 0, raid: null, moose: 0, bring: true };
 }
+
+/** The camp you're at, or that belongs to the town you're in. */
+export const campOf = (t: Pick<Trip, 'seed' | 'town'>) => makeCamp(t.seed, t.town);
 
 /** Turns whatever was saved into a trip that's safe to play, or null if it isn't one.
  *  When the shape changes: raise `v`, and convert the older ones here. Old saves and codes must always keep working. */
@@ -60,11 +67,15 @@ export function readTrip(raw: unknown): Trip | null {
   if (t.v !== 1 && t.v !== 2) return null;
   const trip = newTrip(readLook(t.look), cleanName(t.name), whole(t.seed));
   trip.half = whole(t.half);
+  trip.town = whole(t.town, TOWNS.length); // missing from saves before you could leave Forks
+  trip.reached = Math.max(trip.town, whole(t.reached, TOWNS.length));
+  trip.at = campOf(trip).start;
   const at = { x: whole(t.at?.x), y: whole(t.at?.y) };
-  if (!thingAt(makeCamp(trip.seed), at)) trip.at = at;
+  if (!thingAt(campOf(trip), at)) trip.at = at;
   if (t.place === 'town') trip.place = 'town'; // missing from saves before Forks had a street
   if (t.stash) for (const l of LOOT) trip.stash[l] = whole(t.stash[l]); // missing from the first saves, like the next two
   trip.bike = whole(t.bike, REPAIRS.length + 1); // missing from saves before the mechanic: nothing's fixed yet
+  trip.car = whole(t.car, CAR_JOBS.length + 1); // missing from saves before Aberdeen
   trip.bottles = whole(t.bottles, MAX_SPARE + 1); // missing from saves before the shop, like the next one
   if (Array.isArray(t.gear)) trip.gear = GEAR.filter((g) => t.gear!.includes(g));
   trip.rested = t.rested === true; // missing from saves before sleep gave a heart

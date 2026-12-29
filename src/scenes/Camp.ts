@@ -1,15 +1,15 @@
-// The camp outside Forks: a first place to walk around, to try the controls, the look, and day and night.
+// The camp outside the town you're in: your home base, to walk around by day and by night. What it looks like is in src/towns/.
 import Phaser from 'phaser';
-import { grain, paintHero, paintMoose, paintMooseInBasket, paintThing, palette, sheet } from '../art.ts';
+import { grain, paintHero, paintMoose, paintMooseInBasket, sheet } from '../art.ts';
 import { tripHead } from '../hud.ts';
-import { BIKE } from '../mechanic.ts';
 import { BY_DAY, BY_NIGHT, IN_BASKET } from '../moose.ts';
-import { isNight, isUsable, makeCamp, step, type Camp as Place, type Dir, type Spot, type Thing, type Usable } from '../rules/camp.ts';
+import { addRain } from '../rain.ts';
+import { isNight, isUsable, step, type Camp as Place, type Dir, type Spot, type Thing, type Usable } from '../rules/camp.ts';
 import { inBasket, seat, WON_OVER } from '../rules/moose.ts';
-import { mechanicIn, nextRepair, partsToGo } from '../rules/bike.ts';
-import { sleep, SLEEP_FOOD } from '../rules/trip.ts';
+import { campOf, sleep, SLEEP_FOOD } from '../rules/trip.ts';
 import { change, saveTrip, savingFails, theTrip } from '../save.ts';
 import { Swipes } from '../swipe.ts';
+import { lookOf } from '../towns/index.ts';
 import { button, el, panel, panelOpen, setNight, show } from '../ui.ts';
 
 const STEP_MS = 130;
@@ -34,24 +34,27 @@ export class Camp extends Phaser.Scene {
     super('camp');
   }
 
-  create() {
+  /** `news`: what to say first, when you've just got here. */
+  create({ news = '' }: { news?: string }) {
+    this.scene.settings.data = {}; // said once: the scene starts again after a sleep
     const trip = theTrip();
     if (!trip) return void this.scene.start('title');
     const night = isNight(trip.half);
-    const p = palette(night);
-    this.place = makeCamp(trip.seed);
+    const look = lookOf(trip);
+    const p = look.palette(night);
+    this.place = campOf(trip);
     this.at = trip.at;
     this.busy = false;
     this.next = null;
     setNight(night);
 
     // ---- The page parts first: the board fits between them ----
-    const head = tripHead(this, 'Camp near Forks');
+    const head = tripHead(this, look.camp.title);
     this.words = el('p');
     this.words.setAttribute('aria-live', 'polite');
     const card = el('div', { class: 'card' }, this.words);
     show(head, card);
-    this.say(savingFails() ? "This browser isn't letting the game save. A private window can cause that." : 'Swipe to take a step, and hold to keep walking. Walk into things to use them. Or just tap the tent, or the sign to go to town.');
+    this.say(savingFails() ? "This browser isn't letting the game save. A private window can cause that." : news || 'Swipe to take a step, and hold to keep walking. Walk into things to use them. Or just tap the tent, or the sign to go to town.');
 
     const w = this.scale.width;
     const perPx = w / this.scale.displaySize.width;
@@ -75,13 +78,14 @@ export class Camp extends Phaser.Scene {
           g.fillStyle = (x + y) % 2 ? p.floor : p.floor2;
           g.fillRect(x * 50, y * 50, 50, 50);
         }
+      look.camp.floor?.(g, this.place, p, trip.seed);
       grain(g, cols * 50, rows * 50, 1.4);
     });
     this.add.image(this.corner.x, this.corner.y, 'floor').setOrigin(0);
     for (const thing of new Set(this.place.cells.filter((c): c is Thing => !!c)))
       make(thing, 60, 70, (g) => {
         g.translate(30, 40);
-        paintThing(g, thing, p, night, trip.bike);
+        look.camp.thing(g, thing, p, night, trip.bike);
       });
     this.place.cells.forEach((thing, i) => {
       if (!thing) return;
@@ -133,6 +137,8 @@ export class Camp extends Phaser.Scene {
         this.tweens.add({ targets: glow, alpha: 0.5, duration: 1100, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
       });
     }
+
+    if (look.rain) addRain(this, 50, night);
 
     this.swipes = new Swipes(document.querySelector<HTMLElement>('#game')!, (d) => (this.busy ? (this.next = d) : this.move(d)), (x, y) => this.tap(x * perPx, y * perPx));
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.swipes.destroy());
@@ -190,7 +196,9 @@ export class Camp extends Phaser.Scene {
   }
 
   private mooseTalks() {
-    const lines = this.napping ? IN_BASKET : isNight(theTrip()!.half) ? BY_NIGHT : BY_DAY;
+    const trip = theTrip()!;
+    const { day, night, basket } = lookOf(trip).camp.moose ?? { day: BY_DAY, night: BY_NIGHT, basket: IN_BASKET };
+    const lines = this.napping ? basket : isNight(trip.half) ? night : day;
     this.say(`Moose: ${lines[this.said++ % lines.length]}`);
   }
 
@@ -211,19 +219,13 @@ export class Camp extends Phaser.Scene {
     const night = isNight(trip.half);
     if (thing === 'bike') {
       if (this.napping) return this.mooseTalks();
-      const next = nextRepair(trip);
-      const { parts } = trip.stash;
-      return this.say(BIKE[trip.bike] + (!next ? '' : parts < next.parts ? ` You have ${parts} of the ${partsToGo(trip)} parts it still needs.`
-        : mechanicIn(trip.half) ? ' You have parts: see the mechanic in town.' : ' You have parts: see the mechanic by day.'));
+      return this.say(lookOf(trip).camp.bike(trip));
     }
     if (thing === 'sign') {
       change({ place: 'town' });
       return void this.scene.start('town');
     }
-    if (thing === 'radio')
-      return this.say(night
-        ? `“${trip.name}? It's Dad. I'm home, in St. Augustine. I'm okay. Just come home. I'll leave the radio on.”`
-        : `“kssh... ${trip.name}? ...it's D— ...at the house... kssh...” The signal might be clearer at night.`);
+    if (thing === 'radio') return this.say(lookOf(trip).camp.radio(trip));
     const rested = sleep(trip);
     if (!rested) return this.say("You're too hungry to sleep. Find some food first. A raid passes the time too, even on an empty stomach.");
     const close = panel('Your tent', el('p', { text: `${night ? 'Sleep until morning?' : 'Rest until dark?'} It takes ${SLEEP_FOOD} food. You have ${trip.stash.food}.` }),

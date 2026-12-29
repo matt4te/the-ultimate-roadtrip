@@ -1,0 +1,84 @@
+// What each town looks like, and what's said there: one file for each, in the order of TOWNS (src/rules/journey.ts).
+import type { Ctx, Palette } from '../art.ts';
+import type { Item } from '../item-card.ts';
+import type { Person } from '../people.ts';
+import type { Camp, Thing } from '../rules/camp.ts';
+import type { Scrounged } from '../rules/scavenge.ts';
+import type { Ware } from '../rules/shop.ts';
+import type { Site } from '../rules/sites.ts';
+import type { Trip } from '../rules/trip.ts';
+import { ABERDEEN } from './aberdeen.ts';
+import { FORKS } from './forks.ts';
+
+/** Every street has these places, in the same spots: two to raid at the far end, the garage and the shop, then the camp and the free scavenging spot. */
+export type Slot = 'road' | 'raid1' | 'raid2' | 'garage' | 'shop' | 'camp' | 'wreck';
+/** `paint`: standing on (0, 0), up to about 200 wide and 165 tall. `open`: whether the road out is, for the road. */
+export type Building = {
+  name: string; tall: number; wide: number;
+  paint: (g: Ctx, p: Palette, night: boolean, open: boolean) => void;
+  /** For the first two: which raid it is, or what to say while there's none. */
+  raid?: Site; shut?: string;
+};
+
+export type TownLook = {
+  state: string;
+  palette: (night: boolean) => Palette;
+  /** It rains here, day and night. */
+  rain: boolean;
+  /** What's at the end of the street, down to `horizon`. */
+  vista: (g: Ctx, w: number, h: number, horizon: number, p: Palette, night: boolean) => void;
+  /** Behind the houses. `at`: how far down a part of the street is. */
+  around: (g: Ctx, p: Palette, w: number, at: (part: number) => number, span: number) => void;
+  /** What the card says when you walk in. */
+  hello: { day: string; night: string; open: string; openNight: string };
+  street: Record<Slot, Building>;
+  camp: {
+    title: string;
+    thing: (g: Ctx, thing: Thing, p: Palette, night: boolean, bike: number) => void;
+    /** Painted over the plain floor, in tiles of 50. */
+    floor?: (g: Ctx, c: Camp, p: Palette, seed: number) => void;
+    bike: (t: Trip) => string;
+    /** Dad. */
+    radio: (t: Trip) => string;
+    /** What Moose says here, instead of his usual lines (src/moose.ts). */
+    moose?: { day: string[]; night: string[]; basket: string[] };
+  };
+  /** The lists for each job are in the order of its JOBS (src/rules/bike.ts). */
+  mechanic: {
+    who: Person;
+    vehicle: string;
+    offer: string[];
+    fixed: string[];
+    about: string[]; // on the item card
+    later: string[]; // when it has to wait for the ones before it. The first never does
+    already: string;
+    short: string[]; // taken in turn, like the next
+    done: string[]; // when there's nothing left to fix
+    shut: string;
+    shutDone: string;
+    cards: ((g: Ctx, p: Palette) => void)[];
+    /** It stands outside the garage, `x`, `y` from its foot. `foot`: how far down its picture the ground is. */
+    parked: { x: number; y: number; w: number; h: number; foot: number; scale: number; paint: (g: Ctx, p: Palette, done: number) => void };
+  };
+  shop: {
+    who: Person;
+    hello: { day: string[]; night: string[] };
+    pitch: Record<Ware, { name: string; line: string }>;
+    swapNeeded: string; // the swap, when you could still use the part
+    sold: Partial<Record<Ware, string>>; // an upgrade shows its item card instead
+    notNow: { dark: string; full: string; short: string; noParts: string; owned: string };
+    about: Record<'bat' | 'bag', { about: string; note: string }>;
+  };
+  wreck: { title: string; about: string; finds: Record<Scrounged, string[]> };
+  road: { blocked: string; packed: string; opened: Item };
+  /** On the map, before you've been. */
+  pitch?: string;
+  /** What's said on the way here, the first time. From the line with `rain` on, it does. */
+  ride?: { who: 'Moose' | 'Dad' | 'You'; text: (name: string) => string; rain?: true }[];
+  /** The first thing the camp's card says when you get here. */
+  arrive: string;
+};
+
+export const LOOKS: readonly TownLook[] = [FORKS, ABERDEEN];
+/** The town you're in. */
+export const lookOf = (t: Trip) => LOOKS[t.town];

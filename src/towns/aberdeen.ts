@@ -1,0 +1,188 @@
+// Aberdeen: rain, a harbor, and a car to build. How it's drawn is in aberdeen-art.ts, and its rules are in src/rules/journey.ts.
+// First drafts: Matt hasn't approved these lines yet. Words beside a portrait, and on the card, have to fit at 375 wide.
+import { poly } from '../art.ts';
+import { BOATBUILDER, WEATHERMAN } from '../people.ts';
+import { isNight } from '../rules/camp.ts';
+import {
+  CAR_CARDS, paintBoatworks, paintBoatyard, paintBridge, paintCannery, paintCar, paintEdges, paintHarbor, paintSawmill, paintStation, paintTrawler, paintYardFloor, paintYardThing, wetPalette,
+} from './aberdeen-art.ts';
+import type { TownLook } from './index.ts';
+
+export const ABERDEEN: TownLook = {
+  state: 'Washington',
+  palette: wetPalette,
+  rain: true,
+  vista: paintHarbor,
+  around: paintEdges,
+  hello: {
+    day: 'Aberdeen, Washington. The welcome sign has moss on it. Tap a place to go there.',
+    night: 'Aberdeen after dark. Mostly you hear the rain. Tap a place to go there.',
+    open: 'Aberdeen, Washington. The bridge is down. Tap a place to go there.',
+    openNight: 'Aberdeen after dark. The bridge is down. Tap a place to go there.',
+  },
+  street: {
+    road: { name: 'Bridge', tall: 58, wide: 130, paint: (g, p, _, open) => paintBridge(g, p, open) },
+    raid1: { name: 'Cannery', tall: 148, wide: 200, paint: paintCannery, shut: "The cannery. Chained shut, and something inside is knocking. Not open yet: this raid isn't built." },
+    raid2: { name: 'Sawmill', tall: 152, wide: 190, paint: paintSawmill, shut: "The sawmill. Boarded up from the inside, which is never good. Not open yet: this raid isn't built." },
+    garage: { name: 'Mechanic', tall: 118, wide: 190, paint: paintBoatworks },
+    shop: { name: 'Shop', tall: 164, wide: 200, paint: paintStation },
+    camp: { name: 'Camp', tall: 100, wide: 180, paint: paintBoatyard },
+    wreck: { name: 'Old boat', tall: 98, wide: 180, paint: paintTrawler },
+  },
+  camp: {
+    title: 'Camp near Aberdeen',
+    thing: paintYardThing,
+    floor: paintYardFloor,
+    bike: () => 'Your bike. It got you here, and it squeaks about it. Something with a roof would be nice.',
+    radio: (t) => isNight(t.half)
+      ? `“${t.name}! You're clearer tonight. Aberdeen? I got rained on there once. For nine days.”`
+      : `“kssh... ${t.name}? ...raining there? ...kssh... wear a hat.” The signal might be clearer at night.`,
+    moose: {
+      day: [
+        '“This whole town is a freaking bath.”',
+        "“I found one dry spot. I'm on it. Find your own stinking spot.”",
+        '“It smells like fish here. Finally. Something freaking even went right.”',
+      ],
+      night: [
+        '“Rain covers a lot of noise. Yours, for instance. Not all of it.”',
+        "“There's something out on that freaking pier. It's a duck. I'm still watching it.”",
+        '“Your dad says wear a hat. I say sleep in the stinking boat.”',
+      ],
+      basket: [
+        '“The basket has holes in it. In the BOTTOM. Who freaking even does that?”',
+        "“I'm not wet. I'm marinating.”",
+        '“Get a car. With a roof. And a heater. And stinking snacks.”',
+      ],
+    },
+  },
+  mechanic: {
+    who: BOATBUILDER,
+    vehicle: 'Hatchback',
+    offer: [
+      "“She's a beauty! No tires, but boats don't have any either. Two parts and she'll roll.”",
+      "“Not a spark in her. One part for a battery, and we'll have running lights!”",
+      "“There's a gap up front where the motor goes. I checked twice! Three parts.”",
+      "“She's a bit open to the sea. Two parts for doors, and seats while I'm at it.”",
+    ],
+    fixed: [
+      "“Look at her, up off the blocks! I'd call that afloat.”",
+      '“Lights on! Port side is left, by the way. In case it comes up.”',
+      "“Hear that? That's either the engine or a very angry otter. Either way, it runs!”",
+      "“Watertight! Well. Water-reluctant. She's ready to launch, captain!”",
+    ],
+    about: [
+      'Four of them, and nearly the same size.',
+      'The headlights work. So does the horn, whenever it feels like it.',
+      'It was in a fishing boat until this morning. It pulls a little toward the sea.',
+      'One door is teal. The seats came off a ferry, and have life jackets under them.',
+    ],
+    later: [
+      '',
+      '“Tires first! You never rig a boat on dry blocks. Well, you do. But not this one.”',
+      '“Battery before motor! Or it only sits there, looking heavy.”',
+      '“Doors go on last. I still need to climb in and out of her.”',
+    ],
+    already: '“All shipshape there! I checked it with a hammer.”',
+    short: [
+      "“Not enough parts yet! No rush. She's not going anywhere. Really, she can't.”",
+      "“I'd use driftwood, but they tell me that's a boat thing.”",
+      "“Bring me parts and I'll do the rest. How different can a car be?”",
+    ],
+    done: [
+      '“She floats! Rolls! She rolls. I keep doing that.”',
+      "“Finest boat I ever put wheels on.”",
+      "“Don't drive her into the harbor. I know I said she's watertight.”",
+    ],
+    shut: 'The boatworks is shut. A note on the door: “Gone to bed! Back with the light. Mind the wet paint. It is all wet.”',
+    shutDone: 'The boatworks is shut. A note on the door: “Gone to bed! Your boat is done. CAR. Your car is done.”',
+    cards: CAR_CARDS,
+    parked: { x: 42, y: 5, w: 124, h: 70, foot: 62, scale: 1, paint(g, p, done) {
+      g.translate(56, 62);
+      paintCar(g, p, done);
+    } },
+  },
+  shop: {
+    who: WEATHERMAN,
+    hello: {
+      day: [
+        "“Good morning, Aberdeen! Today: rain. I've been right for eleven months.”",
+        '“Welcome back! Twenty years I said sunny. Then I had an idea.”',
+        '“And now the shop, with me. Prices are steady, with a chance of beans.”',
+      ],
+      night: [
+        '“Good evening! Tonight: dark, turning to rain. The good stock is out.”',
+        "“You're watching the late show. Nobody else is. Look at these.”",
+      ],
+    },
+    pitch: {
+      food: { name: 'Food', line: "“Canned fish! It's a harbor. Outlook: fish, then more fish by the weekend.”" },
+      bottle: { name: 'Bottle', line: '“One empty bottle. Expect scattered glass, and strong interest from the east.”' },
+      bat: { name: 'Tough bat', line: '“Good for 15 hits, not 10. A storm front you can hold in your hands.”' },
+      bag: { name: 'Big bag', line: "“Holds 6 things, not 5. And it's waterproof! That's a forecast, not a promise.”" },
+      swap: { name: 'Swap a part', line: '“A part for two scrap? Lovely. My satellite dish needs cheering up.”' },
+    },
+    swapNeeded: "“Two scrap, gladly. But I predict you'll want that part for your car.”",
+    sold: {
+      food: '“Seventy percent chance of bones.”',
+      bottle: '“Throw it well! Back to you in the studio.”',
+      swap: '“Thank you! We may be back on the air by spring.”',
+    },
+    notNow: {
+      dark: '“Not in daylight. That one goes out after dark, with the grown-up programs.”',
+      full: "“You've got three spares. I'm seeing a high chance of clinking.”",
+      short: '“Not enough scrap, I see. Conditions may improve later.”',
+      noParts: "“No parts on you? I'll give two scrap for one, whenever they blow in.”",
+      owned: '“You already have one! And may I say, it goes with the rain.”',
+    },
+    about: {
+      bat: { about: 'It was the pointer for his weather map. He made some changes.', note: 'Every raid: 15 hits instead of 10' },
+      bag: { about: 'It says ACTION WEATHER TEAM. There was only ever him.', note: 'Every raid: room for 6 things instead of 5' },
+    },
+  },
+  wreck: {
+    title: 'The old boat',
+    about: 'The “Unsinkable”. Technically true, since it stopped being in the water. People have been picking at it ever since.',
+    finds: {
+      scrap: [
+        'A propeller, bent into a sort of flower.',
+        'Half an anchor. You try not to think about the other half.',
+        'A brass bell. It says “RING FOR HELP”. Nobody did.',
+        "A tackle box with no tackle, and no box. It's mostly hinges.",
+      ],
+      food: [
+        "A tin of crackers, still dry. The only thing in town that is.",
+        "The captain's lunch. He won't be needing it. He said so, in a note.",
+        'Canned tuna, on a fishing boat. Somebody gave up early.',
+      ],
+    },
+  },
+  road: {
+    blocked: 'The drawbridge is stuck straight up. Do all of these and it comes down.',
+    packed: 'Packed. Now all it needs is something to put it in.',
+    opened: {
+      name: 'The bridge is down',
+      about: 'The boat builder hit the drawbridge with a wrench until it saw reason. “Same as any boat!”',
+      note: "Astoria is next, once it's built",
+      paint(g, p) {
+        poly(g, p.teal, -37, 12, 37, 12, 27, 28, -27, 28);
+        poly(g, p.road, -19, 12, 19, 12, 24, 32, -24, 32);
+        g.translate(0, 13);
+        g.scale(0.75, 0.75);
+        paintBridge(g, p, true);
+      },
+    },
+  },
+  pitch: 'The next stop, down the coast on 101. They say it rains there. They say it a lot.',
+  ride: [
+    { who: 'Moose', text: () => "“I'm not scared. I just like holding the freaking basket with all my claws.”" },
+    { who: 'Dad', text: (name) => `“kssh... ${name}? I can hear wind. Are you MOVING?”` },
+    { who: 'You', text: () => "“South on 101. I've got a bike, and a cat.”" },
+    { who: 'Dad', text: () => '“A cat! Good. Never trust a road trip without one. Does he like the radio?”' },
+    { who: 'Moose', text: () => "“Tell him he's loud. Then tell him not to freaking stop.”" },
+    { who: 'Dad', text: () => "“There's a harbor coming up. Aberdeen. It might be a little dam... kssh...”" },
+    { who: 'Moose', text: () => "“Something hit me on the head. It's wet. There's MORE of it. It's freaking even in my ears.”", rain: true },
+    { who: 'Dad', text: (name) => `“You'll want something with a roof, ${name}. See who's good with their hands there.”` },
+    { who: 'Moose', text: () => '“I like the old man. He gets it. Pedal faster.”' },
+  ],
+  arrive: 'Aberdeen. An old boatyard, and a boat to sleep under. Tap the sign to go to town.',
+};
