@@ -12,7 +12,7 @@ Every town has a new idea of its own, so the raids don't blur together. Moving o
 | 1 | Forks, WA | The basics: raids, a small shop, a mechanic. Companion: **Moose the cat** | Find Moose and fix the bike |
 | 2 | Aberdeen, WA | Rain, which covers your noise | Build the hatchback |
 | | **Rusty hatchback** (3) | | |
-| 3 | Astoria, OR | Companion: **the dog** | Win the dog over |
+| 3 | Astoria, OR | Sea lions, which bark at anyone close and draw zombies. Companion: **Cumin the dog** | Win Cumin over |
 | 4 | Portland, OR | Companion: **the teen mechanic**. Night market | Rescue the mechanic |
 | 5 | Bend, OR | Raiders | Take back stolen fuel |
 | 6 | Burns, OR | Desert heat: water runs down in day raids | Build the sedan |
@@ -49,8 +49,9 @@ Every town has a new idea of its own, so the raids don't blur together. Moving o
 | 30 | St. Augustine, FL | Home, and Dad | The finale |
 
 ## Companions
-11 in all: five animals (Moose, the dog, the raccoon, the parrot, Gibbz) and six people.
+11 in all: five animals (Moose, Cumin, the raccoon, the parrot, Gibbz) and six people.
 
-Proposed abilities for the two Matt has named:
+Abilities for the three Matt has named. Cumin's is agreed, and Gibbz's is a proposal:
 - **Moose the cat:** sees in the dark, slips through gaps too small for you, and is at their best at night. The first companion, riding in the bike's basket.
+- **Cumin the dog:** charges down a line and knocks zombies flat by day. By night he's too nervous, but whines when one is close.
 - **Gibbz the turtle:** short for Gibraltar. Slow, but blocks a corridor like a rock, can't be hurt in the shell, and finds things underwater.

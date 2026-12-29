@@ -74,17 +74,18 @@ From Matt playing Forks and Aberdeen on 2026-12-28. In build order: the new stor
 - [ ] The shops: a reason for whatever is only sold at night, and upgrades that differ from town to town
 
 ## Third town
-Astoria, where the dog is. Done before the next big playtest.
-- [ ] Design it with Matt: its new idea, camp, street, people, two raids, milestones, and what the mechanic does in a town with no vehicle to build
+Astoria, where Cumin the dog is. Designed with Matt on 2026-12-28 (details in `docs/DESIGN.md`). Done before the next big playtest.
+- [x] Design it with Matt: its new idea, camp, street, people, two raids, milestones, and what the mechanic does in a town with no vehicle to build
 - [ ] The way there: the map reaches Astoria, and the ride shows the hatchback crossing the drawbridge, with Moose aboard
-- [ ] Its camp: the scene of finding it, the hatchback parked there, and Dad's call with the town's goals
-- [ ] Its street and buildings, by day and by night, with the shopkeeper, the mechanic and the free scavenging spot
-- [ ] Its shop, with stock of its own
-- [ ] The first raid
-- [ ] The second raid
-- [ ] The dog: finding and winning it over, which is the main milestone
-- [ ] The dog at camp and on raids: its ability, conversations and friendship, and choosing who comes along
-- [ ] Its milestones, and the road out
+- [ ] Its camp, at the foot of the Astoria Column: the scene of finding it, the hatchback parked there, and Dad's call with the town's goals
+- [ ] Its street and buildings, by day and by night, with sea lions that change places, the fish shop and its "manager", the trolley driver's barn, and the tour bus to scavenge
+- [ ] Its shop: fish heads, the fishing rod and the lighthouse lamp
+- [ ] The first raid: the docks, with sea lions that bark, block the way and follow food
+- [ ] The second raid: the film museum, where zombies stand among the wax figures, and the parts are in the cells
+- [ ] Winning Cumin over at the docks, with Moose along: the chase, the dark and the tug of war. The main milestone
+- [ ] Cumin at camp and on raids: the charge by day and the nerves by night, a snack for courage, the row of faces to choose who comes, his conversations and friendship, his scenes with Moose, and Dad's second call
+- [ ] The mechanic's three jobs: Cumin's seat, Moose's heater and the roof rack
+- [ ] Its milestones, and the road out, where Cumin clears the sea lions
 
 ## Second playtest
 - [ ] Play all three towns start to finish and tune the pace. This is the first complete slice of the game

@@ -89,6 +89,46 @@ By day he sleeps in the stock room, so you have to open it. By night he prowls t
 
 **No riding back.** The way back to Forks was only open until Aberdeen had a raid. It's always forward now.
 
+**Astoria, the third town.** Designed with Matt on 2026-12-28, not built yet. The people left and the sea lions moved in: they lie all over the docks, the street, a bench, a parked car. The rain is over.
+- **The camp** is on the hill, at the foot of the Astoria Column, looking down on the town, the river and the long green bridge. The hatchback stands by the tent. You find the place by driving uphill, away from a strange noise, and from the top you see that it's hundreds of sea lions.
+- **The street** by day has low golden sun, and Victorian houses in faded pink, mint and yellow stacked up a steep hill, down to a bright river. After gray Aberdeen it should feel like opening a window. By night it's deep blue, with moonlight on the water, the bridge as an outline, a few warm windows, and sea lions as dark lumps in the road. They change places between visits.
+- **The shopkeeper** sells fish and whatever washes up. A huge sea lion lies across her counter. She's convinced he's the manager, and every deal goes through him.
+- **The mechanic** drove the riverfront trolley, and works in its barn, by day only. He has never needed a steering wheel and doesn't trust them.
+- **The free scavenging spot** is a tour bus that film fans left in a hurry, full of luggage.
+- **The milestones:** win Cumin over, make room for him in the car, and pack food and scrap.
+- **The road out** is blocked by about forty sleeping sea lions. Once the milestones are done, Cumin charges at them, barking, and they grumble off into the river.
+
+**Sea lions, Astoria's new idea.** Aberdeen was about when to be loud, and Astoria is about where the noise is. They're in the way, and bark when anyone comes close, you or a zombie. Zombies go to the barking. Toss food and the nearest ones shuffle over to it, which clears your path or blocks a zombie's. Nothing can hurt them, and they don't hurt you.
+
+**The docks: let someone else be loud.** Narrow planks over water, with sheds and moored boats full of loot, and sea lions asleep across the best routes. By night they hardly bark, but are much harder to shift. All three steps with Cumin happen here.
+
+**The film museum: don't trust your eyes.** It's in the old jail, and had a zombie movie exhibit on when the real thing hit. The rooms are full of figures standing still. Most are wax, and some are zombies that lunge once you're close. A noise makes the real ones turn their heads. Cumin whines near one, and at night Moose can tell from across the room. The best loot, with the parts, is in the cells, and the keys are at the front desk.
+
+**What the mechanic does in Astoria.** The hatchback runs already, so he fits it out. Only the first job is needed to move on.
+- Cumin's seat: the back seat comes out and a mattress goes in.
+- A heater for Moose, which brings you closer to him.
+- A roof rack: some leftover parts stay parts when you move on, instead of all becoming scrap.
+
+**Astoria's shop.** Fish heads, day and night, to toss to the sea lions instead of real food, and only sold here. A fishing rod, day and night, an upgrade that lasts: a few times a raid, hook something from three steps away. A lighthouse lamp, at night only, an upgrade that lasts: you see farther at night. She needs it to run the shop by day.
+
+**Dad's calls in Astoria.** So high up, he's the clearest he's ever been, and it's the first real conversation with him. He has heard that the road to Portland is blocked by "something large, and a lot of it", and tells you to stock up and find someone loud. A second call comes once Cumin has joined: "A dog? How big? ...How big?? Does Moose know?"
+
+**Cumin the dog.** The second companion, and a he. He's a big tan mutt of 100 lb, mostly ridgeback with a bit of lab, with the ridge down his back. He's a stranger you meet in Astoria, so Dad doesn't know him. He's a doofus: big and intimidating at times, nervous and anxious at others. As much as possible, he's Scooby-Doo meets a sea lion. He lives with the sea lions, and half believes he is one.
+
+**Winning Cumin over.** It's really about him and Moose: he's torn between playing with Moose and staying with the sea lions, and the two have to become friends. Three steps, all on raids at the docks with Moose along. Without Moose you see Cumin among the sea lions, but nothing moves on. Losing a raid never undoes a step, and neither of them can be hurt.
+1. The chase, by day: he thinks Moose is the best toy ever made. Moose goes up a post until he loses interest.
+2. The dark, by night: he's wedged behind some crates, shaking. You make a safe way through, and Moose goes and sits with him, and denies it afterwards.
+3. The tug of war, by day: each turn he goes toward whichever is more fun, Moose or the sea lions barking for him to come back. You lead Moose toward the road, and toss food to hush the sea lions. Reach the road together and he's yours.
+
+**Cumin on raids.** Loud, blunt and best by day, where Moose is quiet, precise and best at night.
+- By day, the charge: once or twice a raid you point him down a straight line. Zombies in the way are knocked flat for a few turns, and sea lions shuffle aside. It's loud.
+- By night, the nerves: he won't charge. He presses against your leg and whines when a zombie is close, even through a wall, but can't tell you where.
+- Courage by snack: at night, one food makes him brave enough to charge anyway, once a raid.
+
+**Choosing who comes along.** The raid's card has a row of faces instead of Moose's switch: Moose, Cumin or nobody, with a line on what each is good for right now. It remembers your last pick, and has room for more. Whoever stays home has something to say about it.
+
+**Cumin's friendship.** It works as Moose's does, but he loves you from the first second, so his five levels are how brave he is: Scared of the tent, Scared of the dark, Scared, but goes anyway, Mostly brave, Good boy. Astoria opens the second, and later towns the rest. His story at the second: when everyone left in a hurry he hid from the noise, and came out to find nobody. The sea lions were big and loud and didn't mind him, so he stayed. He doesn't tell it as a sad story. Moose goes quiet, then moves over a few inches. At camp the two get short scenes together: Cumin wants to play, Moose sets rules that Cumin forgets, and over time Moose's spot gets closer to Cumin's, which nobody may mention.
+
 ## Proposed, not yet agreed
 
 **The cannery's numbers and words** (built, for Matt to try). 8 turns of drizzle, then 4 of downpour. A crate takes 2 turns to pry open, heard 6 steps off. 2 zombies by day and 3 by night, with more as you win. Parts are only in the crates, 2 by day and 3 by night. Moose can slip into one crate, once, without a sound. If waiting for the rain gets dull, the drizzle gets shorter first.
@@ -134,3 +174,5 @@ By day he sleeps in the stock room, so you have to open it. By night he prowls t
 **The scene of finding camp** (built, for Matt to try). You walk in from the road with Moose behind you, find what's there, and set up. It plays on the camp's own board, and you tap through or skip it. Forks has one too, at the start of a new trip. In Aberdeen the car is under a tarp. The lines, `settle` in `src/towns/`, are first drafts.
 
 **Aberdeen's words** (built, for Matt to try). All of them, in `src/towns/aberdeen.ts`, are first drafts, and so is its drawbridge, stuck up until the milestones are done.
+
+**Still open in Astoria.** Every number and price, and how much the road takes. Cumin's exact words: the idea is an original voice in the spirit of Scooby-Doo, a hungry coward with sea lion barks in the middle of his words, without borrowing the show's catchphrases.
