@@ -48,6 +48,29 @@ Every town has a new idea of its own, so the raids don't blur together. Moving o
 | 29 | Jacksonville, FL | The raider army's blockade | Break through |
 | 30 | St. Augustine, FL | Home, and Dad | The finale |
 
+## Regions and wildcards
+From Matt on 2026-12-29. Tentative, to settle after the second playtest. The table above hasn't been changed to match.
+
+**What each stretch is about.** Each region of the country has a focus, and the game builds on it from town to town:
+
+| Towns | Focus |
+|---|---|
+| 1 to 5 | Raiding and looting |
+| 5 to 10 | Crafting (to be designed) |
+| 10 to 15 | Fighting (to be designed) |
+| 15 to 20 | Farming (to be designed) |
+| After 20 | Open |
+
+Where a town or a companion doesn't fit its stretch, it can move or change.
+
+**Wildcard towns.** Now and then, a town where the direction and the loop are totally different: another kind of intro, no raids, new mini games. They're fairly rare, come right after a new vehicle's first build is finished, and never before town 6.
+
+**Where the table and this disagree** (Claude's notes, not decided):
+- Fits already: Twin Falls' bridge repair (8) for crafting, and Roswell (12) and Dodge City's raider boss (14) for fighting.
+- Doesn't yet: raiders arrive in Bend (5) and the weapon store in Salt Lake City (9), both before the fighting stretch. Nothing from 15 to 20 is about farming.
+- A farm has to come along, since you never go back. The camper, built in Memphis (18), could carry one, but that's late in the stretch.
+- The first stops in a new vehicle, so the places a wildcard could go: Boise (7), Moab (10), Dodge City (14), Branson (16), Vicksburg (19), Birmingham (22) and Macon (26). Branson, a town of theaters, and Vicksburg, with its riverboat, look best.
+
 ## Companions
 11 in all: five animals (Moose, Cumin, the raccoon, the parrot, Gibbz) and six people.
 

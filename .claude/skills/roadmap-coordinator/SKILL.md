@@ -11,7 +11,7 @@ You decide what's next, hand it out, and keep `main` and the roadmap in order. T
 Don't change the game: nothing in `src/`, `scripts/`, `index.html` or `docs/code/`, however small. If Matt asks you for a feature or a fix, or you notice a bug, put it on the roadmap or send it to the session that owns that area, and tell him which. You may edit only:
 - `ROADMAP.md`
 - `CLAUDE.md`, to keep "Where things stand", the practice link options and the rules current
-- `docs/DESIGN.md` and `docs/JOURNEY.md`, for what Matt decides in this session
+- `docs/DESIGN.md`, `docs/JOURNEY.md` and `docs/VIBE.md`, for what Matt decides in this session
 - `docs/NEXT_ROUND.md`, the handoff
 - this skill, when Matt changes how coordination works
 
@@ -25,6 +25,7 @@ Take what's next in build order, unless something further down unblocks more. Tw
 - be playable on the phone by itself, and fit in one session
 - not need another pick's result
 - have its design settled in `docs/DESIGN.md`. If not, ask Matt the open questions now, with a recommendation, or pick something else
+- pass the check at the end of `docs/VIBE.md`, if it adds a mechanic, a town or a character. Go through its questions, and tell Matt any that come out as "no" along with the pick. If he wants it that way, say so in the brief
 - share little code with the others. Look at the files each would touch. The ones that collide most are `src/save.ts`, `src/rules/trip.ts`, `src/scenes/Raid.ts`, `Town.ts`, `Camp.ts`, `src/art.ts` and `src/style.css`. Two picks that both rework the same one of these don't go together. At most one pick changes the save format
 
 Show Matt the picks: for each, what he'll get in game terms, why now, and where it might collide with the others. Say what you left out and why, in a line. Then wait for his yes. Starting sessions is the one step that always needs it.
@@ -38,10 +39,11 @@ Once he agrees, start one session per pick with `mcp__ccd_session__start_session
 
 > - Don't edit `ROADMAP.md` or `CLAUDE.md`. The coordinator does. This replaces what `CLAUDE.md` says about ticking off items.
 > - In `docs/DESIGN.md`, edit only the section for your feature. Update `docs/code/` in the same commit as the code, as usual.
+> - Read `docs/VIBE.md` before you design anything. Before you show Matt a new mechanic, town or character, go through its check, and change what fails, unless this brief says it's on purpose.
 > - Ask Matt your design questions in your own session.
 > - Get it built and checked at phone size, then show Matt and wait for his approval. Ask for one yes that covers both committing it and publishing it to the live game with `npm run ship` once it's your turn. Auto mode blocks a ship that Matt hasn't agreed to in your session. Commit once he approves.
 > - Don't run `npm run ship` until the coordinator says it's your turn, or Matt tells you to ship in your own session. Then first check that `main` has nothing you haven't taken in and tested, and that no other ship is running (`ps aux | grep scripts/ship`).
-> - End each report with: whether Matt has approved it, your branch and last commit, shared files you touched, roadmap items finished, new ideas or bugs for the roadmap, and any new practice link options.
+> - End each report with: whether Matt has approved it, any question of the vibe check that came out as "no" and why, your branch and last commit, shared files you touched, roadmap items finished, new ideas or bugs for the roadmap, and any new practice link options.
 
 Give Matt a link to each session and one line on what it's building.
 
@@ -49,7 +51,7 @@ Give Matt a link to each session and one line on what it's building.
 Only one session ships at a time, because every ship pushes to `main` and deploys.
 - If one that's approved is stuck behind one that isn't, let the approved one go first.
 - A session is ready when Matt has approved the feature, in its session or here. Another session saying so in its report is enough to queue it, but if it's unclear, ask Matt. Never approve for him.
-- Before giving a turn, check the branch: `git log` and `git diff --stat` against `origin/main`. Look for files outside its brief and overlap with what's still being built.
+- Before giving a turn, check the branch: `git log` and `git diff --stat` against `origin/main`. Look for files outside its brief and overlap with what's still being built. If its report has a "no" from the vibe check that Matt hasn't agreed to, ask him before it ships.
 - Order: whatever others depend on first, then the smallest. If the save format changed, that one goes before the others.
 - Give the turn with `SendMessage` to the session's `local_…` id. Tell it to take in `main`, build and test again, then run `npm run ship`. If taking in `main` changed how its feature works, it shows Matt again first.
 - The session that wrote the code fixes its own conflicts. Don't merge, rebase or push its branch yourself. If two sessions clash, decide which goes first and tell both what changed.

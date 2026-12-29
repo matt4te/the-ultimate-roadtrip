@@ -94,10 +94,21 @@ Astoria, where Cumin the dog is. Designed with Matt on 2026-12-28 (details in `d
 - [x] Cumin at camp: his conversations, his friendship up to its second level, his story, and six scenes with Moose
 - [x] A small extra: tap a sea lion on the street, and it barks at you
 
+## Fixes
+- [ ] The first camp after making your hero showed up off the top of the screen. Fixed for the phone's keyboard, waiting for Matt to confirm on his phone
+
 ## Second playtest
 - [ ] Play all three towns start to finish and tune the pace. This is the first complete slice of the game
 - [ ] Make barking matter at the docks: bots that ignore it still bring home the most food. Matt plays it first, now that there are fish heads, then decides how much harsher
 - [ ] Decide whether "Rethink how raids play" should come sooner
+
+## The shape of the journey
+From Matt on 2026-12-29, for after the second playtest and before more towns are designed. Details in `docs/JOURNEY.md`.
+- [ ] Agree on what each stretch of the country is about: raiding, then crafting, then fighting, then farming. It's tentative, and towns or companions can move to fit
+- [ ] Design crafting (towns 5 to 10)
+- [ ] Design fighting (towns 10 to 15)
+- [ ] Design farming (towns 15 to 20)
+- [ ] Wildcard towns: decide which ones, then design the first. A different direction and loop, with its own intro and mini games, and no raids
 
 ## Car towns (up to town 13)
 Each town from here on is mostly data, plus one new idea of its own, so that 30 of them is practical.

@@ -19,6 +19,7 @@ A mobile-first road trip video game. Matt builds it mostly from his phone, steer
 - `scripts/`: shipping, packages, cleaning up
 - `docs/DESIGN.md`: what the game is. Only what Matt has said or approved goes in as decided
 - `docs/JOURNEY.md`: the 30 towns, vehicles, companions and milestones
+- `docs/VIBE.md`: how the early game feels, and a check for anything new. Go through it before showing Matt a new mechanic, town or character
 - `docs/look/`: mockups of the agreed look
 - `ROADMAP.md`: what to build, in order
 - `docs/NEXT_ROUND.md`: the coordinator's handoff to the next round

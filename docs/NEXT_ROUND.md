@@ -24,6 +24,9 @@ Matt plays all three towns from start to finish, on a new trip, before anything 
 - **Sounds nobody has confirmed:** the rod's reel, and the splash as the sea lions leave.
 - **On an iPhone:** does a podcast play on, does the silent switch mute the game, does sound come back after switching apps?
 
+## Added by Matt since
+After the playtest, before more towns are designed: what each stretch of the country is about, and wildcard towns ("The shape of the journey" in `ROADMAP.md`). Portland falls in the raiding stretch either way. `docs/VIBE.md` is new, and the coordinator checks picks against it.
+
 ## Picks to lean toward after it
 1. **Fixes from the playtest**, grouped by the files they touch: camp and talks in one session, raids and shops in another.
 2. **Portland:** design it with Matt before any session starts. It's only a name and a spot on the map now (`AHEAD` in `src/rules/journey.ts`), and moves into `TOWNS` once it has a camp.
