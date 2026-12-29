@@ -46,7 +46,13 @@ Only what Matt has said or approved is under "Decided". The rest is Claude's pro
 
 By day he sleeps in the stock room, so you have to open it. By night he prowls the rest of the place, and his eyes show in the dark. Before the third step, a noise makes him hide for a few turns. Losing a raid never loses his trust, and he can't be hurt. He doesn't talk until he's won over. Afterwards he lives at camp: by Dad's radio, or by day in the bike's basket once it has one. He'll ride in it when you take the road. Finding him and fixing the bike open the road out.
 
-**Moose himself.** Matt's real cat, a Maine Coon and tabby mix: a big, long-haired brown tabby with dark stripes, a tan belly, a white chin and a bushy, dark-tipped tail. He talks, and often says "freaking", "stinking" and "freaking even".
+**Moose himself.** Matt's real cat, a Maine Coon and tabby mix: a big, long-haired brown tabby with dark stripes, a tan belly, a white chin and a bushy, dark-tipped tail. He talks, and often says "freaking", "stinking" and "freaking even". He loves treats, exploring outside and long naps. He's Matt's own cat in the story too: he got lost in the chaos, and he's mad about being lost.
+
+**A friendship that grows.** Agreed, and the pattern for all the companions. At camp you tap Moose and pick one of three replies. There's one new conversation each half-day.
+- What brings you closer: a conversation, more so if he likes your reply; a raid together, even a lost one; and a snack, once each half-day. It never goes down.
+- Five levels: Tolerates you, Used to you, Likes you (don't tell), Trusts you, Freaking family. The level shows by his name, with paw prints. Forks opens the second, Aberdeen the third, and later towns the rest.
+- At each new level he tells you a bit of his story, and sits nearer to your tent.
+- From the second level he leaves you food or scrap about one sleep in three, and from the third it can be a part. Later there will be a raid perk, such as a second trip into the stock room.
 
 **Raids.** Each town has several raiding sites, which cost materials to enter. You avoid enemies, solve puzzles, fight, and collect resources, vehicle upgrade materials and other finds.
 - Turn-based on a grid: you swipe a step, then the enemies step. Matt found the first raid workable, and wants to reconsider this later, after a few towns.
@@ -89,6 +95,10 @@ By day he sleeps in the stock room, so you have to open it. By night he prowls t
 **The free scavenging spot.** Agreed: the wreck at the front of Forks' street. Searching it takes half a day, costs nothing, and always turns up one thing: scrap two times in three, otherwise food, never bike parts. The lines, in `src/towns/forks.ts`, are first drafts.
 
 **Moose's numbers and words** (built, for Matt to try). You make him out within 4 tiles, and near means 2 steps. He hides for 6 turns after a noise. His lines and cards, in `src/moose.ts`, and what the raid says about him, in `src/scenes/Raid.ts`, are first drafts, except the words on his last card.
+
+**Moose's friendship, numbers and words** (built, for Matt to try). A conversation is 1 point, or 2 for the reply he likes; a raid or a snack is 1. The second level takes 8, the third 14. Which towns open the last two levels isn't decided, and their stories aren't written. All the conversations, in `src/talks/moose.ts`, are first drafts.
+
+**Moose's story** (built, for Matt to try). Matt is Dad in the game, so Moose is Dad's cat. He went exploring when it all went bad, napped in a truck, and woke up in Washington. Dad knows him at once on the radio, and freaking even loves him (decided). At the second level Moose tells his side, and he's coming along to be mad at Dad in person. At the third, Dad tells him over the radio that the open door was his own fault, that he looked for eleven days and still puts treats on the porch, and Moose is a bit less mad.
 
 **Moose along on raids.** Agreed: a switch on the raid's card, on at first and remembered, and bringing him costs nothing. He follows a step behind, is never in the way and can't be hurt. At night he sees zombies and what they're watching up to 7 tiles off, though not through walls. Once a raid, at the shut stock room door, you can send him through the gap: 6 turns later he brings one thing from the crates. Any noise makes him hide for 4 turns, or takes him 4 turns longer. The numbers are for Matt to try, and the lines, in `src/moose.ts`, are first drafts.
 

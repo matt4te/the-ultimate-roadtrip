@@ -151,3 +151,12 @@ label { display: grid; gap: 4px; }
 input, textarea { width: 100%; box-sizing: border-box; border: 0; border-radius: 12px; padding: 12px 14px; background: var(--cream); color: var(--ink); user-select: text; -webkit-user-select: text; }
 input::placeholder, textarea::placeholder { color: var(--ink); opacity: .6; }
 textarea { height: 76px; resize: none; font: 14px/1.35 ui-monospace, monospace; font-size: 16px; }
+/* Talking to a friend */
+[hidden] { display: none !important; }
+.bond { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: -6px; }
+.bond canvas { width: 130px; height: 26px; }
+.bond strong { font-weight: 800; font-size: 16px; line-height: 1.2; color: var(--gold); }
+.bond.top strong { padding: 2px 14px; border-radius: 16px; background: var(--gold); color: var(--ink); }
+.replies { display: grid; gap: 8px; }
+.reply { min-height: 48px; padding: 6px 16px; border-radius: 14px; background: var(--cream); color: var(--ink); font-weight: 600; font-size: 17px; line-height: 1.2; text-align: left; }
+.reply:active { transform: scale(.98); }

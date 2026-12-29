@@ -2,6 +2,7 @@
 // On a practice link (?at=camp, ?at=town, ?at=raid, ?at=map or ?at=ride) it's all held in memory: nothing real is read or changed.
 import { CAR_JOBS, REPAIRS } from './rules/bike.ts';
 import { thingAt } from './rules/camp.ts';
+import { needed, TOP } from './rules/friends.ts';
 import { TOWNS } from './rules/journey.ts';
 import { HEROES, PARTS, readLook } from './rules/look.ts';
 import { WON_OVER } from './rules/moose.ts';
@@ -44,6 +45,11 @@ function practiceTrip() {
     Object.assign(t, { town, reached: town, bike: REPAIRS.length, moose: WON_OVER, car: Math.min(n('car'), CAR_JOBS.length) });
     t.at = campOf(t).start;
   } else if (askedFor) Object.assign(t, { bike: REPAIRS.length, moose: WON_OVER, packed: true, opened: true });
+  if (q.has('friend')) {
+    t.moose = WON_OVER;
+    const level = Math.min(Math.max(n('friend'), 1), TOP);
+    t.friends.moose = { ...t.friends.moose, level, points: q.has('ready') ? needed(level) : 0 };
+  }
   t.wins = n('wins');
   if (site !== 'gas') t.won = { [site]: n('wins') };
   if (askedFor === 'ride') return ride(t, t.town + 1) ?? t; // already there, as when it plays for real

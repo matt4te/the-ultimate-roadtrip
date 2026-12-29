@@ -2,7 +2,7 @@
 // First drafts: Matt hasn't approved these lines yet. Words beside a portrait, and on the card, have to fit at 375 wide.
 import { poly } from '../art.ts';
 import { BOATBUILDER, WEATHERMAN } from '../people.ts';
-import { isNight } from '../rules/camp.ts';
+import { inTurn, isNight } from '../rules/camp.ts';
 import {
   CAR_CARDS, paintBoatworks, paintBoatyard, paintBridge, paintCannery, paintCar, paintEdges, paintHarbor, paintSawmill, paintStation, paintTrawler, paintYardFloor, paintYardThing, wetPalette,
 } from './aberdeen-art.ts';
@@ -34,9 +34,13 @@ export const ABERDEEN: TownLook = {
     thing: paintYardThing,
     floor: paintYardFloor,
     bike: () => 'Your bike. It got you here, and it squeaks about it. Something with a roof would be nice.',
-    radio: (t) => isNight(t.half)
-      ? `“${t.name}! You're clearer tonight. Aberdeen? I got rained on there once. For nine days.”`
-      : `“kssh... ${t.name}? ...raining there? ...kssh... wear a hat.” The signal might be clearer at night.`,
+    radio: (t) => inTurn(t, isNight(t.half) ? [
+      `“${t.name}! You're clearer tonight. Aberdeen? It rained on me there for nine days. Is Moose dry?”`,
+      '“Put Moose on. Moose? It\'s me. I freaking even LOVE you, buddy. Okay. Put the kid back on.”',
+    ] : [
+      `“kssh... ${t.name}? ...raining there? ...kssh... put a hat on. Put a hat on MOOSE.”`,
+      '“kssh... how\'s my Moose? ...freaking even love that... kssh... hates baths...”',
+    ]),
     moose: {
       day: [
         '“This whole town is a freaking bath.”',
@@ -45,7 +49,7 @@ export const ABERDEEN: TownLook = {
       ],
       night: [
         '“Rain covers a lot of noise. Yours, for instance. Not all of it.”',
-        "“There's something out on that freaking pier. It's a duck. I'm still watching it.”",
+        "“There's something out on the pier. It's not freaking even a zombie. It's a duck. I'm still watching it.”",
         '“Your dad says wear a hat. I say sleep in the stinking boat.”',
       ],
       basket: [
@@ -176,13 +180,13 @@ export const ABERDEEN: TownLook = {
   ride: [
     { who: 'Moose', text: () => "“I'm not scared. I just like holding the freaking basket with all my claws.”" },
     { who: 'Dad', text: (name) => `“kssh... ${name}? I can hear wind. Are you MOVING?”` },
-    { who: 'You', text: () => "“South on 101. I've got a bike, and a cat.”" },
-    { who: 'Dad', text: () => '“A cat! Good. Never trust a road trip without one. Does he like the radio?”' },
+    { who: 'You', text: () => "“South on 101. I've got a bike, and Moose in the basket.”" },
+    { who: 'Dad', text: () => '“My Moose? In a BASKET? Oh, I freaking even LOVE that cat. Is he warm enough?”' },
     { who: 'Moose', text: () => "“Tell him he's loud. Then tell him not to freaking stop.”" },
     { who: 'Dad', text: () => "“There's a harbor coming up. Aberdeen. It might be a little dam... kssh...”" },
     { who: 'Moose', text: () => "“Something hit me on the head. It's wet. There's MORE of it. It's freaking even in my ears.”", rain: true },
     { who: 'Dad', text: (name) => `“You'll want something with a roof, ${name}. See who's good with their hands there.”` },
-    { who: 'Moose', text: () => '“I like the old man. He gets it. Pedal faster.”' },
+    { who: 'Moose', text: () => '“I\'m not talking to him. I\'m just listening. Pedal faster.”' },
   ],
   arrive: 'Aberdeen. An old boatyard, and a boat to sleep under. Tap the sign to go to town.',
 };

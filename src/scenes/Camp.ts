@@ -1,15 +1,18 @@
 // The camp outside the town you're in: your home base, to walk around by day and by night. What it looks like is in src/towns/.
 import Phaser from 'phaser';
 import { grain, paintHero, paintMoose, paintMooseInBasket, sheet } from '../art.ts';
+import { openFriend, paintBubble } from '../friends.ts';
 import { tripHead } from '../hud.ts';
-import { BY_DAY, BY_NIGHT, IN_BASKET } from '../moose.ts';
+import { BY_DAY, BY_NIGHT, IN_BASKET, MOOSE } from '../moose.ts';
 import { addRain } from '../rain.ts';
 import { isNight, isUsable, step, type Camp as Place, type Dir, type Spot, type Thing, type Usable } from '../rules/camp.ts';
+import { canTalk, isReady, leftFor } from '../rules/friends.ts';
 import { inBasket, seat, WON_OVER } from '../rules/moose.ts';
-import { campOf, sleep, SLEEP_FOOD } from '../rules/trip.ts';
+import { campOf, sleep, SLEEP_FOOD, type Trip } from '../rules/trip.ts';
 import { change, saveTrip, savingFails, theTrip } from '../save.ts';
 import { Swipes } from '../swipe.ts';
 import { lookOf } from '../towns/index.ts';
+import { LEFT } from '../talks/moose.ts';
 import { button, el, panel, panelOpen, setNight, show } from '../ui.ts';
 
 const STEP_MS = 130;
@@ -102,7 +105,7 @@ export class Camp extends Phaser.Scene {
     if (trip.moose >= WON_OVER) {
       this.napping = inBasket(trip);
       const b = this.place.cells.indexOf('bike');
-      this.moose = this.napping ? { x: b % cols, y: Math.floor(b / cols) } : seat(this.place, this.at);
+      this.moose = this.napping ? { x: b % cols, y: Math.floor(b / cols) } : seat(this.place, this.at, trip.friends.moose.level);
       if (this.moose) {
         make('moose', 60, 80, (g) => {
           g.translate(30, 50);
@@ -111,6 +114,16 @@ export class Camp extends Phaser.Scene {
         });
         const c = this.middle(this.moose);
         this.add.image(c.x, c.y, 'moose').setOrigin(0.5, 50 / 80).setDepth(this.moose.y + 0.1);
+        // A bubble when he wants to talk, and a "!" when he has something to tell you
+        const ready = isReady(trip, 'moose');
+        if (ready || canTalk(trip, 'moose')) {
+          make('bubble', 40, 40, (g) => {
+            g.translate(20, 18);
+            paintBubble(g, ready);
+          });
+          const b = this.add.image(c.x + t * (this.napping ? 0.7 : 0.42), c.y - t * (this.napping ? 1.2 : 0.86), 'bubble').setDepth(102);
+          this.tweens.add({ targets: b, y: b.y - t * 0.08, duration: 700, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
+        }
       }
     }
     const m = this.middle(this.at);
@@ -199,7 +212,16 @@ export class Camp extends Phaser.Scene {
     const trip = theTrip()!;
     const { day, night, basket } = lookOf(trip).camp.moose ?? { day: BY_DAY, night: BY_NIGHT, basket: IN_BASKET };
     const lines = this.napping ? basket : isNight(trip.half) ? night : day;
-    this.say(`Moose: ${lines[this.said++ % lines.length]}`);
+    this.swipes.release();
+    // Something may have changed: the food, where he sits, or whether he has more to say
+    openFriend('moose', MOOSE, lines[this.said++ % lines.length], () => this.scene.restart({ news: `Moose: ${lines[this.said++ % lines.length]}` }));
+  }
+
+  /** What he left while you slept, in words. It's in the stash already. */
+  private leftByMoose(t: Trip) {
+    const left = leftFor(t, 'moose');
+    const what = { food: 'some food', scrap: 'a bit of scrap', parts: 'a part' };
+    return left ? LEFT[t.half % LEFT.length].replace('{}', what[left]) : '';
   }
 
   private arrive() {
@@ -235,7 +257,7 @@ export class Camp extends Phaser.Scene {
         close();
         this.busy = true;
         this.cameras.main.fadeOut(350, 21, 18, 40);
-        this.cameras.main.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => this.scene.restart());
+        this.cameras.main.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => this.scene.restart({ news: this.leftByMoose(rested) }));
       }), button('Not yet', () => close(), 'plain'));
   }
 }

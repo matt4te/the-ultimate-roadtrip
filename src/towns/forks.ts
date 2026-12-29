@@ -2,7 +2,8 @@
 // First drafts: Matt hasn't approved these lines yet.
 import { paintBike, paintThing, paintVista, palette, pine, poly, UPGRADES } from '../art.ts';
 import { mechanicIn, partsToGo, nextRepair } from '../rules/bike.ts';
-import { isNight } from '../rules/camp.ts';
+import { inTurn, isNight } from '../rules/camp.ts';
+import { WON_OVER } from '../rules/moose.ts';
 import { MECHANIC, SHOPKEEPER } from '../people.ts';
 import { paintSite } from '../town-art.ts';
 import type { TownLook } from './index.ts';
@@ -49,7 +50,13 @@ export const FORKS: TownLook = {
       return BIKE[t.bike] + (!next ? '' : parts < next.parts ? ` You have ${parts} of the ${partsToGo(t)} parts it still needs.`
         : mechanicIn(t.half) ? ' You have parts: see the mechanic in town.' : ' You have parts: see the mechanic by day.');
     },
-    radio: (t) => isNight(t.half)
+    radio: (t) => t.moose >= WON_OVER ? inTurn(t, isNight(t.half) ? [
+      `“Is that MOOSE? My Moose?! Oh, buddy. ${t.name}, I freaking even LOVE that cat. Bring him home.”`,
+      `“Goodnight, Moose. Goodnight, ${t.name}. Yes, in that order. I freaking even love you both.”`,
+    ] : [
+      '“kssh... was that a meow? MOOSE? ...kssh... freaking even LOVE that... kssh... treats...”',
+      `“kssh... ${t.name}? ...give Moose a... kssh... no, a BIG one. He's had a... kssh...”`,
+    ]) : isNight(t.half)
       ? `“${t.name}? It's Dad. I'm home, in St. Augustine. I'm okay. Just come home. I'll leave the radio on.”`
       : `“kssh... ${t.name}? ...it's D— ...at the house... kssh...” The signal might be clearer at night.`,
   },

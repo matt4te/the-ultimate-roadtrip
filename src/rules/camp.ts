@@ -96,3 +96,5 @@ export function step(c: Camp, at: Spot, d: Dir): { at: Spot; hit: Thing | null }
 // Counted in halves: 0 is the first day, 1 the first night, 2 the second day...
 export const isNight = (half: number) => half % 2 === 1;
 export const dayNumber = (half: number) => Math.floor(half / 2) + 1;
+/** A different one of these each day, or each night. */
+export const inTurn = <T>(t: { half: number }, list: readonly T[]) => list[Math.floor(t.half / 2) % list.length];

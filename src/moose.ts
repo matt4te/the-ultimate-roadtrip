@@ -1,6 +1,8 @@
 // What Moose says, and the cards for winning him over. The rules are in src/rules/moose.ts. First drafts: Matt hasn't approved these lines yet.
-import { paintBowl, paintEyes, paintMoose } from './art.ts';
+import { box, dot, type Ctx, paintBowl, paintEyes, paintMoose, poly } from './art.ts';
+import type { FriendLook } from './friends.ts';
 import type { Item } from './item-card.ts';
+import { FED, LEVELS, STORIES, TALKS } from './talks/moose.ts';
 
 /** A card for each step, shown once it's done. */
 export const STEPS: Record<'glimpse' | 'gift' | 'blink', Item> = {
@@ -31,9 +33,9 @@ export const STEPS: Record<'glimpse' | 'gift' | 'blink', Item> = {
 /** On a raid with you. `{}` is what he found. */
 export const ON_RAID = {
   OUT: { day: "“Fine, I'm coming. It's bright out here. It's freaking rude.”", night: "“Stay close. I can see way more than you, and I'm not freaking bragging.”" },
-  DANGER: ['“Something out there in the dark. Not friendly.”', '“See that? No, you freaking don\'t. I do.”', '“Company. The smelly kind.”'],
+  DANGER: ['“Something out there in the dark. It\'s not freaking even trying to be friendly.”', '“See that? No, you freaking don\'t. I do.”', '“Company. The smelly kind.”'],
   SENT: '“In and out. Touch nothing. Be freaking quiet.”',
-  FETCHED: '“Found {}. You\'re welcome.”',
+  FETCHED: '“Found {}. It wasn\'t freaking even hard.”',
   HOLDING: '“I\'ve got something for you, but your stinking bag is full.” Drop something to make room.',
   DELAYED: 'The noise makes Moose lie low in there. He\'ll take longer.',
   BOLTED: 'Moose bolts at the noise.',
@@ -42,17 +44,57 @@ export const ON_RAID = {
 
 /** At camp, in turn. */
 export const BY_DAY = [
-  "“You call this a camp? There's freaking pine needles in everything.”",
-  '“A squirrel looked at me. I let him live. You owe me a stinking snack.”',
+  "“You call this a camp? There's freaking even pine needles in my pine needles.”",
+  '“A squirrel looked at me. I didn\'t freaking even chase him. You owe me a treat.”',
   "“I'm not napping. I'm guarding. With my eyes shut.”",
 ];
 export const BY_NIGHT = [
-  "“Your dad talks to me too, you know. Mostly static. Good listener.”",
+  "“Your dad said goodnight to me first. ME first. I'm not saying anything. I'm just saying.”",
   "“I can see everything out there. Trust me, you don't freaking want to.”",
-  '“You breathe loud when you sleep. Not even freaking snoring. Just loud.”',
+  '“You breathe loud when you sleep. It\'s not freaking even snoring. Just loud.”',
 ];
 export const IN_BASKET = [
-  '“This basket is mine. It came with a bike. Fine.”',
+  '“This basket is mine. It came with a bike. I didn\'t freaking even ask for the bike.”',
   "“If I fits, I sits. Don't freaking say it out loud, though.”",
   "“Wake me when we're moving. Or when there's stinking food.”",
 ];
+
+/** The friend, for the panel at camp. What you talk about is in src/talks/moose.ts. */
+export const MOOSE: FriendLook = {
+  person: {
+    name: 'Moose',
+    paint(g, p) {
+      // Hills, and a low sun behind him
+      box(g, p.sky[2], -52, -62, 104, 124);
+      dot(g, p.sky[3], 0, -14, 44);
+      poly(g, p.leaf2, -52, 8, -26, -14, 4, 10, 30, -10, 52, 6, 52, 62, -52, 62);
+      box(g, p.leaf, -52, 40, 104, 22);
+      g.translate(0, 18);
+      g.scale(2.3, 2.3);
+      paintMoose(g);
+    },
+  },
+  levels: LEVELS,
+  talks: TALKS,
+  stories: STORIES,
+  fed: FED,
+  cards: {
+    2: {
+      name: 'Used to you',
+      about: "Dad lost him, and he's furious about it. He's coming home with you to say so in person.",
+      note: 'He sits nearer to your tent now. Some mornings and evenings, he may leave you something.',
+      paint: moosePicture,
+    },
+    3: {
+      name: "Likes you (don't tell)",
+      about: "Dad looked for him for eleven days. Moose says he's still mad. He said it very quietly.",
+      note: 'He sleeps right by your tent now, and the things he leaves you can be parts.',
+      paint: moosePicture,
+    },
+  },
+};
+function moosePicture(g: Ctx) {
+  g.translate(0, 6);
+  g.scale(1.45, 1.45);
+  paintMoose(g, true);
+}
