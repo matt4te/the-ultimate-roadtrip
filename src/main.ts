@@ -12,6 +12,7 @@ import { Raid } from './scenes/Raid.ts';
 import { Title } from './scenes/Title.ts';
 import { Town } from './scenes/Town.ts';
 import { initSound } from './sound.ts';
+import { screenSize, watchKeyboard } from './ui.ts';
 
 initSound();
 loadTrip();
@@ -32,12 +33,13 @@ const game = new Phaser.Game({
 
 // A new screen size lays the scene out again. The phone's keyboard also changes the size, so not while typing or in a panel.
 let timer = 0;
-let size = `${innerWidth}x${innerHeight}`;
+const measure = () => Object.values(screenSize()).join('x');
+let size = measure();
 const relayout = () => {
   clearTimeout(timer);
   timer = window.setTimeout(() => {
     if (document.querySelector('.panel')) return relayout();
-    const now = `${innerWidth}x${innerHeight}`;
+    const now = measure();
     if (now === size) return;
     size = now;
     game.scale.refresh();
@@ -45,3 +47,4 @@ const relayout = () => {
   }, 250);
 };
 addEventListener('resize', relayout);
+watchKeyboard();

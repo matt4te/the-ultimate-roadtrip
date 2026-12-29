@@ -21,7 +21,10 @@ export function readouts(head: HTMLElement, ...more: (HTMLElement | null)[]) {
     /** What it says is old news now. Call it before anything you do. */
     calm: () => strip.classList.remove('new', 'danger'),
     /** The height left between these and the bottom of the screen, in screen pixels. It never depends on what the strip says. */
-    space: () => ({ top: all.lastElementChild!.getBoundingClientRect().bottom, bottom: innerHeight - parseFloat(getComputedStyle(all).paddingBottom) }),
+    space: () => {
+      const { top, height } = all.getBoundingClientRect(); // not innerHeight, which the phone's keyboard can shrink
+      return { top: all.lastElementChild!.getBoundingClientRect().bottom - top, bottom: height - parseFloat(getComputedStyle(all).paddingBottom) };
+    },
   };
 }
 export type Readouts = ReturnType<typeof readouts>;

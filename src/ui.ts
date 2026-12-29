@@ -50,8 +50,29 @@ export function tapSpot(name: string, box: { x: number; y: number; w: number; h:
   return b;
 }
 
+/** The whole screen, even while the phone's keyboard covers part of it. `innerHeight` can leave that part out, so never lay a scene out by it. */
+export const screenSize = () => {
+  const { width, height } = root.getBoundingClientRect();
+  return { width, height };
+};
+
+/** A phone pushes the page up to show the field you're typing in, and leaves it there if that field is taken away. */
+const typing = () => document.activeElement instanceof HTMLInputElement || document.activeElement instanceof HTMLTextAreaElement;
+function stopTyping(within: HTMLElement) {
+  if (!typing() || !within.contains(document.activeElement)) return;
+  (document.activeElement as HTMLElement).blur();
+  scrollTo(0, 0);
+}
+/** Puts the page back whenever the keyboard goes away, which takes a moment. */
+export function watchKeyboard() {
+  const back = () => void (typing() || scrollTo(0, 0));
+  addEventListener('focusout', () => [0, 400].forEach((ms) => setTimeout(back, ms)));
+  visualViewport?.addEventListener('resize', back);
+}
+
 /** Replaces what's over the game with this scene's own. */
 export function show(...kids: (Node | null)[]) {
+  stopTyping(root);
   root.replaceChildren(...kids.filter((k) => k !== null));
 }
 
@@ -61,7 +82,10 @@ export function panel(title: string, ...kids: (Node | null)[]) {
   back.setAttribute('role', 'dialog');
   back.setAttribute('aria-label', title);
   root.append(back);
-  return () => back.remove();
+  return () => {
+    stopTyping(back);
+    back.remove();
+  };
 }
 export const panelOpen = () => !!root.querySelector('.panel');
 

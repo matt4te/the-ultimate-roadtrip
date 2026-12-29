@@ -23,7 +23,7 @@ import { showTip } from '../tips.ts';
 import { readouts, type Readouts } from '../readouts.ts';
 import { lookOf, type Fitter, type Lounger, type Slot } from '../towns/index.ts';
 import { ambience, play } from '../sound.ts';
-import { button, el, panel, panelOpen, setNight, show, tapSpot } from '../ui.ts';
+import { button, el, panel, panelOpen, screenSize, setNight, show, tapSpot } from '../ui.ts';
 
 /** What's said about a place that waits for one of Dad's calls. */
 const WAITS = {
@@ -86,7 +86,7 @@ export class Town extends Phaser.Scene {
     const at = (part: number) => Math.round(top + span * part);
     const horizon = at(0.27);
     const half = (y: number) => 26 + (170 * (y - horizon)) / (h - horizon); // half the road's width
-    const small = innerHeight < 640; // the names shrink too (src/style.css)
+    const small = screenSize().height < 640; // the names shrink too (src/style.css)
     const label = (small ? 26 : 32) * perPx;
     const front = Math.min(at(0.945), at(1) - label - 4);
     const [far, near] = [at(0.5), at(0.74)];

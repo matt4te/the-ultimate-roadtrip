@@ -104,5 +104,7 @@ A town whose `vehicle` isn't the bike has that car in its camp: `parkCar()` in `
 
 Nothing on the page can be selected except in fields (`src/style.css`). Handle keys with `addEventListener`: an `onkeydown` that returns false cancels the key, which once made the name field refuse every letter.
 
+**The phone's keyboard** can shrink `innerHeight`, and pushes the page up to show the field, where it may stay if the field is taken away. So lay scenes out by `screenSize()` or `space()`, never `innerHeight`. `show()` and closing a panel end the typing first, and `watchKeyboard()` puts the page back once the keyboard is gone (all in `src/ui.ts`). To test it on a computer, focus the field, make `innerHeight` return 476, give the page extra height, and scroll it down.
+
 ## Testing in the preview pane
 A hidden pane runs at 2 to 12 frames a second, so wait a few seconds between scripted steps. Port 5174 may be another session's copy of the game: if so, run your own on another port. If steps still get lost, run `window.requestAnimationFrame = (cb) => setTimeout(() => cb(performance.now()), 16)` in the page, then take a screenshot to set it going.
