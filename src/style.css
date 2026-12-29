@@ -62,12 +62,14 @@ button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px
 .spot { position: absolute; padding: 0; background: none; touch-action: none; }
 .spot span { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); padding: 1px 12px; border-radius: 14px; background: var(--deep); color: var(--cream); font-weight: 800; font-size: 16px; line-height: 25px; white-space: nowrap; }
 @media (max-height: 639px) { .spot span { font-size: 13px; line-height: 20px; padding: 0 9px; } }
+.spot.nameless span { opacity: 0; } /* a sea lion: it's there to be read out, not shown */
 .spot.down span { background: var(--red); color: #fff6dc; }
 
 /* On a raid */
 .hearts { display: flex; gap: 3px; margin-top: 3px; align-items: center; }
 .hearts b { margin-left: 8px; font-size: 15px; line-height: 1; }
 .hearts i { width: 17px; height: 16px; background: var(--red); clip-path: path('M8.5 15 C-4 7 1.5 -2 8.5 3 C15.5 -2 21 7 8.5 15Z'); }
+.hearts i.coat { background: var(--gold); } /* from the storm coat: the last to go */
 .hearts i.gone { background: var(--cream); opacity: .25; }
 .dock { position: absolute; left: 10px; right: 10px; bottom: var(--bottom); display: grid; gap: 8px; }
 #ui > .dock { pointer-events: none; }
@@ -154,6 +156,9 @@ button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px
 .many .pick canvas { width: 40px; height: 40px; grid-row: span 2; }
 .many .pick strong { align-self: end; font-size: 16px; line-height: 1.15; }
 .many .pick span { align-self: start; font-size: 14px; line-height: 1.2; }
+/* Four rows of them still fit on a small phone */
+.lots .pick strong { font-size: 15px; letter-spacing: -.01em; }
+@media (max-height: 639px) { .lots .pick { min-height: 44px; padding-block: 2px; } .lots .pick canvas { width: 34px; height: 34px; justify-self: center; } }
 .btn:disabled { background: var(--deep); color: var(--cream); opacity: .75; transform: none; }
 .maker { display: grid; grid-template-columns: 104px 1fr; gap: 8px; }
 .me { display: grid; align-content: space-between; justify-items: center; border-radius: 14px; background: #fff3d2; padding: 6px; }

@@ -52,8 +52,9 @@ export type Zombie = {
   lunging?: true; // it has just come alive: it moves next turn, whichever turn that is
   rounds?: Spot[]; beat?: number; // the manager: the places on his rounds, and the one he's heading for. He has the key
 };
-/** What you bring on top of what every raid starts with: more bottles, more hits in the bat, more room in the bag, more hearts. */
-export type Kit = { bottles: number; hits: number; room: number; hearts: number };
+/** What you bring on top of what every raid starts with: more bottles, more hits in the bat, more room in the bag, more hearts.
+ *  `light`: how many steps farther your flashlight reaches. `coat`: hearts from the storm coat, on top of `hearts`. Raids without them leave them out. */
+export type Kit = { bottles: number; hits: number; room: number; hearts: number; light?: number; coat?: number };
 /** `tier`: how hard it is, 0 to 2. It goes up as you make it out of raids. No `kit` means nothing extra, and no `site` means the gas station.
  *  `moose`: how far you've got with him (src/rules/moose.ts). Without it he isn't there.
  *  `crank`: the drawbridge's crank is still here to find, in the sawmill's office.
@@ -241,7 +242,7 @@ function build(setup: Setup, n: number): Raid {
   // On top in one of the office's crates
   if (setup.crank && name === 'sawmill') finds[dice(setup.seed, 'crank').pick(where('b'))].unshift('crank');
   const { kit } = setup;
-  const hearts = HEARTS + (kit?.hearts ?? 0);
+  const hearts = HEARTS + (kit?.hearts ?? 0) + (kit?.coat ?? 0);
   const r: Raid = { ...setup, tiles, finds, bare: [], zombies: [], nextId: 1, at: start, hp: hearts - (setup.hungry ? 1 : 0), hearts, bag: [], room: BAG + (kit?.room ?? 0), bottles: FREE_BOTTLES + (kit?.bottles ?? 0), bat: BAT_HITS + (kit?.hits ?? 0), fuse: false, key: false, power: false, rest: 0, rested: [], turn: 0, over: null, loose: [], saw: 0, loads: SAW_LOADS, gotCrank: false, cat: null, lions: [], figures: [], pal: null };
   // Who's there. The stock room is only guarded once you know your way around
   const inStock = new Set(where('.').filter((i) => !toward(r, spot(i), start)));
@@ -437,7 +438,7 @@ export function watched(r: Raid, z: Zombie): number[] {
 export function lit(r: Raid, s: Spot) {
   if (!r.night) return true;
   if (r.power && s.y < SITES[r.site ?? 'gas'].inside) return true;
-  return Math.hypot(s.x - r.at.x, s.y - r.at.y) <= 3.7 && clearLine(r, r.at, s);
+  return Math.hypot(s.x - r.at.x, s.y - r.at.y) <= 3.7 + (r.kit?.light ?? 0) && clearLine(r, r.at, s);
 }
 export const canThrow = (r: Raid, s: Spot) =>
   r.bottles > 0 && !r.over && onBoard(s) && seeOver(tileAt(r, s)) && !['~', 'M', 'A'].includes(tileAt(r, s)) && !same(s, r.at) && Math.hypot(s.x - r.at.x, s.y - r.at.y) <= THROW_RANGE && clearLine(r, r.at, s);

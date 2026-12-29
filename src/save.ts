@@ -37,6 +37,7 @@ function practiceTrip() {
   if (q.has('scrap')) t.stash.scrap = n('scrap');
   t.bottles = Math.min(n('bottles'), MAX_SPARE);
   t.gear = GEAR.filter((g) => q.get('gear')?.split(',').includes(g));
+  t.crates = n('crates');
   t.rested = q.has('rested');
   t.bike = Math.min(n('bike'), REPAIRS.length);
   t.crank = q.has('crank');

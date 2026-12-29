@@ -141,7 +141,7 @@ export const ABERDEEN: TownLook = {
         '“And now the shop, with me. Prices are steady, with a chance of beans.”',
       ],
       night: [
-        '“Good evening! Tonight: dark, turning to rain. The good stock is out.”',
+        '“Good evening! Tonight: dark, turning to rain. The boat\'s been in.”',
         "“You're watching the late show. Nobody else is. Look at these.”",
       ],
     },
@@ -150,16 +150,30 @@ export const ABERDEEN: TownLook = {
       bottle: { name: 'Bottle', line: '“One empty bottle. Expect scattered glass, and strong interest from the east.”' },
       bat: { name: 'Tough bat', line: '“Good for 15 hits, not 10. A storm front you can hold in your hands.”' },
       bag: { name: 'Big bag', line: "“It has 6 pockets, not 5. And it's waterproof! That's a forecast, not a promise.”" },
+      light: { name: 'Flashlight', line: '“Good for one more step of visibility! That\'s the only part of the forecast I control.”', dark: "“Visibility is fine right now. Ask me again after sunset, when it isn't.”" },
+      coat: { name: 'Storm coat', line: "“My own storm coat! One extra heart, every raid. I wore it on air, every sunny day.”" },
+      crate: { name: 'Odd crate', line: "“Came off a boat with no lights on. No label, no refunds. Chance of anything: yes.”", dark: "“Crates? They come in after dark, on a boat with no lights on. I don't ask. I only do weather.”" },
       swap: { name: 'Swap a part', line: '“A part for two scrap? Lovely. My satellite dish needs cheering up.”' },
     },
     swapNeeded: "“Two scrap, gladly. But I predict you'll want that part for your car.”",
+    crate: {
+      food: 'Three cans of food. “Sunny spells! I love it when I get to say that.”',
+      part: 'A car part. “Well! Brightening up from the west.”',
+      parts: 'Two car parts! “That is what we call a warm front.”',
+      scrap: 'Six scrap! “Record highs! Shut the lid before anyone sees.”',
+      duds: [
+        'A single rubber boot, full of rain. “And there it is. Rain.”',
+        'Forty umbrellas, all inside out. “I remember that day. I said light breeze.”',
+        'Another crate, with nothing in it. “Patchy. Very patchy.”',
+        'A crab. It looks at you, takes the lid, and leaves. “Scattered crab.”',
+      ],
+    },
     sold: {
       food: '“Seventy percent chance of bones.”',
       bottle: '“Throw it well! Back to you in the studio.”',
       swap: '“Thank you! We may be back on the air by spring.”',
     },
     notNow: {
-      dark: '“Not in daylight. That one goes out after dark, with the grown-up programs.”',
       full: "“You've got three spares. I'm seeing a high chance of clinking.”",
       short: '“Not enough scrap, I see. Conditions may improve later.”',
       noParts: "“No parts on you? I'll give two scrap for one, whenever they blow in.”",
@@ -168,6 +182,8 @@ export const ABERDEEN: TownLook = {
     about: {
       bat: { about: 'It was the pointer for his weather map. He made some changes.', note: 'Every raid: 15 hits instead of 10' },
       bag: { about: 'It says ACTION WEATHER TEAM. There was only ever him.', note: 'Every raid: 6 slots in your bag instead of 5' },
+      light: { about: 'It lit up his weather map for twenty years. The map was wrong, but you could see it.', note: 'Night raids: you see one step farther' },
+      coat: { about: 'Bright yellow, down to the knees. It has been through every storm he never saw coming.', note: 'Every raid: one extra heart, the yellow one' },
     },
   },
   wreck: {

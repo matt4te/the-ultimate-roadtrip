@@ -1,37 +1,65 @@
-// The shop in Forks: what's for sale, what it costs in scrap, and swapping bike parts for scrap.
+// The shops: what each town sells, by day and by night, what it costs in scrap, and swapping bike parts for scrap.
 import { isNight } from './camp.ts';
-import { MAX_SPARE, type Trip } from './trip.ts';
+import { dice } from './dice.ts';
+import type { Loot } from './raid.ts';
+import { GEAR, MAX_SPARE, type Gear, type Trip } from './trip.ts';
 
-export type Ware = 'food' | 'bottle' | 'bat' | 'bag' | 'swap';
-/** `night`: only sold after dark. Those are upgrades, and last. The swap is paid with a bike part, and gives scrap. */
-export const WARES: { id: Ware; scrap: number; night?: true }[] = [
-  { id: 'food', scrap: 1 },
-  { id: 'bottle', scrap: 1 },
-  { id: 'bat', scrap: 5, night: true },
-  { id: 'bag', scrap: 6, night: true },
-  { id: 'swap', scrap: 0 },
-];
+export type Ware = 'food' | 'bottle' | Gear | 'crate' | 'swap';
+/** `night`: only sold after dark, wherever it's sold. The swap is paid with a bike part, and gives scrap. */
+export const WARES: Record<Ware, { scrap: number; night?: true }> = {
+  food: { scrap: 1 },
+  bottle: { scrap: 1 },
+  bat: { scrap: 5 },
+  bag: { scrap: 6 },
+  light: { scrap: 5, night: true },
+  coat: { scrap: 10 },
+  crate: { scrap: 3, night: true },
+  swap: { scrap: 0 },
+};
 export const SWAP_SCRAP = 2; // for one bike part
-const ware = (id: Ware) => WARES.find((w) => w.id === id)!;
+
+/** What each town has that the ones before it didn't, in the order of TOWNS. Every shop has food, bottles and the swap besides. */
+export const OWN: readonly (readonly Ware[])[] = [['bat', 'bag', 'light'], ['coat', 'crate'], []];
+
+/** Upgrades: each is bought once, and lasts. */
+export const isGear = (id: Ware): id is Gear => (GEAR as Ware[]).includes(id);
+
+/** What's on the shelves where you are: the ordinary goods, the upgrades you skipped in earlier towns, and what's new here. */
+export function stockOf(t: Trip): Ware[] {
+  const skipped = OWN.slice(0, t.town).flat().filter((id) => isGear(id) && !t.gear.includes(id));
+  return ['food', 'bottle', ...skipped, ...(OWN[t.town] ?? []), 'swap'];
+}
 
 /** Where a thing stands: yours already, not out until dark, all you can carry, too dear, or ready to buy. */
 export function wareState(t: Trip, id: Ware): 'owned' | 'dark' | 'full' | 'short' | 'ready' {
-  const w = ware(id);
-  if ((id === 'bat' || id === 'bag') && t.gear.includes(id)) return 'owned';
+  const w = WARES[id];
+  if (isGear(id) && t.gear.includes(id)) return 'owned';
   if (w.night && !isNight(t.half)) return 'dark';
   if (id === 'bottle' && t.bottles >= MAX_SPARE) return 'full';
   return t.stash.scrap < w.scrap || (id === 'swap' && !t.stash.parts) ? 'short' : 'ready';
 }
 
+// ---- The unmarked crate ----
+export type Prize = { what: Loot; n: number } | null; // null: a dud
+const [DUD, FOOD, PART, PARTS, SCRAP]: Prize[] = [null, { what: 'food', n: 3 }, { what: 'parts', n: 1 }, { what: 'parts', n: 2 }, { what: 'scrap', n: 6 }];
+/** Every ten crates hold exactly these, in an order of their own, so bad luck never lasts. Worth less than they cost, on the whole, or you could live off them. */
+export const CRATES: readonly Prize[] = [DUD, DUD, DUD, FOOD, FOOD, FOOD, PART, PART, PARTS, SCRAP];
+/** What's in the next one. It hangs on how many you've opened, so neither closing the game nor waiting changes it. */
+export const inCrate = (t: Pick<Trip, 'seed' | 'crates'>): Prize =>
+  dice(t.seed, `crates${Math.floor(t.crates / CRATES.length)}`).shuffle(CRATES)[t.crates % CRATES.length];
+
 /** Buys one, or null if you can't right now. */
 export function buy(t: Trip, id: Ware): Trip | null {
-  if (wareState(t, id) !== 'ready') return null;
-  const stash = { ...t.stash, scrap: t.stash.scrap - ware(id).scrap };
-  if (id === 'food') stash.food++;
-  else if (id === 'bottle') return { ...t, stash, bottles: t.bottles + 1 };
-  else if (id === 'swap') {
+  if (!stockOf(t).includes(id) || wareState(t, id) !== 'ready') return null;
+  const stash = { ...t.stash, scrap: t.stash.scrap - WARES[id].scrap };
+  if (isGear(id)) return { ...t, stash, gear: GEAR.filter((g) => g === id || t.gear.includes(g)) };
+  if (id === 'bottle') return { ...t, stash, bottles: t.bottles + 1 };
+  if (id === 'swap') {
     stash.parts--;
     stash.scrap += SWAP_SCRAP;
-  } else return { ...t, stash, gear: [...t.gear, id] };
-  return { ...t, stash, foundFood: t.foundFood || id === 'food' };
+    return { ...t, stash };
+  }
+  const got: Prize = id === 'crate' ? inCrate(t) : { what: 'food', n: 1 };
+  if (got) stash[got.what] += got.n;
+  return { ...t, stash, crates: t.crates + (id === 'crate' ? 1 : 0), foundFood: t.foundFood || got?.what === 'food' };
 }

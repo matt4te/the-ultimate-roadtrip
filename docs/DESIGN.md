@@ -166,9 +166,15 @@ By day he sleeps in the stock room, so you have to open it. By night he prowls t
 
 **The mechanic's repairs.** Agreed: the front wheel (1 part), then the chain and brakes (1), then the rack and basket (2). You pick from a menu, where later repairs wait their turn. Every new upgrade shows an item card. Repairs cost bike parts only, and give no raid bonus: the reward is getting closer to opening the road out. He's there by day only. His lines, in `src/towns/forks.ts`, are first drafts.
 
-**The shop's stock.** Agreed: prices are in scrap, and a bike part swaps for 2. Day and night: food (1) and a bottle (1, up to 3 spare). Only at night: a tough bat, 15 hits instead of 10 (5), and a big bag, with 6 slots instead of 5 (6). Each upgrade is bought once and lasts. A raid on the gas station brings back about 1 part and 1 to 2 scrap by day, and 2 parts and 3 scrap by night. The shopkeeper wears a colander. The lines, in `src/towns/forks.ts`, are first drafts.
+**The shop's stock.** Agreed: prices are in scrap, and a part swaps for 2. Every town, day and night: food (1) and a bottle (1, up to 3 spare). Each upgrade is bought once and lasts.
+- Forks, all day: a tough bat, 15 hits instead of 10 (5), and a big bag, with 6 slots instead of 5 (6). Only at night: a flashlight that sees one step farther on night raids (5).
+- Aberdeen, all day: a storm coat, one extra heart on every raid, on top of the one from sleeping (10). Only at night: an unmarked crate (3), as often as you like.
+- Every ten crates hold 3 duds, 3 with 3 food, 2 with a part, 1 with 2 parts and 1 with 6 scrap, in a shuffled order. A dud is a joke, and never costs more than the crate did.
+- Later towns also sell the upgrades you skipped, but not the crate.
 
-**Shops from here on** (Matt found that ordinary things sold only at night, and the same upgrades in both towns, don't make sense). Ordinary gear is sold all day. Night is for things that belong to it, such as a better flashlight, or a shady deal. Each town has upgrades of its own, and still sells any you skipped.
+**What raids bring in, to pay for it.** A raid on the gas station brings back about 1 part and 1 to 2 scrap by day, and 2 parts and 3 scrap by night. The shopkeeper wears a colander. All the shops' lines, in `src/towns/`, are first drafts.
+
+**Shops from here on** (Matt found that ordinary things sold only at night, and the same upgrades in both towns, don't make sense). Ordinary gear is sold all day. Night is for things that belong to it, such as a better flashlight, or a shady deal. Each town has upgrades of its own, and still sells any you skipped. By day, the shopkeeper says why something is only out at night: you couldn't tell if a flashlight works, and the crates come in on a boat with no lights on.
 
 **The free scavenging spot.** Agreed: the wreck at the front of Forks' street. Searching it takes half a day, costs nothing, and always turns up one thing: scrap two times in three, otherwise food, never bike parts. The lines, in `src/towns/forks.ts`, are first drafts.
 
@@ -196,17 +202,17 @@ By day he sleeps in the stock room, so you have to open it. By night he prowls t
 
 **Aberdeen's words** (built, for Matt to try). All of them, in `src/towns/aberdeen.ts`, are first drafts, and so is its drawbridge, stuck up until the milestones are done.
 
-**Astoria's street** (built; Matt approved it). The hill and its houses are on the left, the river and the docks on the right. Eight sea lions lie in the road, on the docks, on the tour bus or on your car, and all of them move every half-day. The shop's sign says “Fresh Enough”. It sells the same goods as the other towns for now, and the mechanic only talks. The docks and the film museum are open. All the lines are first drafts.
+**Astoria's street** (built; Matt approved it). The hill and its houses are on the left, the river and the docks on the right. Eight sea lions lie in the road, on the docks, on the tour bus or on your car, and all of them move every half-day. The shop's sign says “Fresh Enough”. It has no goods of its own yet, only the ordinary ones and any upgrades you skipped, and the mechanic only talks. Tap a sea lion, and it barks at you. The docks and the film museum are open. All the lines are first drafts.
 
 **Astoria's words so far** (built, for Matt to try). The ride, the scene of finding camp and Dad's call follow the lines Matt approved. The other replies, Dad's everyday lines, Moose's lines there and the note that the game stops here for now are first drafts. The road out takes 14 food and 10 scrap for now.
 
 **The docks' numbers and words** (built, for Matt to try). 3 or 4 sea lions, 2 zombies by day and 3 by night, one more after your 3rd win. By day they bark at anyone within 2 steps, shown in gold, heard 8 steps off; by night only if you walk into one. Food brings the nearest 2 from up to 6 steps away by day, and 1 from 3 steps by night. They eat for 8 turns. The words, in `src/scenes/Raid.ts` and `src/scenes/Town.ts`, are first drafts.
 
-**The film museum's rules** (built; Matt chose the first four on 2026-12-28).
+**The film museum's rules** (built; Matt chose the first four on 2026-12-28, and approved it).
 - A Whistle button, free and unlimited, tests the figures close by, but any zombie walking about comes to it. Bottles test much farther, and draw them away from you.
 - A real one that comes alive gives you one move to step away or hit it. If you're still beside it after that, it bites.
 - Hit a wax one and it topples, loudly, and the way is clear.
 - Gold tiles show where a figure you haven't tested could grab you. Wax loses its gold, and a real one's tiles turn red.
-- For Matt to try: they grab in front and beside them, not behind, so one quiet hit from behind kills a real one. 6 to 8 figures, 2 of them real by day and 3 by night, one more from the first win. 2 parts by day and 3 by night. The costumes and all the words are first drafts.
+- They grab in front and beside them, not behind, so one quiet hit from behind kills a real one. 6 to 8 figures, 2 of them real by day and 3 by night, one more from the first win. 2 parts by day and 3 by night. The costumes and all the words are first drafts.
 
 **Still open in Astoria.** Every number and price, and how much the road takes. Cumin's exact words: the idea is an original voice in the spirit of Scooby-Doo, a hungry coward with sea lion barks in the middle of his words, without borrowing the show's catchphrases.

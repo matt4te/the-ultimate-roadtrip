@@ -41,5 +41,5 @@ export function pickMenu(who: Person, purse: string, choices: Choice[], first: n
   };
   pick(picked);
   if (hello) say(hello);
-  const close = panel(who.name, row, el('div', { class: `picks ${choices.length > 3 ? 'many' : ''}` }, ...rows), el('p', { class: 'note', text: purse }), get, button('Leave', () => close(), 'plain'));
+  const close = panel(who.name, row, el('div', { class: `picks ${choices.length > 3 ? 'many' : ''} ${choices.length > 6 ? 'lots' : ''}` }, ...rows), el('p', { class: 'note', text: purse }), get, button('Leave', () => close(), 'plain'));
 }

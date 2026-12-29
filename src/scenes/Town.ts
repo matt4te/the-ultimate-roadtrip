@@ -16,12 +16,12 @@ import { wantsTip } from '../rules/tips.ts';
 import { goalsDone, hasOpened, milestones, roadOpen } from '../rules/milestones.ts';
 import { WON_OVER } from '../rules/moose.ts';
 import { scavenge, underTheSeats } from '../rules/scavenge.ts';
-import { buy, SWAP_SCRAP, WARES, wareState, type Ware } from '../rules/shop.ts';
+import { buy, inCrate, isGear, stockOf, SWAP_SCRAP, WARES, wareState, type Prize, type Ware } from '../rules/shop.ts';
 import { RAID_FOOD, setOut } from '../rules/trip.ts';
 import { change, saveTrip, savingFails, theTrip } from '../save.ts';
 import { showTip } from '../tips.ts';
 import { readouts, type Readouts } from '../readouts.ts';
-import { lookOf, type Slot } from '../towns/index.ts';
+import { lookOf, type Lounger, type Slot } from '../towns/index.ts';
 import { button, el, panel, panelOpen, setNight, show, tapSpot } from '../ui.ts';
 
 /** What's said about a place that waits for one of Dad's calls. */
@@ -41,6 +41,7 @@ export class Town extends Phaser.Scene {
   private visits = 0; // to the mechanic, so he doesn't repeat himself
   private calls = 0; // and to the shop
   private digs = Math.floor(Math.random() * 12); // which line about the wreck is next
+  private barks = 0; // and which one about a sea lion
   private fading = false; // time is passing: taps wait
   private news = ''; // what to say once the street is back
 
@@ -131,6 +132,7 @@ export class Town extends Phaser.Scene {
     }));
     this.hero = this.add.image(w / 2, at(0.9), 'walker');
     this.sortHero();
+    const lions: { road: HTMLElement[]; on: HTMLElement[] } = { road: [], on: [] };
     for (const [i, l] of (look.loungers?.(trip) ?? []).entries()) {
       const y = l.on ? spots[l.on].y + l.y * k : at(l.y);
       const size = l.on ? k : k * (0.65 + l.y * 0.75);
@@ -142,13 +144,19 @@ export class Town extends Phaser.Scene {
       }));
       const lounger = this.add.image(l.on ? spots[l.on].x + l.x * k : w / 2 + l.x * half(y), y, key).setOrigin(0.5, 34 / 38).setDepth(l.on ? 0.01 : y / h);
       this.tweens.add({ targets: lounger, scaleY: 1.07, duration: 1300 + ((i * 370) % 900), yoyo: true, repeat: -1, ease: 'Sine.inOut' }); // breathing
+      // In the road there's room for a thumb. On a building only the animal itself counts, or you couldn't tap the building
+      const [wide, tall] = [Math.max(50 * size, (l.on ? 26 : 44) * perPx), Math.max(26 * size, (l.on ? 20 : 34) * perPx)];
+      const spot = tapSpot('Sea lion', { x: (lounger.x - wide / 2) / perPx, y: (y - tall + 3 * size) / perPx, w: wide / perPx, h: tall / perPx }, () => this.bark(lounger, l, size));
+      spot.classList.add('nameless');
+      lions[l.on ? 'on' : 'road'].push(spot);
     }
     if (nextCall(trip)) this.callFromCamp(spots.camp.x, spots.camp.y - look.street.camp.tall * k * 0.55, 100 * k);
     if (look.rain) addRain(this, 50, night);
 
     // ---- What there is to tap: each building and its name ----
     const slots = Object.keys(spots) as Slot[];
-    show(...slots.map((slot) => {
+    // Places win over whoever lies in the road by them, and lose to whoever lies on them
+    show(...lions.road, ...slots.map((slot) => {
       const { x, y } = spots[slot];
       const { name, tall } = look.street[slot];
       const wide = look.street[slot].wide * k;
@@ -156,9 +164,33 @@ export class Town extends Phaser.Scene {
       const spot = tapSpot(slot === 'road' ? this.roadName() : name, box, () => this.visit(slot, x, y));
       if (slot === 'road') this.road = spot.querySelector('span')!;
       return spot;
-    }), this.top.all);
+    }), ...lions.on, this.top.all);
     this.openRoad(); // if Moose was the last milestone, that happened on a raid
     if (wantsTip(trip, 'town')) showTip('town');
+  }
+
+  /** You tapped a sea lion: up goes its head, and it barks at you. */
+  private bark(lounger: Phaser.GameObjects.Image, l: Lounger, size: number) {
+    if (panelOpen() || this.fading || lounger.getData('awake')) return;
+    const trip = theTrip()!;
+    const night = isNight(trip.half);
+    const lines = lookOf(trip).barks?.[night ? 'night' : 'day'];
+    if (!lines) return;
+    this.top.calm();
+    this.say(lines[this.barks++ % lines.length]);
+    const asleep = lounger.texture.key;
+    const key = `${asleep}-up`;
+    if (this.textures.exists(key)) this.textures.remove(key);
+    this.textures.addCanvas(key, sheet(64, 38, size, (g) => {
+      g.translate(32, 34);
+      l.paint(g, true);
+    }));
+    lounger.setData('awake', true).setTexture(key);
+    this.tweens.add({ targets: lounger, y: lounger.y - 7 * size, duration: 110, yoyo: true, repeat: 1, ease: 'Sine.out' });
+    const word = this.add.text(lounger.x, lounger.y - 34 * size, night ? 'arf' : 'ARF!', { fontFamily: 'Jost', fontStyle: '800', fontSize: `${Math.round(Math.max(17 * size, 44))}px`, color: '#fff6dc', stroke: '#3a2438', strokeThickness: 10 }).setOrigin(0.5, 1).setDepth(3);
+    word.x = Phaser.Math.Clamp(word.x, word.width / 2 + 8, this.scale.width - word.width / 2 - 8);
+    this.tweens.add({ targets: word, y: word.y - 14 * size, alpha: { from: 1, to: 0 }, delay: 350, duration: 800, onComplete: () => word.destroy() });
+    this.time.delayedCall(1100, () => lounger.setData('awake', false).setTexture(asleep));
   }
 
   /** Whoever is further down the street is in front, going by their feet. */
@@ -339,37 +371,48 @@ export class Town extends Phaser.Scene {
     this.head = head;
   }
 
-  /** Opens the shop, or puts it back up after you've bought something, with what they say about that. */
-  private shop(bought: Ware | null = null) {
+  /** Opens the shop, or puts it back up after you've bought something, with what they say about that, or what was in the crate. */
+  private shop(bought: Ware | null = null, found?: string) {
     const trip = theTrip()!;
     const night = isNight(trip.half);
     const { scrap, parts } = trip.stash;
     const s = lookOf(trip).shop;
     const hellos = s.hello[night ? 'night' : 'day'];
-    const hello = bought ? (s.sold[bought] ?? '') : hellos[this.calls++ % hellos.length];
+    const hello = bought ? (found ?? s.sold[bought] ?? '') : hellos[this.calls++ % hellos.length];
+    const stock = stockOf(trip);
     const purse = [`${scrap} scrap`, `${parts} ${parts === 1 ? 'part' : 'parts'}`, ...(trip.bottles ? [`${trip.bottles} extra ${trip.bottles === 1 ? 'bottle' : 'bottles'}`] : [])];
-    pickMenu(s.who, `You have ${purse.join(' · ')}`, WARES.map(({ id, scrap: price }) => {
+    pickMenu(s.who, `You have ${purse.join(' · ')}`, stock.map((id) => {
+      const pitch = s.pitch[id]!;
       const state = wareState(trip, id);
       const swap = id === 'swap';
       return {
-        name: s.pitch[id].name,
-        price: state === 'owned' ? 'Yours' : state === 'dark' ? 'After dark' : swap ? `1 part for ${SWAP_SCRAP} scrap` : `${price} scrap`,
-        line: state === 'ready' ? (swap && parts <= partsToGo(trip) ? s.swapNeeded : s.pitch[id].line) : state === 'short' && swap ? s.notNow.noParts : s.notNow[state],
+        name: pitch.name,
+        price: state === 'owned' ? 'Yours' : state === 'dark' ? 'After dark' : swap ? `for ${SWAP_SCRAP} scrap` : `${WARES[id].scrap} scrap`,
+        line: state === 'ready' ? (swap && parts <= partsToGo(trip) ? s.swapNeeded : pitch.line) : state === 'dark' ? (pitch.dark ?? pitch.line) : state === 'short' && swap ? s.notNow.noParts : s.notNow[state],
         paint: GOODS[id],
         action: { owned: 'Already yours', dark: 'Only after dark', full: "Can't carry more", short: swap ? 'No parts to swap' : 'Not enough scrap', ready: swap ? 'Swap it' : 'Buy it' }[state],
         buy: state === 'ready' ? () => this.purchase(id) : null,
       };
-    }), Math.max(0, WARES.findIndex((w) => w.id === bought)), { hello, night });
+    }), Math.max(0, bought ? stock.indexOf(bought) : 0), { hello, night });
   }
 
   private purchase(id: Ware) {
-    const got = buy(theTrip()!, id);
+    const before = theTrip()!;
+    const got = buy(before, id);
     if (!got) return;
     saveTrip(got);
     this.recount();
-    if (id !== 'bat' && id !== 'bag') return this.shop(id);
+    if (id === 'crate') return this.shop(id, this.unpacked(inCrate(before), before.crates));
+    if (!isGear(id)) return this.shop(id);
     const { pitch, about } = lookOf(got).shop;
-    itemCard({ name: pitch[id].name, ...about[id], paint: GOODS[id] }, isNight(got.half), () => {});
+    itemCard({ name: pitch[id]!.name, ...about[id]!, paint: GOODS[id] }, isNight(got.half), () => {});
+  }
+
+  /** What was in the crate you just bought, and what they say about it. */
+  private unpacked(prize: Prize, nth: number) {
+    const words = lookOf(theTrip()!).shop.crate!;
+    if (!prize) return words.duds[nth % words.duds.length];
+    return prize.what === 'parts' ? words[prize.n > 1 ? 'parts' : 'part'] : words[prize.what];
   }
 
   private fix() {

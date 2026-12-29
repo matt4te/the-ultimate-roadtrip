@@ -669,6 +669,37 @@ export const GOODS: Record<Ware, (g: Ctx, p: Palette) => void> = {
     for (const x of [-11, 7]) box(g, p.gold, x, -10, 4, 11, 1);
     box(g, p.cloth, -24, -33, 48, 9, 4.5); // a bedroll on top
   },
+  light(g, p) {
+    g.save();
+    g.rotate(-0.5);
+    poly(g, 'rgba(255,207,115,.55)', 6, -9, 38, -25, 38, 25, 6, 9); // its beam
+    poly(g, 'rgba(255,240,190,.8)', 6, -5, 38, -12, 38, 12, 6, 5);
+    box(g, p.ink, -34, -7, 30, 14, 4);
+    for (const x of [-29, -23, -17]) box(g, p.metal, x, -7, 2.5, 14);
+    poly(g, p.red, -6, -7, 5, -13, 5, 13, -6, 7);
+    box(g, p.metal, 4, -14, 6, 28, 2);
+    box(g, p.gold, -12, -10, 7, 4, 1.5); // the switch
+    g.restore();
+  },
+  coat(g, p) {
+    const [yellow, fold] = ['#f2b632', '#cf9222'];
+    for (const s of [-1, 1]) poly(g, fold, 13 * s, -16, 31 * s, 14, 21 * s, 19, 11 * s, 2); // sleeves
+    shape(g, yellow, () => { g.moveTo(-15, -18); g.quadraticCurveTo(0, -24, 15, -18); g.lineTo(23, 32); g.lineTo(-23, 32); });
+    shape(g, fold, () => { g.moveTo(-15, -14); g.bezierCurveTo(-17, -42, 17, -42, 15, -14); g.quadraticCurveTo(0, -5, -15, -14); }); // the hood
+    oval(g, p.ink, 0, -19, 8.5, 9.5);
+    box(g, fold, -1.5, -8, 3, 40);
+    for (const y of [-2, 9, 20]) dot(g, p.ink, 5, y, 2.4);
+    for (const s of [-1, 1]) box(g, fold, s * 12 - 5, 12, 10, 3, 1); // pockets
+  },
+  crate(g, p) {
+    box(g, p.trunk, -28, -20, 56, 48, 3);
+    for (const y of [-17, -2, 13]) box(g, p.cloth2, -25, y, 50, 12, 1);
+    for (const x of [-28, 20]) box(g, p.trunk, x, -20, 8, 48, 1);
+    box(g, p.trunk, -31, -27, 62, 9, 2); // the lid
+    for (const x of [-24, 24]) for (const y of [-13, 21]) dot(g, p.metal, x, y, 1.8);
+    line(g, p.ink, 6, () => { g.moveTo(-8, -5); g.bezierCurveTo(-8, -18, 9, -17, 9, -5); g.bezierCurveTo(9, 3, 0, 1, 0, 10); });
+    dot(g, p.ink, 0, 19, 3.8);
+  },
   swap(g, p) {
     g.save();
     g.translate(-13, -9);

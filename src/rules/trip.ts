@@ -31,6 +31,7 @@ export type Trip = {
   opened: boolean; // you've seen the card that says that road is open
   bottles: number; // bought ones, on top of those every raid starts with
   gear: Gear[]; // upgrades that last
+  crates: number; // how many unmarked crates you've opened, which decides what's in the next (src/rules/shop.ts)
   rested: boolean; // you've slept since your last raid, which gives the next one an extra heart
   wins: number; // how many times you made it out of the gas station, which decides how hard it is
   won: Partial<Record<Site, number>>; // the same, for every other site
@@ -45,13 +46,13 @@ export type Trip = {
   friends: Record<Companion, Friend>; // how close you are, once they've joined you (src/rules/friends.ts)
 };
 export type Place = 'camp' | 'town';
-export type Gear = 'bat' | 'bag';
+export type Gear = 'bat' | 'bag' | 'light' | 'coat';
 export type Stash = Record<Loot, number>;
 /** A raid as it's saved: how it began and everything you did (src/rules/raid.ts). `paid` is the food it cost. */
 export type RaidLog = { rules: number; seed: number; night: boolean; hungry: boolean; tier: number; site: Site; paid: number; kit?: Kit; moose?: number; crank?: boolean; withMoose?: boolean; acts: Act[] };
 
 export const LOOT: Loot[] = ['food', 'scrap', 'parts'];
-export const GEAR: Gear[] = ['bat', 'bag'];
+export const GEAR: Gear[] = ['bat', 'bag', 'light', 'coat'];
 export const MAX_SPARE = 3; // how many bought bottles you can keep
 const ELSEWHERE = (Object.keys(SITES) as Site[]).filter((s) => s !== 'gas');
 export const RAID_FOOD = 1;
@@ -62,7 +63,7 @@ const whole = (n: unknown, below = Number.MAX_SAFE_INTEGER) => (Number.isInteger
 
 /** `look`: its parts, or the number of a ready-made one. */
 export function newTrip(look: Look | number, name: string, seed: number): Trip {
-  return { v: 2, look: readLook(look), name: cleanName(name), seed, half: 0, town: 0, reached: 0, at: makeCamp(seed).start, place: 'camp', stash: { food: 3, scrap: 0, parts: 0 }, bike: 0, car: 0, crank: false, packed: false, opened: false, bottles: 0, gear: [], rested: false, wins: 0, won: {}, raids: 0, raid: null, moose: 0, bring: true, calls: {}, tuned: 0, tips: [], foundFood: false, friends: { moose: newFriend() } };
+  return { v: 2, look: readLook(look), name: cleanName(name), seed, half: 0, town: 0, reached: 0, at: makeCamp(seed).start, place: 'camp', stash: { food: 3, scrap: 0, parts: 0 }, bike: 0, car: 0, crank: false, packed: false, opened: false, bottles: 0, gear: [], crates: 0, rested: false, wins: 0, won: {}, raids: 0, raid: null, moose: 0, bring: true, calls: {}, tuned: 0, tips: [], foundFood: false, friends: { moose: newFriend() } };
 }
 
 /** The camp you're at, or that belongs to the town you're in. */
@@ -90,6 +91,7 @@ export function readTrip(raw: unknown): Trip | null {
   trip.car = whole(t.car, CAR_JOBS.length + 1); // missing from saves before Aberdeen
   trip.bottles = whole(t.bottles, MAX_SPARE + 1); // missing from saves before the shop, like the next one
   if (Array.isArray(t.gear)) trip.gear = GEAR.filter((g) => t.gear!.includes(g));
+  trip.crates = whole(t.crates); // missing from saves before Aberdeen sold them
   trip.rested = t.rested === true; // missing from saves before sleep gave a heart
   trip.raids = whole(t.raids);
   trip.wins = whole(t.wins);
@@ -119,7 +121,11 @@ export function readTrip(raw: unknown): Trip | null {
     else {
       trip.raid = { rules: RAID_RULES, seed: whole(log.seed), night: !!log.night, hungry: !!log.hungry, tier: whole(log.tier, 3), site: ELSEWHERE.find((s) => s === log.site) ?? 'gas', paid: whole(log.paid), acts: log.acts };
       // Missing from raids begun before the shop: nothing extra was brought
-      if (log.kit) trip.raid.kit = { bottles: whole(log.kit.bottles), hits: whole(log.kit.hits), room: whole(log.kit.room), hearts: whole(log.kit.hearts) };
+      if (log.kit) {
+        trip.raid.kit = { bottles: whole(log.kit.bottles), hits: whole(log.kit.hits), room: whole(log.kit.room), hearts: whole(log.kit.hearts) };
+        // Only in raids you took them on
+        for (const k of ['light', 'coat'] as const) if (whole(log.kit[k])) trip.raid.kit[k] = whole(log.kit[k]);
+      }
       // Missing from raids begun before Moose: he isn't in those, so they play out as they did
       if (log.moose !== undefined) trip.raid.moose = whole(log.moose, WON_OVER + 1);
       if (log.crank === true) trip.raid.crank = true;
@@ -148,7 +154,7 @@ export const winsAt = (t: Trip, site: Site) => (site === 'gas' ? t.wins : (t.won
 export const tierFor = (wins: number) => (wins < 1 ? 0 : wins < 3 ? 1 : 2);
 
 /** What your things add to a raid. The bat is as good as new every time. */
-export const kitOf = (t: Trip): Kit => ({ bottles: t.bottles, hits: t.gear.includes('bat') ? 5 : 0, room: t.gear.includes('bag') ? 1 : 0, hearts: t.rested ? 1 : 0 });
+export const kitOf = (t: Trip): Kit => ({ bottles: t.bottles, hits: t.gear.includes('bat') ? 5 : 0, room: t.gear.includes('bag') ? 1 : 0, hearts: t.rested ? 1 : 0, ...(t.gear.includes('light') ? { light: 1 } : {}), ...(t.gear.includes('coat') ? { coat: 1 } : {}) });
 
 /** Sets out: pays the food, or goes hungry with one heart less if there's none, so you can never be stuck. */
 export function setOut(t: Trip, site: Site = 'gas'): Trip {
