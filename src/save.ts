@@ -45,11 +45,14 @@ function practiceTrip() {
   const site = (Object.keys(SITES) as Site[]).find((s) => s === q.get('site')) ?? 'gas';
   // A raid is in the town that has it
   const town = q.get('at') === 'raid' ? TOWNS.findIndex((p) => p.raids.includes(site)) : TOWNS.findIndex((p) => p.name.toLowerCase() === q.get('town')?.toLowerCase());
-  if (town > 0) {
+  // A ride is to the town that's named, so it starts in the one before
+  const from = askedFor === 'ride' ? Math.max(town, 1) - 1 : Math.max(town, 0);
+  if (from > 0) {
     // Whatever it took to get there is done
-    Object.assign(t, { town, reached: town, bike: REPAIRS.length, moose: WON_OVER, car: Math.min(n('car'), CAR_JOBS.length) });
+    Object.assign(t, { town: from, reached: from, bike: REPAIRS.length, moose: WON_OVER, car: from > 1 ? CAR_JOBS.length : Math.min(n('car'), CAR_JOBS.length), crank: t.crank || from > 1 });
     t.at = campOf(t).start;
-  } else if (askedFor) Object.assign(t, { bike: REPAIRS.length, moose: WON_OVER, packed: true, opened: true });
+  }
+  if (askedFor) Object.assign(t, { bike: REPAIRS.length, moose: WON_OVER, packed: true, opened: true, ...(from > 0 ? { car: CAR_JOBS.length, crank: true } : {}) });
   if (q.has('friend')) {
     t.moose = WON_OVER;
     const level = Math.min(Math.max(n('friend'), 1), TOP);
@@ -68,8 +71,8 @@ function practiceTrip() {
   if (askedFor) delete t.calls[goalsCall(t.town + 1)];
   t.wins = n('wins');
   if (site !== 'gas') t.won = { [site]: n('wins') };
-  if (askedFor === 'ride') return ride(t, t.town + 1) ?? t; // already there, as when it plays for real
-  if (q.get('at') !== 'camp') t.place = 'town'; // raids start from town
+  if (askedFor === 'ride') return ride(t, t.town + 1, true) ?? t; // already there, as when it plays for real
+  if (q.get('at') !== 'camp' && !TOWNS[t.town].closed) t.place = 'town'; // raids start from town
   if (q.get('at') !== 'raid') return t;
   const out = setOut(t, site);
   if (q.has('seed')) out.raid!.seed = n('seed'); // the very raid asked for

@@ -1,9 +1,9 @@
 // A trip: everything that's saved. Also how saves are read, and the backup code. No browser code here (src/save.ts has that).
 import { CAR_JOBS, REPAIRS } from './bike.ts';
-import { readCalls, type Calls } from './calls.ts';
+import { goalsCall, readCalls, type Calls } from './calls.ts';
 import { makeCamp, thingAt, type Spot } from './camp.ts';
 import { closer, COMPANIONS, joined, leftFor, newFriend, readFriend, type Companion, type Friend } from './friends.ts';
-import { TOWNS } from './journey.ts';
+import { LAST_OPEN, TOWNS } from './journey.ts';
 import { readLook, type Look } from './look.ts';
 import { WON_OVER } from './moose.ts';
 import { isAct, RAID_RULES, replay, type Act, type Kit, type Loot, type Raid } from './raid.ts';
@@ -75,6 +75,9 @@ export function readTrip(raw: unknown): Trip | null {
   trip.half = whole(t.half);
   trip.town = whole(t.town, TOWNS.length); // missing from saves before you could leave Forks
   trip.reached = Math.max(trip.town, whole(t.reached, TOWNS.length));
+  // A backup code from a practice link can be from a town that isn't open yet: you're put back where the road there starts
+  const early = trip.reached > LAST_OPEN;
+  if (early) trip.town = trip.reached = LAST_OPEN;
   trip.at = campOf(trip).start;
   const at = { x: whole(t.at?.x), y: whole(t.at?.y) };
   if (!thingAt(campOf(trip), at)) trip.at = at;
@@ -95,6 +98,10 @@ export function readTrip(raw: unknown): Trip | null {
   trip.moose = whole(t.moose, WON_OVER + 1); // missing from saves before he turned up
   trip.bring = t.bring !== false; // missing from saves before he came along
   trip.calls = readCalls(t.calls, trip); // missing from saves before the calls: nothing's held back then
+  if (early) {
+    trip.packed = trip.opened = true;
+    for (let i = LAST_OPEN + 1; i < TOWNS.length; i++) delete trip.calls[goalsCall(i)]; // still to be heard, once you're really there
+  }
   trip.tuned = whole(t.tuned, trip.half + 2);
   for (const who of COMPANIONS) trip.friends[who] = readFriend((t.friends as Partial<Trip['friends']> | undefined)?.[who], trip.half);
   const log = t.raid as Partial<RaidLog> | null | undefined;

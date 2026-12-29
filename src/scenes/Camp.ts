@@ -11,6 +11,7 @@ import { holds, nextCall, onRadio, signWaits, tuneIn } from '../rules/calls.ts';
 import { isNight, isUsable, step, type Camp as Place, type Dir, type Spot, type Thing, type Usable } from '../rules/camp.ts';
 import { canTalk, isReady, leftFor } from '../rules/friends.ts';
 import { inBasket, seat, WON_OVER } from '../rules/moose.ts';
+import { TOWNS } from '../rules/journey.ts';
 import { campOf, sleep, SLEEP_FOOD, type Trip } from '../rules/trip.ts';
 import { askedToSettle, change, saveTrip, savingFails, theTrip } from '../save.ts';
 import { settle, type Settling } from '../settle.ts';
@@ -61,7 +62,7 @@ export class Camp extends Phaser.Scene {
     setNight(night);
 
     // ---- The page parts first: the board fits between them ----
-    const head = tripHead(this, look.camp.title);
+    const head = tripHead(this, look.camp.title, look.camp.view ? 'open' : '');
     this.words = el('p');
     this.words.setAttribute('aria-live', 'polite');
     const card = el('div', { class: 'card' }, this.words);
@@ -74,9 +75,10 @@ export class Camp extends Phaser.Scene {
     const top = (head.getBoundingClientRect().bottom + 10) * perPx;
     const bottom = (card.getBoundingClientRect().top - 10) * perPx;
     const { w: cols, h: rows } = this.place;
-    this.tile = Math.floor(Math.min((w - 32) / cols, (bottom - top) / rows));
+    const { view } = look.camp;
+    this.tile = Math.floor(Math.min((w - 32) / cols, (bottom - top) / (rows + (view ? 1 : 0)))); // a view needs some height
     const t = this.tile;
-    this.corner = { x: Math.round((w - t * cols) / 2), y: Math.round(top + (bottom - top - t * rows) / 2) };
+    this.corner = { x: Math.round((w - t * cols) / 2), y: Math.round(view ? bottom - t * rows : top + (bottom - top - t * rows) / 2) };
 
     // ---- The board ----
     this.cameras.main.setBackgroundColor(p.edge);
@@ -95,6 +97,14 @@ export class Camp extends Phaser.Scene {
       grain(g, cols * 50, rows * 50, 1.4);
     });
     this.add.image(this.corner.x, this.corner.y, 'floor').setOrigin(0);
+    if (view) {
+      const foot = this.corner.y + t * 0.62;
+      make('view', w / k, foot / k, (g) => {
+        view(g, w / k, foot / k, p, night, top / k);
+        grain(g, w / k, foot / k, 1.4);
+      });
+      this.add.image(0, 0, 'view').setOrigin(0).setDepth(100.5); // the dark around you doesn't reach it
+    }
     // What belongs to each thing, to bring it in later when you're just settling in
     const things = new Map<Thing | 'moose', (Phaser.GameObjects.Image | Phaser.GameObjects.Arc)[]>();
     const keep = <T extends Phaser.GameObjects.Image | Phaser.GameObjects.Arc>(thing: Thing | 'moose', o: T) => {
@@ -347,6 +357,7 @@ export class Camp extends Phaser.Scene {
     if (thing === 'car') return this.say(lookOf(trip).camp.car!.about(trip));
     if (thing === 'sign') {
       if (signWaits(trip)) return this.pointToRadio(trip.town ? "The radio's crackling. Better hear what Dad has to say before you go." : "The radio's crackling. Better hear who it is before you go.");
+      if (TOWNS[trip.town].closed) return this.say("The road down into town isn't finished yet. The sea lions are using it.");
       change({ place: 'town' });
       return void this.scene.start('town');
     }

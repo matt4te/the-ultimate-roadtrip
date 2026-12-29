@@ -1,12 +1,13 @@
-// Dad's calls, played: you tap through what he says, then a card says what to do about it. The rules are in src/rules/calls.ts.
+// Dad's calls, played: you tap through what he says, and answer once he can hear you. Then a card says what to do about it. The rules are in src/rules/calls.ts.
 import { box, dot, line, paintMoose, poly, type Ctx } from './art.ts';
 import { itemCard } from './item-card.ts';
 import { openMilestones } from './milestones.ts';
+import { MOOSE } from './moose.ts';
 import { talk, type Person } from './people.ts';
 import { hear, type CallId } from './rules/calls.ts';
 import { isNight } from './rules/camp.ts';
 import { saveTrip, theTrip } from './save.ts';
-import { callFor, HELLO, MOOSE_BACK } from './talks/dad.ts';
+import { callFor, HELLO, MOOSE_BACK, type Ask, type Said } from './talks/dad.ts';
 import { button, el, panel } from './ui.ts';
 
 /** You only hear him, so it's the radio you see. */
@@ -51,22 +52,40 @@ export function playCall(id: CallId, onClose: () => void) {
   const { name, half } = theTrip()!;
   const night = isNight(half);
   const { lines, tip } = callFor(id);
-  const { row, say } = talk(DAD, night);
-  let i = 0;
+  const dad = talk(DAD, night);
+  const moose = talk(MOOSE.person, night);
+  moose.row.hidden = true;
+  const replies = el('div', { class: 'replies' });
+  const todo: (Said | Ask)[] = [...lines];
   let from = 0;
   const show = () => {
-    say(lines[i].replace('{name}', name));
+    const now = todo.shift()!;
+    const isMoose = typeof now !== 'string' && 'moose' in now;
+    dad.row.hidden = isMoose;
+    moose.row.hidden = !isMoose;
+    (isMoose ? moose : dad).say((typeof now === 'string' ? now : 'moose' in now ? now.moose : now.line).replace('{name}', name));
+    const asks = typeof now !== 'string' && 'replies' in now ? now.replies : [];
+    replies.replaceChildren(...asks.map(({ say, back }) => el('button', { class: 'reply', text: say, click: () => {
+      if (tooSoon()) return;
+      todo.unshift(...back);
+      show();
+    } })));
+    replies.hidden = !asks.length;
+    go.hidden = !!asks.length; // your turn
     from = performance.now();
   };
-  const close = panel('The radio', row, button('Go on', () => {
-    if (performance.now() - from < 300) return; // a double tap
-    if (++i < lines.length) return show();
+  const tooSoon = () => performance.now() - from < 300; // a double tap
+  const go = button('Go on', () => {
+    if (tooSoon()) return;
+    if (todo.length) return show();
     saveTrip(hear(theTrip()!, id));
     close();
     if (id === 'hello') itemCard({ ...HELLO.card, note: tip, paint: paintDots }, night, onClose);
     else if (id === 'moose') itemCard({ ...MOOSE_BACK.card, note: tip, paint: paintHim }, night, onClose);
     else openMilestones(undefined, { tip, onClose });
-  }));
-  row.after(el('p', { class: 'note', text: "He can't hear you, but he's there" }));
+  });
+  // Once there's a call you can answer, he hears you
+  const note = lines.some((l) => typeof l !== 'string' && 'replies' in l) ? null : el('p', { class: 'note', text: "He can't hear you, but he's there" });
+  const close = panel('The radio', dad.row, moose.row, note, replies, go);
   show();
 }

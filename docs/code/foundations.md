@@ -36,17 +36,22 @@ Most of a town is data, in two places, both in the order of the journey:
 1. `TOWNS` in `src/rules/journey.ts`: where it is, its milestones, supplies, vehicle, raids, and whether its camp has a shore.
 2. A file in `src/towns/`, added to `LOOKS` in `index.ts`, whose `TownLook` type lists everything it needs: colors, the view, the street's buildings, the people and all their lines, the camp, Dad's everyday messages, and the ride there. Dad's call with the town's goals goes in `src/talks/dad.ts` (see "Dad's calls"). `forks.ts` and `aberdeen.ts` are the examples, and Aberdeen's drawing is in `aberdeen-art.ts` (Forks' buildings are in `src/town-art.ts`).
 
-What isn't data yet: a new vehicle needs its jobs in `src/rules/bike.ts`, its count in the trip and a line in `src/milestones.ts`. A town further than Aberdeen needs the map to show more (below), and the ride always shows the bike on a coast. A place on the street with no `raid` says its `shut` line. `rain: true` makes it rain there (`src/rain.ts`).
+What isn't data yet: a new vehicle needs its jobs in `src/rules/bike.ts`, its count in the trip and a line in `src/milestones.ts`. A town also needs its road in `ROADS` in `src/map-art.ts`, and its scenery in `src/rides/`. A place on the street with no `raid` says its `shut` line. `rain: true` makes it rain there (`src/rain.ts`).
+
+### A town that isn't finished
+`closed: true` in `TOWNS` keeps everyone out: the map says it isn't open yet, and `canRide()` refuses. Only practice links get in (`ride()` with `early`). It then needs just a `CampLook`: the way there and its camp. Closed towns come last. A backup code from a practice link in one is read as being back in the last open town, with its road done (`readTrip()`). **To open Astoria:** give it a street and a raid, make it a full `TownLook` and drop the cast in `src/towns/index.ts`, count `dog` and `room` in `src/rules/milestones.ts`, then take `closed` away. Saves waiting in Aberdeen need nothing.
 
 ## Travelling
 - `ride()` in `src/rules/travel.ts` takes you to the next town, from its map. It takes half a day, and everything comes along except parts, which turn into scrap: they don't fit the next vehicle.
 - While a town has no `raids`, `canRideBack()` lets you return to the one before, so nobody is stuck without parts. **Giving Aberdeen raids ends that by itself.** Someone back in Forks by then can still ride forward.
-- `src/scenes/Ride.ts` is the scene on the way, the first time only. The trip is saved as arrived before it starts, so closing the game only skips it.
+- `src/scenes/Ride.ts` is the scene on the way, the first time only. What goes by is a `Way` in `src/rides/`, one for each town, and a line's `cue` changes it: rain, sun, or the long bridge. The trip is saved as arrived before it starts, so closing the game only skips it.
 
 ## Finding where to camp
-`src/settle.ts` plays it on the camp's board, after the ride or a new game (`settle: true` when starting the camp). The trip already has you there, so closing the game only skips it. `Camp.ts` hands it the pictures of each thing, and it hides them and brings them in. When it ends, you stand where you walked to. A town only needs its `settle` lines. `&settle` on a practice link shows it.
+`src/settle.ts` plays it on the camp's board, after the ride or a new game (`settle: true` when starting the camp). The trip already has you there, so closing the game only skips it. `Camp.ts` hands it the pictures of each thing, and it hides them and brings them in. When it ends, you stand where you walked to. A town only needs its `settle` lines. With `hidden` and `found` you find the car there, as in Aberdeen. With `look` and `seen` you drive in, walk to the top and look at the view up close, as in Astoria. `&settle` on a practice link shows it.
 
 A town whose `vehicle` isn't the bike has that car in its camp: `parkCar()` in `src/rules/camp.ts` puts it on two tiles by the tent, after everything else is laid out. How it looks and what's said about it is `camp.car` in the town's file.
+
+`camp.view` paints what you look out over from the top of the board, up behind the header. The board then moves down to make room. It goes over the dark at night, so it ends above the first row's trees.
 
 ## Dad's calls
 - Rules: `src/rules/calls.ts`. Words: `src/talks/dad.ts`. Playing one: `playCall()` in `src/radio.ts`. What he says when there's no call is `radio` in each town's file.
@@ -54,12 +59,12 @@ A town whose `vehicle` isn't the bike has that car in its camp: `parkCar()` in `
 - `signWaits()`, `townWaits()` and `holds(t, 'moose')` say what waits. `knowsGoals()` is whether the milestones are shown.
 - `trip.tuned` is the half-day you last listened, plus one. `onRadio()` turns that and the calls into what the radio shows. While a call waits, Camp on the town's street has the "!" too (`callFromCamp()` in `Town.ts`).
 - **A new town** needs its call in `GOALS`, in the order of `TOWNS`. The rest follows: the "!", the sign that waits, and the list of milestones after it. `check.ts` tests that it's there and fits.
-- Dad can't hear you before Astoria, so no line of his may answer you. From Astoria on he always can. He only knows what two dots on a map can tell him, and what others say on the radio.
+- Dad can't hear you before Astoria, so no line of his may answer you. From Astoria on he always can: a line in a call can have `replies`, three of them, each with what comes `back`, and Moose can say one too (`{ moose: … }`). He only knows what two dots on a map can tell him, and what others say on the radio.
 - Practice links count every call as heard, except `&call=hello`, `&call=goals` (`&town=aberdeen` for that one's) and `&call=moose`. `&settle` and `?at=ride` lead to the town's call, as in the real game.
 
 ## The map
 - `src/scenes/Map.ts`, painted by `src/map-art.ts`. The open road leads there. It isn't a `place` in the save: closing the game on the map brings you back in town.
-- Towns are in `src/rules/journey.ts` by their real latitude and longitude, and the coasts and roads are drawn from the same, so a new town lands where it belongs. The close-up only covers the coast between Forks and Aberdeen: `projection()` decides what's in view, so it has to move or grow for Astoria.
+- Towns are in `src/rules/journey.ts` by their real latitude and longitude, and the coasts and roads are drawn from the same, so a new town lands where it belongs. The close-up shows the town you're in and the next one: `projection()` decides that. The road past the next one fades out. The coast is drawn down to 45° north, so it needs more land for Portland.
 
 ## Input
 `src/swipe.ts`: a swipe is a step, and holding it keeps walking. Bumping into something lets go of it, so you never use a thing twice by accident. In camp, a tap on the tent, the radio or the road sign uses it from anywhere.

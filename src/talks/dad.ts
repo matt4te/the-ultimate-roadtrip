@@ -1,9 +1,13 @@
 // Dad's calls: the ones you have to hear (src/rules/calls.ts). Only words, so scripts/check.ts can go through them. What he says on other days is `radio` in each town's file.
-// He can't hear you, so he never answers you. He knows what the trackers show him: two dots, and which town they're in.
+// Before Astoria he can't hear you, so he never answers you. There he hears you for the first time, and from then on he always does. He knows what the trackers show him: two dots, and which town they're in.
 // Lines have to fit beside his picture at 375 wide: about 125 letters. `{name}` is yours.
 import type { CallId } from '../rules/calls.ts';
 
-export type Call = { lines: readonly string[]; tip: string };
+/** Dad, unless it's Moose. */
+export type Said = string | { moose: string };
+/** What he says, and what you can answer: three things, none of them wrong. `back` is what comes of it. */
+export type Ask = ({ line: string } | { moose: string }) & { replies: readonly { say: string; back: readonly Said[] }[] };
+export type Call = { lines: readonly (Said | Ask)[]; tip: string };
 
 export const HELLO: Call & { card: { name: string; about: string } } = {
   lines: [
@@ -46,6 +50,40 @@ export const GOALS: readonly Call[] = [
       "“It's too far for a bike from there. Find something with a roof, and pack more food this time.”",
     ],
     tip: 'This list is in the menu, and at the road out',
+  },
+  // The first time he hears you
+  {
+    lines: [
+      {
+        line: "“Two dots, way up on a hill. Smart. I wish you could tell me how you are.”",
+        replies: [
+          { say: '“Hi, Dad.”', back: ['“...”', '“...Say that again.”'] },
+          { say: "“We're okay. Both of us.”", back: ['“...”', '“...Say that again.”'] },
+          { say: '“You should see this view.”', back: ['“...”', '“...Say that again.”'] },
+        ],
+      },
+      {
+        line: "“That's YOUR voice! {name}! I knocked my coffee over. I don't care. Are you eating?”",
+        replies: [
+          { say: '“Are you?”', back: ['“Toast. I keep making two plates.”'] },
+          { say: '“Beans, mostly.”', back: ["“Beans are good. Beans are fine. I'm not crying. It's the coffee.”"] },
+          { say: '“Moose eats better than I do.”', back: ["“That's how it should be. That's exactly how I raised you.”"] },
+        ],
+      },
+      '“Is Moose there? Buddy?”',
+      {
+        moose: "“Tell him I'm not here.”",
+        replies: [
+          { say: "“He says he's not here.”", back: ["“I HEARD him! Oh, he's furious. He sounds great.”"] },
+          { say: "“He's sitting on the radio.”", back: [{ moose: "“It's WARM. That's the only freaking reason.”" }, '“Course it is, buddy. You stay right there.”'] },
+          { say: '“He missed you.”', back: [{ moose: '“I did NOT freaking even say that.”' }, "“...He didn't say he didn't.”"] },
+        ],
+      },
+      "“Okay. Listen. I hear the road to Portland is blocked. ‘Something large, and a lot of it.’ That's all anyone will say.”",
+      '“So stock up, and find someone loud. Louder than you. You were such a quiet kid.”',
+      "“I've got your channel now. I'm taping the dial down. Any time you talk, {name}, I'm here.”",
+    ],
+    tip: 'Dad can hear you from now on',
   },
 ];
 

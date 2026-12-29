@@ -76,11 +76,12 @@ From Matt playing Forks and Aberdeen on 2026-12-28. In build order: the new stor
 ## Third town
 Astoria, where Cumin the dog is. Designed with Matt on 2026-12-28 (details in `docs/DESIGN.md`). Done before the next big playtest.
 - [x] Design it with Matt: its new idea, camp, street, people, two raids, milestones, and what the mechanic does in a town with no vehicle to build
-- [ ] The way there: the map reaches Astoria, and the ride shows the hatchback crossing the drawbridge, with Moose aboard
-- [ ] Its camp, at the foot of the Astoria Column: the scene of finding it, the hatchback parked there, and Dad's call with the town's goals
+- [x] The way there: the map reaches Astoria, and the ride shows the hatchback crossing the drawbridge, with Moose aboard
+- [x] Its camp, at the foot of the Astoria Column: the scene of finding it, the hatchback parked there, and Dad's call with the town's goals
 - [ ] Its street and buildings, by day and by night, with sea lions that change places, the fish shop and its "manager", the trolley driver's barn, and the tour bus to scavenge
 - [ ] Its shop: fish heads, the fishing rod and the lighthouse lamp
 - [ ] The first raid: the docks, with sea lions that bark, block the way and follow food
+- [ ] Open the road to Astoria, which is closed until the street and the docks are in
 - [ ] The second raid: the film museum, where zombies stand among the wax figures, and the parts are in the cells
 - [ ] Winning Cumin over at the docks, with Moose along: the chase, the dark and the tug of war. The main milestone
 - [ ] Cumin at camp and on raids: the charge by day and the nerves by night, a snack for courage, the row of faces to choose who comes, his conversations and friendship, his scenes with Moose, and Dad's second call

@@ -1,4 +1,4 @@
-// Finding where to camp, the first time you're in a town: you walk in, find the car if there's one here, and set up.
+// Finding where to camp, the first time you're in a town: you walk in, find the car if there's one here, and set up. Or you drive in, and look at the view.
 // It plays on the camp's own board, so a new town only needs its lines (`settle` in its file in src/towns/).
 import type Phaser from 'phaser';
 import { line, oval, poly, sheet, type Palette } from './art.ts';
@@ -70,8 +70,15 @@ export function settle({ scene, place, tile, p, things, hero, dark, words, compa
     .map((s) => ({ s, way: pathTo(place, at, s)?.length ?? Infinity })).sort((a, b) => a.way - b.way)[0]?.s ?? at;
 
   const [car] = all('car') as Phaser.GameObjects.Image[];
+  const driving = !!car && !words.hidden; // it's how you got here
+  const camera = scene.cameras.main;
   let tarp: Phaser.GameObjects.Image | null = null;
-  if (car) {
+  if (driving) {
+    hero.setVisible(false);
+    at = nextTo('car');
+    put(hero, at, 0.5);
+    pal?.setPosition(hero.x, hero.y);
+  } else if (car) {
     if (scene.textures.exists('tarp')) scene.textures.remove('tarp');
     scene.textures.addCanvas('tarp', sheet(140, 90, tile / 50, (g) => {
       g.translate(68, 68);
@@ -85,6 +92,16 @@ export function settle({ scene, place, tile, p, things, hero, dark, words, compa
     car.setVisible(false);
   }
 
+  /** The free tile nearest to the middle of the top, where the view is. */
+  const edge = () => place.cells.map((_, i) => ({ x: i % place.w, y: Math.floor(i / place.w) }))
+    .filter((s) => !thingAt(place, s) && pathTo(place, at, s)).sort((a, b) => a.y * 3 + Math.abs(a.x - 4) - (b.y * 3 + Math.abs(b.x - 4)))[0] ?? at;
+  const bark = () => {
+    const [x, y] = [scene.scale.width * (0.38 + Math.random() * 0.36), middle({ x: 0, y: 0 }).y - tile * (0.1 + Math.random() * 1.1)];
+    const word = scene.add.text(x, y, ['ARK!', 'ORK!', 'ARK ARK!'][Math.floor(Math.random() * 3)], { fontFamily: 'Jost, sans-serif', fontStyle: '800', fontSize: `${Math.round(tile * 0.24)}px`, color: '#fff6dc', stroke: '#2f2635', strokeThickness: tile * 0.06 })
+      .setOrigin(0.5).setDepth(103).setAngle(Math.random() * 24 - 12).setResolution(2);
+    scene.tweens.add({ targets: word, y: y - tile * 0.35, alpha: { from: 1, to: 0 }, duration: 900, ease: 'Quad.easeIn', onComplete: () => word.destroy() });
+  };
+
   /** Up out of nothing, one after the other. */
   const pop = (o: Pic, wait: number) => {
     const [sx, sy] = [o.scaleX, o.scaleY];
@@ -95,9 +112,38 @@ export function settle({ scene, place, tile, p, things, hero, dark, words, compa
   const play = async () => {
     say(words.enter);
     let tap = tapped();
-    await walk(place.start);
+    if (driving) {
+      const [x, y] = [car.x, car.y];
+      const depth = car.depth;
+      car.setDepth(99).setX(-tile * 2);
+      dark?.setPosition(car.x, y);
+      if (dark) scene.tweens.add({ targets: dark, x, duration: 1500, ease: 'Quad.easeOut' });
+      scene.tweens.add({ targets: car, y: y - tile * 0.07, duration: 110, yoyo: true, repeat: 6 });
+      await move(car, { x, duration: 1500, ease: 'Quad.easeOut' });
+      if (over) return;
+      car.setPosition(x, y).setDepth(depth);
+      hero.setVisible(true).setFlipX(car.x < hero.x);
+      dark?.setPosition(hero.x, hero.y);
+    } else await walk(place.start);
     await tap;
     if (over) return;
+    if (driving && words.look && words.seen) {
+      say(words.look);
+      tap = tapped();
+      await walk(edge());
+      await tap;
+      if (over) return;
+      say(words.seen);
+      // A closer look, and they're all shouting
+      camera.pan(scene.scale.width * 0.56, middle({ x: 0, y: 0 }).y - tile * 0.2, 900, 'Sine.easeInOut');
+      camera.zoomTo(1.75, 900, 'Sine.easeInOut');
+      const barks = scene.time.addEvent({ delay: 260, loop: true, callback: bark });
+      await tapped();
+      barks.remove();
+      if (over) return;
+      camera.pan(scene.scale.width / 2, scene.scale.height / 2, 500, 'Sine.easeInOut');
+      camera.zoomTo(1, 500, 'Sine.easeInOut');
+    }
     if (tarp && car) {
       say(words.hidden ?? '');
       tap = tapped();

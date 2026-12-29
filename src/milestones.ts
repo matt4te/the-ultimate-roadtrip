@@ -7,13 +7,15 @@ import { saveTrip, theTrip } from './save.ts';
 import { lookOf } from './towns/index.ts';
 import { button, el, panel } from './ui.ts';
 
-const NAMES: Record<Goal, string> = { moose: 'Find Moose', bike: 'Fix the bike', car: 'Build the hatchback', crank: "Find the bridge's crank", supplies: 'Pack supplies' };
+const NAMES: Record<Goal, string> = { moose: 'Find Moose', bike: 'Fix the bike', car: 'Build the hatchback', crank: "Find the bridge's crank", dog: 'Find someone loud', room: 'Make room in the car', supplies: 'Pack supplies' };
 const need = (t: Trip) => `${suppliesFor(t).food} food and ${suppliesFor(t).scrap} scrap`;
 const HINTS: Record<Goal, (t: Trip) => string> = {
   moose: (t) => ["He's in Forks somewhere. Look where you raid.", 'You saw his eyes. Bring him some food.', 'He took your food. Now wait near him, quietly.', 'Back with you, and happy about it.'][t.moose],
   bike: (t) => ['The mechanic needs bike parts.', 'It rolls. That was the easy part.', 'Just the rack and basket to go.', 'Good as new.'][t.bike],
   car: (t) => ['There is one at the mechanic, sort of. It needs parts.', 'It rolls. Nothing else happens yet.', 'The lights work. Now for an engine.', 'It goes! It could use some doors.', 'A car. With a roof and everything.'][t.car],
   crank: (t) => (t.crank ? 'Heavy, rusty, and exactly the right shape.' : 'Someone locked it in the sawmill office, for safekeeping.'),
+  dog: () => 'Louder than you. Something large is in the way.',
+  room: () => 'For whoever it turns out to be. The back seat is full of life jackets.',
   supplies: (t) => (isPacked(t) ? 'Packed, and mostly not eaten.' : `${need(t)}, for the road.`),
 };
 

@@ -100,7 +100,11 @@ By day he sleeps in the stock room, so you have to open it. By night he prowls t
 
 **No riding back.** The way back to Forks was only open until Aberdeen had a raid. It's always forward now.
 
-**Astoria, the third town.** Designed with Matt on 2026-12-28, not built yet. The people left and the sea lions moved in: they lie all over the docks, the street, a bench, a parked car. The rain is over.
+**Astoria stays closed until its docks raid is in.** Its ride and camp are built, but in the real game the map shows it as not open yet, and you can keep raiding in Aberdeen. Whoever has finished Aberdeen drives on from there once it opens. Until then only practice links go there.
+
+**The ride to Astoria.** In the hatchback, over Aberdeen's lowered drawbridge in the rain, with Moose at the window. Halfway the rain stops and the sky opens, and it ends on the long green bridge, with a strange noise ahead. Dad still can't hear you.
+
+**Astoria, the third town.** Designed with Matt on 2026-12-28. Its ride and camp are built. The people left and the sea lions moved in: they lie all over the docks, the street, a bench, a parked car. The rain is over.
 - **The camp** is on the hill, at the foot of the Astoria Column, looking down on the town, the river and the long green bridge. The hatchback stands by the tent. You find the place by driving uphill, away from a strange noise, and from the top you see that it's hundreds of sea lions.
 - **The street** by day has low golden sun, and Victorian houses in faded pink, mint and yellow stacked up a steep hill, down to a bright river. After gray Aberdeen it should feel like opening a window. By night it's deep blue, with moonlight on the water, the bridge as an outline, a few warm windows, and sea lions as dark lumps in the road. They change places between visits.
 - **The shopkeeper** sells fish and whatever washes up. A huge sea lion lies across her counter. She's convinced he's the manager, and every deal goes through him.
@@ -121,6 +125,8 @@ By day he sleeps in the stock room, so you have to open it. By night he prowls t
 - A roof rack: some leftover parts stay parts when you move on, instead of all becoming scrap.
 
 **Astoria's shop.** Fish heads, day and night, to toss to the sea lions instead of real food, and only sold here. A fishing rod, day and night, an upgrade that lasts: a few times a raid, hook something from three steps away. A lighthouse lamp, at night only, an upgrade that lasts: you see farther at night. She needs it to run the shop by day.
+
+**Talking with Dad.** As with Moose, he speaks and you pick one of three replies, and he answers the one you picked. None is wrong, and it earns no points. In Astoria's first call you answer three times. He starts out thinking you can't hear each other. He goes on hearing you because he tapes his dial down. The list of goals says “Find someone loud”, so Cumin stays a surprise.
 
 **Dad's calls in Astoria.** So high up, he's the clearest he's ever been, and it's the first real conversation with him. He has heard that the road to Portland is blocked by "something large, and a lot of it", and tells you to stock up and find someone loud. A second call comes once Cumin has joined: "A dog? How big? ...How big?? Does Moose know?"
 
@@ -181,5 +187,7 @@ By day he sleeps in the stock room, so you have to open it. By night he prowls t
 **The scene of finding camp** (built, for Matt to try). You walk in from the road with Moose behind you, find what's there, and set up. It plays on the camp's own board, and you tap through or skip it. Forks has one too, at the start of a new trip. In Aberdeen the car is under a tarp. The lines, `settle` in `src/towns/`, are first drafts.
 
 **Aberdeen's words** (built, for Matt to try). All of them, in `src/towns/aberdeen.ts`, are first drafts, and so is its drawbridge, stuck up until the milestones are done.
+
+**Astoria's words so far** (built, for Matt to try). The ride, the scene of finding camp and Dad's call follow the lines Matt approved. The other replies, Dad's everyday lines, Moose's lines there and the closed road's message are first drafts. The road out takes 14 food and 10 scrap for now.
 
 **Still open in Astoria.** Every number and price, and how much the road takes. Cumin's exact words: the idea is an original voice in the spirit of Scooby-Doo, a hungry coward with sea lion barks in the middle of his words, without borrowing the show's catchphrases.

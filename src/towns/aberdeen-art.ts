@@ -278,8 +278,8 @@ export function paintYardFloor(g: Ctx, c: Camp, p: Palette, seed: number) {
 }
 
 // ---- The hatchback ----
-/** By how many of its jobs are done: 1 the tires, 2 the battery, 3 the engine, 4 the doors and seats. Stands on y = 0, about 100 across, facing right. */
-export function paintCar(g: Ctx, p: Palette, done: number) {
+/** By how many of its jobs are done: 1 the tires, 2 the battery, 3 the engine, 4 the doors and seats. Stands on y = 0, about 100 across, facing right. `inside` paints who's in it, behind the doors. */
+export function paintCar(g: Ctx, p: Palette, done: number, inside?: () => void) {
   const [body, rust] = ['#d08a3e', '#8d4a35'];
   oval(g, p.shade, 0, 0, 52, 6);
   // The far side shows through, until it has doors
@@ -291,6 +291,7 @@ export function paintCar(g: Ctx, p: Palette, done: number) {
     poly(g, p.cream, -40, -34, -32, -51, -17, -51, -17, -34);
     poly(g, p.cream, -13, -34, -13, -51, 5, -51, 19, -34);
     box(g, p.teal, -11, -44, 9, 10, 3); // seats
+    inside?.();
     box(g, '#3f8a86', -16, -33, 33, 20, 3); // a door from some other car
     box(g, p.cream, -12, -28, 8, 3, 1.5);
   }

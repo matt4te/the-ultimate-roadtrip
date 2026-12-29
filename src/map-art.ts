@@ -1,7 +1,7 @@
 // The map the road out leads to: the coast around you up close, and the whole country in small. Flat shapes, in the style of src/art.ts.
 // Places are given as they are in the world, in degrees: north, then west (as a minus). The coasts are simplified by eye.
 import { box, dot, line, oval, pine, poly, shape, type Ctx, type Palette } from './art.ts';
-import { HOME, type Place } from './rules/journey.ts';
+import { HOME, TOWNS, type Place } from './rules/journey.ts';
 
 type Pts = readonly (readonly [number, number])[];
 export type Project = (lat: number, lon: number) => [number, number];
@@ -17,18 +17,26 @@ const VANCOUVER: Pts = [[48.31, -123.55], [48.4, -123.9], [48.55, -124.42], [48.
 const EAST: Pts = [[50, -122.5], [48.4, -122.55], [48.1, -122.35], [47.6, -122.34], [47.25, -122.4], [47, -121], [50, -121]];
 /** Willapa Bay, and the harbor Aberdeen is on. */
 const BAYS: Pts[] = [[[46.71, -124.2], [46.72, -123.95], [46.66, -123.88], [46.42, -123.96], [46.44, -124.02], [46.64, -124.03], [46.66, -124.2]], [[46.94, -124.25], [47.0, -124.08], [46.985, -123.86], [46.95, -123.84], [46.88, -124.02], [46.905, -124.25]]];
-const TO_NEXT: Pts = [[47.95, -124.385], [47.86, -124.22], [47.78, -124.28], [47.71, -124.37], [47.6, -124.32], [47.53, -124.28], [47.55, -124.08], [47.46, -123.88], [47.23, -123.97], [47.03, -123.92], [46.975, -123.815]];
-const BEYOND: Pts = [[46.975, -123.815], [46.82, -123.68], [46.67, -123.74], [46.5, -123.82], [46.33, -123.75], [46.2, -123.75], [46.0, -123.8], [45.7, -123.8]];
+/** The road out of each town, in the order of TOWNS: to the next one, or off toward the one after for the last. */
+const ROADS: Pts[] = [
+  [[47.95, -124.385], [47.86, -124.22], [47.78, -124.28], [47.71, -124.37], [47.6, -124.32], [47.53, -124.28], [47.55, -124.08], [47.46, -123.88], [47.23, -123.97], [47.03, -123.92], [46.975, -123.815]],
+  [[46.975, -123.815], [46.82, -123.68], [46.67, -123.74], [46.5, -123.82], [46.36, -123.76], [46.285, -123.87], [46.188, -123.831]],
+  [[46.188, -123.831], [46.12, -123.6], [46.13, -123.3], [46.05, -122.92], [45.85, -122.82], [45.55, -122.68]],
+];
+/** The Columbia, further up than the coast shows. */
+const COLUMBIA: Pts = [[46.205, -123.44], [46.15, -123.25], [46.14, -123.05], [46.05, -122.88], [45.85, -122.79], [45.65, -122.76]];
 const PEAKS: [number, number, number][] = [[47.98, -123.62, 0.8], [47.93, -123.3, 0.75], [47.68, -123.32, 0.85], [47.8, -123.72, 1.25], [47.72, -123.52, 1]];
 const WOODS: [number, number][] = [
   [48.2, -124.5], [48.08, -124.5], [48.09, -124.18], [48.04, -123.95], [47.72, -124.08], [47.64, -123.88], [47.5, -123.6], [47.4, -123.42], [47.38, -124.12], [47.28, -123.75], [47.17, -123.5], [47.3, -123.2], [47.1, -123.7], [47.1, -123.2], [47.13, -124.09],
   [46.85, -123.42], [46.98, -122.98], [46.72, -123.5], [46.6, -123.2], [46.8, -123.05], [46.45, -123.55], [46.38, -123.2], [47.62, -122.68], [47.95, -122.9], [46.05, -123.5], [47.45, -122.75], [46.55, -122.8],
+  [45.93, -123.75], [45.98, -123.25], [45.86, -123.5], [46.36, -122.9], [45.84, -123.12],
 ];
 
-/** Fits the map to a frame, with both towns and the sea around them in it. */
-export function projection(x: number, y: number, w: number, h: number): { at: Project; k: number } {
+/** Fits the map to a frame, with the town you're in (by its place in TOWNS), the next one, and the sea around them. */
+export function projection(x: number, y: number, w: number, h: number, town: number): { at: Project; k: number } {
+  const north = town ? (TOWNS[town].lat + (TOWNS[town + 1] ?? TOWNS[town]).lat) / 2 : 47.42; // what's in the middle
   const k = Math.min(h / 1.6, w / (2.05 * NARROW));
-  return { k, at: (lat, lon) => [x + w * 0.5 + (lon + 123.98) * NARROW * k, y + h * 0.5 - (lat - 47.42) * k] };
+  return { k, at: (lat, lon) => [x + w * 0.5 + (lon + 123.98) * NARROW * k, y + h * 0.5 - (lat - north) * k] };
 }
 
 const flat = (pts: Pts, at: Project) => pts.flatMap(([a, b]) => at(a, b));
@@ -39,8 +47,8 @@ function curve(g: Ctx, pts: [number, number][]) {
 }
 
 /** The close-up, in a frame. `u` is the size of a screen pixel. */
-export function paintMap(g: Ctx, x: number, y: number, w: number, h: number, u: number, p: Palette, night: boolean) {
-  const { at, k } = projection(x, y, w, h);
+export function paintMap(g: Ctx, x: number, y: number, w: number, h: number, u: number, p: Palette, night: boolean, town: number) {
+  const { at, k } = projection(x, y, w, h, town);
   g.save();
   g.beginPath();
   g.roundRect(x, y, w, h, 16 * u);
@@ -55,8 +63,9 @@ export function paintMap(g: Ctx, x: number, y: number, w: number, h: number, u: 
   poly(g, p.floor, ...flat(LAND, at));
   for (const l of [VANCOUVER, EAST]) poly(g, p.floor2, ...flat(l, at));
   for (const b of BAYS) poly(g, p.teal, ...flat(b, at));
+  line(g, p.teal, 0.045 * k, () => curve(g, COLUMBIA.map((s) => at(...s))));
   // Waves
-  for (const [a, b] of [[47.62, -124.85], [47.3, -124.62], [46.98, -124.5], [46.62, -124.4], [47.95, -125.05], [46.85, -124.78], [48.3, -124.05], [48.05, -124.9], [46.3, -124.55]]) {
+  for (const [a, b] of [[47.62, -124.85], [47.3, -124.62], [46.98, -124.5], [46.62, -124.4], [47.95, -125.05], [46.85, -124.78], [48.3, -124.05], [48.05, -124.9], [46.3, -124.55], [46.05, -124.3], [45.9, -124.7]]) {
     const [wx, wy] = at(a, b);
     const r = 5 * u;
     g.save();
@@ -87,16 +96,20 @@ export function paintMap(g: Ctx, x: number, y: number, w: number, h: number, u: 
     line(g, color, width, () => curve(g, pts.map((s) => at(...s))));
     g.setLineDash([]);
   };
-  line(g, p.road, 7 * u, () => curve(g, TO_NEXT.map((s) => at(...s))));
-  dashed(TO_NEXT, p.line, 2.5 * u);
-  const [[, from], [, to]] = [at(...BEYOND[0]), at(46.45, -123.8)];
-  const fade = document.createElement('canvas').getContext('2d')!.createLinearGradient(0, from, 0, to);
+  for (const road of ROADS.slice(0, town + 1)) {
+    line(g, p.road, 7 * u, () => curve(g, road.map((s) => at(...s))));
+    dashed(road, p.line, 2.5 * u);
+  }
+  const beyond = ROADS[town + 1];
+  if (!beyond) return g.restore();
+  const [from, to] = [at(...beyond[0]), town ? at(46.1, -122.95) : at(46.45, -123.815)];
+  const fade = document.createElement('canvas').getContext('2d')!.createLinearGradient(...from, ...to);
   fade.addColorStop(0, p.road);
   fade.addColorStop(1, `${p.road}00`);
   g.strokeStyle = fade;
   g.lineWidth = 7 * u;
   g.beginPath();
-  curve(g, BEYOND.map((s) => at(...s)));
+  curve(g, beyond.map((s) => at(...s)));
   g.stroke();
   g.restore();
 }

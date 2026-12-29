@@ -39,6 +39,10 @@ button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px
 #ui > .head, #ui > .card { pointer-events: none; }
 #ui > .head button { pointer-events: auto; }
 
+/* At a camp with a view: the sky is behind it */
+.head.open { color: var(--ink); }
+[data-time='night'] .head.open { color: var(--cream); }
+
 /* In town */
 .head.poster { color: var(--ink); }
 [data-time='night'] .head.poster { color: var(--cream); }

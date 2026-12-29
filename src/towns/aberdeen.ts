@@ -203,7 +203,7 @@ export const ABERDEEN: TownLook = {
     { who: 'You', text: () => '“He can see us, Moose. Wave.”' },
     { who: 'Moose', text: () => "“I'm not waving. I need my claws. He's loud. ...Don't freaking turn him off.”" },
     { who: 'Dad', text: () => "“Look at you go! South on 101! There's a harbor coming up. Aberdeen. It might be a little dam... kssh...”" },
-    { who: 'Moose', text: () => "“Something hit me on the head. It's wet. There's MORE of it. It's freaking even in my ears.”", rain: true },
+    { who: 'Moose', text: () => "“Something hit me on the head. It's wet. There's MORE of it. It's freaking even in my ears.”", cue: 'rain' },
     { who: 'Dad', text: (name) => `“You'll want something with a roof, ${name}. See who's good with their hands there.”` },
     { who: 'Moose', text: () => '“I\'m not talking to him. I\'m just listening. Pedal faster.”' },
   ],

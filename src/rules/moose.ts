@@ -162,13 +162,13 @@ export function mooseTurn(r: Raid, a: Act, ev: Event[]) {
 export const inBasket = (t: { bike: number; half: number }) => t.bike >= REPAIRS.length && !isNight(t.half);
 
 /** Otherwise he sits by Dad's radio, and nearer to your tent the closer you are (`level`, src/rules/friends.ts):
- *  as near as he can without being in the way, or where you stand. */
+ *  as near as he can without being in the way, however far that is, or where you stand. */
 export function seat(c: Camp, you: Spot, level = 1): Spot | null {
   const [radio, tent] = (['radio', 'tent'] as const).map((t) => c.cells.indexOf(t)).map((i) => ({ x: i % c.w, y: Math.floor(i / c.w) }));
   const way = Math.min(level - 1, 2) / 2; // halfway at level 2, and right by it from level 3
   const [x, y] = [radio.x + (tent.x - radio.x) * way, radio.y + (tent.y - radio.y) * way];
   const off = (s: Spot) => Math.hypot(s.x - x, s.y - y) + (s.y < y ? 0.2 : 0); // rather beside it or in front than behind
-  const free = c.cells.map((_, i) => ({ x: i % c.w, y: Math.floor(i / c.w) })).filter((s) => off(s) < 3 && !same(s, you) && !thingAt(c, s)).sort((a, b) => off(a) - off(b));
+  const free = c.cells.map((_, i) => ({ x: i % c.w, y: Math.floor(i / c.w) })).filter((s) => !same(s, you) && !thingAt(c, s)).sort((a, b) => off(a) - off(b));
   // As if he were a stump: everything else must still be in reach
   return free.find((s) => fair({ ...c, cells: c.cells.map((t, i) => (i === s.y * c.w + s.x ? 'stump' : t)) })) ?? null;
 }

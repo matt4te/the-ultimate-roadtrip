@@ -3,11 +3,13 @@ import Phaser from 'phaser';
 import { grain, paintBike, paintMooseInBasket, palette, sheet } from '../art.ts';
 import { tripHead } from '../hud.ts';
 import { paintCloud, paintCountry, paintMap, paintPin, projection } from '../map-art.ts';
-import { REPAIRS } from '../rules/bike.ts';
+import { CAR_JOBS, REPAIRS } from '../rules/bike.ts';
 import { isNight } from '../rules/camp.ts';
 import { HOME, miles, TOWNS } from '../rules/journey.ts';
-import { canRide, partsFetch, ride } from '../rules/travel.ts';
+import { roadOpen } from '../rules/milestones.ts';
+import { canRide, partsFetch, ride, waitsForTown } from '../rules/travel.ts';
 import { saveTrip, theTrip } from '../save.ts';
+import { paintCar } from '../towns/aberdeen-art.ts';
 import { LOOKS } from '../towns/index.ts';
 import { button, el, panel, panelOpen, setNight, show, tapSpot } from '../ui.ts';
 
@@ -23,7 +25,7 @@ export class RoadMap extends Phaser.Scene {
     const p = palette(night);
     setNight(night);
     const here = TOWNS[trip.town];
-    const back = () => void this.scene.start('town');
+    const back = () => void this.scene.start(here.closed ? 'camp' : 'town');
 
     const head = tripHead(this, 'The map', 'poster');
     const country = sheet(104, 66, 3, (g) => paintCountry(g, 104, 66, p, here));
@@ -40,8 +42,9 @@ export class RoadMap extends Phaser.Scene {
     const x = 14 * u;
     const y = (head.getBoundingClientRect().bottom + 10) * u;
     const [fw, fh] = [w - 2 * x, (strip.getBoundingClientRect().top - 10) * u - y];
-    const { at } = projection(x, y, fw, fh);
+    const { at } = projection(x, y, fw, fh, trip.town);
     const spot = (t: typeof here) => at(t.lat, t.lon);
+    const near = TOWNS.filter((t, i) => i <= trip.town + 1 && spot(t)[1] > y + 20 * u); // the ones after that stay a surprise
     const [hx, hy] = spot(here);
     const [rx, ry] = spot(TOWNS[1]); // where it rains
     const paint = (key: string, c: HTMLCanvasElement) => {
@@ -53,8 +56,8 @@ export class RoadMap extends Phaser.Scene {
     this.add.image(0, 0, paint('map', sheet(w, h, 1, (g) => {
       g.fillStyle = night ? p.sky[0] : p.sky[4];
       g.fillRect(0, 0, w, h);
-      paintMap(g, x, y, fw, fh, u, p, night);
-      for (const t of TOWNS) paintPin(g, ...spot(t), u, p, t === here);
+      paintMap(g, x, y, fw, fh, u, p, night, trip.town);
+      for (const t of near) paintPin(g, ...spot(t), u, p, t === here);
       grain(g, w, h);
     }))).setOrigin(0);
 
@@ -63,7 +66,11 @@ export class RoadMap extends Phaser.Scene {
       paintCloud(g, p);
     })));
     this.tweens.add({ targets: cloud, x: cloud.x + 8 * u, duration: 2600, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
-    const bike = this.add.image(hx + 34 * u, hy - 4 * u, paint('rider', sheet(60, 70, 0.8 * u, (g) => {
+    const driving = trip.town > 0 && trip.car >= CAR_JOBS.length;
+    const bike = this.add.image(hx + (driving ? 42 : 34) * u, hy - 4 * u, paint('rider', driving ? sheet(130, 90, 0.5 * u, (g) => {
+      g.translate(56, 72);
+      paintCar(g, p, trip.car);
+    }) : sheet(60, 70, 0.8 * u, (g) => {
       g.translate(30, 40);
       paintBike(g, p, REPAIRS.length);
       paintMooseInBasket(g, p);
@@ -71,17 +78,28 @@ export class RoadMap extends Phaser.Scene {
     this.tweens.add({ targets: bike, y: bike.y - 4 * u, duration: 500, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
 
     // ---- What there is to tap: the towns ----
-    show(...TOWNS.map((t, i) => {
+    show(...near.map((t) => {
+      const i = TOWNS.indexOf(t);
       const [tx, ty] = spot(t);
-      return tapSpot(t.name, { x: tx / u - 55, y: ty / u - 30, w: 110, h: 70 }, () => {
+      return tapSpot(t.closed && t !== here ? `${t.name} · not open yet` : t.name, { x: tx / u - 55, y: ty / u - 30, w: 110, h: 70 }, () => {
         if (panelOpen()) return;
-        if (i === trip.town || !canRide(trip, i)) back();
+        if (waitsForTown(trip, i) && roadOpen(trip)) this.notYet(i);
+        else if (i === trip.town || !canRide(trip, i)) back();
         else this.offer(i);
       });
     }), head, strip);
   }
 
   // First drafts of these lines: Matt hasn't approved them yet
+  /** You've done all it takes, but the game stops here for now. */
+  private notYet(to: number) {
+    const { name } = TOWNS[theTrip()!.town];
+    const close = panel(TOWNS[to].name,
+      el('p', { text: `You've done everything ${name} asked of you. The road to ${TOWNS[to].name} opens in a later version, and your trip will carry on from right here.` }),
+      el('p', { text: `Until then you can keep raiding in ${name}. The food and scrap you find will come along.` }),
+      button('Got it', () => close()));
+  }
+
   private offer(to: number) {
     const trip = theTrip()!;
     const { name, raids } = TOWNS[to];

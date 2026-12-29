@@ -14,13 +14,18 @@ export type Town = Place & {
   vehicle: Vehicle;
   /** Where you can raid. While a town has none, you can ride back to the one before (src/rules/travel.ts). */
   raids: readonly Site[];
-  /** Its camp is by the water, which takes the place of the trees along the top. */
+  /** Its camp is open along the top, to water or a view, where other camps have trees. */
   shore: boolean;
+  /** Not finished: nobody can ride there, except on a practice link. Take this away to open it. */
+  closed?: true;
 };
 export const TOWNS: readonly Town[] = [
   { name: 'Forks', lat: 47.95, lon: -124.385, goals: ['moose', 'bike', 'supplies'], supplies: { food: 10, scrap: 6 }, vehicle: 'bike', raids: ['gas', 'grocery'], shore: false },
   { name: 'Aberdeen', lat: 46.975, lon: -123.815, goals: ['car', 'crank', 'supplies'], supplies: { food: 12, scrap: 8 }, vehicle: 'car', raids: ['cannery', 'sawmill'], shore: true },
+  { name: 'Astoria', lat: 46.188, lon: -123.831, goals: ['dog', 'room', 'supplies'], supplies: { food: 14, scrap: 10 }, vehicle: 'car', raids: [], shore: true, closed: true },
 ];
+/** The furthest town there's a way to. Closed ones always come last. */
+export const LAST_OPEN = TOWNS.filter((t) => !t.closed).length - 1;
 export const HOME: Place = { name: 'St. Augustine', lat: 29.895, lon: -81.315 };
 
 /** How far apart two places are in miles, as the crow flies. */

@@ -5,7 +5,7 @@ import { ALL_CALLS, FREE, goalsCall, hear, HEARD, holds, knowsGoals, nextCall, o
 import { CAR_JOBS, jobsOf, mechanicIn, nextRepair, partsToGo, repair, REPAIRS, repairState } from '../src/rules/bike.ts';
 import { dice } from '../src/rules/dice.ts';
 import { canFeed, canGrow, canTalk, closer, feed, isReady, leftFor, levelUp, LIKED, needed, newFriend, nextTalk, readFriend, talked, TOP, type Friend } from '../src/rules/friends.ts';
-import { HOME, miles, TOWNS } from '../src/rules/journey.ts';
+import { HOME, LAST_OPEN, miles, TOWNS } from '../src/rules/journey.ts';
 import { CHOICES, CLOTH, HEROES, PARTS, readLook, shuffled } from '../src/rules/look.ts';
 import { canPack, goalsDone, hasOpened, milestones, pack, roadOpen } from '../src/rules/milestones.ts';
 import { play } from './bot.ts';
@@ -15,9 +15,9 @@ import { BOLT, canFetch, FETCH, palHere, senses } from '../src/rules/pal.ts';
 import { scavenge, underTheSeats } from '../src/rules/scavenge.ts';
 import { buy, SWAP_SCRAP, WARES, wareState, type Ware } from '../src/rules/shop.ts';
 import { SITES } from '../src/rules/sites.ts';
-import { canRide, canRideBack, partsFetch, ride } from '../src/rules/travel.ts';
+import { canRide, canRideBack, partsFetch, ride, waitsForTown } from '../src/rules/travel.ts';
 import { campOf, cleanName, comeBack, DEFAULT_NAME, makeCode, newTrip, openRaid, readCode, readTrip, MAX_SPARE, setOut, sleep, SLEEP_FOOD, winsAt, type Trip } from '../src/rules/trip.ts';
-import { callFor, GOALS } from '../src/talks/dad.ts';
+import { callFor, GOALS, type Said } from '../src/talks/dad.ts';
 import { LEVELS, STORIES, TALKS } from '../src/talks/moose.ts';
 
 const roll = (seed: number, name: string) => Array.from({ length: 5 }, ((d) => () => d.next())(dice(seed, name)));
@@ -698,6 +698,30 @@ if (canRideBack(there)) {
   assert.deepEqual([again.packed, again.car, again.stash], [true, 2, { food: 1, scrap: SWAP_SCRAP, parts: 0 }], 'and bike parts never become car parts');
 }
 
+// Astoria isn't finished: nobody gets there, and whoever has done with Aberdeen can go on from right there once it is
+assert(TOWNS.every((t, i) => !t.closed || i > LAST_OPEN) && LAST_OPEN >= 1, 'closed towns come last');
+if (TOWNS[2].closed) {
+  const doneHere = { ...build, opened: true, calls: { ...build.calls, town1: HEARD } } as Trip;
+  assert(roadOpen(doneHere) && waitsForTown(doneHere, 2) && !canRide(doneHere, 2), 'the road is closed, even with everything done');
+  assert.equal(ride(doneHere, 2), null);
+  assert(!canRideBack(doneHere) && townWaits(doneHere, 'other') === null, 'and Aberdeen stays open');
+  const raided = comeBack(setOut(doneHere, 'cannery'), { ...openRaid(setOut(doneHere, 'cannery').raid!), over: 'left', bag: ['food'] });
+  assert.deepEqual([raided.town, raided.packed, roadOpen(raided)], [1, true, true], 'you can go on raiding');
+  assert.deepEqual(readCode(makeCode(doneHere)), doneHere, 'the save is whole');
+  // What practice links do, and what everyone will once it opens
+  const up = ride(doneHere, 2, true)!;
+  assert.deepEqual([up.town, up.reached, up.half, up.packed, up.opened, up.stash.food], [2, 2, doneHere.half + 1, false, false, doneHere.stash.food]);
+  assert(signWaits(up) && nextCall(up) === 'town2' && !roadOpen(up), 'which starts with his call');
+  assert.equal(ride({ ...doneHere, packed: false }, 2, true), null, 'but never without the milestones');
+  assert.deepEqual(milestones(up).map((m) => m.id), ['dog', 'room', 'supplies']);
+  // A code from a practice link there comes back to Aberdeen, with the road out done
+  for (const t of [up, hear(up, 'town2'), { ...up, town: 1 }]) {
+    const back = readCode(makeCode(t))!;
+    assert.deepEqual([back.town, back.reached, roadOpen(back), back.calls.town2, back.stash], [1, 1, true, undefined, up.stash]);
+    assert.deepEqual(readCode(makeCode(back)), back);
+  }
+}
+
 // ---- A friendship that grows ----
 const mates = (friend: Partial<Friend> = {}, more: Partial<ReturnType<typeof newTrip>> = {}) => ({ ...newTrip(0, 'A', 3), moose: WON_OVER, ...more, friends: { moose: { ...newFriend(), ...friend } } });
 const { friends: _friends, ...beforeFriends } = mates();
@@ -834,7 +858,18 @@ for (const town of TOWNS.keys()) {
   assert.deepEqual([onRadio(day), onRadio(tuneIn(day)), onRadio({ ...tuneIn(day), half: 7 }), onRadio(tuneIn({ ...day, half: 7 }))], ['day', null, 'night', null], 'something new each half-day, until you listen');
   // His words
   assert.equal(GOALS.length, TOWNS.length, 'every town has its call');
-  for (const id of ALL_CALLS) for (const text of callFor(id).lines) assert(text.replace('{name}', 'M'.repeat(12)).length <= 125, `too long: ${text}`);
+  const inWords = (l: Said) => (typeof l === 'string' ? l : l.moose);
+  const fits = (text: string) => assert(text.replace('{name}', 'M'.repeat(12)).length <= 125, `too long: ${text}`);
+  for (const id of ALL_CALLS) for (const l of callFor(id).lines) {
+    fits(typeof l === 'string' ? l : 'moose' in l ? l.moose : l.line);
+    if (typeof l === 'string' || !('replies' in l)) continue;
+    assert(id === 'town2', 'nobody answers him before Astoria');
+    assert.equal(l.replies.length, 3);
+    for (const { say, back } of l.replies) {
+      assert(say.length <= 34 && back.length > 0, say);
+      for (const b of back) fits(inWords(b));
+    }
+  }
   assert.equal(callFor(goalsCall(1)), GOALS[1]);
 }
 console.log('Rules: all good');
