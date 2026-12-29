@@ -52,11 +52,14 @@ export const ABERDEEN: TownLook = {
       camp: 'You set up right beside it, under a boat. Two roofs in one day.',
     },
     radio: (t) => inTurn(t, isNight(t.half) ? [
-      `“${t.name}! You're clearer tonight. Aberdeen? It rained on me there for nine days. Is Moose dry?”`,
-      '“Put Moose on. Moose? It\'s me. I freaking even LOVE you, buddy. Okay. Put the kid back on.”',
+      `“${t.name}, it rained on me in Aberdeen for nine days once. I was there for eight. Keep your socks dry.”`,
+      "“Moose, it's me. I freaking even LOVE you, buddy. Okay. That's all. ...That's not all. I miss you.”",
+      "“The fella on the next channel says the sawmill's packed, and the saw still runs. I said that sounds loud. He said yes.”",
+      "“I moved your pins on the paper map. You've come nearly an inch. I'm so proud of that inch.”",
     ] : [
-      `“kssh... ${t.name}? ...raining there? ...kssh... put a hat on. Put a hat on MOOSE.”`,
-      '“kssh... how\'s my Moose? ...freaking even love that... kssh... hates baths...”',
+      `“kssh... ${t.name}... raining there? ...kssh... put a hat on. Put a hat on MOOSE.”`,
+      "“kssh... hope my Moose is... kssh... hates baths... don't tell him it's a...”",
+      '“kssh... something with a ROOF... kssh... and doors. Doors are good.”',
     ]),
     moose: {
       day: [
@@ -196,14 +199,13 @@ export const ABERDEEN: TownLook = {
   pitch: 'The next stop, down the coast on 101. They say it rains there. They say it a lot.',
   ride: [
     { who: 'Moose', text: () => "“I'm not scared. I just like holding the freaking basket with all my claws.”" },
-    { who: 'Dad', text: (name) => `“kssh... ${name}? I can hear wind. Are you MOVING?”` },
-    { who: 'You', text: () => "“South on 101. I've got a bike, and Moose in the basket.”" },
-    { who: 'Dad', text: () => '“My Moose? In a BASKET? Oh, I freaking even LOVE that cat. Is he warm enough?”' },
-    { who: 'Moose', text: () => "“Tell him he's loud. Then tell him not to freaking stop.”" },
-    { who: 'Dad', text: () => "“There's a harbor coming up. Aberdeen. It might be a little dam... kssh...”" },
+    { who: 'Dad', text: (name) => `“kssh... ${name}? Your dots are moving. BOTH dots. You're MOVING!”` },
+    { who: 'You', text: () => '“He can see us, Moose. Wave.”' },
+    { who: 'Moose', text: () => "“I'm not waving. I need my claws. He's loud. ...Don't freaking turn him off.”" },
+    { who: 'Dad', text: () => "“Look at you go! South on 101! There's a harbor coming up. Aberdeen. It might be a little dam... kssh...”" },
     { who: 'Moose', text: () => "“Something hit me on the head. It's wet. There's MORE of it. It's freaking even in my ears.”", rain: true },
     { who: 'Dad', text: (name) => `“You'll want something with a roof, ${name}. See who's good with their hands there.”` },
     { who: 'Moose', text: () => '“I\'m not talking to him. I\'m just listening. Pedal faster.”' },
   ],
-  arrive: 'Your camp in Aberdeen, right by your new car. Tap the sign to go to town.',
+  arrive: 'Your camp in Aberdeen, right by your new car. And the radio is crackling already.',
 };

@@ -1,6 +1,7 @@
 // Forks: what it looks like and what everyone there says. Its rules are in src/rules/journey.ts.
 // First drafts: Matt hasn't approved these lines yet.
 import { paintBike, paintThing, paintVista, palette, pine, poly, UPGRADES } from '../art.ts';
+import { knowsGoals } from '../rules/calls.ts';
 import { inTurn, isNight } from '../rules/camp.ts';
 import { WON_OVER } from '../rules/moose.ts';
 import { MECHANIC, SHOPKEEPER } from '../people.ts';
@@ -49,15 +50,26 @@ export const FORKS: TownLook = {
       enter: 'Trees, a clearing, and nobody trying to eat you. No Moose, either.',
       camp: 'Tent up. And someone left a radio, still crackling. Now to find Moose.',
     },
-    radio: (t) => t.moose >= WON_OVER ? inTurn(t, isNight(t.half) ? [
-      `“You FOUND him? Oh, buddy. ${t.name}, I freaking even LOVE that cat. Now come home, both of you.”`,
-      `“Goodnight, Moose. Goodnight, ${t.name}. Yes, in that order. I freaking even love you both.”`,
+    radio: (t) => inTurn(t, t.moose >= WON_OVER ? isNight(t.half) ? [
+      `“Two dots, one tent. Best thing on this whole map. Goodnight, Moose. Goodnight, ${t.name}. Yes, in that order.”`,
+      "“I made dinner for three again. Habit. I ate all three. Don't you worry about me.”",
+      '“Moose hates the vet, thunder, and one particular chair. Just so you know. I freaking even love that cat.”',
+      "“The road out is what matters now. Wheels and food, kid. The neighbors have started waving at your dots.”",
     ] : [
-      '“kssh... was that a meow? You found MOOSE? ...kssh... freaking even LOVE that... kssh... treats...”',
-      `“kssh... ${t.name}? ...give Moose a... kssh... no, a BIG one. He's had a... kssh...”`,
-    ]) : isNight(t.half)
-      ? `“${t.name}? It's Dad. I'm okay, I'm at home. You lost MOOSE? In Forks? Find him first. Then come home, both of you.”`
-      : `“kssh... ${t.name}? ...it's D— ...is Moose with... kssh...” The signal might be clearer at night.`,
+      '“kssh... both dots! ...give Moose a... kssh... no, a BIG one...”',
+      '“kssh... wheels... kssh... FOOD... did I say food? ...kssh...”',
+      "“kssh... sunny here. The porch is... kssh... two chairs. And a cat bed.”",
+    ] : !knowsGoals(t) ? ["“...the gas station, in town. If you can hear me, go there. I'm watching your dot. I'm not even blinking.”"]
+    : isNight(t.half) ? [
+      '“Moose moves around more at night. His dot does laps. If he runs from you, let him. Then bring food.”',
+      `“${t.name}, it's Dad. Moose hates noise. The vacuum, mostly. Go quietly, and he'll come round.”`,
+      "“Your dot sat still for hours. I hope that's sleep. I'm going to say that's sleep. Goodnight, kid.”",
+      "“You two are half an inch apart on my map. Half an inch! I've got it up on the fridge.”",
+    ] : [
+      '“kssh... still two dots... kssh... he likes TUNA, if you... kssh...” It might be clearer at night.',
+      `“kssh... ${t.name}... drink some water... kssh...” It might be clearer at night.`,
+      "“...and THAT'S why you never... kssh... Anyway! Love you!” It might be clearer at night.",
+    ]),
   },
   mechanic: {
     who: MECHANIC,

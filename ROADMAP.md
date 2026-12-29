@@ -65,8 +65,8 @@ Forks, agreed with Matt on 2026-12-28 (details in `docs/DESIGN.md`). In build or
 From Matt playing Forks and Aberdeen on 2026-12-28. In build order: the new story comes first, since the intro, the radio and Moose's scenes all tell it.
 - [x] The new story everywhere it's told: you and Moose were travelling together, and the outbreak split you up in Forks. Dad's lines, Moose's own story and conversations, his cards, and finding him listed first in Forks
 - [ ] Moose's first two meetings: zombies scare him away
-- [ ] Radio calls you have to hear before going on: who Dad is, one before your first talk with Moose, and one at each new camp that gives the town's goals. Each with a tutorial card
-- [ ] The radio shows when there's something to hear, most of all at night
+- [x] Radio calls you have to hear before going on: who Dad is, one before your first talk with Moose, and one at each new camp that gives the town's goals. Each with a tutorial card. The gas station is now the first mission, and the radio only goes one way
+- [x] The radio shows when there's something to hear, most of all at night
 - [ ] Tutorial cards the first time you're at camp, in town and on a raid
 - [ ] The intro animation: how it all went wrong, with Moose in it, and why you're camping in the woods
 - [ ] Moose stays under cover when it rains

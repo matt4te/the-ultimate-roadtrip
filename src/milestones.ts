@@ -26,8 +26,8 @@ function list(t: Trip) {
   }));
 }
 
-/** `atRoad`: given at the road itself, where you can pack, and look at the map if there's a way back. Elsewhere it's only a list. */
-export function openMilestones(atRoad?: { onPack: () => void; onMap: () => void }) {
+/** `atRoad`: given at the road itself, where you can pack, and look at the map if there's a way back. Elsewhere it's only a list. `afterCall`: Dad has just told you about it. */
+export function openMilestones(atRoad?: { onPack: () => void; onMap: () => void }, afterCall?: { tip: string; onClose: () => void }) {
   const t = theTrip()!;
   const { food, scrap } = t.stash;
   const packing = atRoad && !isPacked(t);
@@ -39,9 +39,12 @@ export function openMilestones(atRoad?: { onPack: () => void; onMap: () => void 
     atRoad!.onPack();
   }) : null;
   if (get) get.disabled = !canPack(t);
-  const close = panel('The road out',
+  const close = panel(afterCall ? `The way out of ${TOWNS[t.town].name}` : 'The road out',
     el('p', { text: roadOpen(t) ? `Clear, all the way out of ${TOWNS[t.town].name}.` : atRoad ? lookOf(t).road.blocked : 'Blocked, until you have all of these.' }),
     list(t),
-    packing ? el('p', { class: 'note', text: `You have ${food} food · ${scrap} scrap` }) : !isPacked(t) ? el('p', { class: 'note', text: 'Pack your supplies at the road out, in town' }) : null,
-    get, atRoad && canRideBack(t) ? button('Look at the map', () => { close(); atRoad.onMap(); }, 'gold') : null, button(atRoad ? 'Not now' : 'Close', () => close(), 'plain'));
+    afterCall ? el('p', { class: 'note', text: afterCall.tip }) : packing ? el('p', { class: 'note', text: `You have ${food} food · ${scrap} scrap` }) : !isPacked(t) ? el('p', { class: 'note', text: 'Pack your supplies at the road out, in town' }) : null,
+    get, atRoad && canRideBack(t) ? button('Look at the map', () => { close(); atRoad.onMap(); }, 'gold') : null, button(afterCall ? 'Got it' : atRoad ? 'Not now' : 'Close', () => {
+      close();
+      afterCall?.onClose();
+    }, afterCall ? '' : 'plain'));
 }

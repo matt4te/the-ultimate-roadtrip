@@ -12,7 +12,7 @@ export const TALKS: readonly Talk[] = [
     id: 'radio',
     line: '“You talk to that radio like he can hear you.”',
     replies: [
-      { say: 'He can. Sometimes.', back: '“Sometimes. That\'s more than most people freaking even listen.”' },
+      { say: "He can't. I do it anyway.", back: "“Talking to someone who isn't listening. I do that with YOU, every freaking day.”" },
       { say: 'Jealous?', back: "“Of a BOX? Please. Boxes are for sitting in. ...A little.”", liked: true },
       { say: 'It helps me sleep.', back: '“Naps help me sleep. But fine. Whatever works.”' },
     ],

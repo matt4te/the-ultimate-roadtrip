@@ -12,6 +12,15 @@ Only what Matt has said or approved is under "Decided". The rest is Claude's pro
 
 **Radio calls.** Some things wait until you've listened to Dad: one call very early, to establish who's on the other end; one before you can talk with Moose for the first time; and one at each new camp, which introduces the town's goals. Each gets a tutorial card. It has to be clear that the radio is worth checking, especially at night.
 
+**How Dad knows.** The radio only goes one way, until Astoria: you hear him, and he can't hear you. There's a tracker in your luggage and one in Moose's collar, so he sees two dots on a map and which town they're in. He knows you're listening because you do the first thing he asks: go to the gas station. So he never answers anything you say. In Astoria he hears you for the first time, and from then on he always does: the radio doesn't go back to one-way.
+
+**What the radio calls hold back.** Tapping something that waits says why, and the radio hops.
+- The first call, at the first camp: the road sign waits for it. Dad asks you to go to the gas station, and until you've been there, everything else in Forks waits. Going is enough, win or lose.
+- The second, back at camp: he saw your dot move, and gives you Forks' goals. If you won and came out in town, the card there says he's calling, and a "!" over Camp points you back. The next raid and the road out wait for it. The shops don't.
+- When Moose is back: talking with him waits, and so does leaving Forks for good.
+- At each new camp: the road sign waits, and the call gives the town's goals. The list of milestones comes up right after, and isn't in the menu before.
+- You tap through a call without replies. Astoria's is the first real conversation.
+
 **Tutorial cards.** One the first time you land at camp, in town and on a raid.
 
 **The world.** Towns are thin, and tech and resources are low. There are still people alive, and some are raiders or scammers.
@@ -147,8 +156,6 @@ By day he sleeps in the stock room, so you have to open it. By night he prowls t
 
 **Shops from here on** (Matt found that ordinary things sold only at night, and the same upgrades in both towns, don't make sense). Ordinary gear is sold all day. Night is for things that belong to it, such as a better flashlight, or a shady deal. Each town has upgrades of its own, and still sells any you skipped.
 
-**What the radio calls hold back.** The road sign into town, at each new camp, and your first talk with Moose. Tapping either points you to the radio. The list of milestones appears after the call.
-
 **Moose's meetings, with zombies.** The scare is a short scene, not a real threat, so it can't lose you a raid. In the second he starts on the food you left before he bolts. The slow blink stays as the third.
 
 **The free scavenging spot.** Agreed: the wreck at the front of Forks' street. Searching it takes half a day, costs nothing, and always turns up one thing: scrap two times in three, otherwise food, never bike parts. The lines, in `src/towns/forks.ts`, are first drafts.
@@ -169,7 +176,7 @@ By day he sleeps in the stock room, so you have to open it. By night he prowls t
 
 **The night look.** `docs/look/night.png`: the same poster style in dusk colors.
 
-**Dad's radio.** You can hear him from the first camp. The signal is clearer at night, as real AM radio is, and gets better the closer you are to home. Each town can have a message of its own. His lines so far, in `src/towns/`, are first drafts.
+**Dad's radio.** You can hear him from the first camp. The signal is clearer at night, as real AM radio is, and gets better the closer you are to home. Each town has messages of its own. A call you have to hear shows a red "!" and rings; something new at night, a bubble and a glow; by day, a faint flicker. The calls' lines, in `src/talks/dad.ts`, are agreed. His everyday lines, in `src/towns/`, are first drafts.
 
 **The scene of finding camp** (built, for Matt to try). You walk in from the road with Moose behind you, find what's there, and set up. It plays on the camp's own board, and you tap through or skip it. Forks has one too, at the start of a new trip. In Aberdeen the car is under a tarp. The lines, `settle` in `src/towns/`, are first drafts.
 

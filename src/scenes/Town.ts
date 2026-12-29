@@ -1,11 +1,13 @@
 // The town you're in: one street, with places to tap on both sides. What each town has there, and what's said, is in src/towns/.
 import Phaser from 'phaser';
 import { GOODS, grain, paintHero, poly, sheet } from '../art.ts';
+import { paintBubble } from '../friends.ts';
 import { tripHead } from '../hud.ts';
 import { itemCard } from '../item-card.ts';
 import { openMilestones } from '../milestones.ts';
 import { pickMenu } from '../pick-menu.ts';
 import { addRain } from '../rain.ts';
+import { knowsGoals, nextCall, townWaits } from '../rules/calls.ts';
 import { isNight } from '../rules/camp.ts';
 import { jobsDone, jobsOf, mechanicIn, nextRepair, partsToGo, repair, repairState } from '../rules/bike.ts';
 import { TOWNS } from '../rules/journey.ts';
@@ -17,6 +19,13 @@ import { RAID_FOOD, setOut } from '../rules/trip.ts';
 import { change, saveTrip, savingFails, theTrip } from '../save.ts';
 import { lookOf, type Slot } from '../towns/index.ts';
 import { button, el, panel, panelOpen, setNight, show, tapSpot } from '../ui.ts';
+
+/** What the card says about a place that waits for one of Dad's calls. */
+const WAITS = {
+  gas: "Dad's watching for your dot at the gas station. Go there first.",
+  radio: "Dad's calling! He must have seen your dot move. Go back to camp and listen.",
+  moose: 'The road can wait. Moose is back, and the radio at camp is going wild.',
+};
 
 export class Town extends Phaser.Scene {
   private words!: HTMLElement;
@@ -52,7 +61,7 @@ export class Town extends Phaser.Scene {
     const news = this.news;
     this.news = '';
     this.say(news ? news : savingFails() ? "This browser isn't letting the game save. A private window can cause that."
-      : look.hello[hasOpened(trip) ? (night ? 'openNight' : 'open') : night ? 'night' : 'day']);
+      : !knowsGoals(trip) ? WAITS[townWaits(trip, 'road')!] : look.hello[hasOpened(trip) ? (night ? 'openNight' : 'open') : night ? 'night' : 'day']);
 
     // ---- Where everything goes: the street fits between the header and the card ----
     const { width: w, height: h } = this.scale;
@@ -118,6 +127,7 @@ export class Town extends Phaser.Scene {
       paintHero(g, trip.look);
     }));
     this.hero = this.add.image(w / 2, at(0.9), 'walker');
+    if (nextCall(trip)) this.callFromCamp(spots.camp.x, spots.camp.y - look.street.camp.tall * k * 0.55, 100 * k);
     if (look.rain) addRain(this, 50, night);
 
     // ---- What there is to tap: each building and its name ----
@@ -134,13 +144,28 @@ export class Town extends Phaser.Scene {
     this.openRoad(); // if Moose was the last milestone, that happened on a raid
   }
 
+  /** Dad's on the radio at camp: the same "!" and rings as over the radio itself. */
+  private callFromCamp(x: number, y: number, size: number) {
+    for (const delay of [0, 800]) {
+      const ring = this.add.circle(x, y, size * 0.4).setStrokeStyle(size * 0.06, 0xd9573f).setAlpha(0);
+      this.tweens.add({ targets: ring, scale: { from: 0.6, to: 2 }, alpha: { from: 0.95, to: 0 }, duration: 1600, delay, repeat: -1, ease: 'Sine.out' });
+    }
+    if (this.textures.exists('calling')) this.textures.remove('calling');
+    this.textures.addCanvas('calling', sheet(40, 40, size / 50, (g) => {
+      g.translate(20, 18);
+      paintBubble(g, true);
+    }));
+    const bubble = this.add.image(x + size * 0.35, y - size * 0.45, 'calling');
+    this.tweens.add({ targets: bubble, y: bubble.y - size * 0.1, duration: 700, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
+  }
+
   private header() {
     return tripHead(this, TOWNS[theTrip()!.town].name, 'poster');
   }
 
   private roadName() {
     const trip = theTrip()!;
-    return lookOf(trip).street.road.name + (roadOpen(trip) ? '' : ` ${goalsDone(trip)}/${milestones(trip).length}`);
+    return lookOf(trip).street.road.name + (roadOpen(trip) || !knowsGoals(trip) ? '' : ` ${goalsDone(trip)}/${milestones(trip).length}`);
   }
 
   /** After a milestone: the count goes up, and if it was the last one, the road opens. */
@@ -189,6 +214,8 @@ export class Town extends Phaser.Scene {
       change({ place: 'camp' });
       return void this.scene.start('camp');
     }
+    const waits = townWaits(trip, slot === 'road' ? slot : (lookOf(trip).street[slot].raid ?? 'other'));
+    if (waits) return this.say(WAITS[waits]);
     if (slot === 'garage') return this.mechanic();
     if (slot === 'shop') return this.shop();
     if (slot === 'wreck') return this.wreck();

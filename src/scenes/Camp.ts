@@ -5,7 +5,9 @@ import { jobsDone } from '../rules/bike.ts';
 import { openFriend, paintBubble } from '../friends.ts';
 import { tripHead } from '../hud.ts';
 import { BY_DAY, BY_NIGHT, IN_BASKET, MOOSE } from '../moose.ts';
+import { playCall } from '../radio.ts';
 import { addRain } from '../rain.ts';
+import { holds, nextCall, onRadio, signWaits, tuneIn } from '../rules/calls.ts';
 import { isNight, isUsable, step, type Camp as Place, type Dir, type Spot, type Thing, type Usable } from '../rules/camp.ts';
 import { canTalk, isReady, leftFor } from '../rules/friends.ts';
 import { inBasket, seat, WON_OVER } from '../rules/moose.ts';
@@ -33,6 +35,8 @@ export class Camp extends Phaser.Scene {
   private words!: HTMLElement;
   private moose: Spot | null = null; // where he is, if he's here: on a tile of his own, or in the bike's basket
   private napping = false; // in the basket
+  private radio!: Phaser.GameObjects.Image;
+  private signal: Phaser.GameObjects.GameObject[] = []; // what shows there's something to hear
   private said = 0; // how many things he has said
   private arriving: { news: string } | null = askedToSettle ? { news: '' } : null; // you're just finding this place. Kept if the screen changes size
   private settling: Settling | null = null; // the scene of that, while it plays
@@ -62,7 +66,8 @@ export class Camp extends Phaser.Scene {
     this.words.setAttribute('aria-live', 'polite');
     const card = el('div', { class: 'card' }, this.words);
     show(head, card);
-    this.say(savingFails() ? "This browser isn't letting the game save. A private window can cause that." : news || 'Swipe to take a step, and hold to keep walking. Walk into things to use them. Or just tap the tent, or the sign to go to town.');
+    this.say(savingFails() ? "This browser isn't letting the game save. A private window can cause that." : news || (signWaits(trip) ? "Swipe to take a step, and hold to keep walking. Walk into things to use them. The radio's crackling: tap it to listen."
+      : nextCall(trip) ? "The radio's crackling. Dad has something to say." : 'Swipe to take a step, and hold to keep walking. Walk into things to use them, or tap the tent, radio or road sign.'));
 
     const w = this.scale.width;
     const perPx = w / this.scale.displaySize.width;
@@ -105,7 +110,8 @@ export class Camp extends Phaser.Scene {
       if (!thing || thing === 'car') return;
       const s = { x: i % cols, y: Math.floor(i / cols) };
       const { x, y } = this.middle(s);
-      keep(thing, this.add.image(x, y, thing).setOrigin(0.5, 40 / 70).setDepth(s.y));
+      const o = keep(thing, this.add.image(x, y, thing).setOrigin(0.5, 40 / 70).setDepth(s.y));
+      if (thing === 'radio') this.radio = o;
     });
     const c = this.place.cells.indexOf('car');
     if (c >= 0 && look.camp.car) {
@@ -136,7 +142,7 @@ export class Camp extends Phaser.Scene {
         keep('moose', this.add.image(c.x, c.y, 'moose').setOrigin(0.5, 50 / 80).setDepth(this.moose.y + 0.1));
         // A bubble when he wants to talk, and a "!" when he has something to tell you
         const ready = isReady(trip, 'moose');
-        if (ready || canTalk(trip, 'moose')) {
+        if (!holds(trip, 'moose') && (ready || canTalk(trip, 'moose'))) {
           make('bubble', 40, 40, (g) => {
             g.translate(20, 18);
             paintBubble(g, ready);
@@ -171,6 +177,8 @@ export class Camp extends Phaser.Scene {
       });
     }
 
+    this.signal = [];
+    if (!this.arriving) this.showSignal(make);
     if (look.rain) addRain(this, 50, night);
 
     this.swipes = new Swipes(document.querySelector<HTMLElement>('#game')!, (d) => (this.busy ? (this.next = d) : this.move(d)), (x, y) => this.tap(x * perPx, y * perPx));
@@ -196,6 +204,55 @@ export class Camp extends Phaser.Scene {
       },
     });
     head.querySelector('.menu')!.replaceWith(el('button', { class: 'menu', text: 'Skip', click: () => this.settling?.skip() }));
+  }
+
+  /** What the radio shows: a "!" and rings for a call, a bubble and a glow for something new at night, and by day a faint flicker. */
+  private showSignal(make: (key: string, w: number, h: number, paint: (g: CanvasRenderingContext2D) => void) => void) {
+    const on = onRadio(theTrip()!);
+    if (!on) return;
+    const t = this.tile;
+    const { x, y } = this.radio;
+    if (on === 'day') {
+      const light = this.add.circle(x + t * 0.14, y - t * 0.1, t * 0.16, 0xffcf73, 0.7).setDepth(101);
+      this.tweens.add({ targets: light, alpha: 0.1, duration: 170, yoyo: true, repeat: -1, repeatDelay: 900 });
+      this.signal = [light];
+      return;
+    }
+    const call = on === 'call';
+    if (call)
+      for (const delay of [0, 800]) {
+        const ring = this.add.circle(x, y, t * 0.4).setStrokeStyle(t * 0.07, 0xd9573f).setDepth(101).setAlpha(0);
+        this.tweens.add({ targets: ring, scale: { from: 0.7, to: 2.6 }, alpha: { from: 0.95, to: 0 }, duration: 1600, delay, repeat: -1, ease: 'Sine.out' });
+        this.signal.push(ring);
+      }
+    else {
+      make('glow', 160, 160, (g) => {
+        const c = g.createRadialGradient(80, 80, 8, 80, 80, 80);
+        c.addColorStop(0, 'rgba(255,207,115,.5)');
+        c.addColorStop(0.4, 'rgba(255,190,100,.28)');
+        c.addColorStop(1, 'rgba(255,190,100,0)');
+        g.fillStyle = c;
+        g.fillRect(0, 0, 160, 160);
+      });
+      const glow = this.add.image(x, y, 'glow').setDepth(101).setAlpha(0.45);
+      this.tweens.add({ targets: glow, alpha: 1, scale: glow.scale * 1.15, duration: 1100, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
+      this.signal.push(glow);
+    }
+    make('signal', 40, 40, (g) => {
+      g.translate(20, 18);
+      paintBubble(g, call);
+    });
+    const bubble = this.add.image(x + t * 0.42, y - t * 0.8, 'signal').setDepth(102);
+    this.tweens.add({ targets: bubble, y: bubble.y - t * 0.08, duration: 700, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
+    this.signal.push(bubble);
+  }
+
+  /** Something waits until you've listened: says why, and the radio hops. */
+  private pointToRadio(why: string) {
+    this.swipes.release();
+    this.say(why);
+    if (this.tweens.isTweening(this.radio)) return;
+    this.tweens.add({ targets: this.radio, y: this.radio.y - this.tile * 0.3, duration: 130, yoyo: true, repeat: 2, ease: 'Quad.easeOut' });
   }
 
   private middle(s: Spot) {
@@ -236,14 +293,14 @@ export class Camp extends Phaser.Scene {
     });
   }
 
-  /** The tent, the road sign and Moose also work from anywhere, with a tap on or near them. */
+  /** The tent, the radio, the road sign and Moose also work from anywhere, with a tap on or near them. */
   private tap(x: number, y: number) {
     if (this.settling) return this.settling.tap();
     if (panelOpen() || this.cameras.main.fadeEffect.isRunning) return;
     const { w, cells } = this.place;
     const off = (s: Spot) => Math.max(Math.abs(x - this.middle(s).x), Math.abs(y - this.middle(s).y));
     if (this.moose && off(this.moose) < this.tile * 0.5) return this.mooseTalks();
-    for (const thing of ['sign', 'tent'] as const) {
+    for (const thing of ['sign', 'tent', 'radio'] as const) {
       const i = cells.indexOf(thing);
       if (off({ x: i % w, y: Math.floor(i / w) }) < this.tile * 0.8) return this.use(thing);
     }
@@ -253,6 +310,7 @@ export class Camp extends Phaser.Scene {
 
   private mooseTalks() {
     const trip = theTrip()!;
+    if (holds(trip, 'moose')) return this.pointToRadio("Moose is staring at the radio. He won't look away until you answer it.");
     const { day, night, basket } = lookOf(trip).camp.moose ?? { day: BY_DAY, night: BY_NIGHT, basket: IN_BASKET };
     const lines = this.napping ? basket : isNight(trip.half) ? night : day;
     this.swipes.release();
@@ -288,10 +346,22 @@ export class Camp extends Phaser.Scene {
     }
     if (thing === 'car') return this.say(lookOf(trip).camp.car!.about(trip));
     if (thing === 'sign') {
+      if (signWaits(trip)) return this.pointToRadio(trip.town ? "The radio's crackling. Better hear what Dad has to say before you go." : "The radio's crackling. Better hear who it is before you go.");
       change({ place: 'town' });
       return void this.scene.start('town');
     }
-    if (thing === 'radio') return this.say(lookOf(trip).camp.radio(trip));
+    if (thing === 'radio') {
+      const call = nextCall(trip);
+      this.swipes.release();
+      if (call) return playCall(call, () => this.scene.restart());
+      saveTrip(tuneIn(trip));
+      for (const o of this.signal) {
+        this.tweens.killTweensOf(o);
+        o.destroy();
+      }
+      this.signal = [];
+      return this.say(lookOf(trip).camp.radio(trip));
+    }
     const rested = sleep(trip);
     if (!rested) return this.say("You're too hungry to sleep. Find some food first. A raid passes the time too, even on an empty stomach.");
     const close = panel('Your tent', el('p', { text: `${night ? 'Sleep until morning?' : 'Rest until dark?'} It takes ${SLEEP_FOOD} food. You have ${trip.stash.food}.` }),

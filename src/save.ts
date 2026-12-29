@@ -1,6 +1,7 @@
 // The one place that touches what the browser keeps. The trip saves itself after every step.
 // On a practice link (?at=camp, ?at=town, ?at=raid, ?at=map or ?at=ride) it's all held in memory: nothing real is read or changed.
 import { CAR_JOBS, REPAIRS } from './rules/bike.ts';
+import { ALL_CALLS, goalsCall, HEARD } from './rules/calls.ts';
 import { thingAt } from './rules/camp.ts';
 import { needed, TOP } from './rules/friends.ts';
 import { TOWNS } from './rules/journey.ts';
@@ -54,6 +55,17 @@ function practiceTrip() {
     const level = Math.min(Math.max(n('friend'), 1), TOP);
     t.friends.moose = { ...t.friends.moose, level, points: q.has('ready') ? needed(level) : 0 };
   }
+  // Every call is heard, unless the link asks for one, or shows you getting here
+  for (const id of ALL_CALLS) t.calls[id] = HEARD;
+  const call = q.get('call') ?? (askedToSettle ? (t.town ? 'goals' : 'hello') : '');
+  if (call === 'hello' || call === 'goals') delete t.calls[goalsCall(t.town)];
+  if (call === 'hello') delete t.calls.hello;
+  if (call === 'goals' && !t.town) t.raids = 1;
+  if (call === 'moose') {
+    t.moose = WON_OVER;
+    delete t.calls.moose;
+  }
+  if (askedFor) delete t.calls[goalsCall(t.town + 1)];
   t.wins = n('wins');
   if (site !== 'gas') t.won = { [site]: n('wins') };
   if (askedFor === 'ride') return ride(t, t.town + 1) ?? t; // already there, as when it plays for real

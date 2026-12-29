@@ -42,7 +42,7 @@ export type TownLook = {
     car?: { paint: (g: Ctx, p: Palette, done: number) => void; about: (t: Trip) => string };
     /** The scene of finding where to camp (src/settle.ts): two lines on the card at most, so there's room to say how to go on. `hidden` and `found` are for the car. */
     settle: { enter: string; hidden?: string; found?: string; camp: string };
-    /** Dad. */
+    /** Dad, when there's no call you have to hear (those are in src/talks/dad.ts). He can't hear you, so he never answers you. */
     radio: (t: Trip) => string;
     /** What Moose says here, instead of his usual lines (src/moose.ts). */
     moose?: { day: string[]; night: string[]; basket: string[] };

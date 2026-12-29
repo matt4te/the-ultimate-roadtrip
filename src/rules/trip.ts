@@ -1,5 +1,6 @@
 // A trip: everything that's saved. Also how saves are read, and the backup code. No browser code here (src/save.ts has that).
 import { CAR_JOBS, REPAIRS } from './bike.ts';
+import { readCalls, type Calls } from './calls.ts';
 import { makeCamp, thingAt, type Spot } from './camp.ts';
 import { closer, COMPANIONS, joined, leftFor, newFriend, readFriend, type Companion, type Friend } from './friends.ts';
 import { TOWNS } from './journey.ts';
@@ -36,6 +37,8 @@ export type Trip = {
   raid: RaidLog | null; // the one you're on
   moose: number; // how far you've got with him: 0 not met, 1 glimpsed, 2 took your gift, 3 won over (src/rules/moose.ts)
   bring: boolean; // he comes along on raids, once he's won over
+  calls: Calls; // Dad's calls you've heard, or that hold nothing back (src/rules/calls.ts)
+  tuned: number; // the half-day you last listened to the radio, plus one. 0: never
   friends: Record<Companion, Friend>; // how close you are, once they've joined you (src/rules/friends.ts)
 };
 export type Place = 'camp' | 'town';
@@ -56,7 +59,7 @@ const whole = (n: unknown, below = Number.MAX_SAFE_INTEGER) => (Number.isInteger
 
 /** `look`: its parts, or the number of a ready-made one. */
 export function newTrip(look: Look | number, name: string, seed: number): Trip {
-  return { v: 2, look: readLook(look), name: cleanName(name), seed, half: 0, town: 0, reached: 0, at: makeCamp(seed).start, place: 'camp', stash: { food: 3, scrap: 0, parts: 0 }, bike: 0, car: 0, crank: false, packed: false, opened: false, bottles: 0, gear: [], rested: false, wins: 0, won: {}, raids: 0, raid: null, moose: 0, bring: true, friends: { moose: newFriend() } };
+  return { v: 2, look: readLook(look), name: cleanName(name), seed, half: 0, town: 0, reached: 0, at: makeCamp(seed).start, place: 'camp', stash: { food: 3, scrap: 0, parts: 0 }, bike: 0, car: 0, crank: false, packed: false, opened: false, bottles: 0, gear: [], rested: false, wins: 0, won: {}, raids: 0, raid: null, moose: 0, bring: true, calls: {}, tuned: 0, friends: { moose: newFriend() } };
 }
 
 /** The camp you're at, or that belongs to the town you're in. */
@@ -91,6 +94,8 @@ export function readTrip(raw: unknown): Trip | null {
   trip.opened = t.opened === true; // missing from the first saves with milestones: they see the card once
   trip.moose = whole(t.moose, WON_OVER + 1); // missing from saves before he turned up
   trip.bring = t.bring !== false; // missing from saves before he came along
+  trip.calls = readCalls(t.calls, trip); // missing from saves before the calls: nothing's held back then
+  trip.tuned = whole(t.tuned, trip.half + 2);
   for (const who of COMPANIONS) trip.friends[who] = readFriend((t.friends as Partial<Trip['friends']> | undefined)?.[who], trip.half);
   const log = t.raid as Partial<RaidLog> | null | undefined;
   if (log && Array.isArray(log.acts)) {

@@ -1,0 +1,72 @@
+// Dad's calls, played: you tap through what he says, then a card says what to do about it. The rules are in src/rules/calls.ts.
+import { box, dot, line, paintMoose, poly, type Ctx } from './art.ts';
+import { itemCard } from './item-card.ts';
+import { openMilestones } from './milestones.ts';
+import { talk, type Person } from './people.ts';
+import { hear, type CallId } from './rules/calls.ts';
+import { isNight } from './rules/camp.ts';
+import { saveTrip, theTrip } from './save.ts';
+import { callFor, HELLO, MOOSE_BACK } from './talks/dad.ts';
+import { button, el, panel } from './ui.ts';
+
+/** You only hear him, so it's the radio you see. */
+const DAD: Person = {
+  name: 'Dad, on the radio',
+  paint(g, p) {
+    box(g, p.sky[2], -52, -62, 104, 124);
+    dot(g, p.sky[3], 0, -8, 46);
+    box(g, p.trunk, -52, 40, 104, 22);
+    line(g, p.metal, 3, () => { g.moveTo(24, -18); g.lineTo(40, -54); });
+    dot(g, p.red, 40, -54, 3.5);
+    for (const [r, a] of [[10, 0.9], [17, 0.6]]) line(g, `rgba(217,87,63,${a})`, 2.4, () => { g.arc(40, -54, r, Math.PI * 0.75, Math.PI * 1.25); });
+    line(g, p.ink, 4, () => { g.moveTo(-26, -18); g.lineTo(-26, -28); g.lineTo(14, -28); g.lineTo(14, -18); });
+    box(g, p.teal, -40, -18, 80, 60, 9);
+    box(g, p.cream, -34, -12, 68, 14, 4);
+    line(g, p.ink, 1.4, () => { for (let x = -28; x <= 28; x += 8) { g.moveTo(x, -9); g.lineTo(x, -4); } });
+    box(g, p.red, 8, -12, 2.6, 14);
+    dot(g, p.ink, -17, 22, 15);
+    for (const x of [-25, -17, -9]) for (const y of [14, 22, 30]) dot(g, p.rock2, x, y, 1.9);
+    for (const y of [14, 31]) { dot(g, p.gold, 20, y, 6.5); line(g, p.ink, 2, () => { g.moveTo(20, y); g.lineTo(23, y - 4); }); }
+  },
+};
+
+/** His map: the whole country, and two dots at the far end of it. */
+function paintDots(g: Ctx) {
+  poly(g, '#3f8f8b', -31, -17, -8, -17, 4, -12, 14, -15, 30, -20, 25, -5, 20, 5, 25, 19, 19, 17, 13, 9, 3, 12, -3, 19, -9, 9, -22, 8, -31, -2);
+  for (const [x, y] of [[-26, -12], [-13, -6]]) {
+    dot(g, 'rgba(217,87,63,.35)', x, y, 5);
+    dot(g, '#d9573f', x, y, 2.6);
+  }
+  dot(g, '#efb765', 22, 12, 3); // home
+}
+
+function paintHim(g: Ctx) {
+  g.translate(0, 6);
+  g.scale(1.45, 1.45);
+  paintMoose(g, true);
+}
+
+/** `onClose` runs once it's heard to the end and its card is closed. Closing the game halfway only means hearing it again. */
+export function playCall(id: CallId, onClose: () => void) {
+  const { name, half } = theTrip()!;
+  const night = isNight(half);
+  const { lines, tip } = callFor(id);
+  const { row, say } = talk(DAD, night);
+  let i = 0;
+  let from = 0;
+  const show = () => {
+    say(lines[i].replace('{name}', name));
+    from = performance.now();
+  };
+  const close = panel('The radio', row, button('Go on', () => {
+    if (performance.now() - from < 300) return; // a double tap
+    if (++i < lines.length) return show();
+    saveTrip(hear(theTrip()!, id));
+    close();
+    if (id === 'hello') itemCard({ ...HELLO.card, note: tip, paint: paintDots }, night, onClose);
+    else if (id === 'moose') itemCard({ ...MOOSE_BACK.card, note: tip, paint: paintHim }, night, onClose);
+    else openMilestones(undefined, { tip, onClose });
+  }));
+  row.after(el('p', { class: 'note', text: "He can't hear you, but he's there" }));
+  show();
+}
