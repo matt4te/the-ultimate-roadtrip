@@ -60,8 +60,35 @@ Forks, agreed with Matt on 2026-12-28 (details in `docs/DESIGN.md`). In build or
 - [x] Raids in the rain in Aberdeen, which bring the parts for the first car, and close the way back to Forks
   - [x] The rain, and the cannery
   - [x] The sawmill, and the drawbridge's crank as the third milestone
-- [ ] The dog, in the third town
-- [ ] Play it start to finish and tune the pace. This is the first complete slice of the game
+
+## First playthrough's feedback
+From Matt playing Forks and Aberdeen on 2026-12-28. In build order: the new story comes first, since the intro, the radio and Moose's scenes all tell it.
+- [ ] The new story everywhere it's told: you and Moose were travelling together, and the outbreak split you up in Forks. Dad's lines, Moose's own story and conversations, his cards, and finding him listed first in Forks
+- [ ] Moose's first two meetings: zombies scare him away
+- [ ] Radio calls you have to hear before going on: who Dad is, one before your first talk with Moose, and one at each new camp that gives the town's goals. Each with a tutorial card
+- [ ] The radio shows when there's something to hear, most of all at night
+- [ ] Tutorial cards the first time you're at camp, in town and on a raid
+- [ ] The intro animation: how it all went wrong, with Moose in it, and why you're camping in the woods
+- [ ] Moose stays under cover when it rains
+- [ ] Food and scrap stack in the bag, and parts don't. Then balance the raids, prices and road supplies again
+- [ ] The shops: a reason for whatever is only sold at night, and upgrades that differ from town to town
+
+## Third town
+Astoria, where the dog is. Done before the next big playtest.
+- [ ] Design it with Matt: its new idea, camp, street, people, two raids, milestones, and what the mechanic does in a town with no vehicle to build
+- [ ] The way there: the map reaches Astoria, and the ride shows the hatchback crossing the drawbridge, with Moose aboard
+- [ ] Its camp: the scene of finding it, the hatchback parked there, and Dad's call with the town's goals
+- [ ] Its street and buildings, by day and by night, with the shopkeeper, the mechanic and the free scavenging spot
+- [ ] Its shop, with stock of its own
+- [ ] The first raid
+- [ ] The second raid
+- [ ] The dog: finding and winning it over, which is the main milestone
+- [ ] The dog at camp and on raids: its ability, conversations and friendship, and choosing who comes along
+- [ ] Its milestones, and the road out
+
+## Second playtest
+- [ ] Play all three towns start to finish and tune the pace. This is the first complete slice of the game
+- [ ] Decide whether "Rethink how raids play" should come sooner
 
 ## Car towns (up to town 13)
 Each town from here on is mostly data, plus one new idea of its own, so that 30 of them is practical.

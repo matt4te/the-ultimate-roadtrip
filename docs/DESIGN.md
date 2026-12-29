@@ -6,7 +6,13 @@ Only what Matt has said or approved is under "Decided". The rest is Claude's pro
 
 **The game.** A zombie apocalypse hit while you were far from home. You cross the country one town at a time, building a clan and a better vehicle, to get back.
 
-**Who's waiting.** Your dad is at home in St. Augustine, reaching out to you by radio. He's the reason for the trip.
+**Who's waiting.** Your dad is at home in St. Augustine, reaching out to you by radio. He's the reason for the trip home.
+
+**How it starts.** You were travelling with Moose, Dad's cat, for no bigger reason than that, when the outbreak hit. It separated you in Forks. At first you're only trying to find each other; getting home comes after. An intro animation shows how it happened, with Moose in it, and why you're setting up camp in the woods.
+
+**Radio calls.** Some things wait until you've listened to Dad: one call very early, to establish who's on the other end; one before you can talk with Moose for the first time; and one at each new camp, which introduces the town's goals. Each gets a tutorial card. It has to be clear that the radio is worth checking, especially at night.
+
+**Tutorial cards.** One the first time you land at camp, in town and on a raid.
 
 **The world.** Towns are thin, and tech and resources are low. There are still people alive, and some are raiders or scammers.
 
@@ -39,14 +45,14 @@ Only what Matt has said or approved is under "Decided". The rest is Claude's pro
 
 **The grocery.** At the gas station you avoid being seen; here you avoid being heard. Most zombies are asleep on their feet until a noise wakes them. Spilled cans crunch underfoot, bottles wake sleepers, and every bat hit echoes, but there's always a quiet way round. The manager, in a tie, is awake and doing his rounds, and has the key to the stock room. It's mostly food; bike parts are only in the stock room. At night more of them are up, and the stock room is better. It gets harder only with wins there. It's open from the start, with a hint to try the gas station first.
 
-**Finding Moose.** Noise scares cats too, so what you learn on raids wins him over. It takes three visits, at most one step on each, and each step gets a pop-up card. Each can happen at the gas station or the grocery, in any mix, so you needn't raid one place three times.
+**Finding Moose.** In his first two meetings, zombies scare him away (not built yet: for now he runs from you, and from noise). Noise scares cats too, so what you learn on raids wins him over. It takes three visits, at most one step on each, and each step gets a pop-up card. Each can happen at the gas station or the grocery, in any mix, so you needn't raid one place three times.
 1. The glimpse: two eyes, low down. Get close and he's gone.
 2. The gift: walk up to him and leave one food from your bag.
 3. The slow blink: wait near him for three turns without a sound, and he comes to you. Any noise, or moving, starts the three turns again.
 
 By day he sleeps in the stock room, so you have to open it. By night he prowls the rest of the place, and his eyes show in the dark. Before the third step, a noise makes him hide for a few turns. Losing a raid never loses his trust, and he can't be hurt. He doesn't talk until he's won over. Afterwards he lives at camp: by Dad's radio, or by day in the bike's basket once it has one. He'll ride in it when you take the road. Finding him and fixing the bike open the road out.
 
-**Moose himself.** Matt's real cat, a Maine Coon and tabby mix: a big, long-haired brown tabby with dark stripes, a tan belly, a white chin and a bushy, dark-tipped tail. He talks, and often says "freaking", "stinking" and "freaking even". He loves treats, exploring outside and long naps. He's Matt's own cat in the story too: he got lost in the chaos, and he's mad about being lost.
+**Moose himself.** Matt's real cat, a Maine Coon and tabby mix: a big, long-haired brown tabby with dark stripes, a tan belly, a white chin and a bushy, dark-tipped tail. He talks, and often says "freaking", "stinking" and "freaking even". He loves treats, exploring outside and long naps. In the story he's Dad's cat, and was travelling with you. When it rains, he stays under cover.
 
 **A friendship that grows.** Agreed, and the pattern for all the companions. At camp you tap Moose and pick one of three replies. There's one new conversation each half-day.
 - What brings you closer: a conversation, more so if he likes your reply; a raid together, even a lost one; and a snack, once each half-day. It never goes down.
@@ -58,6 +64,7 @@ By day he sleeps in the stock room, so you have to open it. By night he prowls t
 - Turn-based on a grid: you swipe a step, then the enemies step. Matt found the first raid workable, and wants to reconsider this later, after a few towns.
 - If a raid goes badly, you lose the haul and the entry cost, but never your vehicle, companions or town progress.
 - Bottles and the bat start fresh each raid. Bottles you buy come along on top until you throw them, and upgrades last. A bad raid never makes the next one harder.
+- Food and scrap stack in the bag. Parts don't.
 - One poor scavenging spot is always free, so you can't get stuck broke.
 
 **Companions.** Friends and pets you find and unlock, each good at finding certain things. There's lots of dialogue and relationship building as the clan grows.
@@ -96,13 +103,21 @@ By day he sleeps in the stock room, so you have to open it. By night he prowls t
 
 **The shop's stock.** Agreed: prices are in scrap, and a bike part swaps for 2. Day and night: food (1) and a bottle (1, up to 3 spare). Only at night: a tough bat, 15 hits instead of 10 (5), and a big bag, for 6 things instead of 5 (6). Each upgrade is bought once and lasts. A raid on the gas station brings back about 1 part and 1 to 2 scrap by day, and 1 to 2 parts and 2 scrap by night. The shopkeeper wears a colander. The lines, in `src/towns/forks.ts`, are first drafts.
 
+**Shops from here on** (Matt found that ordinary things sold only at night, and the same upgrades in both towns, don't make sense). Ordinary gear is sold all day. Night is for things that belong to it, such as a better flashlight, or a shady deal. Each town has upgrades of its own, and still sells any you skipped.
+
+**Stacks in the bag.** Up to 3 food or scrap to a slot at first, then balanced with the bots.
+
+**What the radio calls hold back.** The road sign into town, at each new camp, and your first talk with Moose. Tapping either points you to the radio. The list of milestones appears after the call.
+
+**Moose's meetings, with zombies.** The scare is a short scene, not a real threat, so it can't lose you a raid. In the second he starts on the food you left before he bolts. The slow blink stays as the third.
+
 **The free scavenging spot.** Agreed: the wreck at the front of Forks' street. Searching it takes half a day, costs nothing, and always turns up one thing: scrap two times in three, otherwise food, never bike parts. The lines, in `src/towns/forks.ts`, are first drafts.
 
 **Moose's numbers and words** (built, for Matt to try). You make him out within 4 tiles, and near means 2 steps. He hides for 6 turns after a noise. His lines and cards, in `src/moose.ts`, and what the raid says about him, in `src/scenes/Raid.ts`, are first drafts, except the words on his last card.
 
 **Moose's friendship, numbers and words** (built, for Matt to try). A conversation is 1 point, or 2 for the reply he likes; a raid or a snack is 1. The second level takes 8, the third 14. Which towns open the last two levels isn't decided, and their stories aren't written. All the conversations, in `src/talks/moose.ts`, are first drafts.
 
-**Moose's story** (built, for Matt to try). Matt is Dad in the game, so Moose is Dad's cat. He went exploring when it all went bad, napped in a truck, and woke up in Washington. Dad knows him at once on the radio, and freaking even loves him (decided). At the second level Moose tells his side, and he's coming along to be mad at Dad in person. At the third, Dad tells him over the radio that the open door was his own fault, that he looked for eleven days and still puts treats on the porch, and Moose is a bit less mad.
+**Moose's story** (built, but out of date: Matt has since decided that Moose was travelling with you, see "How it starts", so this needs rewriting). Matt is Dad in the game, so Moose is Dad's cat. He went exploring when it all went bad, napped in a truck, and woke up in Washington. Dad knows him at once on the radio, and freaking even loves him (decided). At the second level Moose tells his side, and he's coming along to be mad at Dad in person. At the third, Dad tells him over the radio that the open door was his own fault, that he looked for eleven days and still puts treats on the porch, and Moose is a bit less mad.
 
 **Moose along on raids.** Agreed: a switch on the raid's card, on at first and remembered, and bringing him costs nothing. He follows a step behind, is never in the way and can't be hurt. At night he sees zombies and what they're watching up to 7 tiles off, though not through walls. Once a raid, at the shut stock room door, you can send him through the gap: 6 turns later he brings one thing from the crates. Any noise makes him hide for 4 turns, or takes him 4 turns longer. The numbers are for Matt to try, and the lines, in `src/moose.ts`, are first drafts.
 
