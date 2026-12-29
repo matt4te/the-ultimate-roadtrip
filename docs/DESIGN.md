@@ -190,11 +190,13 @@ By day he sleeps in the stock room, so you have to open it. By night he prowls t
 
 **Dad's radio.** You can hear him from the first camp. The signal is clearer at night, as real AM radio is, and gets better the closer you are to home. Each town has messages of its own. A call you have to hear shows a red "!" and rings; something new at night, a bubble and a glow; by day, a faint flicker. The calls' lines, in `src/talks/dad.ts`, are agreed. His everyday lines, in `src/towns/`, are first drafts.
 
-**The intro's words and pictures** (built, for Matt to try). The snacks are at the gas station. The clerk turns first, and bites the card reader. A logging truck drops its load on the rental, which is the orange of the wreck that blocks the road out. The lines, in `src/talks/intro.ts`, are first drafts.
+**The intro's words and pictures** (built; Matt approved them). The snacks are at the gas station. The clerk turns first, and bites the card reader. A logging truck drops its load on the rental, which is the orange of the wreck that blocks the road out. The lines are in `src/talks/intro.ts`.
 
 **The scene of finding camp** (built, for Matt to try). You walk in from the road with Moose behind you, find what's there, and set up. It plays on the camp's own board, and you tap through or skip it. Forks has one too, at the start of a new trip. In Aberdeen the car is under a tarp. The lines, `settle` in `src/towns/`, are first drafts.
 
 **Aberdeen's words** (built, for Matt to try). All of them, in `src/towns/aberdeen.ts`, are first drafts, and so is its drawbridge, stuck up until the milestones are done.
+
+**Astoria's street** (built, for Matt to try, on practice links only). The hill and its houses are on the left, the river and the docks on the right. Eight sea lions lie in the road, on the docks, on the tour bus or on your car, and all of them move every half-day. The shop's sign says “Fresh Enough”. It sells the same goods as the other towns for now, and the mechanic only talks. Both raids are shut. All the lines are first drafts.
 
 **Astoria's words so far** (built, for Matt to try). The ride, the scene of finding camp and Dad's call follow the lines Matt approved. The other replies, Dad's everyday lines, Moose's lines there and the closed road's message are first drafts. The road out takes 14 food and 10 scrap for now.
 

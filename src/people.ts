@@ -197,3 +197,97 @@ export const WEATHERMAN: Person = {
     line(g, p.rock2, 1.4, () => { g.moveTo(18, 27); g.lineTo(32, 30); g.moveTo(24, 21); g.lineTo(26, 37); });
   },
 };
+
+/** She sells fish in Astoria, over the back of a huge sea lion who she's sure is the manager. */
+export const FISHMONGER: Person = {
+  name: 'Fresh Enough',
+  paint(g, p) {
+    const [skin, shade, hair] = ['#e6b493', '#cf9474', '#b5532f'];
+    // Tiles, and today's catch on hooks
+    box(g, '#a9d3c4', -52, -62, 104, 124);
+    line(g, '#8fbdae', 1.4, () => { for (let y = -50; y < 62; y += 13) { g.moveTo(-52, y); g.lineTo(52, y); } for (let x = -46; x < 52; x += 13) { g.moveTo(x, -62); g.lineTo(x, 62); } });
+    line(g, p.metal, 3, () => { g.moveTo(-52, -54); g.lineTo(52, -54); });
+    for (const [x, c] of [[-41, '#6f94a8'], [40, '#d98d86']] as const) {
+      oval(g, c, x, -32, 6.5, 16);
+      poly(g, c, x - 8, -9, x, -20, x + 8, -9);
+      dot(g, p.ink, x + 2, -42, 1.6);
+    }
+    // Overalls over a striped jersey
+    box(g, p.cream, -42, 22, 84, 50, 20);
+    for (const y of [28, 38, 48]) box(g, p.red, -41, y, 82, 4);
+    box(g, p.gold, -24, 32, 48, 34, 4);
+    for (const x of [-22, 15]) box(g, p.gold, x, 20, 7, 18, 2);
+    // A big red braid, and a face that has never once been worried
+    line(g, hair, 13, () => { g.moveTo(24, -12); g.quadraticCurveTo(33, 8, 28, 30); });
+    for (const y of [4, 14, 24]) line(g, '#96411f', 2, () => { g.moveTo(24, y); g.lineTo(35, y + 3); });
+    box(g, shade, -9, 10, 18, 16, 6);
+    for (const x of [-24, 24]) dot(g, shade, x, -12, 5.5);
+    box(g, skin, -24, -42, 48, 58, 23);
+    shape(g, '#7a2f35', () => { g.moveTo(-10, 1); g.quadraticCurveTo(1, 4, 13, -1); g.quadraticCurveTo(10, 11, 1, 11); g.quadraticCurveTo(-7, 11, -10, 1); });
+    box(g, '#fff6dc', -6, 2.4, 14, 3.4, 1.5);
+    oval(g, shade, 0, -7, 5, 4.6);
+    for (const s of [-1, 1]) {
+      dot(g, 'rgba(217,87,63,.4)', 15.5 * s, -4, 5.5);
+      dot(g, p.ink, 10 * s, -16, 2.9);
+      dot(g, '#fff6dc', 10 * s + 1, -17, 1);
+      line(g, hair, 3.2, () => { g.moveTo(5 * s, -24); g.quadraticCurveTo(11 * s, -28, 17 * s, -23); });
+    }
+    // A fisherman's hat, with a lure in it
+    shape(g, p.teal, () => { g.moveTo(-23, -31); g.bezierCurveTo(-22, -62, 22, -62, 23, -31); });
+    shape(g, '#2f6b69', () => { g.moveTo(-33, -27); g.quadraticCurveTo(0, -40, 33, -27); g.quadraticCurveTo(0, -29, -33, -27); });
+    oval(g, p.gold, 11, -40, 6, 2.6, -0.4);
+    poly(g, p.red, 16, -43, 21, -47, 20, -40);
+    // The manager, lying right across the counter
+    const [fur, light, dark] = ['#6a4a40', '#8f6a55', '#4d342f'];
+    box(g, p.trunk, -52, 56, 104, 8);
+    shape(g, fur, () => { g.moveTo(-54, 60); g.lineTo(-54, 44); g.bezierCurveTo(-38, 25, -8, 32, 6, 36); g.bezierCurveTo(8, 21, 20, 16, 30, 19); g.bezierCurveTo(41, 22, 47, 31, 50, 38); g.bezierCurveTo(52, 45, 43, 47, 37, 48); g.lineTo(34, 60); });
+    oval(g, light, -20, 55, 24, 5);
+    oval(g, light, 42, 40, 8, 5.4, 0.2);
+    dot(g, p.ink, 48, 37, 2.6);
+    line(g, dark, 2.2, () => { g.moveTo(26, 30); g.quadraticCurveTo(30, 33, 34, 30); g.moveTo(37, 45); g.quadraticCurveTo(43, 46, 47, 43); }); // asleep, or thinking it over
+    line(g, p.cream, 0.9, () => { for (const y of [38, 41, 44]) { g.moveTo(39, 41); g.lineTo(27, y); } });
+    shape(g, dark, () => { g.moveTo(6, 50); g.quadraticCurveTo(18, 50, 24, 61); g.lineTo(4, 61); });
+    // His name tag
+    box(g, '#fff6dc', -14, 40, 17, 9, 1.5);
+    box(g, p.red, -14, 40, 17, 3, 1);
+    line(g, p.ink, 1.2, () => { g.moveTo(-11, 46); g.lineTo(0, 46); });
+  },
+};
+
+/** He drove Astoria's riverfront trolley for thirty-one years, and has never needed a steering wheel. */
+export const TROLLEY_DRIVER: Person = {
+  name: 'Trolley driver',
+  paint(g, p) {
+    const [skin, shade, hair] = ['#a96f4e', '#8f593c', '#e4ddd2'];
+    // The front of the trolley: its windows, and the bell
+    box(g, '#7d2f2f', -52, -62, 104, 124);
+    box(g, p.gold, -52, 12, 104, 5);
+    for (const x of [-48, 22]) { box(g, p.cream, x, -52, 27, 52, 4); box(g, '#9cc4c0', x + 3, -49, 21, 46, 3); poly(g, 'rgba(255,255,255,.35)', x + 6, -10, x + 16, -46, x + 21, -46, x + 11, -10); }
+    // Uniform, pressed this morning, for nobody
+    box(g, '#2f4560', -44, 27, 88, 50, 18);
+    poly(g, '#fff6dc', -11, 26, 11, 26, 0, 48);
+    poly(g, p.ink, -4, 31, 4, 31, 3, 47, 0, 51, -3, 47);
+    poly(g, '#243650', -14, 26, 0, 54, -22, 42);
+    poly(g, '#243650', 14, 26, 0, 54, 22, 42);
+    for (const y of [55, 61]) dot(g, p.gold, 0, y, 2);
+    line(g, p.gold, 1.8, () => { g.moveTo(14, 50); g.quadraticCurveTo(24, 60, 34, 49); }); // a watch chain
+    box(g, shade, -9, 14, 18, 16, 6);
+    for (const x of [-24, 24]) { dot(g, shade, x, -6, 6); dot(g, hair, x * 0.98, -15, 5); }
+    box(g, skin, -24, -36, 48, 58, 19);
+    // A white mustache, as level as his track
+    line(g, shade, 2.2, () => { g.moveTo(-6, 15); g.lineTo(6, 15); });
+    shape(g, hair, () => { g.moveTo(0, 3); g.bezierCurveTo(9, 1, 19, 5, 22, 11); g.bezierCurveTo(13, 14, 5, 13, 0, 10); g.bezierCurveTo(-5, 13, -13, 14, -22, 11); g.bezierCurveTo(-19, 5, -9, 1, 0, 3); });
+    oval(g, shade, 0, 0, 5.5, 5.5);
+    for (const s of [-1, 1]) {
+      dot(g, p.ink, 10 * s, -9, 2.7);
+      line(g, hair, 4, () => { g.moveTo(4.5 * s, -17); g.lineTo(17 * s, -16 - s * 2.5); }); // one eyebrow has doubts
+      line(g, shade, 1.5, () => { g.moveTo(15 * s, -5); g.lineTo(20 * s, -3); });
+    }
+    // His cap
+    shape(g, '#2f4560', () => { g.moveTo(-31, -40); g.bezierCurveTo(-32, -60, 32, -60, 31, -40); g.lineTo(25, -28); g.lineTo(-25, -28); });
+    box(g, p.gold, -25, -33, 50, 5, 1);
+    shape(g, p.ink, () => { g.moveTo(-26, -28); g.quadraticCurveTo(0, -20, 26, -28); g.quadraticCurveTo(0, -31, -26, -28); });
+    box(g, p.gold, -8, -47, 16, 10, 3);
+    line(g, '#2f4560', 1.8, () => { g.moveTo(-4, -42); g.lineTo(4, -42); });
+  },
+};

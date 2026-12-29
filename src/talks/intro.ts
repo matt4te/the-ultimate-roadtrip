@@ -1,5 +1,5 @@
 // What's said in the intro (src/scenes/Intro.ts), one line for each shot in src/intro.ts, in the same order.
-// Only words, so scripts/check.ts can go through them. First drafts: Matt hasn't approved these lines yet.
+// Only words, so scripts/check.ts can go through them. Matt has approved these lines.
 // The luggage is only ever luggage here: Dad tells you about the tracker himself, in his first call.
 
 /** `ms`: how long the shot plays before the next, if you don't tap. */

@@ -15,6 +15,7 @@ import { BOLT, canFetch, FETCH, inPack, palHere, senses } from '../src/rules/pal
 import { scavenge, underTheSeats } from '../src/rules/scavenge.ts';
 import { buy, SWAP_SCRAP, WARES, wareState, type Ware } from '../src/rules/shop.ts';
 import { SITES } from '../src/rules/sites.ts';
+import { lying } from '../src/rules/street.ts';
 import { newLoot, sawTips, TIPS, wantsTip } from '../src/rules/tips.ts';
 import { canRide, canRideBack, partsFetch, ride, waitsForTown } from '../src/rules/travel.ts';
 import { campOf, cleanName, comeBack, DEFAULT_NAME, makeCode, newTrip, openRaid, readCode, readTrip, MAX_SPARE, setOut, sleep, SLEEP_FOOD, winsAt, type Trip } from '../src/rules/trip.ts';
@@ -939,4 +940,13 @@ for (const { text, ms } of INTRO) {
   assert(ms >= 1500 + text.length * 40, `time to read it: ${text}`);
   assert(!/tracker/i.test(text), 'Dad tells you about that himself');
 }
+
+// ---- Sea lions in the street ----
+for (let seed = 0; seed < 50; seed++)
+  for (let half = 0; half < 40; half++) {
+    const now = lying(seed, half, 18, 8);
+    assert(new Set(now).size === 8 && now.every((i) => i >= 0 && i < 18), 'each has a place of its own');
+    assert.deepEqual(now, lying(seed, half, 18, 8), 'and stays there until the time changes');
+    assert(!lying(seed, half + 1, 18, 8).some((i) => now.includes(i)), 'when they all move');
+  }
 console.log('Rules: all good');

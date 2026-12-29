@@ -21,8 +21,33 @@ export type Building = {
   raid?: Site; shut?: string;
 };
 
+/** Someone lying in the street. `x`: 0 is the middle of the road and 1 its edge. `y`: how far down the street. Or `on` a building: from its foot, in its own units. */
+export type Lounger = { on?: Slot; x: number; y: number; /** Lying on (0, 0), up to 64 wide and 34 tall. */ paint: (g: Ctx) => void };
+
 /** What changes on a ride: it starts raining, it stops, or you come to the long bridge. */
 export type Cue = 'rain' | 'dry' | 'bridge';
+
+type Garage = {
+  who: Person;
+  shut: string;
+  /** What stands outside the garage, `x`, `y` from its foot. `foot`: how far down its picture the ground is. */
+  parked: { x: number; y: number; w: number; h: number; foot: number; scale: number; paint: (g: Ctx, p: Palette, done: number) => void };
+};
+/** The lists for each job are in the order of its JOBS (src/rules/bike.ts). */
+export type Mechanic = Garage & {
+  vehicle: string;
+  offer: string[];
+  fixed: string[];
+  about: string[]; // on the item card
+  later: string[]; // when it has to wait for the ones before it. The first never does
+  already: string;
+  short: string[]; // taken in turn, like the next
+  done: string[]; // when there's nothing left to fix
+  shutDone: string;
+  cards: ((g: Ctx, p: Palette) => void)[];
+};
+/** One with no jobs for you, who only talks: these, in turn. */
+export type Talker = Garage & { talk: string[] };
 
 export type TownLook = {
   state: string;
@@ -36,6 +61,8 @@ export type TownLook = {
   /** What's said when you walk in. */
   hello: { day: string; night: string; open: string; openNight: string };
   street: Record<Slot, Building>;
+  /** Who lies about there right now. */
+  loungers?: (t: Trip) => Lounger[];
   camp: {
     title: string;
     thing: (g: Ctx, thing: Thing, p: Palette, night: boolean, bike: number) => void;
@@ -53,23 +80,7 @@ export type TownLook = {
     /** What Moose says here, instead of his usual lines (src/moose.ts). */
     moose?: { day: string[]; night: string[]; basket: string[]; /** Also said by day in the car, before and after it has doors. */ car?: { open: string[]; shut: string[] }; /** Also said under the tarp, at night. */ tarp?: string[] };
   };
-  /** The lists for each job are in the order of its JOBS (src/rules/bike.ts). */
-  mechanic: {
-    who: Person;
-    vehicle: string;
-    offer: string[];
-    fixed: string[];
-    about: string[]; // on the item card
-    later: string[]; // when it has to wait for the ones before it. The first never does
-    already: string;
-    short: string[]; // taken in turn, like the next
-    done: string[]; // when there's nothing left to fix
-    shut: string;
-    shutDone: string;
-    cards: ((g: Ctx, p: Palette) => void)[];
-    /** It stands outside the garage, `x`, `y` from its foot. `foot`: how far down its picture the ground is. */
-    parked: { x: number; y: number; w: number; h: number; foot: number; scale: number; paint: (g: Ctx, p: Palette, done: number) => void };
-  };
+  mechanic: Mechanic | Talker;
   shop: {
     who: Person;
     hello: { day: string[]; night: string[] };
@@ -89,9 +100,8 @@ export type TownLook = {
   arrive: string;
 };
 
-/** All a town needs while it's `closed` (src/rules/journey.ts): the way there and its camp. */
+/** All a town needs at first, while it's `closed` (src/rules/journey.ts): the way there and its camp. */
 export type CampLook = Pick<TownLook, 'state' | 'palette' | 'rain' | 'camp' | 'pitch' | 'ride' | 'arrive'>;
-// Astoria has no street yet, and nobody gets to one while it's closed
-export const LOOKS: readonly TownLook[] = [FORKS, ABERDEEN, ASTORIA as TownLook];
+export const LOOKS: readonly TownLook[] = [FORKS, ABERDEEN, ASTORIA];
 /** The town you're in. */
 export const lookOf = (t: Trip) => LOOKS[t.town];
