@@ -10,7 +10,7 @@ import { button, el, panel } from './ui.ts';
 const NAMES: Record<Goal, string> = { moose: 'Find Moose', bike: 'Fix the bike', car: 'Build the hatchback', crank: "Find the bridge's crank", supplies: 'Pack supplies' };
 const need = (t: Trip) => `${suppliesFor(t).food} food and ${suppliesFor(t).scrap} scrap`;
 const HINTS: Record<Goal, (t: Trip) => string> = {
-  moose: (t) => ['Something with two eyes hides where you raid.', 'You saw his eyes. He might like some food.', 'He took your food. Now wait near him, quietly.', 'He lives with you now. It was his idea.'][t.moose],
+  moose: (t) => ["He's in Forks somewhere. Look where you raid.", 'You saw his eyes. Bring him some food.', 'He took your food. Now wait near him, quietly.', 'Back with you, and happy about it.'][t.moose],
   bike: (t) => ['The mechanic needs bike parts.', 'It rolls. That was the easy part.', 'Just the rack and basket to go.', 'Good as new.'][t.bike],
   car: (t) => ['There is one at the mechanic, sort of. It needs parts.', 'It rolls. Nothing else happens yet.', 'The lights work. Now for an engine.', 'It goes! It could use some doors.', 'A car. With a roof and everything.'][t.car],
   crank: (t) => (t.crank ? 'Heavy, rusty, and exactly the right shape.' : 'Someone locked it in the sawmill office, for safekeeping.'),

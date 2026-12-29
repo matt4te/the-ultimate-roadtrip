@@ -45,7 +45,7 @@ Only what Matt has said or approved is under "Decided". The rest is Claude's pro
 
 **The grocery.** At the gas station you avoid being seen; here you avoid being heard. Most zombies are asleep on their feet until a noise wakes them. Spilled cans crunch underfoot, bottles wake sleepers, and every bat hit echoes, but there's always a quiet way round. The manager, in a tie, is awake and doing his rounds, and has the key to the stock room. It's mostly food; bike parts are only in the stock room. At night more of them are up, and the stock room is better. It gets harder only with wins there. It's open from the start, with a hint to try the gas station first.
 
-**Finding Moose.** In his first two meetings, zombies scare him away (not built yet: for now he runs from you, and from noise). Noise scares cats too, so what you learn on raids wins him over. It takes three visits, at most one step on each, and each step gets a pop-up card. Each can happen at the gas station or the grocery, in any mix, so you needn't raid one place three times.
+**Finding Moose.** In his first two meetings, zombies scare him away (not built yet: for now he's spooked, and runs from you and from noise). Noise scares cats too, so what you learn on raids wins him over. It takes three visits, at most one step on each, and each step gets a pop-up card. Each can happen at the gas station or the grocery, in any mix, so you needn't raid one place three times.
 1. The glimpse: two eyes, low down. Get close and he's gone.
 2. The gift: walk up to him and leave one food from your bag.
 3. The slow blink: wait near him for three turns without a sound, and he comes to you. Any noise, or moving, starts the three turns again.
@@ -53,6 +53,8 @@ Only what Matt has said or approved is under "Decided". The rest is Claude's pro
 By day he sleeps in the stock room, so you have to open it. By night he prowls the rest of the place, and his eyes show in the dark. Before the third step, a noise makes him hide for a few turns. Losing a raid never loses his trust, and he can't be hurt. He doesn't talk until he's won over. Afterwards he lives at camp: by Dad's radio, or by day in the bike's basket once it has one. He'll ride in it when you take the road. Finding him and fixing the bike open the road out.
 
 **Moose himself.** Matt's real cat, a Maine Coon and tabby mix: a big, long-haired brown tabby with dark stripes, a tan belly, a white chin and a bushy, dark-tipped tail. He talks, and often says "freaking", "stinking" and "freaking even". He loves treats, exploring outside and long naps. In the story he's Dad's cat, and was travelling with you. When it rains, he stays under cover.
+
+**What Moose is mad about.** The trip was Dad's idea, so he's mad at Dad, and is going home to tell him so in person. He's happy to see you. Dad knows from the first call that Moose was with you, and freaking even loves him.
 
 **A friendship that grows.** Agreed, and the pattern for all the companions. At camp you tap Moose and pick one of three replies. There's one new conversation each half-day.
 - What brings you closer: a conversation, more so if he likes your reply; a raid together, even a lost one; and a snack, once each half-day. It never goes down.
@@ -117,7 +119,7 @@ By day he sleeps in the stock room, so you have to open it. By night he prowls t
 
 **Moose's friendship, numbers and words** (built, for Matt to try). A conversation is 1 point, or 2 for the reply he likes; a raid or a snack is 1. The second level takes 8, the third 14. Which towns open the last two levels isn't decided, and their stories aren't written. All the conversations, in `src/talks/moose.ts`, are first drafts.
 
-**Moose's story** (built, but out of date: Matt has since decided that Moose was travelling with you, see "How it starts", so this needs rewriting). Matt is Dad in the game, so Moose is Dad's cat. He went exploring when it all went bad, napped in a truck, and woke up in Washington. Dad knows him at once on the radio, and freaking even loves him (decided). At the second level Moose tells his side, and he's coming along to be mad at Dad in person. At the third, Dad tells him over the radio that the open door was his own fault, that he looked for eleven days and still puts treats on the porch, and Moose is a bit less mad.
+**Moose's story, in words** (built, for Matt to try). At the second level he tells his side: he had a couch, and nobody asked him. At the third, Dad says sorry over the radio, and that he puts treats on the porch every night for when you both get there, and Moose is a bit less mad. The lines, in `src/talks/moose.ts`, are first drafts.
 
 **Moose along on raids.** Agreed: a switch on the raid's card, on at first and remembered, and bringing him costs nothing. He follows a step behind, is never in the way and can't be hurt. At night he sees zombies and what they're watching up to 7 tiles off, though not through walls. Once a raid, at the shut stock room door, you can send him through the gap: 6 turns later he brings one thing from the crates. Any noise makes him hide for 4 turns, or takes him 4 turns longer. The numbers are for Matt to try, and the lines, in `src/moose.ts`, are first drafts.
 

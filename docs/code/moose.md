@@ -4,6 +4,9 @@ Rules: `src/rules/moose.ts` for winning him over, `src/rules/pal.ts` for raids w
 
 `trip.moose` is how far you've got: 0 not met, 1 glimpsed, 2 took your gift, 3 won over. Milestones use it too, so keep its name and meaning.
 
+## The story his words tell
+You were travelling together, and the outbreak split you up in Forks. So you know him on sight, and Dad asks about him from the first call. He's mad at Dad, whose idea the trip was, and happy to see you. The first radio lines and the scene of finding camp in `src/towns/forks.ts`, the hints in `src/milestones.ts`, his cards in `src/moose.ts` and his stories in `src/talks/moose.ts` all tell it.
+
 ## Winning him over, in a raid
 - `setOut()` puts `trip.moose` in the raid's setup until he's won over. A raid without it, such as one begun before he existed, has no Moose and plays out as before. That's why adding him didn't raise `RAID_RULES`. **Changing his rules now does have to raise it**, like any other raid rule.
 - `r.moose` goes up when a step is done, and `comeBack()` keeps it, won or lost. `r.cat` is where he is, and null once he's gone for that raid.

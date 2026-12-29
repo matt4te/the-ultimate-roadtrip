@@ -46,18 +46,18 @@ export const FORKS: TownLook = {
     thing: paintThing,
     bike: (t) => BIKE[t.bike] + workLeft(t),
     settle: {
-      enter: 'Trees, a clearing, and nobody trying to eat you. This could work.',
-      camp: 'Tent up. And someone left a radio, still crackling. Home, for now.',
+      enter: 'Trees, a clearing, and nobody trying to eat you. No Moose, either.',
+      camp: 'Tent up. And someone left a radio, still crackling. Now to find Moose.',
     },
     radio: (t) => t.moose >= WON_OVER ? inTurn(t, isNight(t.half) ? [
-      `“Is that MOOSE? My Moose?! Oh, buddy. ${t.name}, I freaking even LOVE that cat. Bring him home.”`,
+      `“You FOUND him? Oh, buddy. ${t.name}, I freaking even LOVE that cat. Now come home, both of you.”`,
       `“Goodnight, Moose. Goodnight, ${t.name}. Yes, in that order. I freaking even love you both.”`,
     ] : [
-      '“kssh... was that a meow? MOOSE? ...kssh... freaking even LOVE that... kssh... treats...”',
+      '“kssh... was that a meow? You found MOOSE? ...kssh... freaking even LOVE that... kssh... treats...”',
       `“kssh... ${t.name}? ...give Moose a... kssh... no, a BIG one. He's had a... kssh...”`,
     ]) : isNight(t.half)
-      ? `“${t.name}? It's Dad. I'm home, in St. Augustine. I'm okay. Just come home. I'll leave the radio on.”`
-      : `“kssh... ${t.name}? ...it's D— ...at the house... kssh...” The signal might be clearer at night.`,
+      ? `“${t.name}? It's Dad. I'm okay, I'm at home. You lost MOOSE? In Forks? Find him first. Then come home, both of you.”`
+      : `“kssh... ${t.name}? ...it's D— ...is Moose with... kssh...” The signal might be clearer at night.`,
   },
   mechanic: {
     who: MECHANIC,

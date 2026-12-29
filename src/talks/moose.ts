@@ -105,17 +105,17 @@ export const TALKS: readonly Talk[] = [
   {
     id: 'home',
     when: 'night',
-    line: "“This home we're going to. I have conditions. One: the couch is mine.”",
+    line: "“When we get home, I have conditions. One: the couch is still mine.”",
     replies: [
       { say: 'All of it?', back: "“I'm a big cat. It's not freaking even a big couch.”" },
-      { say: "There's a sunny porch, too.", back: "“A porch. In the sun. Okay. I'm not crying, I've got stinking pollen.”", liked: true },
+      { say: 'And the sunny porch?', back: "“My porch. In the sun. Okay. I'm not crying, I've got stinking pollen.”", liked: true },
       { say: "It's a long way yet.", back: "“I didn't freaking even ask how far. I said the couch is mine.”" },
     ],
   },
   {
     id: 'thanks',
     when: 'day',
-    line: '“You came back for me. Three times. With all those things in there. Why?”',
+    line: '“You kept looking for me. Three times. With all those things in there.”',
     replies: [
       { say: 'You looked hungry.', back: "“I'm always hungry. That's not freaking even a clue.”" },
       { say: 'I was lonely.', back: '“...Yeah. It was quiet in that stock room. Move over.”', liked: true },
@@ -192,16 +192,16 @@ export const TALKS: readonly Talk[] = [
 export const STORIES: Partial<Record<number, Story>> = {
   2: [
     { line: "“So. The voice on the radio. We need to talk about your freaking dad.”", replies: ['He says he loves you.', 'What about him?'] },
-    { line: "“He's my PERSON. That's my couch. My stinking laundry basket. And he LOST me!”", replies: ['Lost you how?', 'He sounded so happy.'] },
-    { line: '“Everyone was running and yelling. The door was open, so I explored. Then I napped. In a truck.”', replies: ['How long a nap?', 'Oh no.'] },
-    { line: '“I woke up in WASHINGTON. That\'s not freaking even the same OCEAN. And he never came.”', replies: ["He'd have looked.", "Let's go tell him off."] },
-    { line: "“I'm very mad at him. So we're going there, and I'm going to be mad at him in PERSON.”", replies: ['Deal.'] },
+    { line: '“This trip was HIS idea. ‘Take Moose! He loves exploring!’ I love exploring the YARD.”', replies: ['He meant well.', 'You purred the whole way.'] },
+    { line: "“I had a couch. A warm stinking laundry basket. Now I've got zombies. Nobody freaking even asked me.”", replies: ['I should have asked.', 'Nobody asked me either.'] },
+    { line: "“Then it all went bad, and I ran, and I couldn't find you. That was the worst part. Don't make it a thing.”", replies: ['I looked everywhere.', "I've got you now."] },
+    { line: "“So YOU, I'm happy to see. HIM, I'm mad at. We're going home, and I'm going to be mad at him in PERSON.”", replies: ['Deal.'] },
   ],
   3: [
     { line: '“Turn the radio up. No reason. I just want to hear how freaking wrong he is.”', replies: ['Turn it up.', 'You miss him.'] },
-    { line: "Dad: “...Moose, if you're listening. I left the door open that day. That's my fault, buddy. Not yours.”", replies: ['Look at Moose.', 'Say nothing.'] },
-    { line: 'Dad: “I looked for eleven days. I still put treats on the porch, every night. Silly. ...kssh...”', replies: ['Moose?', 'Are you okay?'] },
-    { line: '“...Eleven days. He doesn\'t freaking even like walking.”', replies: ['He looked for you.', 'Still mad?'] },
+    { line: "Dad: “...Moose, if you're listening. That trip was my idea. I said you'd love it. I'm sorry, buddy.”", replies: ['Look at Moose.', 'Say nothing.'] },
+    { line: 'Dad: “I put treats on the porch every night, for when you two get here. Silly. It\'s just so quiet. ...kssh...”', replies: ['Moose?', 'Are you okay?'] },
+    { line: "“...Every night. He's freaking even asleep by NINE.”", replies: ['He misses you.', 'Still mad?'] },
     { line: "“Yes. But a smaller mad. Don't tell him. I want to see his face first. And those treats had better be fresh.”", replies: ['Our secret.'] },
   ],
 };

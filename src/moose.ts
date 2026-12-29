@@ -8,20 +8,20 @@ import { FED, LEVELS, STORIES, TALKS } from './talks/moose.ts';
 export const STEPS: Record<'glimpse' | 'gift' | 'blink', Item> = {
   glimpse: {
     name: 'Two eyes, low down',
-    about: 'Something small was watching you. You blinked, and it was gone.',
-    note: 'On a later raid, pick up some food first, then find it again. It could turn up at any place you raid.',
+    about: 'You know those eyes. Moose! You blinked, and he was gone. Something has him spooked.',
+    note: 'On a later raid, pick up some food first, then find him again. He could turn up at any place you raid.',
     paint: (g) => paintEyes(g, 3.2),
   },
   gift: {
     name: 'A gift, accepted',
-    about: 'A cat. A big one. He ate it all without taking his eyes off you, then left.',
+    about: "It's him, and he's starving. He ate it all without taking his eyes off you. Then his nerve ran out, and so did he.",
     note: 'On a later raid, get within 2 steps of him and wait 3 turns without a sound.',
     paint: paintBowl,
   },
   blink: {
     name: 'Moose',
-    about: "“Three freaking visits. You're slow, but you're quiet. Got any more of that stinking food?”",
-    note: "Moose is with you now. He'll see himself to camp.",
+    about: "“It's YOU! Three freaking visits, but it's you. Got any more of that stinking food?”",
+    note: "Moose is back with you. He'll see himself to camp.",
     paint(g) {
       g.translate(0, 6);
       g.scale(1.45, 1.45);
@@ -81,13 +81,13 @@ export const MOOSE: FriendLook = {
   cards: {
     2: {
       name: 'Used to you',
-      about: "Dad lost him, and he's furious about it. He's coming home with you to say so in person.",
+      about: "The trip was Dad's idea, and Moose is furious about it. He's coming home with you to say so in person.",
       note: 'He sits nearer to your tent now. Some mornings and evenings, he may leave you something.',
       paint: moosePicture,
     },
     3: {
       name: "Likes you (don't tell)",
-      about: "Dad looked for him for eleven days. Moose says he's still mad. He said it very quietly.",
+      about: "Dad said sorry about the trip. Moose says he's still mad. He said it very quietly.",
       note: 'He sleeps right by your tent now, and the things he leaves you can be parts.',
       paint: moosePicture,
     },
