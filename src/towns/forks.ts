@@ -61,7 +61,7 @@ export const FORKS: TownLook = {
       "“kssh... sunny here. The porch is... kssh... two chairs. And a cat bed.”",
     ] : !knowsGoals(t) ? ["“...the gas station, in town. If you can hear me, go there. I'm watching your dot. I'm not even blinking.”"]
     : isNight(t.half) ? [
-      '“Moose moves around more at night. His dot does laps. If he runs from you, let him. Then bring food.”',
+      "“Moose moves around more at night. His dot does laps. If he runs, it isn't you. Bring food next time.”",
       `“${t.name}, it's Dad. Moose hates noise. The vacuum, mostly. Go quietly, and he'll come round.”`,
       "“Your dot sat still for hours. I hope that's sleep. I'm going to say that's sleep. Goodnight, kid.”",
       "“You two are half an inch apart on my map. Half an inch! I've got it up on the fridge.”",

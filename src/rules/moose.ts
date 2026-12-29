@@ -11,6 +11,7 @@ export const NEAR = 2; // how near that is, in steps
 const SIGHT = 4; // how close you have to be to make him out
 const START = 6.5; // how far off he is, at least, when a night raid starts
 const HIDES = 6; // turns he stays away after a noise
+const RUNS = 4; // about how many tiles of his run you see, when he's scared off
 
 /** Him, in a raid. He's in nobody's way: zombies take no notice, and he slips aside for whoever steps on his tile. */
 export type Cat = {
@@ -90,6 +91,37 @@ export function gift(r: Raid, ev: Event[]) {
   takeOut(r, 'food');
   closer(r, 'gift', ev);
   return true;
+}
+
+// ---- The scare ----
+// Zombies end his first two visits. It's only a scene: these say how it looks, and change nothing about the raid.
+/** Whose groan he hears: the nearest one that's up, or else the nearest sleeper, muttering. Null once there's nobody left. */
+export const groaner = (r: Raid, from: Spot) =>
+  [...r.zombies].sort((a, b) => Number(a.mood === 'asleep') - Number(b.mood === 'asleep') || steps(a.at, from) - steps(b.at, from))[0] ?? null;
+
+/** The way he runs, a tile at a time: away from `scare`, or for the road, without one or when he's cornered. He goes round
+ *  zombies, but past you. Empty if they have him shut in. */
+export function flees(r: Raid, from: Spot, scare: Spot | null): Spot[] {
+  const to = (goal: Spot, solid: (s: Spot) => boolean) => {
+    const way: Spot[] = [];
+    for (let at = from; !same(at, goal); ) {
+      const d = wayTo(r, at, goal, solid);
+      if (!d) return [];
+      at = { x: at.x + STEP[d].x, y: at.y + STEP[d].y };
+      way.push(at);
+    }
+    return way;
+  };
+  const zombie = (s: Spot) => r.zombies.some((z) => same(z.at, s));
+  const off = (s: Spot) => (scare ? steps(s, scare) : 0);
+  const ways = r.tiles
+    .flatMap((_, i) => (walkable(r, spot(i)) && !zombie(spot(i)) && steps(spot(i), from) <= RUNS ? [spot(i)] : []))
+    .sort((a, b) => off(b) - off(a))
+    .map((s) => ({ s, way: to(s, zombie) }))
+    .filter(({ way }) => way.length && way.length <= RUNS + 2);
+  if (scare && ways.length && off(ways[0].s) > off(from)) return ways[0].way;
+  const road = to(spot(r.tiles.length - 5), zombie).slice(0, RUNS + 2);
+  return road.length ? road : (ways[0]?.way ?? []);
 }
 
 /** His part of a turn, after everyone else's. `ev`: what has happened in it so far. */

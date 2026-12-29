@@ -395,6 +395,21 @@ export function paintGap(g: Ctx, p: Palette) {
   poly(g, p.wallTop, 9, 25, 10, 22, 14, 22.5, 14, 25);
 }
 
+/** A zombie's arm, reaching down out of that gap. It hangs from (0, 0). */
+export function paintArm(g: Ctx, p: Palette) {
+  box(g, p.rags, -6, -2, 12, 13, 3);
+  poly(g, p.rags, -6, 9, 6, 9, 4, 15, 1, 11, -2, 15, -4, 11);
+  box(g, p.zombie, -3.5, 9, 7, 16, 3);
+  oval(g, p.zombie, 0, 26, 6, 5);
+  for (const [x, a] of [[-5, 0.5], [-1.8, 0.15], [1.8, -0.15], [5, -0.5]]) {
+    g.save();
+    g.translate(x, 27);
+    g.rotate(a);
+    box(g, p.zombie, -1.5, 0, 3, 9, 1.5);
+    g.restore();
+  }
+}
+
 /** The saw's blade, on its own so that it can turn. */
 export function paintBlade(g: Ctx, p: Palette, turn = 0) {
   g.save();
