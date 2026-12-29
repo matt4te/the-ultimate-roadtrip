@@ -19,6 +19,7 @@ import { newLoot, sawTips, TIPS, wantsTip } from '../src/rules/tips.ts';
 import { canRide, canRideBack, partsFetch, ride, waitsForTown } from '../src/rules/travel.ts';
 import { campOf, cleanName, comeBack, DEFAULT_NAME, makeCode, newTrip, openRaid, readCode, readTrip, MAX_SPARE, setOut, sleep, SLEEP_FOOD, winsAt, type Trip } from '../src/rules/trip.ts';
 import { callFor, GOALS, type Said } from '../src/talks/dad.ts';
+import { INTRO } from '../src/talks/intro.ts';
 import { LEVELS, STORIES, TALKS } from '../src/talks/moose.ts';
 
 const roll = (seed: number, name: string) => Array.from({ length: 5 }, ((d) => () => d.next())(dice(seed, name)));
@@ -930,5 +931,12 @@ for (const town of TOWNS.keys()) {
   out.pal!.at = { x: 3, y: 4 };
   assert(!inPack(out), 'but not under a roof');
   assert(!inPack(newRaid({ seed: 5, night: false, hungry: false, tier: 0, withMoose: true })), 'nor where it is dry');
+}
+
+// ---- The intro ----
+for (const { text, ms } of INTRO) {
+  assert(text.length <= 90, `fits in three rows: ${text}`);
+  assert(ms >= 1500 + text.length * 40, `time to read it: ${text}`);
+  assert(!/tracker/i.test(text), 'Dad tells you about that himself');
 }
 console.log('Rules: all good');

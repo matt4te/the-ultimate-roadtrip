@@ -1,5 +1,5 @@
 // The one place that touches what the browser keeps. The trip saves itself after every step.
-// On a practice link (?at=camp, ?at=town, ?at=raid, ?at=map or ?at=ride) it's all held in memory: nothing real is read or changed.
+// On a practice link (?at=camp, ?at=town, ?at=raid, ?at=map, ?at=ride or ?at=intro) it's all held in memory: nothing real is read or changed.
 import { CAR_JOBS, REPAIRS } from './rules/bike.ts';
 import { ALL_CALLS, goalsCall, HEARD } from './rules/calls.ts';
 import { thingAt } from './rules/camp.ts';
@@ -19,9 +19,9 @@ const BROKEN = 'rt.unreadable'; // a save that couldn't be read is kept here rat
 const q = new URLSearchParams(location.search);
 export const practising = q.has('at');
 /** The scenes that aren't a place in the save, so a practice link has to ask for them. */
-export const askedFor = (['map', 'ride'] as const).find((s) => s === q.get('at'));
-/** To see the scene of finding where to camp. */
-export const askedToSettle = practising && q.has('settle');
+export const askedFor = (['map', 'ride', 'intro'] as const).find((s) => s === q.get('at'));
+/** To see the scene of finding where to camp. The intro leads there too. */
+export const askedToSettle = practising && (q.has('settle') || askedFor === 'intro');
 let trip: Trip | null = null;
 let failed = false;
 
@@ -47,13 +47,13 @@ function practiceTrip() {
   // A raid is in the town that has it
   const town = q.get('at') === 'raid' ? TOWNS.findIndex((p) => p.raids.includes(site)) : TOWNS.findIndex((p) => p.name.toLowerCase() === q.get('town')?.toLowerCase());
   // A ride is to the town that's named, so it starts in the one before
-  const from = askedFor === 'ride' ? Math.max(town, 1) - 1 : Math.max(town, 0);
+  const from = askedFor === 'intro' ? 0 : askedFor === 'ride' ? Math.max(town, 1) - 1 : Math.max(town, 0);
   if (from > 0) {
     // Whatever it took to get there is done
     Object.assign(t, { town: from, reached: from, bike: REPAIRS.length, moose: WON_OVER, car: from > 1 ? CAR_JOBS.length : Math.min(n('car'), CAR_JOBS.length), crank: t.crank || from > 1 });
     t.at = campOf(t).start;
   }
-  if (askedFor) Object.assign(t, { bike: REPAIRS.length, moose: WON_OVER, packed: true, opened: true, ...(from > 0 ? { car: CAR_JOBS.length, crank: true } : {}) });
+  if (askedFor && askedFor !== 'intro') Object.assign(t, { bike: REPAIRS.length, moose: WON_OVER, packed: true, opened: true, ...(from > 0 ? { car: CAR_JOBS.length, crank: true } : {}) });
   if (q.has('friend')) {
     t.moose = WON_OVER;
     const level = Math.min(Math.max(n('friend'), 1), TOP);
@@ -78,7 +78,7 @@ function practiceTrip() {
   t.wins = n('wins');
   if (site !== 'gas') t.won = { [site]: n('wins') };
   if (askedFor === 'ride') return ride(t, t.town + 1, true) ?? t; // already there, as when it plays for real
-  if (q.get('at') !== 'camp' && !TOWNS[t.town].closed) t.place = 'town'; // raids start from town
+  if (q.get('at') !== 'camp' && askedFor !== 'intro' && !TOWNS[t.town].closed) t.place = 'town'; // raids start from town
   if (q.get('at') !== 'raid') return t;
   const out = setOut(t, site);
   if (q.has('seed')) out.raid!.seed = n('seed'); // the very raid asked for
