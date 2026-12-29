@@ -14,7 +14,7 @@ Every raid starts with 3 free bottles, a fresh 10-hit bat and a bag for 5. `kit`
 - The bag's size in slots is `r.room`, not `BAG`.
 - `r.bag` is a flat list, in the order you found things. `stacks()` works out the slots from it, with `STACK` of each kind in one, and `fits()` says whether one more would go in. Never compare `r.bag.length` with `r.room`. `d2` drops one thing from the third slot, and what's left closes up, so the slot that empties may be another.
 - The free bottles go first. Bought ones you didn't throw come home with you, won or lost. Found ones stay behind.
-- Practice links: `&bottles=2&gear=bat,bag,light,coat`. `&did=NNE.` starts a raid with those steps taken, so it needs a `&seed`, and only holds for the current rules.
+- Practice links: `&bottles=2&gear=bat,bag,light,coat`. `&did=NNE.` starts a raid with those steps taken, so it needs a `&seed`, and only holds for the current rules. In it, `f81` is food tossed to tile 81, and `t81` a bottle.
 
 ## A turn
 1. You act. A step, a wait, a throw, a hit, or finding something takes a turn. Dropping things, bumping into walls, and searching something empty don't.
@@ -61,10 +61,15 @@ Every raid starts with 3 free bottles, a fresh 10-hit bat and a bag for 5. `kit`
 - `costume` goes by a figure's number and says nothing about what it is. Never let anything on screen depend on `real` before it's `known`.
 - Practice links: `&at=raid&site=museum`, `&time=night`, `&wins=3`. In `&did=`, `w` is a whistle. `&seed=1&did=ENN`, then Whistle: a head turns. `&seed=2&did=ENNN`, then up: a lunge. `&seed=1&did=ENNN`, then right: wax topples. `&seed=1&did=ENNNN`, then left: a quiet hit from behind. `&seed=3&time=night&did=W`, then up: Moose tells.
 
-**What Cumin will need at the docks** (`docs/DESIGN.md`, "Winning Cumin over"). His step goes in the raid's setup, as Moose's does in `setOut()`, and only counts `withMoose`. He must be added last, with dice of his own, so older raids stay the same.
-1. The chase, by day: a post in each plan for Moose to go up. `palTurn()` needs a state for it, besides `gone` and `away`.
-2. The dark, by night: a spot behind crates in each plan, and what makes a way there "safe".
-3. The tug of war, by day: the sea lions bark for him, which is a bark without anyone close by, so `bark()` needs another cause than `by`. Food already hushes them: one that isn't `asleep` never barks. He'll be on a tile of his own, so add him wherever `lionAt()` is checked.
+**Cumin**, until he's yours, is at the docks: rules in `src/rules/cumin.ts`, words and cards in `src/cumin.ts`, art in `src/cumin-art.ts`. `trip.cumin` is how far you've got: 0 to 3, 3 being yours. `setOut()` puts it in the raid as `cumin`, and he's `r.dog`. Without it he isn't there, so adding him didn't raise `RAID_RULES`. **Changing his rules now does.**
+- He's added last, needs no dice, and is in nobody's way: `slipAside()` moves him off a tile someone steps on. He isn't in `standing()`. `r.cumin` goes up when a step is done (`closer()`), once a raid, and `comeBack()` keeps it, won or lost. Without `withMoose` nothing moves on.
+- Each docks plan has a `post`, for Moose to go up, and a `nook`, for his crates. Both are water beside two planks or more, so they change no layout.
+- `pal.busy` is Moose with him, up the post or behind the crates. `palHere()` is false meanwhile, and only `cuminTurn()` ends it.
+- **The chase**, by day: it starts once you're within 4 steps with Moose at your side. He barks up at the post for `CHASE` turns, on every third one, as loud as a sea lion.
+- **The dark**, by night: `ring()` is the planks within `RING` steps of him, and `ringSafe()` whether no zombie is there. Beside him, with Moose, no zombie and no noise, Moose goes in by himself. `CALM` safe turns do it, with you within 2 steps. Anything else only pauses the count.
+- **The tug of war**, by day: he follows Moose from up to 6 steps off, 2 tiles a turn if he's behind, and goes round gold tiles if that's hardly farther. On one, a sea lion calls him: he goes all the way to it and stays until it's after food (`dog.called`). It barks for him as for anyone who comes close, as number `DOG` in its `near`. Without that he ran back and forth at the edge of the gold, barking every time.
+- A simple bot does the first two on nearly every raid, in about 25 turns, and the third on 87 to 97% of them, in about 50. It misses when it has wasted all the food.
+- Practice links: `&cumin=0` to `3` (without it, 0). One swipe or so from each: `&seed=57&did=NEN` (the chase starts, then wait), `&time=night&seed=18&cumin=1&did=NNNNNWW`, then left and wait, and `&seed=57&cumin=2&did=WWWNNN`, then toss food to the bottom left. All with `?at=raid&site=docks`. `&time=night&seed=5&cumin=1` starts with a zombie in the ring. `?at=camp&town=astoria&cumin=3` has him at camp, on `dogSeat()`.
 
 **The rain** falls at sites with `rain` in `SITES`: 8 turns of drizzle, then 4 of downpour, from the first turn (`rain()`). What's shown is what goes for your next act. In a downpour `noise()` does nothing but say `drowned`, so nobody hears it, Moose included. Sight stays the same.
 
@@ -132,7 +137,7 @@ The docks, on 28 December 2026, with `npm run sim 100 docks`:
 | Tier 1, day / night | 100% / 100% | 100% / 99% | 52% / 54% |
 | Tier 2, day / night | 99% / 100% | 100% / 99% | 78% / 79% |
 
-They bring home about 2 food by day and 3 by night, and 4 scrap. Clumsy ones toss 2 or 3 food by day. Reckless ones let them bark, and keep 4 to 5 food for hardly any more bites. Being cut off counts sea lions too, which move again. With one more zombie from the first win and another latecomer, clumsy ones only got home 75% of the time at tier 2 by day.
+They bring home about 2 food by day and 3 by night, and 4 scrap. Clumsy ones toss 2 or 3 food by day. Reckless ones let them bark, and keep 4 to 5 food for hardly any more bites. Being cut off counts sea lions too, which move again. With Cumin there the odds are the same, on any of his steps (`MOOSE=1 CUMIN=0 npm run sim 40 docks`, or 1 or 2). With one more zombie from the first win and another latecomer, clumsy ones only got home 75% of the time at tier 2 by day.
 
 The film museum, on 28 December 2026, with `npm run sim 100 museum`:
 

@@ -52,7 +52,7 @@ What isn't data yet: a new vehicle needs its jobs in `src/rules/bike.ts`, its co
 ### A town that isn't finished
 `closed: true` in `TOWNS` keeps everyone out: the map says it isn't open yet, and `canRide()` refuses. Only practice links get in: `ride()` with `early`, `&town=` in `src/save.ts`, and the camp's road sign (`practising` in `Camp.ts`). At first it needs just a `CampLook`, cast in `LOOKS`: the way there and its camp. Its street needs a full `TownLook`, and a building without a raid yet says its `shut` line. Closed towns come last. A backup code from a practice link in one is read as being back in the last open town, with its road done (`readTrip()`). **To open one:** give it a raid (in `TOWNS`, and as `raid` on a building in its file), then take `closed` away. Saves waiting in the town before need nothing. None is closed now.
 
-Astoria is open, but its road out isn't: `NOT_BUILT` in `src/rules/milestones.ts` holds the milestones nobody can do yet, which the list marks "Later". Once one is built, count it in `milestones()` and take it out of there.
+Astoria is open, but its road out isn't: `NOT_BUILT` in `src/rules/milestones.ts` holds the milestones nobody can do yet (making room in the car), which the list marks "Later". Once one is built, count it in `milestones()` and take it out of there.
 
 ## Travelling
 - `ride()` in `src/rules/travel.ts` takes you to the next town, from its map. It takes half a day, and everything comes along except parts, which turn into scrap: they don't fit the next vehicle.

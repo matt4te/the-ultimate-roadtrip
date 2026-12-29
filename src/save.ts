@@ -3,6 +3,7 @@
 import { CAR_JOBS, REPAIRS } from './rules/bike.ts';
 import { ALL_CALLS, goalsCall, HEARD } from './rules/calls.ts';
 import { thingAt } from './rules/camp.ts';
+import { YOURS } from './rules/cumin.ts';
 import { needed, TOP } from './rules/friends.ts';
 import { TOWNS } from './rules/journey.ts';
 import { HEROES, PARTS, readLook } from './rules/look.ts';
@@ -43,6 +44,7 @@ function practiceTrip() {
   t.crank = q.has('crank');
   t.packed = q.has('packed');
   t.moose = Math.min(n('moose'), WON_OVER);
+  t.cumin = Math.min(n('cumin'), YOURS);
   t.bring = q.get('bring') !== '0';
   const site = (Object.keys(SITES) as Site[]).find((s) => s === q.get('site')) ?? 'gas';
   // A raid is in the town that has it
@@ -83,7 +85,7 @@ function practiceTrip() {
   if (q.get('at') !== 'raid') return t;
   const out = setOut(t, site);
   if (q.has('seed')) out.raid!.seed = n('seed'); // the very raid asked for
-  out.raid!.acts = [...(q.get('did') ?? '')].map((a) => (a === 'w' ? 'whistle' : a)).filter(isAct); // steps already taken, such as `NNE.`, with `w` for a whistle
+  out.raid!.acts = (q.get('did')?.match(/[ft]\d+|./g) ?? []).map((a) => (a === 'w' ? 'whistle' : a)).filter(isAct); // steps already taken, such as `NNE.`, with `w` for a whistle and `f15` for food tossed to tile 15
   return out;
 }
 

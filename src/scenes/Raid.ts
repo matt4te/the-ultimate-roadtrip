@@ -3,7 +3,10 @@ import Phaser from 'phaser';
 import { grain, paintArm, paintEyes, paintGap, paintHero, paintBlade, paintCrank, paintLoot, paintMoose, paintMooseInPack, paintShape, paintTile, paintZombie, sheet, type Palette } from '../art.ts';
 import { openBackup } from '../backup.ts';
 import { itemCard } from '../item-card.ts';
+import { AT_DOCKS, CUMIN_STEPS, HELLO } from '../cumin.ts';
+import { paintCumin, paintCuminSide, paintPost, paintWedged } from '../cumin-art.ts';
 import { ON_RAID, SCARED, STARTLED, STEPS } from '../moose.ts';
+import { CALM, ring, ringSafe } from '../rules/cumin.ts';
 import { vehicleOf } from '../rules/bike.ts';
 import { BLINK, canGift, flees, groaner, NEAR, seesEyes, seesMoose } from '../rules/moose.ts';
 import { addRain } from '../rain.ts';
@@ -44,8 +47,12 @@ const HINTS: Record<Site, string> = {
 };
 const RED = 0xd9573f;
 const GOLD = 0xffc93c;
+const BLUE = 0x7fd0c0;
 const WATER = { day: ['#4f9fa6', '#4a989f'], night: ['#1d3a66', '#1a355f'] };
 const STONE = { day: ['#d3cbd0', '#c9c0c7'], night: ['#626a94', '#5a6189'] }; // the museum's floor: gold has to stand out on it
+
+/** How many zombies heard the bark from there. */
+const heardBark = (ev: Event[], at: Spot) => ev.reduce((n, o) => (o.t === 'noise' && o.from === 'bark' && same(o.at, at) ? o.heard.length : n), 0);
 
 type Body = { img: Phaser.GameObjects.Image; mark: Phaser.GameObjects.Text; eyes: Phaser.GameObjects.Image };
 
@@ -70,6 +77,9 @@ export class Raid extends Phaser.Scene {
   private wary: Phaser.GameObjects.Rectangle[] = []; // where a sea lion would bark at you, or a figure might grab you
   private figures = new Map<number, Phaser.GameObjects.Image>();
   private told = 0; // how often Moose has pointed out a real figure
+  private dog: { img: Phaser.GameObjects.Image; mark: Phaser.GameObjects.Text } | null = null;
+  private shaking: Phaser.Tweens.Tween | null = null;
+  private rings: Phaser.GameObjects.Rectangle[] = []; // the planks that have to be safe before Moose goes to him
   private snacks: Phaser.GameObjects.Image[] = []; // food they haven't got to yet
   private acts: HTMLElement | null = null; // the docks and the museum have a second row of buttons
   private top!: Readouts;
@@ -102,6 +112,9 @@ export class Raid extends Phaser.Scene {
     this.lionBodies.clear();
     this.figures.clear();
     this.wary = [];
+    this.dog = null;
+    this.shaking = null;
+    this.rings = [];
     this.snacks = [];
     this.next = null;
     this.bodies.clear();
@@ -130,9 +143,10 @@ export class Raid extends Phaser.Scene {
     this.dock();
     const first = !this.log.acts.length && wantsTip(trip, 'raid'); // a card says the rest
     this.say(first ? `You have a bat and ${r.bottles} bottles. Throw a bottle, and they go to look at the crash.${r.hungry ? " You're hungry: one heart less." : ''}` : !this.log.acts.length
-      ? `${r.night && this.site === 'docks' ? 'Sea lions only bark at night if you walk into one. Food has to land close.' : HINTS[this.site]} ${r.hungry ? "You're hungry: one heart less." : this.site === 'gas' && !r.pal ? 'Search shelves by walking into them. To leave, swipe down from the road.' : ''}`.trim()
+      ? `${r.night && this.site === 'docks' ? r.pal && r.dog?.mood === 'shaking' ? "Something's shaking behind those crates. Get beside it with Moose, with no zombies in the ring of planks." : 'Sea lions only bark at night if you walk into one. Food has to land close.' : HINTS[this.site]} ${r.hungry ? "You're hungry: one heart less." : this.site === 'gas' && !r.pal ? 'Search shelves by walking into them. To leave, swipe down from the road.' : ''}`.trim()
       : 'Back where you left off.');
-    this.hello = r.pal && !this.log.acts.length ? ON_RAID[rain(r) ? 'RAIN' : 'OUT'][r.night ? 'night' : 'day'] : '';
+    const greet = r.dog ? HELLO[r.cumin as 0 | 1 | 2] : ON_RAID[rain(r) ? 'RAIN' : 'OUT'];
+    this.hello = r.pal && !this.log.acts.length ? greet[r.night ? 'night' : 'day'] : '';
 
     const w = this.scale.width;
     const perPx = w / this.scale.displaySize.width;
@@ -154,6 +168,7 @@ export class Raid extends Phaser.Scene {
       const c = this.middle(spot(i));
       if (this.acts) this.wary.push(this.add.rectangle(c.x, c.y, t - 6, t - 6, GOLD, this.site === 'museum' ? 0.65 : 0.42).setDepth(0.15).setVisible(false));
       this.seen.push(this.add.rectangle(c.x, c.y, t - 6, t - 6, RED, 0.34).setDepth(0.2).setVisible(false));
+      if (r.dog) this.rings.push(this.add.rectangle(c.x, c.y, t - 8, t - 8, BLUE, 0.3).setDepth(50.4).setVisible(false));
       if (r.night) {
         const up = i < COLS ? Math.ceil(t * 0.14) : 0; // the top wall stands a little above the board
         this.shade.push(this.add.rectangle(c.x, c.y - up / 2, t, t + up, 0x17112f, 0).setDepth(50));
@@ -272,6 +287,29 @@ export class Raid extends Phaser.Scene {
         g.translate(16, 18);
         paintLoot(g, 'food', p);
       });
+    }
+    if (r.dog) {
+      for (const mood of ['happy', 'loud'] as const)
+        make(`r-cumin-${mood}`, 80, 76, (g) => {
+          g.translate(40, 48);
+          paintCumin(g, mood);
+        });
+      for (const how of ['run', 'flat'] as const)
+        make(`r-cumin-${how}`, 80, 76, (g) => {
+          g.translate(36, 48);
+          paintCuminSide(g, how);
+        });
+      for (const mood of ['scared', 'happy'] as const)
+        make(`r-cumin-crates-${mood}`, 80, 76, (g) => {
+          g.translate(40, 44);
+          paintWedged(g, true, mood);
+        });
+      make('r-post', 40, 70, (g) => {
+        g.translate(20, 42);
+        paintPost(g);
+      });
+      const m = this.middle(r.dog.post);
+      this.add.image(m.x, m.y, 'r-post').setOrigin(0.5, 42 / 70).setDepth(1 + r.dog.post.y);
     }
     make('r-moose', 60, 80, (g) => {
       g.translate(30, 50);
@@ -394,6 +432,41 @@ export class Raid extends Phaser.Scene {
     });
   }
 
+  /** Cumin, and the ring of planks around his crates, which shows through the dark. */
+  private showDog(ms: number) {
+    const { r, tile: t } = this;
+    if (!r.dog) return;
+    const { dog } = r;
+    const m = this.middle(dog.at);
+    const wedged = r.night && r.tiles[idx(dog.at)] === '~';
+    if (!this.dog) {
+      const mark = this.add.text(m.x, m.y, '', { fontFamily: 'Jost', fontStyle: '800', fontSize: `${t * 0.4}px`, color: '#ffd98a', stroke: '#2f2635', strokeThickness: t * 0.09 }).setOrigin(0.5, 1).setDepth(61);
+      this.dog = { img: this.add.image(m.x, m.y, 'r-cumin-flat').setOrigin(0.5, 48 / 76), mark };
+    }
+    const { img, mark } = this.dog;
+    const far = Math.hypot(img.x - m.x, img.y - m.y) > 2;
+    const how = wedged ? `crates-${dog.done || r.pal?.busy === 'dog' ? 'happy' : 'scared'}` : dog.mood === 'dozing' || dog.done ? (r.cumin === 3 ? 'happy' : 'flat') : dog.mood === 'barking' ? (far ? 'run' : 'loud') : far ? 'run' : 'happy';
+    if (Math.abs(img.x - m.x) > 2) img.setFlipX(m.x < img.x);
+    else if (how === 'loud') img.setFlipX(dog.post.x < dog.at.x);
+    img.setTexture(`r-cumin-${how}`).setOrigin(0.5, wedged ? 44 / 76 : 48 / 76).setDepth(1.42 + dog.at.y);
+    const up = t * (wedged ? 0.62 : how === 'flat' ? 0.4 : 0.72);
+    if (ms) this.tweens.add({ targets: img, x: m.x, y: m.y, duration: ms }), this.tweens.add({ targets: mark, x: m.x, y: m.y - up, duration: ms });
+    else img.setPosition(m.x, m.y), mark.setPosition(m.x, m.y - up);
+    const torn = dog.mood === 'torn' && !dog.done;
+    mark.setText(dog.done ? '' : dog.mood === 'barking' ? String(dog.n) : dog.mood === 'shaking' ? (r.pal?.busy ? `${dog.n}/${CALM}` : '') : torn ? (dog.after === 'moose' ? '♥' : dog.after === 'lion' ? 'Arf' : '?') : 'z').setVisible(wedged || lit(r, dog.at));
+    const near = new Set(ring(r));
+    const safe = near.size > 0 && ringSafe(r);
+    this.rings.forEach((o, i) => o.setVisible(near.has(i)).setFillStyle(BLUE, safe ? 0.12 : 0).setStrokeStyle(5, safe ? BLUE : RED, safe ? 0.75 : 0.95));
+    // He shakes, until there's somebody with him
+    const shakes = wedged && !dog.done && !r.pal?.busy;
+    if (shakes) this.shaking ??= this.tweens.add({ targets: img, angle: { from: -2, to: 2 }, duration: 70, yoyo: true, repeat: -1 });
+    else if (this.shaking) {
+      this.shaking.remove();
+      this.shaking = null;
+      img.setAngle(0);
+    }
+  }
+
   private body(z: Zombie): Body {
     let b = this.bodies.get(z.id);
     if (!b) {
@@ -439,7 +512,16 @@ export class Raid extends Phaser.Scene {
     if (r.pal) {
       const { img } = this.moose;
       const here = palHere(r);
-      if (packed) {
+      const { busy } = r.pal;
+      if (busy && r.dog) {
+        // On top of the post, or in behind the crates with Cumin
+        const s = busy === 'post' ? r.dog.post : r.dog.at;
+        const m = this.middle(s);
+        const to = { x: m.x + (busy === 'post' ? 0 : t * 0.42), y: m.y - t * (busy === 'post' ? 0.86 : 0.3) };
+        img.setVisible(true).setAlpha(1).setDepth(1.6 + s.y);
+        if (ms) this.tweens.add({ targets: img, ...to, duration: 260, ease: 'Quad.out' });
+        else img.setPosition(to.x, to.y);
+      } else if (packed) {
         this.tweens.killTweensOf(img);
         img.setVisible(false);
       } else if (here && !img.visible) {
@@ -457,6 +539,7 @@ export class Raid extends Phaser.Scene {
       if (here) img.setDepth(1.3 + r.pal.at.y);
     }
     this.showLions(ms);
+    this.showDog(ms);
     this.showFigures();
     if (this.blade && !!r.saw !== this.blade.visible) {
       const { blade } = this;
@@ -555,7 +638,7 @@ export class Raid extends Phaser.Scene {
   /** Moose, when he isn't at your side. A number is how many turns until he's back from the stock room. */
   private catNote() {
     const { pal } = this.r;
-    return !pal ? '' : pal.away ? ` · Moose ${pal.away}` : pal.gone ? ' · Moose hiding' : '';
+    return !pal ? '' : pal.busy ? ' · Moose busy' : pal.away ? ` · Moose ${pal.away}` : pal.gone ? ' · Moose hiding' : '';
   }
 
   private say(text: string, danger = false) {
@@ -689,23 +772,25 @@ export class Raid extends Phaser.Scene {
     if (r.over) saveTrip(comeBack({ ...theTrip()!, raid: this.log }, r));
     else change({ raid: { ...this.log, acts: [...this.log.acts] } });
 
-    const quiet = ev.every((e) => e.t === 'arrived' || (e.t === 'bark' && !e.you) || (e.t === 'noise' && e.from === 'bark' && !ev.some((o) => o.t === 'bark' && o.you)) || e.t === 'munch' || e.t === 'fed' || (e.t === 'told' && !e.real.length) || ((e.t === 'noise' || e.t === 'drowned') && e.from === 'saw')) && r.at !== from;
+    const quiet = ev.every((e) => e.t === 'arrived' || (e.t === 'bark' && !e.you) || (e.t === 'noise' && e.from === 'bark' && !ev.some((o) => o.t === 'bark' && o.you)) || e.t === 'munch' || e.t === 'fed' || e.t === 'woof' || e.t === 'follows' || (e.t === 'told' && !e.real.length) || ((e.t === 'noise' || e.t === 'drowned') && e.from === 'saw')) && r.at !== from;
     if (!quiet) this.swipes.release();
     this.busy = true;
     if (r.at === from && a.length === 1 && a !== '.') this.bump(a as Dir);
     this.refresh(STEP_MS);
     this.dock();
     this.tell(ev);
+    const won = ev.find((e) => e.t === 'bored' || e.t === 'soothed' || e.t === 'joined');
     const met = ev.find((e) => e.t === 'glimpse' || e.t === 'gift' || e.t === 'blink');
     let shown = 1000;
     if (met?.t === 'blink') this.mooseStays(met.at);
     else if (met) shown = this.mooseScared(met.at, met.t === 'gift');
     const crank = ev.some((e) => e.t === 'found' && e.what === 'crank');
-    this.time.delayedCall(met ? shown : STEP_MS + PAUSE, () => {
+    this.time.delayedCall(met || won ? shown : STEP_MS + PAUSE, () => {
       this.busy = false;
       const queued = this.next;
       this.next = null;
       if (met) return itemCard(STEPS[met.t as keyof typeof STEPS], r.night, () => r.over && this.finish());
+      if (won) return itemCard(CUMIN_STEPS[won.t as keyof typeof CUMIN_STEPS], r.night, () => r.over && this.finish());
       if (crank) return itemCard(CRANK, r.night, () => r.over && this.finish());
       if (r.over) return this.finish();
       if (ev.some((e) => e.t === 'spotted') && wantsTip(theTrip()!, 'spotted')) return showTip('spotted');
@@ -859,8 +944,9 @@ export class Raid extends Phaser.Scene {
         const m = this.middle(e.by);
         const o = this.add.rectangle(m.x, m.y, this.tile, this.tile, GOLD, 0.85).setDepth(0.3);
         this.tweens.add({ targets: o, alpha: 0, duration: 900, onComplete: () => o.destroy() });
-        const n = ev.reduce((n, o) => (o.t === 'noise' && o.from === 'bark' && same(o.at, e.at) ? o.heard.length : n), 0);
+        const n = heardBark(ev, e.at);
         const go = n ? `${n === 1 ? 'One zombie goes' : `${n} zombies go`} to look` : '';
+        if (e.dog) continue; // he says so himself
         if (e.you) lines.push(r.night ? `You walked into a sea lion. ARF! ${go ? `${go}.` : 'Nothing heard, luckily.'}` : `ARF! You came too close to a sea lion. ${go ? `${go}.` : 'Nothing heard, luckily.'}`);
         else if (go) lines.push(`ARF! A zombie came too close to a sea lion. ${go}.`);
       } else if (e.t === 'told') {
@@ -883,6 +969,20 @@ export class Raid extends Phaser.Scene {
       }
       else if (e.t === 'budge') lines.push(`It won't budge.${baits(r) ? ' Toss it some food.' : ' Go round, or find it some food.'}`);
       else if (e.t === 'adrift') lines.push(r.pal ? "That boat has drifted out of your reach. It isn't out of Moose's." : 'That boat has drifted out of your reach. A cat could jump it.');
+      else if (e.t === 'dog') {
+        const { mood } = r.dog!;
+        lines.push(mood === 'torn' ? AT_DOCKS.TORN : mood === 'shaking' && r.pal ? AT_DOCKS.SHAKING : AT_DOCKS[mood === 'dozing' && (r.night || r.cumin === 1) ? 'ASLEEP' : 'ALONE'][r.cumin!]);
+      }
+      else if (e.t === 'chase') this.float(e.at, 'CAT!', '#ffd98a'), lines.unshift(AT_DOCKS.CHASE);
+      else if (e.t === 'woof') this.float(e.at, 'ARF! ARF! ARF!', '#ffd98a'), lines.push(AT_DOCKS.WOOF[heardBark(ev, e.at) ? 'heard' : 'quiet']);
+      else if (e.t === 'bored') lines.unshift(AT_DOCKS.LEFT);
+      else if (e.t === 'sits') lines.push(AT_DOCKS.SITS);
+      else if (e.t === 'calmer') lines.push(AT_DOCKS.CALMER[e.n - 1]);
+      else if (e.t === 'unsafe') lines.push(AT_DOCKS[r.pal?.busy ? 'WAITS' : 'NOT_YET'][e.why]);
+      else if (e.t === 'soothed') lines.unshift('The shaking stops. Nobody says anything about it.');
+      else if (e.t === 'follows') lines.push(AT_DOCKS.FOLLOWS);
+      else if (e.t === 'strays') lines.push(AT_DOCKS.STRAYS);
+      else if (e.t === 'joined') this.float(e.at, '♥', '#ffd98a'), lines.unshift('He sits down on the road, between you and Moose.');
       else if (e.t === 'sawing') {
         const sky = rain(r)!;
         lines.push(ev.some((o) => o.t === 'drowned') ? 'The saw starts, but nobody can hear it in this rain.' : `The saw screams to life! They all go to look, for ${Math.min(r.saw, sky.pours ? 0 : sky.left)} turns. ${r.loads ? 'One more tank of fuel after this.' : 'That was the last of the fuel.'}`);
@@ -973,6 +1073,7 @@ export class Raid extends Phaser.Scene {
     const haul = this.haul();
     const close = panel('Head back to town?', el('p', { text: `${haul ? `You're carrying ${haul}.` : 'Your bag is empty.'}${this.r.gotCrank ? ' And you have the crank.' : ''}` }),
       this.r.pal?.has ? el('p', { text: this.r.pal.away ? "Moose isn't back yet. He'll catch up, but with nothing." : `Moose still has ${this.names[this.r.pal.has]} for you, but it won't fit in your bag.` }) : null,
+      this.r.pal?.busy === 'post' ? el('p', { text: AT_DOCKS.UP }) : null,
       button('Leave', () => {
         close();
         this.play('leave');

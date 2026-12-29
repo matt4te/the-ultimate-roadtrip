@@ -1,6 +1,7 @@
 // The sea lions at the docks: they lie across the best ways, bark when someone comes close, and follow food.
 // Nothing hurts them, they hurt nobody, and nobody gets past one. Rules only, no visuals (src/scenes/Raid.ts has those).
 import { DIRS, STEP, type Spot } from './camp.ts';
+import { callsDog, DOG } from './cumin.ts';
 import { dice } from './dice.ts';
 import { canReach, chokes, clearLine, hiding, idx, noise, open, same, spot, steps, takeOut, THROW_RANGE, tileAt, wayTo, type Event, type Raid } from './raid.ts';
 
@@ -19,7 +20,7 @@ export type Lion = {
   mood: 'asleep' | 'going' | 'eating' | 'back';
   goal: Spot | null; // the food it's after
   timer: number; // turns left of eating, or of waiting for its way to clear
-  near: number[]; // who's close by already, by number, 0 being you: it barks only when someone comes
+  near: number[]; // who's close by already, by number, 0 being you and DOG Cumin: it barks only when someone comes
   rest: number; // turns until it can bark again
 };
 
@@ -30,6 +31,7 @@ const time = (r: Raid) => (r.night ? 'night' : 'day');
 const closeTo = (r: Raid, l: Lion) => [
   ...(!hiding(r) && steps(r.at, l.at) <= BARK_NEAR ? [0] : []),
   ...r.zombies.filter((z) => steps(z.at, l.at) <= BARK_NEAR).map((z) => z.id),
+  ...(callsDog(r, l.at) ? [DOG] : []),
 ];
 /** Every tile where one would bark at you. By night there are none: you'd have to walk right into it. */
 export const touchy = (r: Raid) =>
@@ -101,9 +103,9 @@ export function toss(r: Raid, s: Spot, ev: Event[]) {
 }
 
 // ---- Their part of a turn ----
-function bark(r: Raid, l: Lion, by: Spot, you: boolean, ev: Event[]) {
+function bark(r: Raid, l: Lion, by: Spot, you: boolean, ev: Event[], dog = false) {
   l.rest = BARK_REST;
-  ev.push({ t: 'bark', at: l.at, by, you });
+  ev.push({ t: 'bark', at: l.at, by, you, ...(dog ? { dog: true as const } : {}) });
   noise(r, l.at, HEAR_BARK, 'bark', ev);
 }
 
@@ -158,7 +160,8 @@ export function lionsTurn(r: Raid, ev: Event[]) {
     const came = near.filter((id) => !l.near.includes(id));
     l.near = near;
     if (r.night || l.rest || !came.length) continue;
-    const who = came.includes(0) ? r.at : r.zombies.find((z) => z.id === came[0])!.at;
-    bark(r, l, who, came.includes(0), ev);
+    const dog = came[0] === DOG; // it calls him back
+    const who = came.includes(0) ? r.at : dog ? r.dog!.at : r.zombies.find((z) => z.id === came[0])!.at;
+    bark(r, l, who, came.includes(0), ev, dog);
   }
 }

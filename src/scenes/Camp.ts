@@ -1,6 +1,8 @@
 // The camp outside the town you're in: your home base, to walk around by day and by night. What it looks like is in src/towns/.
 import Phaser from 'phaser';
 import { grain, paintHero, paintMoose, paintMooseInBasket, paintTarp, sheet } from '../art.ts';
+import { DOG_BY_DAY, DOG_BY_NIGHT } from '../cumin.ts';
+import { paintCumin } from '../cumin-art.ts';
 import { jobsDone, nextRepair } from '../rules/bike.ts';
 import { openFriend, paintBubble } from '../friends.ts';
 import { tripHead } from '../hud.ts';
@@ -10,6 +12,7 @@ import { addRain } from '../rain.ts';
 import { readouts, type Readouts } from '../readouts.ts';
 import { holds, nextCall, onRadio, signWaits, tuneIn } from '../rules/calls.ts';
 import { isNight, isUsable, STEP, step, type Camp as Place, type Dir, type Spot, type Thing, type Usable } from '../rules/camp.ts';
+import { dogSeat, YOURS } from '../rules/cumin.ts';
 import { canTalk, isReady, leftFor } from '../rules/friends.ts';
 import { TOWNS } from '../rules/journey.ts';
 import { restsAt, seat, WON_OVER, type Rest } from '../rules/moose.ts';
@@ -38,11 +41,13 @@ export class Camp extends Phaser.Scene {
   private corner = { x: 0, y: 0 };
   private top!: Readouts;
   private moose: Spot | null = null; // where he is, if he's here: on a tile of his own, or on the bike's or the car's
+  private cumin: Spot | null = null; // where Cumin is, once he's yours
   private rest: Rest = 'open';
   private radio!: Phaser.GameObjects.Image;
   private signal: Phaser.GameObjects.GameObject[] = []; // what shows there's something to hear
   private said = 0; // how many things he has said
   private arriving: { news: string } | null = askedToSettle ? { news: '' } : null; // you're just finding this place. Kept if the screen changes size
+  private barked = 0; // and how many Cumin has
   private settling: Settling | null = null; // the scene of that, while it plays
 
   constructor() {
@@ -176,6 +181,16 @@ export class Camp extends Phaser.Scene {
         }
       }
     }
+    // Not while you're only just finding the place
+    this.cumin = trip.cumin >= YOURS && !this.arriving ? dogSeat(this.place, this.at, this.onOwnTile ? this.moose : null) : null;
+    if (this.cumin) {
+      make('cumin', 80, 76, (g) => {
+        g.translate(40, 48);
+        paintCumin(g, night ? 'scared' : 'happy');
+      });
+      const c = this.middle(this.cumin);
+      this.add.image(c.x, c.y, 'cumin').setOrigin(0.5, 48 / 76).setDepth(this.cumin.y + 0.1);
+    }
     const m = this.middle(this.at);
     this.hero = this.add.image(m.x, m.y, 'hero').setOrigin(0.5, 32 / 56).setDepth(this.at.y + 0.5);
 
@@ -295,17 +310,19 @@ export class Camp extends Phaser.Scene {
     const from = this.at;
     const walked = step(this.place, from, d);
     const onMoose = !!this.moose && this.onOwnTile && walked.at.x === this.moose.x && walked.at.y === this.moose.y;
-    const at = onMoose ? from : walked.at;
+    const onCumin = !!this.cumin && walked.at.x === this.cumin.x && walked.at.y === this.cumin.y;
+    const at = onMoose || onCumin ? from : walked.at;
     const { hit } = walked;
     if (d === 'E' || d === 'W') this.hero.setFlipX(d === 'W');
     this.busy = true;
-    if (hit || onMoose) {
+    if (hit || onMoose || onCumin) {
       this.swipes.release(); // one bump for each swipe
       const m = this.middle(from);
       const reach = this.tile * 0.16;
       const [dx, dy] = { N: [0, -reach], E: [reach, 0], S: [0, reach], W: [-reach, 0] }[d];
       this.tweens.add({ targets: this.hero, x: m.x + dx, y: m.y + dy, duration: 70, yoyo: true, onComplete: () => this.arrive() });
       if (onMoose) this.mooseTalks();
+      else if (onCumin) this.cuminTalks();
       else if (isUsable(hit)) this.use(hit, { x: from.x + STEP[d].x, y: from.y + STEP[d].y });
       return;
     }
@@ -333,12 +350,20 @@ export class Camp extends Phaser.Scene {
     const off = (s: Spot) => Math.max(Math.abs(x - this.middle(s).x), Math.abs(y - this.middle(s).y));
     const up = this.rest === 'car' ? this.tile * 0.4 : 0; // he's in its window
     if (this.moose && Math.max(Math.abs(x - this.middle(this.moose).x), Math.abs(y + up - this.middle(this.moose).y)) < this.tile * 0.5) return this.mooseTalks();
+    if (this.cumin && off(this.cumin) < this.tile * 0.5) return this.cuminTalks();
     for (const thing of ['sign', 'tent', 'radio'] as const) {
       const i = cells.indexOf(thing);
       if (off({ x: i % w, y: Math.floor(i / w) }) < this.tile * 0.8) return this.use(thing);
     }
     if (this.moose && off(this.moose) < this.tile * 0.8) return this.mooseTalks();
     if (cells.some((c, i) => c === 'car' && off({ x: i % w, y: Math.floor(i / w) }) < this.tile * 0.6)) this.use('car');
+  }
+
+  /** Only a line for now: his conversations come later. */
+  private cuminTalks() {
+    const lines = isNight(theTrip()!.half) ? DOG_BY_NIGHT : DOG_BY_DAY;
+    this.swipes.release();
+    this.say(`Cumin: ${lines[this.barked++ % lines.length]}`);
   }
 
   private mooseTalks() {

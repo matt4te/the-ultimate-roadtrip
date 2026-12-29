@@ -215,4 +215,11 @@ By day he sleeps in the stock room, so you have to open it. By night he prowls t
 - Gold tiles show where a figure you haven't tested could grab you. Wax loses its gold, and a real one's tiles turn red.
 - They grab in front and beside them, not behind, so one quiet hit from behind kills a real one. 6 to 8 figures, 2 of them real by day and 3 by night, one more from the first win. 2 parts by day and 3 by night. The costumes and all the words are first drafts.
 
-**Still open in Astoria.** Every number and price, and how much the road takes. Cumin's exact words: the idea is an original voice in the spirit of Scooby-Doo, a hungry coward with sea lion barks in the middle of his words, without borrowing the show's catchphrases.
+**Cumin at the docks** (built; Matt chose these on 2026-12-29, and approved it).
+- The chase: get within 4 steps, Moose goes up a post, and Cumin barks at it for 8 turns while zombies come to the noise. So you can loot elsewhere.
+- The dark is safe while no zombie is within 4 steps of his crates and nobody makes a noise. A ring of planks shows it, and turns red when a zombie is in there. Moose needs 4 safe turns with him, with you close by. A bad turn only pauses the count.
+- The tug of war: he follows Moose, but on a gold tile he goes to the sea lion, until you feed it.
+- His look: tan, a dark muzzle, soft ears, the ridge, and a collar of dock rope with an orange float. He sits up straight, like a sea lion.
+- His voice: his barks land inside words that already have the sound. “I wasn't scARFed. The crates were. I was keeping them company.” The lines themselves are first drafts.
+
+**Still open in Astoria.** Every number and price, and how much the road takes. Cumin's exact words, without borrowing any catchphrases from Scooby-Doo.

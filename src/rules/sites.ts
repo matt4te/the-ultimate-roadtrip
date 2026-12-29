@@ -5,6 +5,8 @@ export type Site = 'gas' | 'grocery' | 'cannery' | 'sawmill' | 'docks' | 'museum
 export type Plan = {
   rows: string[]; // 9 wide and 12 tall, the last row being the road (what the letters mean is Tile, in raid.ts)
   den: Spot; // where Moose sleeps by day, until he's won over: in the stock room, if there is one, with a wall above it for his gap
+  post?: Spot; // at the docks: in the water beside a plank, for Moose to go up (src/rules/cumin.ts)
+  nook?: Spot; // and Cumin's crates, the same way, with planks on two sides or more
   rounds?: Spot[]; // the manager walks from each of these to the next, over and over
 };
 export const SITES: Record<Site, {
@@ -90,15 +92,15 @@ export const SITES: Record<Site, {
     inside: 0, arrive: 'E', late: 0, echo: 0,
     plans: [
       { // two basins, and a bait shed on the quay
-        den: { x: 6, y: 6 },
+        den: { x: 6, y: 6 }, post: { x: 2, y: 2 }, nook: { x: 7, y: 3 },
         rows: ['~~M~A~~M~', '~,,,,,,,,', '~,~~,~~~,', 'M,~M,M~~,', ',,,,,,,,,', ',~,##.##,', ',M,#s..#,', ',~,##.##,', ',,,,,,,,,', 'N,,,c,,,N', ',,,,,,,,,', 'EEEEEEEEE'],
       },
       { // a pier with a loop on either side
-        den: { x: 4, y: 6 },
+        den: { x: 4, y: 6 }, post: { x: 2, y: 2 }, nook: { x: 7, y: 5 },
         rows: ['~M~~~~~M~', ',,,,A,,,,', ',~~,,,~~,', ',M~,~,~M,', ',,,,,,,,,', ',~M#.#~~,', ',,,...,,,', ',~~#.#M~,', ',,,,,,,,,', ',N,,,,,H,', ',,,,,,,,N', 'EEEEEEEEE'],
       },
       { // the boathouse, out at the end
-        den: { x: 4, y: 1 },
+        den: { x: 4, y: 1 }, post: { x: 4, y: 5 }, nook: { x: 1, y: 5 },
         rows: ['~#######~', '~#s...s#~', ',,.....,,', ',#..s..#,', ',##.#.##,', ',~M,~,M~,', ',,,,,,,,,', ',~~,M~,~,', ',M~,~A,~,', ',,,,,,,,,', ',,N,,,H,,', 'EEEEEEEEE'],
       },
     ],

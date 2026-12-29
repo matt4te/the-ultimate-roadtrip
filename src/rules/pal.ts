@@ -17,10 +17,11 @@ export type Pal = {
   away: number; // turns until he's back from the stock room
   sent: boolean; // he only goes in once
   has: Loot | null; // what he's bringing you
+  busy?: 'post' | 'dog'; // with Cumin, at the docks: up a post, or sitting with him (src/rules/cumin.ts)
 };
 
-/** He's at your side, not hiding or in the stock room. */
-export const palHere = (r: Raid) => !!r.pal && !r.pal.gone && !r.pal.away;
+/** He's at your side, not hiding, in the stock room or busy with Cumin. */
+export const palHere = (r: Raid) => !!r.pal && !r.pal.gone && !r.pal.away && !r.pal.busy;
 /** Whether you know what's here: you see it yourself, or he sees it in the dark. */
 export const senses = (r: Raid, s: Spot) => lit(r, s) || (palHere(r) && Math.hypot(s.x - r.at.x, s.y - r.at.y) <= DARK_SIGHT && clearLine(r, r.at, s));
 
@@ -96,7 +97,7 @@ export function handOver(r: Raid, ev: Event[]) {
 /** His part of a turn, after everyone else's. `was`: where you stood before it. */
 export function palTurn(r: Raid, was: Spot, ev: Event[]) {
   const { pal } = r;
-  if (!pal) return;
+  if (!pal || pal.busy) return; // cuminTurn() lets him go
   const noisy = ev.some((e) => e.t === 'noise' && e.from !== 'saw' && e.from !== 'bark'); // the saw is far off, and only drones. Sea lions he ignores, on principle
   if (pal.away) {
     if (noisy) {

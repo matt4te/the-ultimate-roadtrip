@@ -2,6 +2,7 @@
 // A raid is saved as its seed and the list of what you did, and played again from the start to load it.
 // So everything here must come out the same each time, and any change to these rules must raise RAID_RULES.
 import { DIRS, STEP, type Dir, type Spot } from './camp.ts';
+import { addCumin, cuminTurn, type Dog } from './cumin.ts';
 import { dice } from './dice.ts';
 import { addFigures, dazeFigure, figureAt, figuresFair, figuresTurn, hitFigure, lunges, roomy, standing, turnHeads, whistle, WHISTLE_TESTS, type Figure } from './figures.ts';
 import { addLions, bump, lionAt, lionsFair, lionsTurn, toss, type Lion } from './lions.ts';
@@ -58,8 +59,9 @@ export type Kit = { bottles: number; hits: number; room: number; hearts: number;
 /** `tier`: how hard it is, 0 to 2. It goes up as you make it out of raids. No `kit` means nothing extra, and no `site` means the gas station.
  *  `moose`: how far you've got with him (src/rules/moose.ts). Without it he isn't there.
  *  `crank`: the drawbridge's crank is still here to find, in the sawmill's office.
- *  `withMoose`: he's yours, and came along (src/rules/pal.ts). */
-export type Setup = { seed: number; night: boolean; hungry: boolean; tier: number; site?: Site; kit?: Kit; moose?: number; crank?: boolean; withMoose?: boolean };
+ *  `withMoose`: he's yours, and came along (src/rules/pal.ts).
+ *  `cumin`: how far you've got with him, at the docks (src/rules/cumin.ts). Without it he isn't there. */
+export type Setup = { seed: number; night: boolean; hungry: boolean; tier: number; site?: Site; kit?: Kit; moose?: number; crank?: boolean; withMoose?: boolean; cumin?: number };
 export type Raid = Setup & {
   tiles: Tile[]; finds: Record<number, Find[]>; bare: number[]; zombies: Zombie[]; nextId: number;
   at: Spot; hp: number; hearts: number; bag: Loot[]; /* in the order you found it: stacks() has the slots */ room: number; bottles: number; bat: number; fuse: boolean; key: boolean; power: boolean;
@@ -72,6 +74,7 @@ export type Raid = Setup & {
   lions: Lion[]; // the sea lions, at the docks
   figures: Figure[]; // wax or not, at the film museum. One that lunges becomes a zombie
   pal: Pal | null; // Moose, when he came along with you
+  dog: Dog | null; // Cumin, at the docks, until he's yours
 };
 type Noise = 'bottle' | 'fight' | 'power' | 'cans' | 'pry' | 'saw' | 'bark' | 'whistle' | 'topple';
 /** What happened, for the screen to show. */
@@ -84,9 +87,12 @@ export type Event =
   | { t: 'sent' | 'holding' | 'delayed' | 'bolted' | 'back'; at: Spot } // and when he's along
   | { t: 'fetched'; what: Loot; at: Spot }
   | { t: 'prying' | 'pried' | 'sawing' | 'sawed' | 'running' | 'nofuel'; at: Spot }
-  | { t: 'bark'; at: Spot; by: Spot; you: boolean } // a sea lion, and whoever came too close: you or a zombie
+  | { t: 'bark'; at: Spot; by: Spot; you: boolean; dog?: true } // a sea lion, and whoever came too close: you, a zombie, or Cumin, whom it calls back
   | { t: 'tossed'; at: Spot; n: number } // food, and how many are coming for it
   | { t: 'munch' | 'fed' | 'budge' | 'adrift'; at: Spot } // it got to the food, it's done, it won't move for you, and a boat you can't reach
+  | { t: 'dog' | 'chase' | 'woof' | 'bored' | 'sits' | 'soothed' | 'follows' | 'strays' | 'joined'; at: Spot } // Cumin: you see what he is, then his three steps
+  | { t: 'unsafe'; at: Spot; why: 'zombie' | 'noise' | 'far' } // Moose won't go to him, or the count waits
+  | { t: 'calmer'; at: Spot; n: number }
   | { t: 'lunged'; id: number; at: Spot } // a figure that wasn't wax
   | { t: 'toppled'; at: Spot } // one that was
   | { t: 'told'; at: Spot; by: 'noise' | 'moose'; real: Spot[]; wax: Spot[] } // figures you now know about
@@ -243,7 +249,7 @@ function build(setup: Setup, n: number): Raid {
   if (setup.crank && name === 'sawmill') finds[dice(setup.seed, 'crank').pick(where('b'))].unshift('crank');
   const { kit } = setup;
   const hearts = HEARTS + (kit?.hearts ?? 0) + (kit?.coat ?? 0);
-  const r: Raid = { ...setup, tiles, finds, bare: [], zombies: [], nextId: 1, at: start, hp: hearts - (setup.hungry ? 1 : 0), hearts, bag: [], room: BAG + (kit?.room ?? 0), bottles: FREE_BOTTLES + (kit?.bottles ?? 0), bat: BAT_HITS + (kit?.hits ?? 0), fuse: false, key: false, power: false, rest: 0, rested: [], turn: 0, over: null, loose: [], saw: 0, loads: SAW_LOADS, gotCrank: false, cat: null, lions: [], figures: [], pal: null };
+  const r: Raid = { ...setup, tiles, finds, bare: [], zombies: [], nextId: 1, at: start, hp: hearts - (setup.hungry ? 1 : 0), hearts, bag: [], room: BAG + (kit?.room ?? 0), bottles: FREE_BOTTLES + (kit?.bottles ?? 0), bat: BAT_HITS + (kit?.hits ?? 0), fuse: false, key: false, power: false, rest: 0, rested: [], turn: 0, over: null, loose: [], saw: 0, loads: SAW_LOADS, gotCrank: false, cat: null, lions: [], figures: [], pal: null, dog: null };
   // Who's there. The stock room is only guarded once you know your way around
   const inStock = new Set(where('.').filter((i) => !toward(r, spot(i), start)));
   // Once everyone else is in place
@@ -284,7 +290,10 @@ function build(setup: Setup, n: number): Raid {
     addLions(r, 3 + Math.min(1, setup.tier), n);
     const planks = where(',', '.').filter((i) => spot(i).y < 9 && steps(spot(i), start) > 4 && r.lions.every((l) => steps(l.at, spot(i)) > 2));
     for (let i = 0; i < 2 + (setup.night ? 1 : 0) + (setup.tier > 1 ? 1 : 0); i++) add(planks);
-    return withMoose();
+    withMoose();
+    const turned = (s: Spot) => (flip ? { x: COLS - 1 - s.x, y: s.y } : s);
+    addCumin(r, turned(plan.post!), turned(plan.nook!));
+    return r;
   }
   if (name === 'museum') {
     // The figures first, then whoever walks about among them, well away from the way in
@@ -744,6 +753,7 @@ export function act(r: Raid, a: Act): Event[] {
   look(r, ev); // and what they see now
   mooseTurn(r, a, ev);
   palTurn(r, was, ev);
+  cuminTurn(r, ev);
   figuresTurn(r, ev);
   return ev;
 }

@@ -14,7 +14,7 @@ const HINTS: Record<Goal, (t: Trip) => string> = {
   bike: (t) => ['The mechanic needs bike parts.', 'It rolls. That was the easy part.', 'Just the rack and basket to go.', 'Good as new.'][t.bike],
   car: (t) => ['There is one at the mechanic, sort of. It needs parts.', 'It rolls. Nothing else happens yet.', 'The lights work. Now for an engine.', 'It goes! It could use some doors.', 'A car. With a roof and everything.'][t.car],
   crank: (t) => (t.crank ? 'Heavy, rusty, and exactly the right shape.' : 'Someone locked it in the sawmill office, for safekeeping.'),
-  dog: () => 'Louder than you. Something large is in the way.',
+  dog: (t) => ['Louder than you. Try the docks by day, and bring Moose.', "There's a dog at the docks. Go by night, with Moose.", 'Go by day, with Moose, and lead him to the road.', 'Cumin. Loud, and yours.'][t.cumin],
   room: () => 'For whoever it turns out to be. The back seat is full of life jackets.',
   supplies: (t) => (isPacked(t) ? 'Packed, and mostly not eaten.' : `${need(t)}, for the road.`),
 };

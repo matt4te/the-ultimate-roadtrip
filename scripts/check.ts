@@ -13,6 +13,7 @@ import { act, BAG, chokes, clearLine, DRIZZLE, fairRaid, HEARTS, idx, isAct, lit
 import { BLINK, canGift, flees, groaner, inBasket, restsAt, seat, seesMoose, WON_OVER, type Cat } from '../src/rules/moose.ts';
 import { BOLT, canFetch, FETCH, inPack, palHere, senses } from '../src/rules/pal.ts';
 import { figureAt, grabs, HEAR_TOPPLE, reach, WHISTLE_TESTS, type Figure } from '../src/rules/figures.ts';
+import { CALM, CHASE, dogSeat, ring, ringSafe, YOURS } from '../src/rules/cumin.ts';
 import { baits, canToss, comers, MEAL, touchy, type Lion } from '../src/rules/lions.ts';
 import { scavenge, underTheSeats } from '../src/rules/scavenge.ts';
 import { buy, CRATES, inCrate, isGear, OWN, stockOf, SWAP_SCRAP, WARES, wareState, type Ware } from '../src/rules/shop.ts';
@@ -85,15 +86,15 @@ assert.deepEqual(readTrip({ v: 1, look: 1, name: 'Old', seed: 5, half: 2, at: { 
 // Exactly as the game saved it before Forks had a street: nothing may be lost
 const beforeTown = { v: 1, look: 3, name: 'Riley', seed: 5, half: 7, at: { x: 4, y: 6 }, stash: { food: 4, scrap: 9, parts: 3 }, wins: 2, raids: 5, raid: null };
 const now = { v: 2, look: HEROES[3].look }; // looks were a number before they came in parts
-assert.deepEqual(readTrip(beforeTown), { ...beforeTown, ...now, place: 'camp', bike: 0, town: 0, reached: 0, car: 0, crank: false, packed: false, opened: false, bottles: 0, gear: [], crates: 0, rested: false, won: {}, moose: 0, bring: true, calls: { hello: FREE, town0: FREE }, tuned: 0, tips: [...TIPS], foundFood: false, friends: { moose: newFriend() } }, 'a save from before the town carries over whole');
+assert.deepEqual(readTrip(beforeTown), { ...beforeTown, ...now, place: 'camp', bike: 0, town: 0, reached: 0, car: 0, crank: false, packed: false, opened: false, bottles: 0, gear: [], crates: 0, rested: false, won: {}, moose: 0, cumin: 0, bring: true, calls: { hello: FREE, town0: FREE }, tuned: 0, tips: [...TIPS], foundFood: false, friends: { moose: newFriend() } }, 'a save from before the town carries over whole');
 const midRaid = { ...beforeTown, raid: { rules: RAID_RULES, seed: 77, night: true, hungry: false, tier: 1, paid: 1, acts: ['N', '.'] } };
-assert.deepEqual(readTrip(midRaid), { ...midRaid, ...now, raid: { ...midRaid.raid, site: 'gas' }, place: 'camp', bike: 0, town: 0, reached: 0, car: 0, crank: false, packed: false, opened: false, bottles: 0, gear: [], crates: 0, rested: false, won: {}, moose: 0, bring: true, calls: { hello: FREE, town0: FREE }, tuned: 0, tips: [...TIPS], foundFood: false, friends: { moose: newFriend() } }, 'even in the middle of a raid');
+assert.deepEqual(readTrip(midRaid), { ...midRaid, ...now, raid: { ...midRaid.raid, site: 'gas' }, place: 'camp', bike: 0, town: 0, reached: 0, car: 0, crank: false, packed: false, opened: false, bottles: 0, gear: [], crates: 0, rested: false, won: {}, moose: 0, cumin: 0, bring: true, calls: { hello: FREE, town0: FREE }, tuned: 0, tips: [...TIPS], foundFood: false, friends: { moose: newFriend() } }, 'even in the middle of a raid');
 assert.equal(readTrip({ ...beforeTown, place: 'town' })!.place, 'town');
 assert.equal(readTrip({ ...beforeTown, place: 'moon' })!.place, 'camp');
 // Exactly as it was saved before the mechanic: the parts you'd found still count
 const beforeMechanic = { ...beforeTown, place: 'town' };
 const carried = readTrip(beforeMechanic)!;
-assert.deepEqual(carried, { ...beforeMechanic, ...now, bike: 0, town: 0, reached: 0, car: 0, crank: false, packed: false, opened: false, bottles: 0, gear: [], crates: 0, rested: false, won: {}, moose: 0, bring: true, calls: { hello: FREE, town0: FREE }, tuned: 0, tips: [...TIPS], foundFood: false, friends: { moose: newFriend() } }, 'a save from before the mechanic carries over whole');
+assert.deepEqual(carried, { ...beforeMechanic, ...now, bike: 0, town: 0, reached: 0, car: 0, crank: false, packed: false, opened: false, bottles: 0, gear: [], crates: 0, rested: false, won: {}, moose: 0, cumin: 0, bring: true, calls: { hello: FREE, town0: FREE }, tuned: 0, tips: [...TIPS], foundFood: false, friends: { moose: newFriend() } }, 'a save from before the mechanic carries over whole');
 assert.equal(repair({ ...carried, half: 8 })!.stash.parts, 2, 'and its parts pay for repairs');
 assert.deepEqual(readCode(makeCode({ ...carried, bike: 2 })), { ...carried, bike: 2 }, 'repairs are in the save and the code');
 for (const bike of [-1, 1.5, REPAIRS.length + 1, 'x']) assert.equal(readTrip({ ...beforeTown, bike })!.bike, 0);
@@ -357,6 +358,102 @@ for (let i = 0; i < FETCH; i++) act(r, '.');
 assert.deepEqual([r.bag, r.tiles[adrift], canFetch(r)], [['scrap'], 'A', false], 'but he can');
 r = { ...pier(false, [lion(4, 3)]), pal: { at: { x: 4, y: 7 }, gone: 0, away: 0, sent: false, has: null } };
 assert(act(r, 'N').some((e) => e.t === 'bark') && palHere(r), 'and barking does not scare him');
+// ---- Cumin, at the docks ----
+for (let seed = 0; seed < 480; seed++) {
+  const cumin = seed % 4;
+  const bare: Setup = { seed, night: seed % 8 > 3, hungry: false, tier: seed % 3, site: 'docks', ...(seed % 5 ? { withMoose: true } : {}) };
+  const setup = { ...bare, cumin };
+  const r = newRaid(setup);
+  const { cumin: _c, dog, ...without } = structuredClone(r);
+  for (const l of without.lions) l.near = [];
+  assert.deepEqual({ ...without, dog: null }, newRaid(bare), 'he changes nothing else about a raid');
+  assert.equal(!!dog, cumin < YOURS, 'and once he is yours he is not at the docks any more');
+  if (dog) {
+    const [post, nook] = [dog.post, dog.mood === 'shaking' ? dog.at : null];
+    for (const s of [post, ...(nook ? [nook] : [])]) assert(tileAt(r, s) === '~' && DIRS.filter((d) => [',', '.'].includes(tileAt(r, { x: s.x + STEP[d].x, y: s.y + STEP[d].y }))).length >= 2, 'his post and his crates stand in the water, beside the planks');
+    assert(nook || (open(tileAt(r, dog.at)) && r.lions.some((l) => steps(l.at, dog.at) === 1)), 'or he lies beside a sea lion');
+  }
+  const d = dice(seed, 'fuzz');
+  const acts: Act[] = [];
+  for (let i = 0; i < 90 && !r.over; i++) {
+    const roll = d.next();
+    const snack = roll < 0.3 && baits(r) ? r.tiles.findIndex((_, i) => canToss(r, spot(i))) : -1;
+    const a: Act = snack >= 0 ? `f${snack}` : canFetch(r) && roll < 0.4 ? 'fetch' : roll < 0.85 ? d.pick(DIRS) : roll < 0.95 ? '.' : `t${d.below(108)}`;
+    acts.push(a);
+    act(r, a);
+    if (r.dog && !r.over && r.dog.mood !== 'shaking') assert(open(tileAt(r, r.dog.at)) && !same(r.dog.at, r.at) && [...r.zombies, ...r.lions].every((o) => !same(o.at, r.dog!.at)), `raid ${seed}: he is in nobody's way`);
+    assert(r.cumin! - cumin <= (r.withMoose ? 1 : 0), 'one step a raid at most, and none without Moose');
+  }
+  assert.deepEqual(replay(setup, acts), r, `raid ${seed}: replays the same`);
+}
+const cumins = (cumin: number, night: boolean, more: Partial<Raid> = {}): Raid => ({
+  ...pier(night, [lion(0, 1)]), cumin, withMoose: true, bat: 0, pal: { at: { x: 4, y: 7 }, gone: 0, away: 0, sent: false, has: null },
+  dog: { at: { x: 4, y: 1 }, post: { x: 6, y: 1 }, mood: 'dozing', n: 0, met: false, after: null, called: null, done: false }, ...more,
+});
+const said = (r: Raid, a: Act) => act(r, a).map((e) => e.t);
+// The chase
+r = cumins(0, false, { zombies: [zombie(8, 5, { face: 'E' })] });
+assert(said(r, 'N').includes('chase') && r.pal!.busy === 'post' && !palHere(r), 'close enough, and Moose is up the post');
+let woofs = 0;
+for (let i = 0; i < CHASE + 2 && r.cumin === 0; i++) woofs += Number(said(r, '.').includes('woof'));
+assert.deepEqual([r.cumin, r.dog!.done, r.zombies[0].mood !== 'calm', woofs >= 2], [1, true, true, true], 'he barks until he is bored, and zombies hear it');
+act(r, '.');
+assert(palHere(r), 'and Moose is back');
+r = cumins(0, false, { withMoose: undefined, pal: null });
+assert(said(r, 'N').includes('dog'), 'without Moose you only see him');
+for (let i = 0; i < 20; i++) act(r, '.');
+assert.equal(r.cumin, 0);
+r = cumins(0, true);
+for (let i = 0; i < 12; i++) act(r, i ? '.' : 'N');
+assert.equal(r.cumin, 0, 'and he only plays by day');
+// The dark
+const dark = (more: Partial<Raid> = {}) => { const r = cumins(1, true, { at: { x: 4, y: 4 }, ...more }); r.dog!.mood = 'shaking'; r.dog!.at = { x: 4, y: 3 }; return r; };
+r = dark();
+assert(ring(r).length > 20 && ringSafe(r) && said(r, '.').includes('sits') && !palHere(r));
+for (let i = 1; i < CALM; i++) assert(said(r, '.').includes('calmer') && r.cumin === 1);
+assert(said(r, '.').includes('soothed') && r.cumin === 2, 'four safe turns with Moose');
+r = dark({ zombies: [zombie(8, 3, { face: 'E' })] });
+for (let i = 0; i < 6; i++) assert(said(r, '.').includes('unsafe') && palHere(r), 'Moose stays put with a zombie near');
+r = dark();
+act(r, '.');
+act(r, '.');
+const n = r.dog!.n;
+assert(said(r, 't60').includes('unsafe') && r.dog!.n === n && said(r, '.').includes('calmer') && r.dog!.n === n + 1, 'a noise only pauses the count');
+// The tug of war
+const tug = (more: Partial<Raid> = {}) => { const r = cumins(2, false, { at: { x: 4, y: 3 }, ...more }); r.dog!.mood = 'torn'; r.tiles = r.tiles.map((t, i) => (i > 98 ? 'E' : t)); return r; };
+r = tug();
+assert(said(r, 'S').includes('follows') && r.dog!.after === 'moose', 'he goes where Moose goes');
+for (let i = 0; i < 6; i++) act(r, 'S');
+assert.equal(r.cumin, 2);
+assert(said(r, 'S').includes('joined') && r.cumin === 3, 'and on the road he is yours');
+r = tug({ lions: [lion(5, 4)] });
+let called = false;
+for (let i = 0; i < 6; i++) called ||= act(r, i < 3 ? 'S' : '.').some((e) => e.t === 'strays');
+assert(called && r.dog!.after === 'lion' && steps(r.dog!.at, r.lions[0].at) === 1, 'but a sea lion calls him back');
+r.bag = ['food'];
+act(r, `f${idx({ x: 8, y: 7 })}`);
+for (let i = 0; i < 6; i++) act(r, '.');
+assert.equal(r.dog!.after, 'moose', 'until it has something to eat');
+r = tug({ at: { x: 4, y: 11 }, lions: [lion(4, 3, { near: [] })], pal: null });
+assert(act(r, '.').some((e) => e.t === 'bark' && e.dog && !e.you), 'it barks for him, with nobody else around');
+// What's kept
+{
+  const t = { ...newTrip(0, 'A', 3), moose: WON_OVER, town: 2, reached: 2 };
+  assert.deepEqual([setOut(t, 'docks').raid!.cumin, setOut(t, 'museum').raid!.cumin, setOut({ ...t, cumin: 3 }, 'docks').raid!.cumin], [0, undefined, undefined]);
+  const out = setOut({ ...t, cumin: 1 }, 'docks');
+  assert.deepEqual(readCode(makeCode(out))!.raid, out.raid);
+  const { cumin: _, ...older } = out.raid!;
+  assert.equal(openRaid(readTrip({ ...out, raid: older })!.raid!).dog, null, 'a raid begun before him plays out as it did');
+  assert.equal(comeBack(out, { ...openRaid(out.raid!), cumin: 2, over: 'lost' }).cumin, 2, 'he remembers, even if you lose');
+  assert.deepEqual([0, 2, 3].map((cumin) => milestones({ ...t, cumin })[0]).map((m) => [m.id, m.n, m.of, m.done]), [['dog', 0, 3, false], ['dog', 2, 3, false], ['dog', 3, 3, true]]);
+  for (const cumin of [-1, 4, 'x']) assert.equal(readTrip({ ...t, cumin })!.cumin, 0);
+  for (let seed = 0; seed < 200; seed++) {
+    const c = campOf({ seed, town: 2 });
+    const cat = seat(c, c.start, 1 + (seed % 3));
+    const s = dogSeat(c, c.start, cat);
+    assert(s && !thingAt(c, s) && !same(s, c.start) && !(cat && same(s, cat)), 'at camp he has a tile of his own');
+  }
+}
 // ---- The film museum: wax figures, and some that aren't ----
 {
   const figure = (x: number, y: number, more: Partial<Figure> = {}): Figure => ({ id: 50 + x + y * 9, at: { x, y }, face: 'S', real: true, known: false, stun: 0, ...more });
@@ -852,7 +949,7 @@ assert.equal(sum, 298278294, 'camps in Forks never change');
 // Exactly as the game saved it before Aberdeen: with the road open, and standing in town
 const beforeAberdeen = { v: 2, look: HEROES[3].look, name: 'Riley', seed: 5, half: 40, at: { x: 4, y: 6 }, place: 'town', stash: { food: 4, scrap: 9, parts: 3 }, bike: 3, packed: true, opened: true, bottles: 2, gear: ['bat', 'bag'], rested: true, wins: 4, won: { grocery: 2 }, raids: 9, raid: null, moose: 3 };
 const old = readTrip(beforeAberdeen)!;
-assert.deepEqual(old, { ...beforeAberdeen, town: 0, reached: 0, car: 0, crank: false, crates: 0, bring: true, calls: { hello: FREE, town0: FREE, moose: HEARD }, tuned: 0, tips: [...TIPS], foundFood: false, friends: { moose: newFriend() } }, 'a save from before Aberdeen carries over whole, in Forks');
+assert.deepEqual(old, { ...beforeAberdeen, town: 0, reached: 0, car: 0, crank: false, crates: 0, cumin: 0, bring: true, calls: { hello: FREE, town0: FREE, moose: HEARD }, tuned: 0, tips: [...TIPS], foundFood: false, friends: { moose: newFriend() } }, 'a save from before Aberdeen carries over whole, in Forks');
 assert.deepEqual(readCode(makeCode(beforeAberdeen as unknown as typeof old)), old, 'and so does its backup code');
 assert(roadOpen(old) && canRide(old, 1));
 assert(!canRide(old, 0) && !canRide(old, 2) && !canRide(old, -1), 'only to the next town');
