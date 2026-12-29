@@ -40,4 +40,4 @@
 Nothing on the page can be selected except in fields (`src/style.css`). Handle keys with `addEventListener`: an `onkeydown` that returns false cancels the key, which once made the name field refuse every letter.
 
 ## Testing in the preview pane
-A hidden pane runs at about 12 frames a second, so wait a full second between scripted steps.
+A hidden pane runs at about 12 frames a second, so wait a full second between scripted steps. If steps still get lost, run `window.requestAnimationFrame = (cb) => setTimeout(() => cb(performance.now()), 16)` in the page, then take a screenshot to set it going.

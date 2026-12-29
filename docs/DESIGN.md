@@ -78,6 +78,8 @@ By day he sleeps in the stock room, so you have to open it. By night he prowls t
 
 **Moose's numbers and words** (built, for Matt to try). You make him out within 4 tiles, and near means 2 steps. He hides for 6 turns after a noise. His lines and cards, in `src/moose.ts`, and what the raid says about him, in `src/scenes/Raid.ts`, are first drafts, except the words on his last card.
 
+**Moose along on raids.** Agreed: a switch on the raid's card, on at first and remembered, and bringing him costs nothing. He follows a step behind, is never in the way and can't be hurt. At night he sees zombies and what they're watching up to 7 tiles off, though not through walls. Once a raid, at the shut stock room door, you can send him through the gap: 6 turns later he brings one thing from the crates. Any noise makes him hide for 4 turns, or takes him 4 turns longer. The numbers are for Matt to try, and the lines, in `src/moose.ts`, are first drafts.
+
 **The road out of Forks.** Agreed: three milestones, in any order, each done for good: find Moose, fix the bike, and pack 8 food and 4 scrap, which are used up. Tapping Road out lists them, its name counts them ("Road out 1/3"), and the menu has the list too. When all three are done the logs are cleared and the road leads to the map. The lines, in `src/milestones.ts`, are first drafts.
 
 **The map.** Agreed: a close-up of the coast from Forks to Aberdeen, with the road fading out past it so later towns stay a surprise, and a strip with the whole country and how far it is to Dad. Aberdeen can't be visited yet. The lines, in `src/scenes/Map.ts`, are first drafts.

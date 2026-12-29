@@ -28,6 +28,18 @@ export const STEPS: Record<'glimpse' | 'gift' | 'blink', Item> = {
   },
 };
 
+/** On a raid with you. `{}` is what he found. */
+export const ON_RAID = {
+  OUT: { day: "“Fine, I'm coming. It's bright out here. It's freaking rude.”", night: "“Stay close. I can see way more than you, and I'm not freaking bragging.”" },
+  DANGER: ['“Something out there in the dark. Not friendly.”', '“See that? No, you freaking don\'t. I do.”', '“Company. The smelly kind.”'],
+  SENT: '“In and out. Touch nothing. Be freaking quiet.”',
+  FETCHED: '“Found {}. You\'re welcome.”',
+  HOLDING: '“I\'ve got something for you, but your stinking bag is full.” Drop something to make room.',
+  DELAYED: 'The noise makes Moose lie low in there. He\'ll take longer.',
+  BOLTED: 'Moose bolts at the noise.',
+  BACK: '“Freaking even. Warn me next time.”',
+};
+
 /** At camp, in turn. */
 export const BY_DAY = [
   "“You call this a camp? There's freaking pine needles in everything.”",

@@ -5,22 +5,29 @@ import { promisify } from 'node:util';
 import { DIRS, STEP, type Dir, type Spot } from '../src/rules/camp.ts';
 import { dice } from '../src/rules/dice.ts';
 import { act, BAG, COLS, HEARTS, idx, newRaid, same, searchable, spot, tileAt, watched, wayTo, type Act, type Raid } from '../src/rules/raid.ts';
+import { canFetch } from '../src/rules/pal.ts';
 import { SITES, type Site } from '../src/rules/sites.ts';
+
+// MOOSE=1 npm run sim: he comes along, and is sent into the stock room. MOOSE=grab: they only do that, then leave.
+const MOOSE = process.env.MOOSE;
 
 const step = (s: Spot, d: Dir) => ({ x: s.x + STEP[d].x, y: s.y + STEP[d].y });
 
 function choose(r: Raid, careful: boolean): Act {
+  if (canFetch(r)) return 'fetch';
+  const grab = MOOSE === 'grab' && !!r.pal;
   if (r.turn > 220) careful = false; // enough waiting
   const zAt = new Map(r.zombies.map((z) => [idx(z.at), z]));
   const foe = DIRS.map((d) => [d, r.zombies.find((z) => same(z.at, step(r.at, d)))] as const).find(([, z]) => z && z.mood !== 'asleep');
   if (foe && r.bat && (foe[1]!.mood === 'chase' || careful)) return foe[0];
   const bad = new Set(careful ? [...r.zombies.flatMap((z) => watched(r, z)), ...r.tiles.flatMap((t, i) => (t === 'x' ? [i] : []))] : []);
-  const done = r.turn > 160 || r.bag.length >= BAG || (careful && r.hp === 1);
+  const done = r.turn > 160 || (grab && r.pal!.sent && !r.pal!.has) || r.bag.length >= BAG || (careful && r.hp === 1);
   const goals = new Set<number>();
-  if (!done) r.tiles.forEach((t, i) => (searchable(t) && r.finds[i]?.length && !(r.finds[i][0] === 'bandage' && r.hp >= HEARTS) && !(r.finds[i][0] === 'bottle' && r.bottles >= 3) || (t === 'G' && r.fuse && !r.power) || (t === 'K' && r.key)) && goals.add(i));
+  if (!done && r.pal && !r.pal.sent) r.tiles.forEach((t, i) => (t === 'D' || t === 'K') && goals.add(i));
+  if (!done && !grab) r.tiles.forEach((t, i) => (searchable(t) && r.finds[i]?.length && !(r.finds[i][0] === 'bandage' && r.hp >= HEARTS) && !(r.finds[i][0] === 'bottle' && r.bottles >= 3) || (t === 'G' && r.fuse && !r.power) || (t === 'K' && r.key)) && goals.add(i));
   // Then the manager, for his key: careful ones come at him from behind, since they keep out of his sight
   const boss = r.zombies.find((z) => z.rounds);
-  if (!done && !goals.size && boss && r.bat > 1) goals.add(idx(boss.at));
+  if (!done && !grab && !goals.size && boss && r.bat > 1) goals.add(idx(boss.at));
   for (const [avoid, through] of careful ? [[true, false], [false, false], [false, true]] : [[false, false], [false, true]]) {
     const seen = new Set([idx(r.at)]);
     let line: { s: Spot; first: Dir | null }[] = [{ s: r.at, first: null }];
@@ -40,7 +47,7 @@ function choose(r: Raid, careful: boolean): Act {
         }
       line = next;
     }
-    if (tileAt(r, r.at) === 'E' && (done || !goals.size)) return 'leave';
+    if (tileAt(r, r.at) === 'E' && (done || (!goals.size && !r.pal?.away))) return 'leave';
     if (exit && (done || !goals.size || !avoid)) return exit;
     if (avoid && dice(r.seed, `w${r.turn}`).next() < 0.75) return '.';
   }
@@ -50,7 +57,7 @@ function choose(r: Raid, careful: boolean): Act {
 export type Bot = 'careful' | 'reckless' | 'clumsy';
 /** Clumsy is the one to go by: careful, but it slips up on one turn in five, as a person might. None of them hide or throw. */
 export function play(seed: number, night: boolean, bot: Bot, tier = 1, site: Site = 'gas') {
-  const r = newRaid({ seed, night, hungry: false, tier, site });
+  const r = newRaid({ seed, night, hungry: false, tier, site, ...(MOOSE ? { withMoose: true } : {}) });
   const acts: Act[] = [];
   while (!r.over && acts.length < 400) {
     const slip = bot === 'clumsy' ? dice(seed, `slip${acts.length}`) : null;
@@ -74,7 +81,7 @@ function measure({ site, tier, night }: Case, N: number) {
     let shut = 0;
     const all = Array.from({ length: N }, (_, i) => {
       const { r, acts } = play(i, night, bot, tier, site);
-      const again = newRaid({ seed: i, night, hungry: false, tier, site });
+      const again = newRaid({ seed: i, night, hungry: false, tier, site, ...(MOOSE ? { withMoose: true } : {}) });
       if (acts.some((a) => (act(again, a), !again.over && trapped(again)))) shut++;
       return r;
     });

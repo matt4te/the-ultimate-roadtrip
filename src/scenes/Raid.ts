@@ -3,10 +3,11 @@ import Phaser from 'phaser';
 import { grain, paintEyes, paintGap, paintHero, paintLoot, paintMoose, paintShape, paintTile, paintZombie, palette, sheet, type Palette } from '../art.ts';
 import { openBackup } from '../backup.ts';
 import { itemCard } from '../item-card.ts';
-import { STEPS } from '../moose.ts';
+import { ON_RAID, STEPS } from '../moose.ts';
 import { BLINK, canGift, NEAR, seesEyes, seesMoose } from '../rules/moose.ts';
-import { dayNumber, STEP, type Dir, type Spot } from '../rules/camp.ts';
-import { act, BAG, canThrow, clearLine, COLS, HEAR_ASLEEP, hiding, idx, lit, ROWS, searchable, spot, tileAt, watched, type Act, type Event, type Loot, type Raid as State, type Tile, type Zombie } from '../rules/raid.ts';
+import { canFetch, FETCH, palHere, senses } from '../rules/pal.ts';
+import { dayNumber, DIRS, STEP, type Dir, type Spot } from '../rules/camp.ts';
+import { act, BAG, canThrow, clearLine, COLS, HEAR_ASLEEP, hiding, idx, lit, ROWS, searchable, shutDoor, spot, tileAt, watched, type Act, type Event, type Loot, type Raid as State, type Tile, type Zombie } from '../rules/raid.ts';
 import { SITES, type Site } from '../rules/sites.ts';
 import { comeBack, LOOT, openRaid, type RaidLog } from '../rules/trip.ts';
 import { change, practising, saveTrip, theTrip, whereYouAre } from '../save.ts';
@@ -44,6 +45,9 @@ export class Raid extends Phaser.Scene {
   private aiming = false;
   private words!: HTMLElement;
   private moose!: { img: Phaser.GameObjects.Image; eyes: Phaser.GameObjects.Image };
+  private gaps: Phaser.GameObjects.Image[] = []; // in the stock room's doors, for Moose
+  private warned = new Set<number>(); // zombies he has pointed out in the dark
+  private warnedAt = 0;
   private hearts!: HTMLElement;
   private row!: HTMLElement;
 
@@ -66,6 +70,9 @@ export class Raid extends Phaser.Scene {
     this.seen = [];
     this.aims = [];
     this.lures = [];
+    this.gaps = [];
+    this.warned.clear();
+    this.warnedAt = -99;
     setNight(r.night);
 
     // ---- The page parts, then the board between them ----
@@ -80,7 +87,7 @@ export class Raid extends Phaser.Scene {
     show(head, dock);
     this.dock();
     this.say(!this.log.acts.length
-      ? `${HINTS[this.site]} ${r.hungry ? "You're hungry: one heart less." : this.site === 'gas' ? 'Search shelves by walking into them. To leave, swipe down from the road.' : ''}`.trim()
+      ? `${HINTS[this.site]} ${r.hungry ? "You're hungry: one heart less." : this.site === 'gas' && !r.pal ? 'Search shelves by walking into them. To leave, swipe down from the road.' : ''}${r.pal ? ` ${ON_RAID.OUT[r.night ? 'night' : 'day']}` : ''}`.trim()
       : 'Back where you left off.');
 
     const w = this.scale.width;
@@ -93,9 +100,9 @@ export class Raid extends Phaser.Scene {
     this.paint();
     const m = this.middle(r.at);
     this.hero = this.add.image(m.x, m.y, 'r-hero').setOrigin(0.5, 32 / 56);
-    const c = this.middle(r.cat?.at ?? r.at);
+    const c = this.middle(r.cat?.at ?? r.pal?.at ?? r.at);
     this.moose = {
-      img: this.add.image(c.x, c.y, 'r-moose').setOrigin(0.5, 50 / 80).setScale(0.86).setVisible(false),
+      img: this.add.image(c.x, c.y, 'r-moose').setOrigin(0.5, 50 / 80).setScale(r.pal ? 0.66 : 0.86).setVisible(false),
       eyes: this.add.image(c.x, c.y, 'r-moose-eyes').setOrigin(0.5, 0.5).setDepth(60).setVisible(false),
     };
     r.tiles.forEach((_, i) => {
@@ -177,11 +184,12 @@ export class Raid extends Phaser.Scene {
       if (!r.night) paintShape(g);
       paintEyes(g);
     });
-    if (r.cat) {
+    if (r.cat || r.pal)
       make('r-gap', 50, 66, (g) => {
         g.translate(25, 36);
         paintGap(g, p);
       });
+    if (r.cat) {
       const m = this.middle({ x: r.cat.den.x, y: r.cat.den.y - 1 });
       this.add.image(m.x, m.y, 'r-gap').setOrigin(0.5, 36 / 66).setDepth(r.cat.den.y + 0.1);
     }
@@ -192,6 +200,7 @@ export class Raid extends Phaser.Scene {
       // Only a wall with nothing walled below it shows its front
       const key = kind === '#' && (i + COLS >= r.tiles.length || r.tiles[i + COLS] === '#') ? 'r-wall-top' : `r-${kind}`;
       this.things.set(i, this.add.image(m.x, m.y, key).setOrigin(0.5, 36 / 66).setDepth(flat ? 0.1 : 1 + spot(i).y));
+      if (r.pal && shutDoor(kind)) this.gaps.push(this.add.image(m.x, m.y, 'r-gap').setOrigin(0.5, 36 / 66).setDepth(1.05 + spot(i).y));
     });
   }
 
@@ -233,20 +242,40 @@ export class Raid extends Phaser.Scene {
       img.setVisible(!!r.moose && seesMoose(r)).setDepth(1.3 + r.cat.at.y);
       eyes.setVisible(!img.visible && seesEyes(r));
     }
+    if (r.pal) {
+      const { img } = this.moose;
+      const here = palHere(r);
+      if (here && !img.visible) {
+        const c = this.middle(r.pal.at);
+        this.tweens.killTweensOf(img);
+        img.setPosition(c.x, c.y).setAlpha(ms ? 0 : 1).setVisible(true);
+        if (ms) this.tweens.add({ targets: img, alpha: 1, duration: 200 });
+      } else if (here) move(img, r.pal.at);
+      else if (img.visible) {
+        // Into the stock room, by the door you're at, or off to hide
+        const d = r.pal.away ? DIRS.find((d) => shutDoor(tileAt(r, { x: r.at.x + STEP[d].x, y: r.at.y + STEP[d].y }))) : null;
+        const to = this.middle(d ? { x: r.at.x + STEP[d].x, y: r.at.y + STEP[d].y } : r.pal.at);
+        this.tweens.add({ targets: img, x: to.x, y: to.y, alpha: 0, duration: ms ? 260 : 0, onComplete: () => img.setVisible(palHere(r)) });
+      }
+      if (here) img.setDepth(1.3 + r.pal.at.y);
+    }
+    // Beyond your flashlight, what Moose sees shows faintly
     const red = new Set<number>();
+    const faint = new Set<number>();
     for (const z of r.zombies) {
       const b = this.body(z);
-      const see = lit(r, z.at);
+      const near = lit(r, z.at);
+      const see = near || senses(r, z.at);
       move([b.img, b.eyes], z.at);
       move(b.mark, z.at, -t * 0.55);
       const asleep = z.mood === 'asleep';
-      b.img.setTexture(asleep ? 'r-zombie-asleep' : `r-zombie${z.rounds ? '-boss' : ''}${z.face === 'N' ? '-back' : ''}`).setFlipX(z.face === 'W').setDepth(1.4 + z.at.y).setVisible(see).setAngle(z.stun ? 14 : 0);
+      b.img.setTexture(asleep ? 'r-zombie-asleep' : `r-zombie${z.rounds ? '-boss' : ''}${z.face === 'N' ? '-back' : ''}`).setFlipX(z.face === 'W').setDepth(near ? 1.4 + z.at.y : 51).setAlpha(near ? 1 : 0.55).setVisible(see).setAngle(z.stun ? 14 : 0);
       b.eyes.setFlipX(z.face === 'W').setVisible(!see && !asleep && z.face !== 'N' && clearLine(r, r.at, z.at));
       const mark = asleep ? 'z' : z.stun ? '~' : z.mood === 'chase' ? '!' : z.mood === 'calm' ? '' : '?';
       b.mark.setText(mark).setColor(z.mood === 'chase' && !z.stun ? '#ff8a6b' : z.lured ? '#7fd0c0' : '#fff6dc').setVisible(see);
-      if (see) for (const i of watched(r, z)) red.add(i);
+      if (see) for (const i of watched(r, z)) (lit(r, spot(i)) ? red : faint).add(i);
     }
-    this.seen.forEach((o, i) => o.setVisible(red.has(i)));
+    this.seen.forEach((o, i) => o.setVisible(red.has(i) || faint.has(i)).setDepth(red.has(i) ? 0.2 : 50.5).setAlpha(red.has(i) ? 1 : 0.6));
     // Where a bottle broke stays marked for as long as something's going there
     for (const o of this.lures) o.destroy();
     this.lures = [...new Set(r.zombies.filter((z) => z.lured && z.goal).map((z) => idx(z.goal!)))].map((i) => {
@@ -265,6 +294,7 @@ export class Raid extends Phaser.Scene {
     // Cans in the dark can't be seen until your flashlight finds them
     for (const [i, o] of this.things) if (r.tiles[i] === 'x') o.setVisible(lit(r, spot(i)));
     for (const i of r.bare) this.things.get(i)?.setTexture(`r-${r.tiles[i]}-bare`);
+    if (!r.tiles.some(shutDoor)) for (const o of this.gaps.splice(0)) o.destroy();
     for (const [i, o] of this.things)
       if (r.tiles[i] === '.') {
         this.things.delete(i); // the door slides open
@@ -274,7 +304,7 @@ export class Raid extends Phaser.Scene {
 
   private dock() {
     const { r, p } = this;
-    this.hearts.replaceChildren(...Array.from({ length: r.hearts }, (_, i) => el('i', { class: i < r.hp ? '' : 'gone' })), el('b', { text: `${r.bat ? `Bat ${r.bat}` : 'Bat broken'}${r.key ? ' · Key' : ''}` }));
+    this.hearts.replaceChildren(...Array.from({ length: r.hearts }, (_, i) => el('i', { class: i < r.hp ? '' : 'gone' })), el('b', { text: `${r.bat ? `Bat ${r.bat}` : 'Bat broken'}${r.key ? ' · Key' : ''}${this.catNote()}` }));
     this.hearts.setAttribute('role', 'img');
     this.hearts.setAttribute('aria-label', `${r.hp} of ${r.hearts} hearts. ${r.bat ? `The bat has ${r.bat} hits left` : 'The bat is broken'}${r.key ? '. You have the stock room key' : ''}`);
     const slots = Array.from({ length: r.room }, (_, i) => {
@@ -292,6 +322,12 @@ export class Raid extends Phaser.Scene {
     toss.setAttribute('aria-pressed', String(this.aiming));
     this.row.classList.toggle('full', r.room > BAG);
     this.row.replaceChildren(...slots, wait, toss);
+  }
+
+  /** Moose, when he isn't at your side. A number is how many turns until he's back from the stock room. */
+  private catNote() {
+    const { pal } = this.r;
+    return !pal ? '' : pal.away ? ` · Moose ${pal.away}` : pal.gone ? ' · Moose hiding' : '';
   }
 
   private say(text: string) {
@@ -314,7 +350,23 @@ export class Raid extends Phaser.Scene {
     if (d === 'E' || d === 'W') this.hero.setFlipX(d === 'W');
     const c = r.cat?.at;
     if (canGift(r) && c && c.x === r.at.x + STEP[d].x && c.y === r.at.y + STEP[d].y) return this.offer(d);
+    if (canFetch(r) && shutDoor(tileAt(r, { x: r.at.x + STEP[d].x, y: r.at.y + STEP[d].y })) && !r.key) return this.send(d);
     this.play(d);
+  }
+
+  /** At the stock room's door with Moose. */
+  private send(d: Dir) {
+    if (this.busy || panelOpen()) return;
+    this.swipes.release();
+    const close = panel('Moose eyes the gap', el('p', { text: `Send him in? He'll bring back one thing in about ${FETCH} turns. He only does it once a raid.` }),
+      el('p', { text: this.r.night ? "You won't have his eyes while he's gone, and noise slows him down." : 'Noise slows him down.' }),
+      button('Send Moose', () => {
+        close();
+        this.play('fetch');
+      }), button('Not now', () => {
+        close();
+        this.play(d);
+      }, 'plain'));
   }
 
   /** Walking up to Moose with food. If you'd rather keep it, you walk on, and he makes way. */
@@ -436,7 +488,7 @@ export class Raid extends Phaser.Scene {
   private safe(d: Dir) {
     const { r } = this;
     const i = idx({ x: r.at.x + STEP[d].x, y: r.at.y + STEP[d].y });
-    return r.tiles[i] !== 'x' && !(seesMoose(r) && idx(r.cat!.at) === i) && !r.zombies.some((z) => lit(r, z.at) && (z.mood === 'chase' || watched(r, z).includes(i)));
+    return r.tiles[i] !== 'x' && !(seesMoose(r) && idx(r.cat!.at) === i) && !r.zombies.some((z) => senses(r, z.at) && (z.mood === 'chase' || watched(r, z).includes(i)));
   }
 
   private bump(d: Dir) {
@@ -463,14 +515,20 @@ export class Raid extends Phaser.Scene {
         const m = this.middle(e.at);
         const ring = this.add.circle(m.x, m.y, this.tile * 0.3).setStrokeStyle(6, 0xf8e3b8, 0.8).setDepth(59);
         this.tweens.add({ targets: ring, scale: (e.size + 0.5) / 0.3, alpha: 0, duration: 520, onComplete: () => ring.destroy() });
-        const near = r.zombies.filter((z) => e.heard.includes(z.id) && lit(r, z.at));
+        const near = r.zombies.filter((z) => e.heard.includes(z.id) && senses(r, z.at));
         if (e.from === 'cans') lines.push(woke ? `Crunch! That woke ${woke === 1 ? 'one' : woke}.` : e.heard.length ? 'Crunch! Something heard that.' : 'Crunch! Nothing stirred, this time.');
         else if (woke) lines.push(`${e.from === 'bottle' ? 'Crash!' : 'Thump!'} That woke ${woke === 1 ? 'one' : woke}.`);
         else if (e.from === 'bottle') {
           for (const z of near) this.float(z.at, 'Huh?');
           lines.push(near.length ? `Crash! ${near.length === 1 ? 'One goes' : `${near.length} go`} to look. Slip past while they're busy.` : e.heard.length ? 'Crash! Something you can\'t see heard that.' : 'Crash! But nothing could hear it or get to it.');
         }
-      } else if (e.t === 'startled') lines.push('Something small bolts. Keep quiet for a few turns, and it might come back.');
+      } else if (e.t === 'sent') lines.push(ON_RAID.SENT);
+      else if (e.t === 'fetched') this.float(r.at, `+ ${NAMES[e.what]}`, '#ffd98a'), lines.unshift(ON_RAID.FETCHED.replace('{}', NAMES[e.what]));
+      else if (e.t === 'holding') lines.push(ON_RAID.HOLDING);
+      else if (e.t === 'delayed') lines.push(ON_RAID.DELAYED);
+      else if (e.t === 'bolted') lines.push(ON_RAID.BOLTED);
+      else if (e.t === 'back') lines.push(ON_RAID.BACK);
+      else if (e.t === 'startled') lines.push('Something small bolts. Keep quiet for a few turns, and it might come back.');
       else if (e.t === 'flinch') lines.push('He flinches at the noise. Start again: 3 quiet turns.');
       else if (e.t === 'still') {
         const left = BLINK - r.cat!.still;
@@ -509,6 +567,13 @@ export class Raid extends Phaser.Scene {
       else if (e.t === 'rested') this.float(r.at, '+1 heart', '#ffd98a'), lines.push('You catch your breath. One heart back.');
       else if (e.t === 'arrived') lines.push('Another one shuffles in from the road.');
     }
+    // Something new that only he can see, now and then
+    const fresh = r.zombies.filter((z) => z.mood !== 'asleep' && !lit(r, z.at) && senses(r, z.at) && !this.warned.has(z.id));
+    if (fresh.length && !lines.length && r.turn - this.warnedAt >= 8) {
+      lines.push(ON_RAID.DANGER[this.warned.size % ON_RAID.DANGER.length]);
+      this.warnedAt = r.turn;
+      for (const z of fresh) this.warned.add(z.id);
+    }
     if (lines.length) this.say(lines.slice(0, 2).join(' '));
   }
 
@@ -521,6 +586,7 @@ export class Raid extends Phaser.Scene {
     if (this.busy || panelOpen()) return;
     const haul = this.haul();
     const close = panel('Head back to town?', el('p', { text: haul ? `You're carrying ${haul}.` : "Your bag is empty." }),
+      this.r.pal?.has ? el('p', { text: this.r.pal.away ? "Moose isn't back yet. He'll catch up, but with nothing." : `Moose still has ${NAMES[this.r.pal.has]} for you, but it won't fit in your bag.` }) : null,
       button('Leave', () => {
         close();
         this.play('leave');

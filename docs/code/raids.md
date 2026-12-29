@@ -50,7 +50,7 @@ At the gas station there's always one fuse in the front, and one food.
 While aiming, `Swipes.tapsOnly` makes a finger that slides count as a tap where it lifts. Without it, a slightly sloppy tap was read as a swipe and quietly cancelled the throw. Test touch with a finger that moves, not only with clicks.
 
 ## Moose
-He turns up at every site until he's won over: see `moose.md`.
+He turns up at every site until he's won over, and after that he can come along: see `moose.md`.
 
 ## Balance
 `npm run sim 150` on 2026-12-28 (the `clumsy` bot slips up on one turn in five):

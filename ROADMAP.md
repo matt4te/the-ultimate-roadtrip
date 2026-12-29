@@ -50,7 +50,7 @@ Forks, agreed with Matt on 2026-12-28 (details in `docs/DESIGN.md`). In build or
 
 ## First companion
 - [x] Moose the cat, found on raids and won over in three visits, then living at camp
-- [ ] Moose joins raids: sees in the dark and slips through gaps
+- [x] Moose joins raids: sees in the dark and slips through gaps
 - [ ] Dialogue, and a friendship that grows
 
 ## The road

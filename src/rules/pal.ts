@@ -1,0 +1,105 @@
+// Moose the cat, once he's yours and comes along on a raid: he follows you, sees in the dark, and slips into the locked stock room, once.
+// How he's won over is in src/rules/moose.ts. Rules only, no visuals.
+import { DIRS, STEP, type Spot } from './camp.ts';
+import { dice } from './dice.ts';
+import { clearLine, idx, lit, open, same, shutDoor, steps, tileAt, type Event, type Loot, type Raid } from './raid.ts';
+
+export const FETCH = 6; // turns he's in the stock room
+export const BOLT = 4; // turns he hides after a noise, or takes longer if he's in there
+const DARK_SIGHT = 7; // how far he sees at night
+
+/** He's in nobody's way: zombies take no notice of him, and nothing hurts him. */
+export type Pal = {
+  at: Spot;
+  gone: number; // turns until he's back from hiding
+  away: number; // turns until he's back from the stock room
+  sent: boolean; // he only goes in once
+  has: Loot | null; // what he's bringing you
+};
+
+/** He's at your side, not hiding or in the stock room. */
+export const palHere = (r: Raid) => !!r.pal && !r.pal.gone && !r.pal.away;
+/** Whether you know what's here: you see it yourself, or he sees it in the dark. */
+export const senses = (r: Raid, s: Spot) => lit(r, s) || (palHere(r) && Math.hypot(s.x - r.at.x, s.y - r.at.y) <= DARK_SIGHT && clearLine(r, r.at, s));
+
+const inCrates = (r: Raid) =>
+  r.tiles.flatMap((t, i) => (t === 'b' ? (r.finds[i] ?? []).flatMap((what, k) => (what === 'food' || what === 'scrap' || what === 'parts' ? [{ i, k, what }] : [])) : []));
+/** Whether you can send him in: you're both at a shut stock room door. */
+export const canFetch = (r: Raid) =>
+  palHere(r) && !r.pal!.sent && !r.over && DIRS.some((d) => shutDoor(tileAt(r, { x: r.at.x + STEP[d].x, y: r.at.y + STEP[d].y }))) && inCrates(r).length > 0;
+
+export function addPal(r: Raid) {
+  if (!r.withMoose) return;
+  r.pal = { at: r.at, gone: 0, away: 0, sent: false, has: null };
+  besideYou(r);
+}
+
+/** The free tile nearest to you, rather not a hiding place. */
+function besideYou(r: Raid) {
+  const seen = new Set([idx(r.at)]);
+  const line = [r.at];
+  const free: Spot[] = [];
+  for (const s of line) {
+    if (!same(s, r.at) && !r.zombies.some((z) => same(z.at, s))) free.push(s);
+    for (const d of DIRS) {
+      const n = { x: s.x + STEP[d].x, y: s.y + STEP[d].y };
+      if (!open(tileAt(r, n)) || seen.has(idx(n))) continue;
+      seen.add(idx(n));
+      line.push(n);
+    }
+  }
+  r.pal!.at = free.find((s) => !['c', 'H'].includes(tileAt(r, s))) ?? free[0] ?? r.at;
+}
+
+/** Sends him in. What he'll bring is out of its crate at once, so it can't be found twice. */
+export function fetch(r: Raid, ev: Event[]) {
+  if (!canFetch(r)) return false;
+  const { i, k, what } = dice(r.seed, 'fetch').pick(inCrates(r));
+  r.finds[i].splice(k, 1);
+  Object.assign(r.pal!, { sent: true, has: what, away: FETCH + 1 }); // this turn counts too
+  ev.push({ t: 'sent', at: r.pal!.at });
+  return true;
+}
+
+/** Hands over what he has, once he's beside you and there's room for it. */
+export function handOver(r: Raid, ev: Event[]) {
+  const { pal } = r;
+  if (!pal?.has || !palHere(r) || r.bag.length >= r.room) return false;
+  r.bag.push(pal.has);
+  ev.push({ t: 'fetched', what: pal.has, at: pal.at });
+  pal.has = null;
+  return true;
+}
+
+/** His part of a turn, after everyone else's. `was`: where you stood before it. */
+export function palTurn(r: Raid, was: Spot, ev: Event[]) {
+  const { pal } = r;
+  if (!pal) return;
+  const noisy = ev.some((e) => e.t === 'noise');
+  if (pal.away) {
+    if (noisy) {
+      pal.away += BOLT;
+      ev.push({ t: 'delayed', at: r.at });
+    }
+    if (--pal.away) return;
+    besideYou(r);
+    if (!handOver(r, ev)) ev.push({ t: 'holding', at: pal.at });
+    return;
+  }
+  if (noisy) {
+    if (!pal.gone) ev.push({ t: 'bolted', at: pal.at });
+    pal.gone = BOLT;
+    return;
+  }
+  if (pal.gone) {
+    if (--pal.gone) return;
+    besideYou(r);
+    ev.push({ t: 'back', at: pal.at });
+  } else {
+    // A step behind you, or wherever there's room if that's taken
+    const taken = (s: Spot) => same(s, r.at) || r.zombies.some((z) => same(z.at, s));
+    if (!same(was, r.at) && !taken(was)) pal.at = was;
+    else if (taken(pal.at) || steps(pal.at, r.at) > 2) besideYou(r);
+  }
+  handOver(r, ev);
+}

@@ -4,6 +4,7 @@
 import { DIRS, STEP, type Dir, type Spot } from './camp.ts';
 import { dice } from './dice.ts';
 import { addMoose, gift, mooseTurn, type Cat } from './moose.ts';
+import { addPal, fetch, handOver, palTurn, type Pal } from './pal.ts';
 import { SITES, type Site } from './sites.ts';
 
 export const RAID_RULES = 3;
@@ -40,14 +41,16 @@ export type Zombie = {
 /** What you bring on top of what every raid starts with: more bottles, more hits in the bat, more room in the bag, more hearts. */
 export type Kit = { bottles: number; hits: number; room: number; hearts: number };
 /** `tier`: how hard it is, 0 to 2. It goes up as you make it out of raids. No `kit` means nothing extra, and no `site` means the gas station.
- *  `moose`: how far you've got with him (src/rules/moose.ts). Without it he isn't there. */
-export type Setup = { seed: number; night: boolean; hungry: boolean; tier: number; site?: Site; kit?: Kit; moose?: number };
+ *  `moose`: how far you've got with him (src/rules/moose.ts). Without it he isn't there.
+ *  `withMoose`: he's yours, and came along (src/rules/pal.ts). */
+export type Setup = { seed: number; night: boolean; hungry: boolean; tier: number; site?: Site; kit?: Kit; moose?: number; withMoose?: boolean };
 export type Raid = Setup & {
   tiles: Tile[]; finds: Record<number, Find[]>; bare: number[]; zombies: Zombie[]; nextId: number;
   at: Spot; hp: number; hearts: number; bag: Loot[]; room: number; bottles: number; bat: number; fuse: boolean; key: boolean; power: boolean;
   rest: number; rested: number[]; // turns in this hiding place, and the places already rested in
   turn: number; over: 'left' | 'lost' | null;
   cat: Cat | null; // Moose, until he's won over or has had enough for one raid
+  pal: Pal | null; // Moose, when he came along with you
 };
 type Noise = 'bottle' | 'fight' | 'power' | 'cans';
 /** What happened, for the screen to show. */
@@ -56,9 +59,11 @@ export type Event =
   | { t: 'found'; what: Find; at: Spot }
   | { t: 'empty' | 'full' | 'keep' | 'batbroke' | 'nofuse' | 'power' | 'nopower' | 'hid' | 'lost' | 'rested' | 'nothing' | 'locked' | 'unlocked'; at: Spot }
   | { t: 'glimpse' | 'gift' | 'blink' | 'startled' | 'flinch' | 'still' | 'watching'; at: Spot } // Moose
+  | { t: 'sent' | 'holding' | 'delayed' | 'bolted' | 'back'; at: Spot } // and when he's along
+  | { t: 'fetched'; what: Loot; at: Spot }
   | { t: 'noise'; at: Spot; size: number; from: Noise; heard: number[] };
-/** A step, a wait, leaving, a food for Moose, a throw at a tile, or dropping something from the bag. */
-export type Act = Dir | '.' | 'leave' | 'gift' | `t${number}` | `d${number}`;
+/** A step, a wait, leaving, a food for Moose, sending him into the stock room, a throw at a tile, or dropping something from the bag. */
+export type Act = Dir | '.' | 'leave' | 'gift' | 'fetch' | `t${number}` | `d${number}`;
 
 // ---- The site ----
 // The plans are in src/rules/sites.ts. The road runs along the bottom: you can leave from anywhere on it.
@@ -72,8 +77,8 @@ const go = (s: Spot, d: Dir): Spot => ({ x: s.x + STEP[d].x, y: s.y + STEP[d].y 
 /** How many steps apart, if nothing were in the way. */
 export const steps = (a: Spot, b: Spot) => Math.abs(a.x - b.x) + Math.abs(a.y - b.y);
 export const tileAt = (r: Pick<Raid, 'tiles'>, s: Spot): Tile => (onBoard(s) ? r.tiles[idx(s)] : '#');
-const open = (t: Tile) => t === '.' || t === ',' || t === 'E' || t === 'c' || t === 'H' || t === 'x';
-const shutDoor = (t: Tile) => t === 'D' || t === 'K';
+export const open = (t: Tile) => t === '.' || t === ',' || t === 'E' || t === 'c' || t === 'H' || t === 'x';
+export const shutDoor = (t: Tile) => t === 'D' || t === 'K';
 const hideout = (t: Tile) => t === 'c' || t === 'H';
 export const searchable = (t: Tile) => t === 's' || t === 'b' || t === 't';
 const seeOver = (t: Tile) => open(t) || t === 'o' || t === 'G' || t === 'R';
@@ -159,11 +164,11 @@ function build(setup: Setup, n: number): Raid {
   const finds = (name === 'gas' ? gasFinds : groceryFinds)(d, setup.night, where);
   const { kit } = setup;
   const hearts = HEARTS + (kit?.hearts ?? 0);
-  const r: Raid = { ...setup, tiles, finds, bare: [], zombies: [], nextId: 1, at: start, hp: hearts - (setup.hungry ? 1 : 0), hearts, bag: [], room: BAG + (kit?.room ?? 0), bottles: FREE_BOTTLES + (kit?.bottles ?? 0), bat: BAT_HITS + (kit?.hits ?? 0), fuse: false, key: false, power: false, rest: 0, rested: [], turn: 0, over: null, cat: null };
+  const r: Raid = { ...setup, tiles, finds, bare: [], zombies: [], nextId: 1, at: start, hp: hearts - (setup.hungry ? 1 : 0), hearts, bag: [], room: BAG + (kit?.room ?? 0), bottles: FREE_BOTTLES + (kit?.bottles ?? 0), bat: BAT_HITS + (kit?.hits ?? 0), fuse: false, key: false, power: false, rest: 0, rested: [], turn: 0, over: null, cat: null, pal: null };
   // Who's there. The stock room is only guarded once you know your way around
   const inStock = new Set(where('.').filter((i) => !toward(r, spot(i), start)));
   // Once everyone else is in place
-  const withMoose = () => (addMoose(r, flip ? { x: COLS - 1 - plan.den.x, y: plan.den.y } : plan.den, inStock), r);
+  const withMoose = () => (addMoose(r, flip ? { x: COLS - 1 - plan.den.x, y: plan.den.y } : plan.den, inStock), addPal(r), r);
   const add = (from: number[], more: Partial<Zombie> = {}) => {
     const s = spot(d.pick(from));
     r.zombies.push({ id: r.nextId++, at: s, face: d.pick(DIRS), hp: 2, mood: 'calm', pace: d.next() < 0.6, goal: null, timer: 0, stun: 0, lured: false, braced: 0, knows: false, ...more });
@@ -380,6 +385,7 @@ function yours(r: Raid, a: Act, ev: Event[]): boolean {
     return false;
   }
   if (a === 'gift') return gift(r, ev);
+  if (a === 'fetch') return fetch(r, ev);
   if (a[0] === 't') {
     const s = spot(Number(a.slice(1)));
     if (!canThrow(r, s)) return false;
@@ -391,6 +397,7 @@ function yours(r: Raid, a: Act, ev: Event[]): boolean {
   }
   if (a[0] === 'd') {
     r.bag.splice(Number(a.slice(1)), 1);
+    handOver(r, ev); // Moose may be waiting for the room
     return false;
   }
   const d = a as Dir;
@@ -508,6 +515,7 @@ function arrivals(r: Raid, ev: Event[]) {
 /** Plays one act, changing the raid. */
 export function act(r: Raid, a: Act): Event[] {
   const ev: Event[] = [];
+  const was = r.at;
   if (r.over || !yours(r, a, ev)) return ev;
   r.turn++;
   look(r, ev); // what was watched when you stepped
@@ -519,10 +527,11 @@ export function act(r: Raid, a: Act): Event[] {
   arrivals(r, ev);
   look(r, ev); // and what they see now
   mooseTurn(r, a, ev);
+  palTurn(r, was, ev);
   return ev;
 }
 
-const ACT = /^([NESW.]|leave|gift|t\d{1,3}|d\d)$/;
+const ACT = /^([NESW.]|leave|gift|fetch|t\d{1,3}|d\d)$/;
 export const isAct = (a: unknown): a is Act => typeof a === 'string' && ACT.test(a);
 export function replay(setup: Setup, acts: Act[]): Raid {
   const r = newRaid(setup);
