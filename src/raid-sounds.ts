@@ -1,0 +1,63 @@
+// Which sounds a turn of a raid makes. It only reads what the rules say happened, and never gives away more than the screen does:
+// a zombie you can't see is silent, and nothing here may look at whether a figure is real.
+import type { Spot } from './rules/camp.ts';
+import { lit, pouring, rain, same, steps, tileAt, type Act, type Event, type Raid } from './rules/raid.ts';
+import type { Loop, Sound } from './sounds.ts';
+
+type Cue = { sound: Sound; vol: number; at: number; gap?: number };
+
+/** What each noise in the rules sounds like. Barks have an event of their own, and the saw goes on. */
+const NOISES: Partial<Record<Extract<Event, { t: 'noise' }>['from'], Sound>> = {
+  bottle: 'bottle', fight: 'hit', power: 'power', cans: 'cans', pry: 'creak', whistle: 'whistle', topple: 'topple',
+};
+/** Events with a sound of their own, and how loud. */
+const EVENTS: Partial<Record<Event['t'], [Sound, number]>> = {
+  bark: ['bark', 1], killed: ['hit', 0.6], bashed: ['hit', 0.8], shoved: ['hit', 0.6], bitten: ['bite', 1], spotted: ['snarl', 0.8], lunged: ['snarl', 1],
+};
+const VOICES: Sound[] = ['bite', 'snarl', 'groan']; // one a turn, the first of these
+
+export function raidLoops(r: Raid): Loop[] {
+  if (r.over) return [];
+  return [...(rain(r) ? ['drizzle' as const] : []), ...(pouring(r) ? ['pour' as const] : []), ...(r.saw ? ['saw' as const] : [])];
+}
+
+/** `from` is where you stood before. */
+export function turnSounds(r: Raid, a: Act, from: Spot, ev: Event[]): Cue[] {
+  const loud = new Map<Sound, number>(); // however often something happens in a turn, it's heard once, at its loudest
+  const add = (sound: Sound, vol: number, at?: Spot) => {
+    const v = vol / (1 + (at ? steps(at, r.at) : 0) * 0.09);
+    if (v > (loud.get(sound) ?? 0)) loud.set(sound, v);
+  };
+  const seen = r.zombies.filter((z) => z.mood !== 'asleep' && lit(r, z.at));
+
+  const moved = !same(r.at, from);
+  const tile = tileAt(r, r.at);
+  const ground: Sound = r.site === 'docks' ? 'planks' : tile === ',' || tile === 'E' ? 'gravel' : 'floor';
+  if (moved) add(ground, 1);
+  for (const e of ev) {
+    if (e.t === 'noise' || e.t === 'drowned') {
+      const sound = NOISES[e.from];
+      if (sound) add(sound, e.t === 'drowned' ? 0.45 : 1, e.at); // the downpour covers it
+    }
+    if (e.t === 'noise') for (const z of seen) if (e.heard.includes(z.id)) add('groan', 0.6, z.at);
+    if (e.t === 'woke' && lit(r, e.at)) add('groan', 0.8, e.at);
+    const own = EVENTS[e.t];
+    if (own) add(own[0], own[1], e.at);
+  }
+  if (!moved && a.length === 1 && a !== '.' && !loud.size) add('bump', 0.8);
+
+  const voice = VOICES.find((v) => loud.has(v));
+  const cues: Cue[] = [];
+  for (const [sound, vol] of loud) {
+    if (VOICES.includes(sound)) {
+      // What made them groan comes first
+      if (sound === voice) cues.push({ sound, vol, at: sound === 'groan' ? 0.35 : 0.1, gap: sound === 'groan' ? 1.2 : 0.5 });
+    } else cues.push({ sound, vol, at: sound === ground ? 0.04 : 0.06, gap: sound === 'bark' ? 1 : undefined });
+  }
+  // Now and then, the nearest one you can see
+  if (!voice && !r.over && seen.length) {
+    const near = Math.min(...seen.map((z) => steps(z.at, r.at)));
+    if (near <= 6 && Math.random() < 0.3) cues.push({ sound: 'groan', vol: 0.45 / (1 + near * 0.12), at: 0.1, gap: 5 });
+  }
+  return cues;
+}

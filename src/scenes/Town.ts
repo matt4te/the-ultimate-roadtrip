@@ -21,6 +21,7 @@ import { change, saveTrip, savingFails, theTrip } from '../save.ts';
 import { showTip } from '../tips.ts';
 import { readouts, type Readouts } from '../readouts.ts';
 import { lookOf, type Lounger, type Slot } from '../towns/index.ts';
+import { ambience, play } from '../sound.ts';
 import { button, el, panel, panelOpen, setNight, show, tapSpot } from '../ui.ts';
 
 /** What's said about a place that waits for one of Dad's calls. */
@@ -55,6 +56,7 @@ export class Town extends Phaser.Scene {
     const look = lookOf(trip);
     const p = look.palette(night);
     setNight(night);
+    ambience(this, look.rain ? ['drizzle'] : []);
 
     const head = (this.head = this.header());
     this.top = readouts(head);
@@ -177,6 +179,7 @@ export class Town extends Phaser.Scene {
     if (!lines) return;
     this.top.calm();
     this.say(lines[this.barks++ % lines.length]);
+    play('bark', { vol: 0.8 });
     const asleep = lounger.texture.key;
     const key = `${asleep}-up`;
     if (this.textures.exists(key)) this.textures.remove(key);

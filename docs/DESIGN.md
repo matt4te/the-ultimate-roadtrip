@@ -33,6 +33,8 @@ Only what Matt has said or approved is under "Decided". The rest is Claude's pro
 
 **Place.** The real USA, coast to coast: from the Pacific Northwest to home in St. Augustine, Florida.
 
+**Sound.** On from the start, with a switch in the menu, and the game is just as playable on mute: sound never tells you something the screen doesn't. Quiet, with loud moments: footsteps and groans sit low, and what carries is loud, such as a bottle, a bark, the saw or a downpour. Made in code first, with nothing downloaded. Matt found the first five fine for now.
+
 **Shape.** One linear journey that always moves forward. The only loops are the raids within a town. It's long and slow to progress, a game to kill time with, so there are 30 towns, listed in `docs/JOURNEY.md`.
 
 **The hero.** You start from one of six ready-made heroes, boys and girls, or a shuffled one, then change any part: hair and its color, hat, glasses, skin, shirt and backpack. And you pick a name.

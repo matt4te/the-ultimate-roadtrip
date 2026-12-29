@@ -20,6 +20,9 @@ import { wantsTip } from '../rules/tips.ts';
 import { comeBack, LOOT, openRaid, type RaidLog } from '../rules/trip.ts';
 import { showTip } from '../tips.ts';
 import { readouts, type Readouts } from '../readouts.ts';
+import { raidLoops, turnSounds } from '../raid-sounds.ts';
+import { ambience, goOn, play, playAll } from '../sound.ts';
+import { soundSwitch } from '../hud.ts';
 import { COSTUMES, paintBars, paintFigure, paintSeaLion } from '../towns/astoria-art.ts';
 import { lookOf } from '../towns/index.ts';
 import { change, practising, saveTrip, theTrip, whereYouAre } from '../save.ts';
@@ -128,6 +131,7 @@ export class Raid extends Phaser.Scene {
     this.warned.clear();
     this.warnedAt = -99;
     setNight(r.night);
+    ambience(this, raidLoops(r));
 
     // ---- The page parts, then the board between them ----
     this.hearts = el('div', { class: 'hearts' });
@@ -779,6 +783,8 @@ export class Raid extends Phaser.Scene {
     this.refresh(STEP_MS);
     this.dock();
     this.tell(ev);
+    playAll(turnSounds(r, a, from, ev));
+    goOn(raidLoops(r));
     const won = ev.find((e) => e.t === 'bored' || e.t === 'soothed' || e.t === 'joined');
     const met = ev.find((e) => e.t === 'glimpse' || e.t === 'gift' || e.t === 'blink');
     let shown = 1000;
@@ -849,6 +855,7 @@ export class Raid extends Phaser.Scene {
     const outside = { x: from.x, y: ROWS }; // with nobody left in here, it comes from past the road
     this.time.delayedCall(scare, () => {
       this.cameras.main.shake(140, 0.008);
+      play(arm ? 'snarl' : 'groan');
       if (arm) {
         const g = this.middle({ x: den.x, y: den.y - 1 });
         const o = this.add.image(g.x, g.y + t * 0.3, 'r-arm').setOrigin(0.5, 4 / 42).setDepth(1.2 + den.y).setScale(1.35, 0.1);
@@ -1094,6 +1101,7 @@ export class Raid extends Phaser.Scene {
     if (this.busy || panelOpen()) return;
     const close = panel('Menu', el('p', { text: practising ? 'This is a practice link: nothing you do here is saved.' : 'Your raid saves itself after every turn.' }),
       button('Keep going', () => close()),
+      soundSwitch(),
       button('Backup code', () => {
         close();
         openBackup(() => this.scene.start(whereYouAre()));

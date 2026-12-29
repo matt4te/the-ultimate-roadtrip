@@ -1,12 +1,17 @@
 // Text, buttons and menus are ordinary page elements over the game, so they're sharp, and the phone's keyboard works.
 const root = document.querySelector<HTMLElement>('#ui')!;
 
+let onTap = () => {};
+/** Runs whenever a button is tapped. src/sound.ts makes the sound: this file can't ask for it, since the checks load it without a browser. */
+export const whenTapped = (f: () => void) => void (onTap = f);
+
 type Props = { class?: string; text?: string; click?: () => void; label?: string };
 export function el<K extends keyof HTMLElementTagNameMap>(tag: K, { class: c, text, click, label }: Props = {}, ...kids: (Node | null)[]) {
   const e = document.createElement(tag);
   if (c) e.className = c;
   if (text !== undefined) e.textContent = text;
   if (label) e.setAttribute('aria-label', label);
+  if (click && e instanceof HTMLButtonElement) e.addEventListener('click', () => onTap());
   if (click) e.addEventListener('click', click);
   if (e instanceof HTMLButtonElement) e.type = 'button';
   e.append(...kids.filter((k) => k !== null));
@@ -16,10 +21,14 @@ export const button = (text: string, click: () => void, kind = '') => el('button
 
 /** Something in the picture to tap: an unseen button over it, with its name below. `box` is in screen pixels.
  *  It counts where the finger lifts, so one that slides a little still works, which a plain click doesn't promise. */
-export function tapSpot(name: string, box: { x: number; y: number; w: number; h: number }, onTap: () => void) {
+export function tapSpot(name: string, box: { x: number; y: number; w: number; h: number }, act: () => void) {
   const SLOP = 40;
   const b = el('button', { class: 'spot' }, el('span', { text: name }));
   Object.assign(b.style, { left: `${box.x}px`, top: `${box.y}px`, width: `${box.w}px`, height: `${box.h}px` });
+  const tapped = () => {
+    onTap();
+    act();
+  };
   let finger = -1;
   b.addEventListener('pointerdown', (e) => {
     finger = e.pointerId;
@@ -31,13 +40,13 @@ export function tapSpot(name: string, box: { x: number; y: number; w: number; h:
     finger = -1;
     b.classList.remove('down');
     const r = b.getBoundingClientRect();
-    if (e.type === 'pointerup' && e.clientX > r.left - SLOP && e.clientX < r.right + SLOP && e.clientY > r.top - SLOP && e.clientY < r.bottom + SLOP) onTap();
+    if (e.type === 'pointerup' && e.clientX > r.left - SLOP && e.clientX < r.right + SLOP && e.clientY > r.top - SLOP && e.clientY < r.bottom + SLOP) tapped();
   };
   b.addEventListener('pointerup', end);
   b.addEventListener('pointercancel', end);
   // Or the click that follows a tap could land on a button of the panel it just opened
   b.addEventListener('touchend', (e) => e.preventDefault());
-  b.addEventListener('click', (e) => e.detail === 0 && onTap()); // from a keyboard
+  b.addEventListener('click', (e) => e.detail === 0 && tapped()); // from a keyboard
   return b;
 }
 
