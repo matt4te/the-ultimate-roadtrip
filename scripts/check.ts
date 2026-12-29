@@ -17,12 +17,13 @@ import { figureAt, grabs, HEAR_TOPPLE, reach, WHISTLE_TESTS, type Figure } from 
 import { CALM, CHASE, dogSeat, ring, ringSafe, YOURS } from '../src/rules/cumin.ts';
 import { ASIDE, baits, canToss, comers, HEAR_BARK, lionAt, MEAL, touchy, type Lion } from '../src/rules/lions.ts';
 import { scavenge, underTheSeats } from '../src/rules/scavenge.ts';
-import { buy, CRATES, inCrate, isGear, OWN, stockOf, SWAP_SCRAP, WARES, wareState, type Ware } from '../src/rules/shop.ts';
+import { buy, CRATES, HEADS, inCrate, isGear, OWN, stockOf, SWAP_SCRAP, WARES, wareState, type Ware } from '../src/rules/shop.ts';
+import { canCast, CASTS } from '../src/rules/rod.ts';
 import { SITES, type Site } from '../src/rules/sites.ts';
 import { lying } from '../src/rules/street.ts';
 import { newLoot, sawTips, TIPS, wantsTip } from '../src/rules/tips.ts';
 import { canRide, canRideBack, partsFetch, partsKept, RACK_HOLDS, ride, waitsForTown } from '../src/rules/travel.ts';
-import { campOf, cleanName, comeBack, DEFAULT_NAME, GEAR, kitOf, makeCode, mateOf, matesOf, newTrip, openRaid, readCode, readTrip, MAX_SPARE, setOut, sleep, SLEEP_FOOD, winsAt, type Trip } from '../src/rules/trip.ts';
+import { campOf, cleanName, comeBack, DEFAULT_NAME, GEAR, kitOf, makeCode, mateOf, matesOf, newTrip, openRaid, readCode, readTrip, MAX_HEADS, MAX_SPARE, setOut, sleep, SLEEP_FOOD, winsAt, type Trip } from '../src/rules/trip.ts';
 import { callFor, GOALS, type Said } from '../src/talks/dad.ts';
 import { INTRO } from '../src/talks/intro.ts';
 import { LEVELS, STORIES, TALKS } from '../src/talks/moose.ts';
@@ -343,6 +344,62 @@ for (let i = 0; i < MEAL + 6; i++) act(r, '.');
 assert(r.lions.every((l) => l.mood === 'asleep' && same(l.at, l.home)), 'then they go back where they were');
 r = { ...pier(true, [lion(4, 3), lion(8, 3, { id: 2 })]), bag: ['food'] };
 assert.deepEqual([comers(r, { x: 5, y: 4 }).map((l) => l.id), comers(r, { x: 6, y: 5 }).length], [[1], 0], 'by night only one comes, from close by');
+// Fish heads go first, and real food after them
+r = { ...pier(false, [lion(4, 3), lion(8, 3, { id: 2 })]), bag: ['food'], heads: 1 };
+assert.equal(baits(r), 2);
+assert(act(r, `f${idx(lunch)}`).some((e) => e.t === 'tossed' && e.fish) && r.heads === 0 && r.bag.length === 1, 'your lunch is safe');
+r.lions = [lion(4, 3)];
+assert(act(r, `f${idx(lunch)}`).some((e) => e.t === 'tossed' && !e.fish) && !r.bag.length, 'until they run out');
+// The fishing rod
+const boat = { x: 4, y: 3 };
+const shore = (tile: Tile, finds: Raid['finds'][number], more: Partial<Raid> = {}) => {
+  const r = { ...pier(false, [lion(4, 5, { rest: 99 })]), casts: 2, ...more };
+  r.tiles[idx(boat)] = tile;
+  r.finds[idx(boat)] = [...finds];
+  return r;
+};
+const throwIt: Act = `r${idx(boat)}`;
+r = shore('M', ['food', 'scrap'], { zombies: [zombie(4, 0, { face: 'N', pace: false })] });
+assert(steps(r.at, boat) === 3 && canCast(r, boat));
+const reeled = act(r, throwIt).map((e) => e.t);
+assert(reeled.includes('hooked') && reeled.includes('found') && !reeled.includes('noise'), 'three steps away, over a sea lion, without a sound');
+assert.deepEqual([r.bag, r.casts, r.turn, r.at], [['food'], 1, 1, { x: 4, y: 6 }], 'one thing, for one cast and one turn');
+act(r, throwIt);
+assert.deepEqual([r.bag, r.casts, act(r, throwIt), r.turn], [['food', 'scrap'], 0, [], 2], 'and no more casts than you have');
+r = shore('M', []);
+assert.deepEqual([act(r, throwIt).map((e) => e.t), r.casts, r.turn, canCast(r, boat)], [['empty'], 2, 0, false], 'nothing in there costs nothing, once');
+r = shore('M', ['parts'], { bag: Array(BAG).fill('parts') });
+assert.deepEqual([act(r, throwIt).map((e) => e.t), r.casts, r.turn], [['full'], 2, 0], 'nor does something you have no room for');
+r = shore('A', ['scrap']);
+act(r, throwIt);
+assert.deepEqual([r.bag, r.bare.includes(idx(boat)), canCast(r, boat)], [['scrap'], true, false], 'it reaches the boat adrift');
+assert(canCast(shore('A', ['scrap'], { at: { x: 5, y: 3 } }), boat) && !canCast(shore('M', ['scrap'], { at: { x: 5, y: 3 } }), boat), 'even from right beside it, unlike what you can search');
+r = shore('M', ['scrap']);
+r.tiles[idx({ x: 4, y: 5 })] = '#';
+assert(!canCast(r, boat), 'but not past a wall');
+assert(!canCast(shore('B', ['parts']), boat) && !canCast(shore('M', ['scrap'], { at: { x: 4, y: 7 } }), boat) && !canCast(shore('M', ['scrap'], { casts: 0 }), boat), 'nor into a sealed crate, nor four steps away, nor without a rod');
+// Whatever you do with both, a raid replays the same, and nothing is ever out of reach of the rules
+for (const [n, site] of (Object.keys(SITES) as Site[]).entries())
+  for (let seed = n; seed < 120; seed += 6) {
+    const setup: Setup = { seed, night: seed % 4 > 1, hungry: false, tier: seed % 3, site, kit: { bottles: 0, hits: 0, room: 0, hearts: 0, rod: CASTS, heads: 4 } };
+    const { kit, casts, heads, ...rest } = newRaid(setup);
+    const { kit: _k, casts: _c, heads: _h, ...plainly } = newRaid({ ...setup, kit: undefined });
+    assert.deepEqual([rest, casts, heads], [plainly, CASTS, 4], 'they change you, not the site');
+    const r = newRaid(setup);
+    const d = dice(seed, 'fuzz');
+    const acts: Act[] = [];
+    for (let i = 0; i < 80 && !r.over; i++) {
+      const roll = d.next();
+      const hooks = r.tiles.flatMap((_, i) => (canCast(r, spot(i)) ? [i] : []));
+      const snack = r.tiles.findIndex((_, i) => canToss(r, spot(i)));
+      const a: Act = roll < 0.3 && hooks.length ? `r${d.pick(hooks)}` : roll < 0.45 && snack >= 0 ? `f${snack}` : roll < 0.9 ? d.pick(DIRS) : `r${d.below(108)}`;
+      assert(isAct(a));
+      acts.push(a);
+      act(r, a);
+      assert(r.casts >= 0 && r.heads >= 0 && stacks(r.bag).length <= BAG);
+    }
+    assert.deepEqual(replay(setup, acts), r);
+  }
 // In a zombie's way
 r = pier(false, [lion(1, 0)], [zombie(0, 0, { mood: 'chase', goal: { x: 4, y: 0 }, timer: 3 })]);
 for (let i = 0; i < 9; i++) r.tiles[9 + i] = '~';
@@ -661,13 +718,18 @@ assert.deepEqual(stockOf({ ...rich, half: 0 }), stockOf(rich), 'by day you see w
 assert.deepEqual(stockOf(later), ['food', 'bottle', 'bat', 'bag', 'light', 'coat', 'crate', 'swap'], 'Aberdeen has its own, and what you skipped');
 assert.deepEqual(stockOf({ ...later, gear: ['bat', 'light'] }), ['food', 'bottle', 'bag', 'coat', 'crate', 'swap'], 'and nothing you have from before');
 assert.deepEqual(TOWNS.map((_, town) => stockOf({ ...rich, town }).includes('crate')), TOWNS.map((_, town) => town === FIRST), 'crates only come in there');
+const HARBOR = OWN.findIndex((own) => own.includes('lamp')); // Astoria
+const north = { ...rich, town: HARBOR, reached: HARBOR };
+assert.deepEqual(stockOf(north), ['food', 'bottle', 'bat', 'bag', 'coat', 'heads', 'rod', 'lamp', 'swap'], 'Astoria has the lamp instead of the flashlight');
 for (const [town] of TOWNS.entries()) {
   const here = { ...rich, town, reached: town };
   const all = OWN.slice(0, town + 1).flat().filter(isGear);
   for (const g of GEAR) {
-    assert.equal(stockOf(here).includes(g), all.includes(g), `${TOWNS[town].name}: every upgrade so far is for sale, and none from further on`);
-    if (!all.includes(g)) assert.equal(buy(here, g), null);
+    const outdone = g === 'light' && all.includes('lamp');
+    assert.equal(stockOf(here).includes(g), all.includes(g) && !outdone, `${TOWNS[town].name}: every upgrade so far is for sale, and none from further on`);
+    if (!all.includes(g) || outdone) assert.equal(buy(here, g), null);
   }
+  for (const gear of [true, false]) assert(stockOf(here).filter((id) => isGear(id) === gear).length <= 6, `${TOWNS[town].name}: a tab of the menu holds six on a small phone`);
 }
 for (const [g, night] of [['bat', false], ['bag', false], ['light', true], ['coat', false]] as const) {
   assert.equal(wareState({ ...later, half: 0 }, g), night ? 'dark' : 'ready', `${g}: ${night ? 'only at night' : 'all day'}`);
@@ -676,11 +738,39 @@ for (const [g, night] of [['bat', false], ['bag', false], ['light', true], ['coa
   assert.deepEqual([wareState(got, g), wareState({ ...got, half: 0 }, g), buy(got, g)], ['owned', 'owned', null], 'and you buy each once');
   assert.deepEqual(readCode(makeCode(setOut(got))), setOut(got), `${g}: it's in the save, and on the raid`);
 }
-assert(GEAR.every((g) => g === 'coat' || price(g) < price('coat')), 'the coat costs the most');
+// Astoria's own
+for (const [g, night] of [['rod', false], ['lamp', true]] as const) {
+  assert.equal(wareState({ ...north, half: 0 }, g), night ? 'dark' : 'ready');
+  const got = buy({ ...north, gear: ['bat'] }, g)!;
+  assert.deepEqual(got, { ...north, gear: ['bat', g], stash: { ...north.stash, scrap: 20 - price(g) } });
+  assert.deepEqual(readCode(makeCode(setOut(got, 'docks'))), setOut(got, 'docks'), `${g}: it's in the save, and on the raid`);
+}
+const torch: Trip = { ...north, gear: ['bat', 'light'] };
+assert.deepEqual([kitOf(torch).light, wareState(torch, 'lamp'), readTrip(torch)!.gear], [1, 'ready', ['bat', 'light']], 'a flashlight still works in Astoria');
+assert.deepEqual([buy(torch, 'lamp')!.gear, kitOf(buy(torch, 'lamp')!).light, kitOf({ ...torch, gear: ['light', 'lamp'] }).light], [['bat', 'lamp'], 2, 2], 'until the lamp takes its place, and they never add up');
+assert(!stockOf({ ...later, gear: ['lamp'] }).includes('light'), 'with the lamp, nobody sells you a flashlight');
+assert.deepEqual([kitOf(torch).rod, openRaid(setOut({ ...torch, gear: ['rod'] }).raid!).casts], [undefined, CASTS]);
+const smelly = buy(buy(north, 'heads')!, 'heads')!;
+assert.deepEqual([smelly.heads, smelly.stash.scrap, wareState(smelly, 'heads'), wareState({ ...north, heads: MAX_HEADS - 1 }, 'heads')], [HEADS * 2, 20 - 2 * price('heads'), 'full', 'full'], 'by the pair, as long as a whole pair fits');
+assert.deepEqual([MAX_HEADS, MAX_HEADS + 1].map((heads) => readTrip({ ...north, heads })!.heads), [MAX_HEADS, 0], 'never more than you can carry');
+assert.deepEqual(readCode(makeCode(setOut(smelly, 'docks'))), setOut(smelly, 'docks'), 'fish heads are in the save, and on the raid');
+for (const over of ['left', 'lost'] as const) {
+  const r = { ...openRaid(setOut(smelly, 'docks').raid!), over };
+  assert.deepEqual([r.heads, comeBack(setOut(smelly, 'docks'), r).heads, comeBack(setOut(smelly, 'docks'), { ...r, heads: 1 }).heads], [4, 4, 1], 'what you did not toss comes home');
+}
+{
+  // Exactly as a raid was saved before any of this, halfway through, with a flashlight and tossing real food
+  const log = { rules: RAID_RULES, seed: 1, night: false, hungry: false, tier: 0, site: 'docks', paid: 1, kit: { bottles: 0, hits: 5, room: 0, hearts: 0, light: 1 }, acts: ['E', 'E', 'N'] };
+  const { heads: _h, ...before } = { ...torch, raid: log };
+  const read = readTrip(JSON.parse(JSON.stringify(before)))!;
+  assert.deepEqual([read.raid, read.heads, read.gear], [log, 0, ['bat', 'light']], 'a raid under way goes on as it was');
+  const r = openRaid(read.raid!);
+  assert.deepEqual([r.heads, r.casts, baits(r)], [0, 0, r.bag.length]);
+}
 assert.deepEqual([openRaid(setOut(buy(rich, 'bat')!).raid!).bat, openRaid(setOut(buy(rich, 'bag')!).raid!).room], [15, 6], 'they work from the next raid on');
 assert.equal(wareState({ ...rich, bottles: MAX_SPARE }, 'bottle'), 'full');
 for (const id of Object.keys(WARES) as Ware[]) {
-  const exact = { ...later, stash: { food: 0, scrap: price(id), parts: id === 'swap' ? 1 : 0 } };
+  const exact = { ...later, ...(OWN[HARBOR].includes(id) ? { town: HARBOR, reached: HARBOR } : {}), stash: { food: 0, scrap: price(id), parts: id === 'swap' ? 1 : 0 } };
   assert(buy(exact, id), `${id}: exactly enough is enough`);
   assert.equal(buy({ ...exact, stash: { food: 0, scrap: price(id) - 1, parts: 0 } }, id), null, `${id}: less isn't`);
 }
@@ -700,6 +790,9 @@ assert.deepEqual(Object.keys(kitOf(rich)), ['bottles', 'hits', 'room', 'hearts']
   const near = { x: dim.at.x + 3, y: dim.at.y };
   assert.deepEqual([lit(dim, near), lit(dim, far), lit(bright, near), lit(bright, far)], [true, false, true, true], 'one step farther along the road');
   assert(dim.tiles.every((_, i) => !lit(dim, spot(i)) || lit(bright, spot(i))));
+  const beam = { ...dim, at: { x: 0, y: 11 }, kit: { ...bright.kit!, light: 2 } };
+  assert.deepEqual([4, 5, 6].map((x) => lit({ ...bright, at: beam.at }, { x, y: 11 })), [true, false, false]);
+  assert.deepEqual([4, 5, 6].map((x) => lit(beam, { x, y: 11 })), [true, true, false], 'and the lamp one farther still');
 }
 
 // The unmarked crate
@@ -736,7 +829,7 @@ for (const [town, { shop: words }] of LOOKS.entries()) {
     assert(!WARES[id].night || words.pitch[id].dark, `${TOWNS[town].name}: why the ${id} isn't out by day`);
     assert(isGear(id) ? words.about[id] : id === 'crate' ? words.crate?.duds.length : words.sold[id], `${TOWNS[town].name}: what comes of buying the ${id}`);
   }
-  for (const line of [...Object.values(words.pitch).flatMap((p) => [p.line, p.dark ?? '']), ...Object.values(words.crate ?? {}).flat(), ...Object.values(words.notNow), ...Object.values(words.sold)]) assert(line.length <= 100, `too long for the bubble: ${line}`);
+  for (const line of [...Object.values(words.pitch).flatMap((p) => [p.line, p.dark ?? '', p.full ?? '']), ...Object.values(words.crate ?? {}).flat(), ...Object.values(words.notNow), ...Object.values(words.sold)]) assert(line.length <= 100, `too long for the bubble: ${line}`);
 }
 
 // ---- The free scavenging spot ----

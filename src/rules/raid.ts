@@ -9,6 +9,7 @@ import { addHound, charge, houndTurn, type Hound } from './hound.ts';
 import { addLions, bump, lionAt, lionsFair, lionsTurn, toss, type Lion } from './lions.ts';
 import { addMoose, gift, mooseTurn, type Cat } from './moose.ts';
 import { addPal, fetch, handOver, palTurn, type Pal } from './pal.ts';
+import { cast } from './rod.ts';
 import { SITES, type Site } from './sites.ts';
 
 export const RAID_RULES = 7;
@@ -56,8 +57,9 @@ export type Zombie = {
   rounds?: Spot[]; beat?: number; // the manager: the places on his rounds, and the one he's heading for. He has the key
 };
 /** What you bring on top of what every raid starts with: more bottles, more hits in the bat, more room in the bag, more hearts.
- *  `light`: how many steps farther your flashlight reaches. `coat`: hearts from the storm coat, on top of `hearts`. Raids without them leave them out. */
-export type Kit = { bottles: number; hits: number; room: number; hearts: number; light?: number; coat?: number };
+ *  `light`: how many steps farther your flashlight or lamp reaches. `coat`: hearts from the storm coat, on top of `hearts`. `rod`: casts of the fishing rod. `heads`: fish heads, to toss.
+ *  Raids without them leave them out. */
+export type Kit = { bottles: number; hits: number; room: number; hearts: number; light?: number; coat?: number; rod?: number; heads?: number };
 /** `tier`: how hard it is, 0 to 2. It goes up as you make it out of raids. No `kit` means nothing extra, and no `site` means the gas station.
  *  `moose`: how far you've got with him (src/rules/moose.ts). Without it he isn't there.
  *  `crank`: the drawbridge's crank is still here to find, in the sawmill's office.
@@ -67,7 +69,7 @@ export type Kit = { bottles: number; hits: number; room: number; hearts: number;
 export type Setup = { seed: number; night: boolean; hungry: boolean; tier: number; site?: Site; kit?: Kit; moose?: number; crank?: boolean; withMoose?: boolean; withCumin?: boolean; cumin?: number };
 export type Raid = Setup & {
   tiles: Tile[]; finds: Record<number, Find[]>; bare: number[]; zombies: Zombie[]; nextId: number;
-  at: Spot; hp: number; hearts: number; bag: Loot[]; /* in the order you found it: stacks() has the slots */ room: number; bottles: number; bat: number; fuse: boolean; key: boolean; power: boolean;
+  at: Spot; hp: number; hearts: number; bag: Loot[]; /* in the order you found it: stacks() has the slots */ room: number; bottles: number; heads: number; casts: number; bat: number; fuse: boolean; key: boolean; power: boolean;
   rest: number; rested: number[]; // turns in this hiding place, and the places already rested in
   turn: number; over: 'left' | 'lost' | null;
   loose: number[]; // sealed crates you've started on
@@ -92,7 +94,8 @@ export type Event =
   | { t: 'fetched'; what: Loot; at: Spot }
   | { t: 'prying' | 'pried' | 'sawing' | 'sawed' | 'running' | 'nofuel'; at: Spot }
   | { t: 'bark'; at: Spot; by: Spot; you: boolean; dog?: true } // a sea lion, and whoever came too close: you, a zombie, or Cumin, whom it calls back
-  | { t: 'tossed'; at: Spot; n: number } // food, and how many are coming for it
+  | { t: 'tossed'; at: Spot; n: number; fish?: true } // food, and how many are coming for it. `fish`: a fish head, not real food
+  | { t: 'hooked'; at: Spot } // with the fishing rod: what it was follows as `found`
   | { t: 'munch' | 'fed' | 'budge' | 'adrift'; at: Spot } // it got to the food, it's done, it won't move for you, and a boat you can't reach
   | { t: 'dog' | 'chase' | 'woof' | 'bored' | 'sits' | 'soothed' | 'follows' | 'strays' | 'joined'; at: Spot } // Cumin: you see what he is, then his three steps
   | { t: 'unsafe'; at: Spot; why: 'zombie' | 'noise' | 'far' } // Moose won't go to him, or the count waits
@@ -106,8 +109,8 @@ export type Event =
   | { t: 'told'; at: Spot; by: 'noise' | 'moose' | 'cumin'; real: Spot[]; wax: Spot[] } // figures you now know about
   | { t: 'drowned'; at: Spot; from: Noise } // a noise nobody heard, for the rain
   | { t: 'noise'; at: Spot; size: number; from: Noise; heard: number[] };
-/** A step, a wait, leaving, a food for Moose, sending him into the stock room, a bottle thrown at a tile, food tossed to one, a whistle, sending Cumin charging one way, or dropping one thing from a slot of the bag. */
-export type Act = Dir | '.' | 'leave' | 'gift' | 'fetch' | 'whistle' | `t${number}` | `f${number}` | `d${number}` | `c${Dir}`;
+/** A step, a wait, leaving, a food for Moose, sending him into the stock room, a bottle thrown at a tile, food tossed to one, the rod cast at one, a whistle, sending Cumin charging one way, or dropping one thing from a slot of the bag. */
+export type Act = Dir | '.' | 'leave' | 'gift' | 'fetch' | 'whistle' | `t${number}` | `f${number}` | `r${number}` | `d${number}` | `c${Dir}`;
 
 // ---- The site ----
 // The plans are in src/rules/sites.ts. The road runs along the bottom: you can leave from anywhere on it.
@@ -257,7 +260,7 @@ function build(setup: Setup, n: number): Raid {
   if (setup.crank && name === 'sawmill') finds[dice(setup.seed, 'crank').pick(where('b'))].unshift('crank');
   const { kit } = setup;
   const hearts = HEARTS + (kit?.hearts ?? 0) + (kit?.coat ?? 0);
-  const r: Raid = { ...setup, tiles, finds, bare: [], zombies: [], nextId: 1, at: start, hp: hearts - (setup.hungry ? 1 : 0), hearts, bag: [], room: BAG + (kit?.room ?? 0), bottles: FREE_BOTTLES + (kit?.bottles ?? 0), bat: BAT_HITS + (kit?.hits ?? 0), fuse: false, key: false, power: false, rest: 0, rested: [], turn: 0, over: null, loose: [], saw: 0, loads: SAW_LOADS, gotCrank: false, cat: null, lions: [], figures: [], pal: null, dog: null, hound: null };
+  const r: Raid = { ...setup, tiles, finds, bare: [], zombies: [], nextId: 1, at: start, hp: hearts - (setup.hungry ? 1 : 0), hearts, bag: [], room: BAG + (kit?.room ?? 0), bottles: FREE_BOTTLES + (kit?.bottles ?? 0), heads: kit?.heads ?? 0, casts: kit?.rod ?? 0, bat: BAT_HITS + (kit?.hits ?? 0), fuse: false, key: false, power: false, rest: 0, rested: [], turn: 0, over: null, loose: [], saw: 0, loads: SAW_LOADS, gotCrank: false, cat: null, lions: [], figures: [], pal: null, dog: null, hound: null };
   // Who's there. The stock room is only guarded once you know your way around
   const inStock = new Set(where('.').filter((i) => !toward(r, spot(i), start)));
   // Once everyone else is in place
@@ -551,7 +554,8 @@ export function takeOut(r: Raid, what: Loot) {
   if (i >= 0) r.bag.splice(i, 1);
 }
 
-function search(r: Raid, i: number, ev: Event[]): boolean {
+/** Takes the first thing out of there, and says whether there was one you could take. */
+export function search(r: Raid, i: number, ev: Event[]): boolean {
   const s = spot(i);
   const what = r.finds[i]?.[0];
   const bare = () => r.finds[i]?.length || r.bare.includes(i) || r.bare.push(i); // you know there's nothing left
@@ -599,6 +603,7 @@ function yours(r: Raid, a: Act, ev: Event[]): boolean {
     return true;
   }
   if (a[0] === 'f') return toss(r, spot(Number(a.slice(1))), ev);
+  if (a[0] === 'r') return cast(r, spot(Number(a.slice(1))), ev);
   if (a[0] === 'c') return charge(r, a[1] as Dir, ev);
   if (a[0] === 'd') {
     const slot = stacks(r.bag)[Number(a.slice(1))];
@@ -776,7 +781,7 @@ export function act(r: Raid, a: Act): Event[] {
   return ev;
 }
 
-const ACT = /^([NESW.]|leave|gift|fetch|whistle|[tf]\d{1,3}|d\d|c[NESW])$/;
+const ACT = /^([NESW.]|leave|gift|fetch|whistle|[tfr]\d{1,3}|d\d|c[NESW])$/;
 export const isAct = (a: unknown): a is Act => typeof a === 'string' && ACT.test(a);
 export function replay(setup: Setup, acts: Act[]): Raid {
   const r = newRaid(setup);

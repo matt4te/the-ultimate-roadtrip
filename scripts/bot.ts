@@ -9,7 +9,8 @@ import { baits, canToss, lionAt, touchy } from '../src/rules/lions.ts';
 import { figureAt, grabs, WHISTLE_TESTS } from '../src/rules/figures.ts';
 import { canCharge, canRun, lane } from '../src/rules/hound.ts';
 import { canFetch } from '../src/rules/pal.ts';
-import { LOOT } from '../src/rules/trip.ts';
+import { canCast, CASTS } from '../src/rules/rod.ts';
+import { LOOT, MAX_HEADS } from '../src/rules/trip.ts';
 import { SITES, type Site } from '../src/rules/sites.ts';
 
 // MOOSE=1 npm run sim: he comes along, and is sent into the stock room. MOOSE=grab: they only do that, then leave.
@@ -17,7 +18,11 @@ const MOOSE = process.env.MOOSE;
 // CUMIN=0, 1 or 2 as well: he's at the docks, that far along. CUMIN=along, without MOOSE: he comes along, and charges at whatever is after them.
 const CUMIN = process.env.CUMIN;
 
-const setupOf = (seed: number, night: boolean, tier: number, site: Site): Setup => ({ seed, night, hungry: false, tier, site, ...(MOOSE ? { withMoose: true } : {}), ...(CUMIN === 'along' ? { withCumin: true } : CUMIN && site === 'docks' ? { cumin: Number(CUMIN) } : {}) });
+// GEAR=rod,heads,lamp: what they bring. They cast at the boat adrift, and at what they can't safely walk up to (reckless ones at whatever they see).
+const GEAR = (process.env.GEAR ?? '').split(',');
+const kit = { bottles: 0, hits: 0, room: 0, hearts: 0, ...(GEAR.includes('lamp') ? { light: 2 } : GEAR.includes('light') ? { light: 1 } : {}), ...(GEAR.includes('rod') ? { rod: CASTS } : {}), ...(GEAR.includes('heads') ? { heads: MAX_HEADS } : {}) };
+
+const setupOf = (seed: number, night: boolean, tier: number, site: Site): Setup => ({ seed, night, hungry: false, tier, site, ...(process.env.GEAR ? { kit } : {}), ...(MOOSE ? { withMoose: true } : {}), ...(CUMIN === 'along' ? { withCumin: true } : CUMIN && site === 'docks' ? { cumin: Number(CUMIN) } : {}) });
 
 const step = (s: Spot, d: Dir) => ({ x: s.x + STEP[d].x, y: s.y + STEP[d].y });
 
@@ -37,6 +42,10 @@ function choose(r: Raid, careful: boolean): Act {
   const goals = new Set<number>();
   if (!done && r.pal && !r.pal.sent) r.tiles.forEach((t, i) => (t === 'D' || t === 'K' || ((t === 'B' || t === 'A') && r.finds[i]?.length)) && goals.add(i));
   if (!done && !grab) r.tiles.forEach((t, i) => (searchable(t) && r.finds[i]?.length && !(LOOT.includes(r.finds[i][0] as Loot) && !fits(r, r.finds[i][0] as Loot)) && !(r.finds[i][0] === 'bandage' && r.hp >= HEARTS) && !(r.finds[i][0] === 'bottle' && r.bottles >= 3) || (t === 'G' && r.fuse && !r.power) || (t === 'K' && r.key) || (t === 'B' && fits(r, 'parts'))) && goals.add(i));
+  // What the rod could get from here, that they want and would have room for
+  const hooks = done || grab ? [] : r.tiles.flatMap((_, i) => (canCast(r, spot(i)) && r.finds[i]?.length && (goals.has(i) || (r.tiles[i] === 'A' && fits(r, r.finds[i][0] as Loot))) ? [i] : []));
+  const hook = hooks.find((i) => !careful || r.tiles[i] === 'A');
+  if (hook !== undefined) return `r${hook}`;
   // The saw, once it can be heard for most of its run. Whoever is careful waits for that at the lever
   if (careful && !done && !grab && r.loads && !r.saw && r.tiles.includes('L') && r.zombies.length > 1 && goals.size) {
     goals.clear();
@@ -68,6 +77,7 @@ function choose(r: Raid, careful: boolean): Act {
     }
     if (tileAt(r, r.at) === 'E' && (done || (!goals.size && !r.pal?.away))) return 'leave';
     if (exit && (done || !goals.size || !avoid)) return exit;
+    if (avoid && !done && hooks.length) return `r${hooks[0]}`;
     // Only past a sea lion: toss it something, if that draws it away from there
     if (avoid && !done && goals.size && baits(r) && r.lions.every((l) => l.mood === 'asleep')) {
       const s = r.tiles.map((_, i) => spot(i)).find((s) => canToss(r, s) && [...goals].every((g) => Math.abs(spot(g).x - s.x) + Math.abs(spot(g).y - s.y) > 2));

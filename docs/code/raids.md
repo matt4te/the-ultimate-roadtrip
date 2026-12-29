@@ -10,11 +10,13 @@ Only its seed, its conditions, and the list of what you did (`RaidLog` in `src/r
 - Every act is saved before it's shown, and so is the end of a raid, so closing the game undoes nothing.
 
 ## What you bring
-Every raid starts with 3 free bottles, a fresh 10-hit bat and a bag for 5. `kit` in the raid's setup adds to that: `bottles` (bought ones, `trip.bottles`), `hits` and `room` (upgrades, `trip.gear`), `hearts` (1 if you've slept since your last raid, `trip.rested`), `light` (steps farther you see at night, with the better flashlight: `lit()`) and `coat` (a heart from the storm coat, on top of `hearts`, and shown in yellow). The last two are left out when you don't have them. The most hearts you can have is `r.hearts`, not `HEARTS`. `kitOf()` in `trip.ts` works it out as you set out, and it's saved with the raid. No `kit` means nothing extra, so bots and older raids needn't give one.
+Every raid starts with 3 free bottles, a fresh 10-hit bat and a bag for 5. `kit` in the raid's setup adds to that: `bottles` (bought ones, `trip.bottles`), `hits` and `room` (upgrades, `trip.gear`), `hearts` (1 if you've slept since your last raid, `trip.rested`), `light` (steps farther you see at night, 1 with the better flashlight and 2 with the lighthouse lamp: `lit()`), `coat` (a heart from the storm coat, on top of `hearts`, and shown in yellow), `rod` (casts of the fishing rod) and `heads` (fish heads). The last four are left out when you don't have them, so adding one doesn't raise `RAID_RULES`. The most hearts you can have is `r.hearts`, not `HEARTS`. `kitOf()` in `trip.ts` works it out as you set out, and it's saved with the raid. No `kit` means nothing extra, so bots and older raids needn't give one.
 - The bag's size in slots is `r.room`, not `BAG`.
 - `r.bag` is a flat list, in the order you found things. `stacks()` works out the slots from it, with `STACK` of each kind in one, and `fits()` says whether one more would go in. Never compare `r.bag.length` with `r.room`. `d2` drops one thing from the third slot, and what's left closes up, so the slot that empties may be another.
 - The free bottles go first. Bought ones you didn't throw come home with you, won or lost. Found ones stay behind.
-- Practice links: `&bottles=2&gear=bat,bag,light,coat`. `&did=NNE.` starts a raid with those steps taken, so it needs a `&seed`, and only holds for the current rules. In it, `f81` is food tossed to tile 81, and `t81` a bottle.
+- **The fishing rod**: rules in `src/rules/rod.ts`. The act `r75` casts at tile 75, `CASTS` times a raid (`r.casts`). It takes the first thing from anywhere you could search, 2 or 3 steps off (`REACH`), or from the boat adrift, with nothing tall in between. It's silent, takes a turn, and goes over water, zombies and sea lions. With nothing there, or no room in the bag, it costs neither a turn nor a cast. Not into sealed crates or cells. **Changing its rules now raises `RAID_RULES`.**
+- **Fish heads**: `r.heads`. What you don't toss comes home, won or lost, like bought bottles.
+- Practice links: `&bottles=2&heads=4&gear=bat,bag,light,coat,rod,lamp`. `&did=NNE.` starts a raid with those steps taken, so it needs a `&seed`, and only holds for the current rules. In it, `f81` is food tossed to tile 81, `t81` a bottle, and `r81` the rod.
 
 ## A turn
 1. You act. A step, a wait, a throw, a hit, or finding something takes a turn. Dropping things, bumping into walls, and searching something empty don't.
@@ -42,12 +44,12 @@ Every raid starts with 3 free bottles, a fresh 10-hit bat and a bag for 5. `kit`
 
 **The sawmill**, in Aberdeen, has a lever (`L`), the big saw (`S`, low) and logs (`W`). The lever runs the saw for `SAW_TURNS`, `SAW_LOADS` times a raid. `act()` makes its noise again every turn it runs, heard everywhere, so they stay with it; `drowned` in a downpour. They give up about 6 turns after it stops, or later if they were still on the way. The key to the office doors (`K`) is on a shelf, not on a manager. `setup.crank` puts the drawbridge's crank in one of the office's crates, and `setOut()` only asks for it until `trip.crank`. `r.gotCrank` isn't in the bag, and only counts if you make it out. Up to 3 more log piles land in the yard at random: without them too many raids came out alike. Practice links: `&at=raid&site=sawmill`, `&time=night`, `&wins=3`, and `&crank` for one where you already have it.
 
-**The docks**, in Astoria, have sea lions: rules in `src/rules/lions.ts`. Planks (`,`) over water (`~`), sheds, moored boats (`M`, low) and crab pots (`N`) to search, and one boat adrift (`A`) that only Moose can get to. No parts: in Astoria those are in the film museum.
+**The docks**, in Astoria, have sea lions: rules in `src/rules/lions.ts`. Planks (`,`) over water (`~`), sheds, moored boats (`M`, low) and crab pots (`N`) to search, and one boat adrift (`A`) that only Moose or the fishing rod can get to. No parts: in Astoria those are in the film museum.
 - **Barking.** By day one barks when you or a zombie comes within 2 steps (`BARK_NEAR`), heard 8 steps off, once per arrival and not twice in 3 turns. `touchy()` is where it would bark at you, shown in gold. By night only when you walk into one. Nobody gets past them, zombies included.
 - **Food.** The act `f61` tosses one food from your bag onto that tile. `comers()` says who'd come: by day the nearest 2 within 6 steps along the planks, by night 1 within 3, at half the speed. `canToss()` only allows tiles where someone would, so none is wasted. They eat for 8 turns (`MEAL`), then go back to their `home`, quiet all the while.
 - **They always go home**, so they can't shut you in for good. `lionsFair()` treats every home as a wall, and everything must still be in reach with no choke point. So a plan needs plenty of loops, and a link can only take one if it leaves no more than one tile of dead end on either side: three planks long works, four doesn't.
-- **Fish heads**, once the shop sells them: count them in `baits()`, use them first in `toss()`, and bring them in with `Kit`. The act stays the same.
-- Practice links: `&at=raid&site=docks`, `&time=night`, `&wins=3`. `&seed=1&did=EEN` has food in the bag and two sea lions near. `&seed=24&did=N`, then right: a zombie sets one off. `&seed=4&did=WNN`, then up: Moose and the boat. `&seed=1&time=night&did=ENN`, then up: walking into one.
+- **Fish heads** count in `baits()`, and `toss()` uses them before real food. The act is the same.
+- Practice links: `&at=raid&site=docks`, `&time=night`, `&wins=3`. `&seed=1&did=EEN` has food in the bag and two sea lions near. `&seed=24&did=N`, then right: a zombie sets one off. `&seed=4&did=WNN`, then up: Moose and the boat. `&seed=1&did=N&gear=rod&heads=4`: the rod reaches that boat, a moored one and the crab pots, and there are sea lions to toss to. `&seed=1&time=night&did=ENN`, then up: walking into one.
 
 **The film museum**, in Astoria, has figures: rules in `src/rules/figures.ts`. Glass cases (`C`) and the front desk (`F`, low) to search, and cells: a barred door (`K`) with a crate right behind it. The key is always at the desk, and parts are only in the cells: 2 by day, 3 by night.
 - **Figures** are `r.figures`, 6 to 8 of them, wax or `real` (2, one more at night and one more from the first win). They block everyone's way, but not the view. Check `standing()`, which covers sea lions too, wherever something moves.
@@ -172,5 +174,16 @@ So he doesn't make raids easier. Bots see every zombie, so his whining is worth 
 In narrow aisles you're cut off more often, but rarely for long. Sleepers don't count, since one hit moves them. Run this again before adding walkers or narrowing a layout: an early version with more of both got the clumsy bot home only about 75% of the time on the hardest nights.
 
 The storm coat, on 28 December 2026: a clumsy bot that slips up on every other turn gets home 1 to 5 points more often with it, 3 on average over the five sites, and with about one more heart. Without `light` or `coat`, every raid plays out as it did before them.
+
+Astoria's shop goods, on 29 December 2026, with `GEAR=heads npm run sim 100 docks`, or `rod`, `lamp` or several with commas. Clumsy bots at the docks, over all tiers:
+
+| | Gets home, day / night | Food, day / night | Scrap, day / night | Turns, day / night |
+|---|---|---|---|---|
+| Nothing | 100% / 100% | 1.8 / 3.1 | 3.8 / 4.2 | 126 / 101 |
+| Fish heads | 100% / 100% | 3.7 / 4.4 | 3.7 / 4.1 | 119 / 99 |
+| Rod | 100% / 100% | 2.1 / 3.6 | 4.2 / 4.5 | 124 / 99 |
+| Both | 100% / 100% | 3.9 / 4.6 | 4.1 / 4.2 | 122 / 96 |
+
+So the heads save about 2 food by day, and nobody gets home more often. Reckless ones, who let them bark, still bring home more (4.6 food). Away from the docks the rod hardly shows (`GEAR=rod npm run sim 60`): bots only cast where they can't walk safely. The lamp is worth nothing to them, since they see every zombie. With it, 38% of the zombies are in view at night, against 32% with the flashlight and 25% with neither.
 
 **Bots do far better than people.** They know every rule and see every zombie. When they got home about half the time, Matt never did. Trust what he says over these numbers, and use them to compare one version with another.

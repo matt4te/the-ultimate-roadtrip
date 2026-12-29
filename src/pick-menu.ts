@@ -13,9 +13,11 @@ export type Choice = {
   action: string;
   /** Gets it, or null if you can't right now: then the button is off, and says why. */
   buy: (() => void) | null;
+  /** The tab it's on, where there are any. All choices have one, or none do. */
+  tab?: string;
 };
 
-/** `hello`: what they say until you pick something. */
+/** `hello`: what they say until you pick something. With tabs, it opens on the one that `first` is on. */
 export function pickMenu(who: Person, purse: string, choices: Choice[], first: number, { hello = '', night = false } = {}) {
   const { row, say } = talk(who, night);
   let picked = choices[first];
@@ -32,8 +34,17 @@ export function pickMenu(who: Person, purse: string, choices: Choice[], first: n
     art.setAttribute('aria-hidden', 'true');
     return el('button', { class: `pick ${c.buy ? '' : 'off'}`, click: () => pick(c) }, art, el('strong', { text: c.name }), el('span', { text: c.price }));
   });
+  // Every tab is laid out at once, one over the other, so the menu is always as tall as the longest and nothing moves
+  const tabs = [...new Set(choices.map((c) => c.tab))];
+  const lists = tabs.map((tab) => {
+    const here = rows.filter((_, i) => choices[i].tab === tab);
+    return el('div', { class: `picks ${tab !== undefined || here.length > 3 ? 'many' : ''}` }, ...here);
+  });
+  const heads = tabs.map((tab) => el('button', { text: tab, click: () => tab !== picked.tab && pick(choices.find((c) => c.tab === tab)!) }));
   const pick = (c: Choice) => {
     picked = c;
+    lists.forEach((l, i) => l.classList.toggle('away', tabs[i] !== c.tab));
+    heads.forEach((h, i) => h.setAttribute('aria-pressed', String(tabs[i] === c.tab)));
     say(c.line);
     get.textContent = c.action;
     get.disabled = !c.buy;
@@ -41,5 +52,5 @@ export function pickMenu(who: Person, purse: string, choices: Choice[], first: n
   };
   pick(picked);
   if (hello) say(hello);
-  const close = panel(who.name, row, el('div', { class: `picks ${choices.length > 3 ? 'many' : ''} ${choices.length > 6 ? 'lots' : ''}` }, ...rows), el('p', { class: 'note', text: purse }), get, button('Leave', () => close(), 'plain'));
+  const close = panel(who.name, row, tabs.length > 1 ? el('div', { class: 'tabs shelves' }, ...heads) : null, el('div', { class: 'stacked' }, ...lists), el('p', { class: 'note', text: purse }), get, button('Leave', () => close(), 'plain'));
 }

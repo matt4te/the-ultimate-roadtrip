@@ -133,7 +133,11 @@ By day he sleeps in the stock room, so you have to open it. By night he prowls t
 - A roof rack, 3 parts: up to 3 leftover parts stay parts when you move on, and the rest become 2 scrap each, as before.
 - The heater and the rack go in either order. Astoria also opens Moose's fourth level, “Trusts you”, which takes 18 points. He tells you that he saw you reach for him in Forks, and ran and hid, and that now he comes back every time. From then on he leaves you something about one sleep in two. Matt has approved that story's words. The driver's lines, and what Moose says about the heater, are first drafts.
 
-**Astoria's shop.** Fish heads, day and night, to toss to the sea lions instead of real food, and only sold here. A fishing rod, day and night, an upgrade that lasts: a few times a raid, hook something from three steps away. A lighthouse lamp, at night only, an upgrade that lasts: you see farther at night. She needs it to run the shop by day.
+**Astoria's shop.** Fish heads, day and night, to toss to the sea lions instead of real food, and only sold here. A fishing rod, day and night, an upgrade that lasts: a few times a raid, hook something from three steps away. A lighthouse lamp, at night only, an upgrade that lasts: you see farther at night. She needs it to run the shop by day. Matt chose the rest on 2026-12-29:
+- The lamp (8 scrap) replaces the flashlight from Forks: it sees two steps farther where the flashlight sees one, and they don't add up. Astoria doesn't sell the flashlight. You can buy the lamp whether or not you have one, and keep yours until then. No batteries for now.
+- The rod (10): 3 casts a raid, each for one thing up to three steps away, without a sound. It works on every raid, and reaches the boat adrift at the docks. With Moose along, that boat still costs no cast.
+- Fish heads: 2 for 1 scrap, and you can carry 4. They take no room in the bag, go before real food, and come home if you don't toss them.
+- The shop's menu has two tabs in every town, Supplies and Gear, and fits the smallest phone without scrolling.
 
 **Talking with Dad.** As with Moose, he speaks and you pick one of three replies, and he answers the one you picked. None is wrong, and it earns no points. In Astoria's first call you answer three times. He starts out thinking you can't hear each other. He goes on hearing you because he tapes his dial down. The list of goals says “Find someone loud”, so Cumin stays a surprise.
 
@@ -205,7 +209,7 @@ By day he sleeps in the stock room, so you have to open it. By night he prowls t
 
 **Aberdeen's words** (built, for Matt to try). All of them, in `src/towns/aberdeen.ts`, are first drafts, and so is its drawbridge, stuck up until the milestones are done.
 
-**Astoria's street** (built; Matt approved it). The hill and its houses are on the left, the river and the docks on the right. Eight sea lions lie in the road, on the docks, on the tour bus or on your car, and all of them move every half-day. The shop's sign says “Fresh Enough”. It has no goods of its own yet, only the ordinary ones and any upgrades you skipped, and the mechanic only talks. Tap a sea lion, and it barks at you. The docks and the film museum are open. All the lines are first drafts.
+**Astoria's street** (built; Matt approved it). The hill and its houses are on the left, the river and the docks on the right. Eight sea lions lie in the road, on the docks, on the tour bus or on your car, and all of them move every half-day. The shop's sign says “Fresh Enough”. Tap a sea lion, and it barks at you. The docks and the film museum are open. All the lines are first drafts.
 
 **Astoria's words so far** (built, for Matt to try). The ride, the scene of finding camp and Dad's call follow the lines Matt approved. The other replies, Dad's everyday lines, Moose's lines there and the note that the game stops here for now are first drafts. The road out takes 14 food and 10 scrap for now.
 
@@ -231,5 +235,7 @@ By day he sleeps in the stock room, so you have to open it. By night he prowls t
 - The roof rack says its parts ride along once Portland is open.
 
 **Cumin on raids, the rest** (built, for Matt to try; he chose the numbers under Decided on 2026-12-29). The zombies he hits land beside his way if there's room. Sea lions roll into the water for 8 turns. In the film museum he whines at a real figure within 2 steps, day or night, and a charge topples wax and flattens real ones. By night the food for his courage comes out of your bag, so you have to find it on that raid. All his lines, and what he and Moose say when they stay home, are first drafts.
+
+**Astoria's shop, the rest** (built, for Matt to try). All its lines and cards, in `src/towns/astoria.ts`, and what a raid says about the rod, are first drafts. The rod doesn't reach into sealed crates or locked cells, and a cast at something empty isn't used up.
 
 **Still open in Astoria.** Every number and price, and how much the road takes. Cumin's exact words, without borrowing any catchphrases from Scooby-Doo.

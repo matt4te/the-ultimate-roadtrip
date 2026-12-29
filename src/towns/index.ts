@@ -96,8 +96,8 @@ export type TownLook = {
   shop: {
     who: Person;
     hello: { day: string[]; night: string[] };
-    /** For everything sold here, and every upgrade from the towns before. `dark`: why it isn't out by day, for what's only sold at night. */
-    pitch: Partial<Record<Ware, { name: string; line: string; dark?: string }>>;
+    /** For everything sold here, and every upgrade from the towns before. `dark`: why it isn't out by day, for what's only sold at night. `full`: when you can't carry more, instead of the usual line, which is about bottles. */
+    pitch: Partial<Record<Ware, { name: string; line: string; dark?: string; full?: string }>>;
     swapNeeded: string; // the swap, when you could still use the part
     /** What came out of an unmarked crate, where they're sold. The duds are taken in turn. */
     crate?: { food: string; part: string; parts: string; scrap: string; duds: string[] };

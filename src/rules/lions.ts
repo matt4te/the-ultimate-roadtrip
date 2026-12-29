@@ -72,8 +72,8 @@ export function addLions(r: Raid, n: number, attempt: number) {
 }
 
 // ---- Tossing food ----
-/** How many times you could toss something. Real food for now. Fish heads, once the shop has them, count here and go first in toss(). */
-export const baits = (r: Raid) => r.bag.filter((l) => l === 'food').length;
+/** How many times you could toss something: the fish heads you brought, which go first, then real food. */
+export const baits = (r: Raid) => r.heads + r.bag.filter((l) => l === 'food').length;
 
 /** Who'd come for food on this tile: the nearest ones that aren't busy with some already. */
 export function comers(r: Raid, s: Spot) {
@@ -97,9 +97,11 @@ export const canToss = (r: Raid, s: Spot) =>
 export function toss(r: Raid, s: Spot, ev: Event[]) {
   if (!canToss(r, s)) return false;
   const who = comers(r, s);
-  takeOut(r, 'food');
+  const fish = r.heads > 0;
+  if (fish) r.heads--;
+  else takeOut(r, 'food');
   for (const l of who) Object.assign(l, { mood: 'going', goal: s, timer: GIVES_UP });
-  ev.push({ t: 'tossed', at: s, n: who.length });
+  ev.push({ t: 'tossed', at: s, n: who.length, ...(fish ? { fish: true as const } : {}) });
   return true;
 }
 

@@ -209,7 +209,7 @@ export const ABERDEEN: TownLook = {
     opened: {
       name: 'The bridge is down',
       about: 'The crank fits. The boat builder turned it, humming, and the bridge came down. “Same as any boat!”',
-      note: "Astoria is next, once it's built",
+      note: "The road to Astoria is open",
       paint(g, p) {
         poly(g, p.teal, -37, 12, 37, 12, 27, 28, -27, 28);
         poly(g, p.road, -19, 12, 19, 12, 24, 32, -24, 32);

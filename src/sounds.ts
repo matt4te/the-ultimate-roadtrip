@@ -260,6 +260,11 @@ export const SOUNDS = {
     tone(o, { f: 250 * rnd(0.92, 1.08), to: 110, type: 'triangle', len: 0.08, vol: 0.22 });
     puff(o, { f: 700, to: 350, len: 0.06, vol: 0.3 });
   },
+  /** The fishing rod: the line runs in over a ratchet. */
+  reel: (o: Out) => {
+    for (let i = 0; i < 9; i++) puff(o, { f: 2700 * rnd(0.95, 1.05), q: 3, at: i * (0.034 + i * 0.0012), len: 0.018, vol: 0.55, attack: 0.001 });
+    tone(o, { f: 520, to: 900, type: 'triangle', at: 0.02, len: 0.3, vol: 0.07, attack: 0.05 });
+  },
   groan: (o: Out) => groan(o, Math.random() < 0.5),
   snarl: (o: Out) => snarl(o),
   bite: (o: Out) => {

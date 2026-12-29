@@ -171,14 +171,17 @@ export const ASTORIA: TownLook = {
       bottle: { name: 'Bottle', line: '“Washed up on Tuesday. No message in it. The manager checked, with his whole face.”' },
       bat: { name: 'Tough bat', line: '“Good for 15 hits, not 10. The manager chewed on it for a week, and it won.”' },
       bag: { name: 'Big bag', line: '“It has 6 pockets, not 5. The manager slept on it all winter, so it\'s broken in.”' },
-      light: { name: 'Flashlight', line: "“You'll see one step farther. The manager hates it. He says it's rude to point.”", dark: '“I only sell those at night. By day, the manager follows the dot, and he breaks things.”' },
       coat: { name: 'Storm coat', line: "“One extra heart, every raid. It's the only coat here he hasn't slept on. Too slippery.”" },
+      heads: { name: 'Fish heads', line: '“For the sea lions at the docks. Toss them these, and keep your lunch. The manager gets a cut.”', full: "“They come in pairs, and four is the limit. After that, the sea lions follow you home.”" },
+      rod: { name: 'Fishing rod', line: '“Hooks things from three steps away, three times a raid. The manager taught me. He was the fish.”' },
+      lamp: { name: 'Lighthouse lamp', line: "“You'll see two steps farther. A flashlight does one. Ships used to steer by this. Most of them.”", dark: '“By day I need that one for the shop. The manager likes to be well lit. Come back after dark.”' },
       swap: { name: 'Swap a part', line: '“Two scrap for a part? Let me ask. ...He burped. That\'s a yes.”' },
     },
     swapNeeded: '“Two scrap for it. But the manager thinks you should keep that one. Look at his face.”',
     sold: {
       food: '“Sold! He watched you the whole time. That means he likes you. Or the fish.”',
       bottle: '“Sold! Mind the flipper on your way out.”',
+      heads: "“Sold! Two heads. They're better than one. He laughs every time. That was him laughing.”",
       swap: '“Done! He never says so, but he loves a bit of metal.”',
     },
     notNow: {
@@ -190,7 +193,8 @@ export const ASTORIA: TownLook = {
     about: {
       bat: { about: 'It was half of an oar. Nobody has asked about the other half.', note: 'Every raid: 15 hits instead of 10' },
       bag: { about: 'It came in on the tide. It has dried out, mostly, and smells like management.', note: 'Every raid: 6 slots in your bag instead of 5' },
-      light: { about: 'Waterproof, fishproof, and approved by the manager, who turned his back on it.', note: 'Night raids: you see one step farther' },
+      rod: { about: 'It has caught cod, boots, and one mayor. It makes no sound, which is more than you can say for the mayor.', note: 'Every raid: 3 casts, up to 3 steps away' },
+      lamp: { about: 'It lit the river mouth for eighty years. Now it lights you. Try not to be steered around.', note: 'Night raids: you see 2 steps farther' },
       coat: { about: 'Bright yellow, and proof against rain, wind and teeth. Mostly rain and wind.', note: 'Every raid: one extra heart, the yellow one' },
     },
   },

@@ -106,6 +106,10 @@ button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px
 .dock .acts .do { flex: 1 1 0; }
 .do.toss { background: #7fc4e0; }
 .do.dog { background: #efbf7f; }
+.do.rod { background: #c9d98f; }
+/* The rod and Cumin as well */
+.acts.five { gap: 4px; }
+.acts.five .do { padding: 0 1px; font-size: 15px; letter-spacing: -.01em; }
 .do.dim { opacity: .5; }
 .do.wait { background: #4b8a86; color: #fff6dc; }
 .do[aria-pressed='true'] { background: var(--red); color: #fff6dc; }
@@ -167,9 +171,13 @@ button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px
 .many .pick canvas { width: 40px; height: 40px; grid-row: span 2; }
 .many .pick strong { align-self: end; font-size: 16px; line-height: 1.15; }
 .many .pick span { align-self: start; font-size: 14px; line-height: 1.2; }
-/* Four rows of them still fit on a small phone */
-.lots .pick strong { font-size: 15px; letter-spacing: -.01em; }
-@media (max-height: 639px) { .lots .pick { min-height: 44px; padding-block: 2px; } .lots .pick canvas { width: 34px; height: 34px; justify-self: center; } }
+/* In tabs: they lie over each other, so the menu is as tall as the longest. Each holds six on a small phone */
+.stacked { display: grid; align-items: start; }
+.stacked > * { grid-area: 1 / 1; min-width: 0; }
+.picks.away { visibility: hidden; }
+.shelves button { flex: 1 1 0; min-height: 44px; font-size: 17px; font-weight: 800; }
+.shelves + .stacked .pick strong { font-size: 15px; letter-spacing: -.01em; }
+@media (max-height: 639px) { .shelves button { min-height: 40px; } .shelves + .stacked .pick { min-height: 44px; padding-block: 1px; } .shelves + .stacked .pick canvas { width: 34px; height: 34px; justify-self: center; } }
 .btn:disabled { background: var(--deep); color: var(--cream); opacity: .75; transform: none; }
 .maker { display: grid; grid-template-columns: 104px 1fr; gap: 8px; }
 .me { display: grid; align-content: space-between; justify-items: center; border-radius: 14px; background: #fff3d2; padding: 6px; }

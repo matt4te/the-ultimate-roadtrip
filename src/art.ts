@@ -651,6 +651,53 @@ export function paintLoot(g: Ctx, l: Loot | 'bottle', p: Palette) {
 export const GOODS: Record<Ware, (g: Ctx, p: Palette) => void> = {
   food: (g, p) => { g.save(); g.scale(2, 2); paintLoot(g, 'food', p); g.restore(); },
   bottle: (g, p) => { g.save(); g.rotate(0.25); g.scale(2, 2); paintLoot(g, 'bottle', p); g.restore(); },
+  heads(g, p) {
+    // Two of them, one looking over the other
+    const head = (x: number, y: number, turn: number, c: string, belly: string) => {
+      g.save();
+      g.translate(x, y);
+      g.rotate(turn);
+      shape(g, '#d98d86', () => { g.moveTo(11, -14); g.lineTo(20, -10); g.lineTo(16, -4); g.lineTo(22, 0); g.lineTo(16, 5); g.lineTo(20, 11); g.lineTo(11, 14); }); // where the rest of it was
+      shape(g, c, () => { g.moveTo(-26, 1); g.quadraticCurveTo(-14, -18, 13, -16); g.quadraticCurveTo(18, 0, 13, 16); g.quadraticCurveTo(-12, 17, -26, 1); });
+      shape(g, belly, () => { g.moveTo(-23, 4); g.quadraticCurveTo(-8, 5, 14, 6); g.lineTo(13, 16); g.quadraticCurveTo(-10, 16, -23, 4); });
+      line(g, p.ink, 2, () => { g.moveTo(-25, 2); g.quadraticCurveTo(-18, 6, -12, 4); });
+      line(g, p.ink, 2, () => { g.moveTo(6, -11); g.quadraticCurveTo(0, 0, 6, 11); }); // the gill
+      dot(g, p.cream, -9, -5, 5);
+      dot(g, p.ink, -9.5, -5, 2.6);
+      g.restore();
+    };
+    head(5, -12, 0.12, '#7d8fa6', '#b9c4cf');
+    head(-3, 14, -0.1, '#5f93a0', '#b5d3cf');
+  },
+  rod(g, p) {
+    line(g, p.trunk, 5, () => { g.moveTo(-25, 29); g.lineTo(-10, 8); });
+    line(g, p.cloth2, 3, () => { g.moveTo(-10, 8); g.quadraticCurveTo(8, -18, 21, -27); });
+    line(g, p.ink, 1.4, () => { g.moveTo(-11, 7); g.quadraticCurveTo(6, -14, 21, -27); g.lineTo(23, 6); });
+    dot(g, p.metal, -11, 13, 7); // the reel
+    dot(g, p.ink, -11, 13, 3);
+    line(g, p.metal, 2.6, () => { g.moveTo(-11, 13); g.lineTo(-2, 18); });
+    dot(g, p.gold, -1, 18.5, 3);
+    dot(g, p.cream, 23, 5, 5); // the float
+    g.save();
+    g.beginPath();
+    g.rect(17, -1, 12, 6);
+    g.clip();
+    dot(g, p.red, 23, 5, 5);
+    g.restore();
+    line(g, p.ink, 2.6, () => { g.moveTo(23, 10); g.lineTo(23, 20); g.bezierCurveTo(23, 29, 12, 28, 13, 19); }); // the hook
+  },
+  lamp(g, p) {
+    for (const s of [-1, 1]) poly(g, 'rgba(255,207,115,.6)', 8 * s, -9, 33 * s, -20, 33 * s, 16, 8 * s, 5); // its beams
+    line(g, p.ink, 3.5, () => { g.moveTo(-10, -24); g.bezierCurveTo(-10, -37, 10, -37, 10, -24); });
+    shape(g, p.red, () => { g.moveTo(-18, -16); g.lineTo(-9, -27); g.lineTo(9, -27); g.lineTo(18, -16); });
+    box(g, '#ffe7a6', -14, -16, 28, 29, 2);
+    for (const y of [-12, -5, 2, 9]) line(g, p.gold, 2, () => { g.moveTo(-13, y); g.quadraticCurveTo(0, y - 4, 13, y); }); // the ribs of the lens
+    dot(g, '#fffdf0', 0, -2, 6.5);
+    for (const x of [-15, 0, 15]) line(g, p.ink, x ? 3 : 1.4, () => { g.moveTo(x, -16); g.lineTo(x, 13); });
+    box(g, p.ink, -19, 12, 38, 6, 2);
+    box(g, p.red, -16, 18, 32, 11, 2);
+    box(g, p.cream, -16, 21, 32, 4);
+  },
   bat(g, p) {
     g.save();
     g.rotate(0.7);
