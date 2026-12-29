@@ -192,6 +192,8 @@ By day he sleeps in the stock room, so you have to open it. By night he prowls t
 
 **Aberdeen's words** (built, for Matt to try). All of them, in `src/towns/aberdeen.ts`, are first drafts, and so is its drawbridge, stuck up until the milestones are done.
 
+**Astoria's street** (built, for Matt to try, on practice links only). The hill and its houses are on the left, the river and the docks on the right. Eight sea lions lie in the road, on the docks, on the tour bus or on your car, and all of them move every half-day. The shop's sign says “Fresh Enough”. It sells the same goods as the other towns for now, and the mechanic only talks. Both raids are shut. All the lines are first drafts.
+
 **Astoria's words so far** (built, for Matt to try). The ride, the scene of finding camp and Dad's call follow the lines Matt approved. The other replies, Dad's everyday lines, Moose's lines there and the closed road's message are first drafts. The road out takes 14 food and 10 scrap for now.
 
 **The docks' numbers and words** (built, for Matt to try). 3 or 4 sea lions, 2 zombies by day and 3 by night, one more after your 3rd win. By day they bark at anyone within 2 steps, shown in gold, heard 8 steps off; by night only if you walk into one. Food brings the nearest 2 from up to 6 steps away by day, and 1 from 3 steps by night. They eat for 8 turns. The words, in `src/scenes/Raid.ts` and `src/scenes/Town.ts`, are first drafts.

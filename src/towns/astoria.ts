@@ -1,14 +1,36 @@
-// Astoria: sea lions, a steep hill, and Dad, who can hear you. Only the way there and its camp so far. How it's drawn is in astoria-art.ts, and its rules are in src/rules/journey.ts.
+// Astoria: sea lions, a steep hill, and Dad, who can hear you. How it's drawn is in astoria-art.ts, and its rules are in src/rules/journey.ts.
 // Matt has approved some of these lines (docs/DESIGN.md); the rest are first drafts. Words in the strip have to fit at 375 wide.
+import { poly } from '../art.ts';
+import { FISHMONGER, TROLLEY_DRIVER } from '../people.ts';
 import { inTurn, isNight } from '../rules/camp.ts';
 import { paintCar } from './aberdeen-art.ts';
-import { hillPalette, paintHilltop, paintHilltopThing, paintLookout } from './astoria-art.ts';
-import type { CampLook } from './index.ts';
+import {
+  astoriaLoungers, hillPalette, paintBarn, paintDocks, paintFishShop, paintHillCamp, paintHilltop, paintHilltopThing, paintLookout, paintMuseum, paintRiverfront, paintSealedRoad, paintTourBus, paintWaterfront,
+} from './astoria-art.ts';
+import type { TownLook } from './index.ts';
 
-export const ASTORIA: CampLook = {
+export const ASTORIA: TownLook = {
   state: 'Oregon',
   palette: hillPalette,
   rain: false,
+  vista: paintRiverfront,
+  around: paintWaterfront,
+  hello: {
+    day: "Astoria, Oregon. The sun's out, and so are the sea lions. Tap a place to go there.",
+    night: 'Astoria after dark. Watch your step: some of the road is asleep. Tap a place to go there.',
+    open: 'Astoria, Oregon. The road out is clear, and still smells of fish. Tap a place to go there.',
+    openNight: 'Astoria after dark. The road out is clear. Tap a place to go there.',
+  },
+  street: {
+    road: { name: 'Road out', tall: 58, wide: 130, paint: paintSealedRoad },
+    raid1: { name: 'Film museum', tall: 156, wide: 196, paint: paintMuseum, shut: "The film museum, in the old jail. It's locked, which jails are good at. Somebody at the window is standing very still." },
+    raid2: { name: 'Docks', tall: 122, wide: 200, paint: paintDocks, shut: "The sheds are full of good stuff, and the docks are full of sea lions. You'll need a plan before you go out there." },
+    garage: { name: 'Mechanic', tall: 136, wide: 190, paint: paintBarn },
+    shop: { name: 'Shop', tall: 158, wide: 196, paint: paintFishShop },
+    camp: { name: 'Camp', tall: 108, wide: 184, paint: paintHillCamp },
+    wreck: { name: 'Tour bus', tall: 92, wide: 180, paint: paintTourBus },
+  },
+  loungers: astoriaLoungers,
   camp: {
     title: 'Camp above Astoria',
     thing: paintHilltopThing,
@@ -48,6 +70,94 @@ export const ASTORIA: CampLook = {
         '“One of them looked at me. From down THERE. I looked back. I won.”',
         '“That car has no heater. This basket has the stinking sun. You do the math.”',
       ],
+    },
+  },
+  mechanic: {
+    who: TROLLEY_DRIVER,
+    talk: [
+      '“Thirty-one years on the riverfront trolley. One line, two ends. I never once got lost.”',
+      "“That's your car? And it goes wherever you turn it? Who thought that was a good idea?”",
+      '“A steering wheel. So any fool can change his mind at forty miles an hour.”',
+      '“There were sea lions on my track. I rang the bell. They rang back.”',
+      "“She runs fine. I checked. It's the going around corners I can't forgive.”",
+      "“I've been looking at your back seat. I have ideas. They're not on the timetable yet.”",
+    ],
+    shut: 'The trolley barn is shut. A note on the door: “Last trolley has left. Next one: morning. Do NOT steer anything while I am out.”',
+    parked: { x: 44, y: 6, w: 124, h: 70, foot: 62, scale: 1, paint(g, p) {
+      g.translate(56, 62);
+      paintCar(g, p, 4);
+    } },
+  },
+  shop: {
+    who: FISHMONGER,
+    hello: {
+      day: [
+        "“Welcome in! That's the manager. Everything goes through him, so be polite.”",
+        "“Fish, and whatever washes up! Point at something, and I'll ask the manager.”",
+        "“You caught him in a good mood. You can tell, because he's breathing.”",
+      ],
+      night: [
+        "“Shh. The manager is working late. He does his best thinking with his eyes shut.”",
+        "“Night stock's out! He counted it himself. Then he lay down on it.”",
+      ],
+    },
+    pitch: {
+      food: { name: 'Food', line: '“Fish! Caught this morning. The manager had first pick, and second, and most of third.”' },
+      bottle: { name: 'Bottle', line: '“Washed up on Tuesday. No message in it. The manager checked, with his whole face.”' },
+      bat: { name: 'Tough bat', line: '“Good for 15 hits, not 10. The manager chewed on it for a week, and it won.”' },
+      bag: { name: 'Big bag', line: '“It has 6 pockets, not 5. The manager slept on it all winter, so it\'s broken in.”' },
+      swap: { name: 'Swap a part', line: '“Two scrap for a part? Let me ask. ...He burped. That\'s a yes.”' },
+    },
+    swapNeeded: '“Two scrap for it. But the manager thinks you should keep that one. Look at his face.”',
+    sold: {
+      food: '“Sold! He watched you the whole time. That means he likes you. Or the fish.”',
+      bottle: '“Sold! Mind the flipper on your way out.”',
+      swap: '“Done! He never says so, but he loves a bit of metal.”',
+    },
+    notNow: {
+      dark: '“Not in daylight. Company policy. I asked him why, and he rolled over.”',
+      full: "“You have three spares already. The manager says you clink. He's right.”",
+      short: "“That's not enough scrap. I'd let it go, but I'm not the one in charge.”",
+      noParts: '“No parts on you? Two scrap for each, when you have some. He\'s very firm. Well, he\'s very large.”',
+      owned: '“You have one already! The manager never forgets a customer. He has bitten a few.”',
+    },
+    about: {
+      bat: { about: 'It was half of an oar. Nobody has asked about the other half.', note: 'Every raid: 15 hits instead of 10' },
+      bag: { about: 'It came in on the tide. It has dried out, mostly, and smells like management.', note: 'Every raid: 6 slots in your bag instead of 5' },
+    },
+  },
+  wreck: {
+    title: 'The tour bus',
+    about: 'It took film fans around to see where the movies were made. They left in a hurry, in the middle of one. Their luggage is still here.',
+    finds: {
+      scrap: [
+        'A suitcase full of coat hangers. Nothing else. Somebody packed that.',
+        'Eleven souvenir key rings, and not one key.',
+        'A film can marked “THE END”. You try not to read too much into it.',
+        'A selfie stick. It was always scrap.',
+      ],
+      food: [
+        'Popcorn, in a souvenir bucket. It was stale when they bought it.',
+        'A packed lunch, with a note: “Stay with the group!” Nobody did.',
+        'A box of taffy. It may last you to Florida. The same piece.',
+      ],
+    },
+  },
+  road: {
+    blocked: 'About forty sea lions are asleep on the only road out. You tried asking. Do all of these and it clears.',
+    packed: 'Packed. In the road, one sea lion opens an eye, sniffs, and shuts it again.',
+    opened: {
+      name: 'The road is clear',
+      about: 'Forty sea lions, moved by one very loud dog. They grumbled all the way down to the river.',
+      note: "Portland is next, once it's built",
+      paint(g, p) {
+        poly(g, p.road, -16, -16, 6, -16, 24, 30, -36, 30);
+        poly(g, p.line, -6, -10, -4, -10, -4, 0, -7, 0);
+        poly(g, p.line, -7, 8, -3, 8, -3, 24, -8, 24);
+        g.translate(-14, 20);
+        g.scale(0.7, 0.7);
+        paintSealedRoad(g, p, false, true);
+      },
     },
   },
   pitch: 'Down to the Columbia and over the long green bridge. They say the rain stops there. They say something else started.',

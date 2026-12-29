@@ -15,7 +15,7 @@ import { TOWNS } from '../rules/journey.ts';
 import { restsAt, seat, WON_OVER, type Rest } from '../rules/moose.ts';
 import { newLoot, wantsTip } from '../rules/tips.ts';
 import { campOf, sleep, SLEEP_FOOD, type Trip } from '../rules/trip.ts';
-import { askedToSettle, change, saveTrip, savingFails, theTrip } from '../save.ts';
+import { askedToSettle, change, practising, saveTrip, savingFails, theTrip } from '../save.ts';
 import { settle, type Settling } from '../settle.ts';
 import { Swipes } from '../swipe.ts';
 import { showLoot, showTip } from '../tips.ts';
@@ -382,7 +382,7 @@ export class Camp extends Phaser.Scene {
     if (thing === 'car') return this.say(lookOf(trip).camp.car!.about(trip));
     if (thing === 'sign') {
       if (signWaits(trip)) return this.pointToRadio(trip.town ? "The radio's crackling. Better hear what Dad has to say before you go." : "The radio's crackling. Better hear who it is before you go.");
-      if (TOWNS[trip.town].closed) return this.say("The road down into town isn't finished yet. The sea lions are using it.");
+      if (TOWNS[trip.town].closed && !practising) return this.say("The road down into town isn't finished yet. The sea lions are using it.");
       change({ place: 'town' });
       return void this.scene.start('town');
     }

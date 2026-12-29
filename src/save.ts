@@ -78,7 +78,7 @@ function practiceTrip() {
   t.wins = n('wins');
   if (site !== 'gas') t.won = { [site]: n('wins') };
   if (askedFor === 'ride') return ride(t, t.town + 1, true) ?? t; // already there, as when it plays for real
-  if (q.get('at') !== 'camp' && !TOWNS[t.town].closed) t.place = 'town'; // raids start from town
+  if (q.get('at') !== 'camp') t.place = 'town'; // even one that's closed. Raids start from town
   if (q.get('at') !== 'raid') return t;
   const out = setOut(t, site);
   if (q.has('seed')) out.raid!.seed = n('seed'); // the very raid asked for
