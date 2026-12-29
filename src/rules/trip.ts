@@ -24,6 +24,7 @@ export type Trip = {
   stash: Stash; // what's at the camp
   bike: number; // how many of its repairs are done (src/rules/bike.ts)
   car: number; // the same, for the hatchback
+  crank: boolean; // you have the drawbridge's crank, from Aberdeen's sawmill
   packed: boolean; // supplies for the road out of the furthest town are packed (src/rules/milestones.ts)
   opened: boolean; // you've seen the card that says that road is open
   bottles: number; // bought ones, on top of those every raid starts with
@@ -41,7 +42,7 @@ export type Place = 'camp' | 'town';
 export type Gear = 'bat' | 'bag';
 export type Stash = Record<Loot, number>;
 /** A raid as it's saved: how it began and everything you did (src/rules/raid.ts). `paid` is the food it cost. */
-export type RaidLog = { rules: number; seed: number; night: boolean; hungry: boolean; tier: number; site: Site; paid: number; kit?: Kit; moose?: number; withMoose?: boolean; acts: Act[] };
+export type RaidLog = { rules: number; seed: number; night: boolean; hungry: boolean; tier: number; site: Site; paid: number; kit?: Kit; moose?: number; crank?: boolean; withMoose?: boolean; acts: Act[] };
 
 export const LOOT: Loot[] = ['food', 'scrap', 'parts'];
 export const GEAR: Gear[] = ['bat', 'bag'];
@@ -55,7 +56,7 @@ const whole = (n: unknown, below = Number.MAX_SAFE_INTEGER) => (Number.isInteger
 
 /** `look`: its parts, or the number of a ready-made one. */
 export function newTrip(look: Look | number, name: string, seed: number): Trip {
-  return { v: 2, look: readLook(look), name: cleanName(name), seed, half: 0, town: 0, reached: 0, at: makeCamp(seed).start, place: 'camp', stash: { food: 3, scrap: 0, parts: 0 }, bike: 0, car: 0, packed: false, opened: false, bottles: 0, gear: [], rested: false, wins: 0, won: {}, raids: 0, raid: null, moose: 0, bring: true, friends: { moose: newFriend() } };
+  return { v: 2, look: readLook(look), name: cleanName(name), seed, half: 0, town: 0, reached: 0, at: makeCamp(seed).start, place: 'camp', stash: { food: 3, scrap: 0, parts: 0 }, bike: 0, car: 0, crank: false, packed: false, opened: false, bottles: 0, gear: [], rested: false, wins: 0, won: {}, raids: 0, raid: null, moose: 0, bring: true, friends: { moose: newFriend() } };
 }
 
 /** The camp you're at, or that belongs to the town you're in. */
@@ -84,6 +85,8 @@ export function readTrip(raw: unknown): Trip | null {
   trip.raids = whole(t.raids);
   trip.wins = whole(t.wins);
   for (const s of ELSEWHERE) if (whole(t.won?.[s])) trip.won[s] = whole(t.won![s]); // missing from saves before the grocery
+  // Missing from saves before the sawmill. If Aberdeen's road was open by then, it stays open
+  trip.crank = t.crank === undefined ? trip.reached === 1 && t.opened === true : t.crank === true;
   trip.packed = t.packed === true; // missing from saves before the milestones
   trip.opened = t.opened === true; // missing from the first saves with milestones: they see the card once
   trip.moose = whole(t.moose, WON_OVER + 1); // missing from saves before he turned up
@@ -102,6 +105,7 @@ export function readTrip(raw: unknown): Trip | null {
       if (log.kit) trip.raid.kit = { bottles: whole(log.kit.bottles), hits: whole(log.kit.hits), room: whole(log.kit.room), hearts: whole(log.kit.hearts) };
       // Missing from raids begun before Moose: he isn't in those, so they play out as they did
       if (log.moose !== undefined) trip.raid.moose = whole(log.moose, WON_OVER + 1);
+      if (log.crank === true) trip.raid.crank = true;
       if (log.withMoose === true) trip.raid.withMoose = true;
     }
   }
@@ -132,7 +136,7 @@ export const kitOf = (t: Trip): Kit => ({ bottles: t.bottles, hits: t.gear.inclu
 export function setOut(t: Trip, site: Site = 'gas'): Trip {
   const paid = Math.min(RAID_FOOD, t.stash.food);
   const raids = t.raids + 1;
-  const raid: RaidLog = { rules: RAID_RULES, seed: (t.seed + Math.imul(raids, 7919)) >>> 0, night: t.half % 2 === 1, hungry: paid < RAID_FOOD, tier: tierFor(winsAt(t, site)), site, paid, kit: kitOf(t), ...(t.moose < WON_OVER ? { moose: t.moose } : t.bring ? { withMoose: true } : {}), acts: [] };
+  const raid: RaidLog = { rules: RAID_RULES, seed: (t.seed + Math.imul(raids, 7919)) >>> 0, night: t.half % 2 === 1, hungry: paid < RAID_FOOD, tier: tierFor(winsAt(t, site)), site, paid, kit: kitOf(t), ...(site === 'sawmill' && !t.crank ? { crank: true } : {}), ...(t.moose < WON_OVER ? { moose: t.moose } : t.bring ? { withMoose: true } : {}), acts: [] };
   return { ...t, raids, raid, rested: false, stash: { ...t.stash, food: t.stash.food - paid } };
 }
 export const openRaid = (log: RaidLog) => replay(log, log.acts);
@@ -146,7 +150,7 @@ export function comeBack(t: Trip, r: Raid): Trip {
   const site = r.site ?? 'gas';
   const wins = winsAt(t, site) + (r.over === 'left' && r.bag.length ? 1 : 0);
   const together = t.raid?.withMoose && joined(t, 'moose') ? closer(t, 'moose', 1) : t;
-  return { ...together, ...(site === 'gas' ? { wins } : wins ? { won: { ...t.won, [site]: wins } } : {}), stash, bottles: Math.min(t.bottles, r.bottles), moose: Math.max(t.moose, r.moose ?? 0), raid: null, place: r.over === 'left' ? 'town' : 'camp', half: t.half + 1 };
+  return { ...together, ...(site === 'gas' ? { wins } : wins ? { won: { ...t.won, [site]: wins } } : {}), stash, crank: t.crank || (r.over === 'left' && !!r.gotCrank), bottles: Math.min(t.bottles, r.bottles), moose: Math.max(t.moose, r.moose ?? 0), raid: null, place: r.over === 'left' ? 'town' : 'camp', half: t.half + 1 };
 }
 
 // ---- The backup code: the trip as text, with a checksum so half a code is refused ----

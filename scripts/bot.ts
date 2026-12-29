@@ -4,7 +4,7 @@ import { availableParallelism } from 'node:os';
 import { promisify } from 'node:util';
 import { DIRS, STEP, type Dir, type Spot } from '../src/rules/camp.ts';
 import { dice } from '../src/rules/dice.ts';
-import { act, BAG, COLS, HEARTS, idx, newRaid, pouring, same, searchable, spot, tileAt, watched, wayTo, type Act, type Raid } from '../src/rules/raid.ts';
+import { act, BAG, COLS, HEARTS, idx, newRaid, pouring, rain, SAW_TURNS, same, searchable, spot, tileAt, watched, wayTo, type Act, type Raid } from '../src/rules/raid.ts';
 import { canFetch } from '../src/rules/pal.ts';
 import { SITES, type Site } from '../src/rules/sites.ts';
 
@@ -25,6 +25,11 @@ function choose(r: Raid, careful: boolean): Act {
   const goals = new Set<number>();
   if (!done && r.pal && !r.pal.sent) r.tiles.forEach((t, i) => (t === 'D' || t === 'K' || (t === 'B' && r.finds[i]?.length)) && goals.add(i));
   if (!done && !grab) r.tiles.forEach((t, i) => (searchable(t) && r.finds[i]?.length && !(r.finds[i][0] === 'bandage' && r.hp >= HEARTS) && !(r.finds[i][0] === 'bottle' && r.bottles >= 3) || (t === 'G' && r.fuse && !r.power) || (t === 'K' && r.key) || t === 'B') && goals.add(i));
+  // The saw, once it can be heard for most of its run. Whoever is careful waits for that at the lever
+  if (careful && !done && !grab && r.loads && !r.saw && r.tiles.includes('L') && r.zombies.length > 1 && goals.size) {
+    goals.clear();
+    goals.add(r.tiles.indexOf('L'));
+  }
   // Then the manager, for his key: careful ones come at him from behind, since they keep out of his sight
   const boss = r.zombies.find((z) => z.rounds);
   if (!done && !grab && !goals.size && boss && r.bat > 1) goals.add(idx(boss.at));
@@ -40,6 +45,7 @@ function choose(r: Raid, careful: boolean): Act {
           const t = tileAt(r, n);
           if (n.x < 0 || n.x >= COLS) continue; // or its number would be a tile on the next row
           // At a sealed crate, careful ones wait for the downpour
+          if (t === 'L' && goals.has(idx(n)) && !first && (pouring(r) || rain(r)!.left < SAW_TURNS - 2)) return '.';
           if (goals.has(idx(n))) return careful && !grab && !first && t === 'B' && !pouring(r) ? '.' : (first ?? d);
           if (!['.', ',', 'E', 'c', 'H', 'x'].includes(t) || seen.has(idx(n)) || (!through && zAt.has(idx(n))) || (avoid && bad.has(idx(n)))) continue;
           seen.add(idx(n));

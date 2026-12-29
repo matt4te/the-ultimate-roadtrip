@@ -36,6 +36,7 @@ function practiceTrip() {
   t.gear = GEAR.filter((g) => q.get('gear')?.split(',').includes(g));
   t.rested = q.has('rested');
   t.bike = Math.min(n('bike'), REPAIRS.length);
+  t.crank = q.has('crank');
   t.packed = q.has('packed');
   t.moose = Math.min(n('moose'), WON_OVER);
   t.bring = q.get('bring') !== '0';

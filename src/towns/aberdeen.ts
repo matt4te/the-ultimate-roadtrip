@@ -33,7 +33,7 @@ export const ABERDEEN: TownLook = {
   street: {
     road: { name: 'Bridge', tall: 58, wide: 130, paint: (g, p, _, open) => paintBridge(g, p, open) },
     raid1: { name: 'Cannery', tall: 148, wide: 200, paint: paintCannery, raid: 'cannery' },
-    raid2: { name: 'Sawmill', tall: 152, wide: 190, paint: paintSawmill, shut: "The sawmill. Boarded up from the inside, which is never good. Not open yet: this raid isn't built." },
+    raid2: { name: 'Sawmill', tall: 152, wide: 190, paint: paintSawmill, raid: 'sawmill' },
     garage: { name: 'Mechanic', tall: 118, wide: 190, paint: paintBoatworks },
     shop: { name: 'Shop', tall: 164, wide: 200, paint: paintStation },
     camp: { name: 'Camp', tall: 100, wide: 180, paint: paintBoatyard },
@@ -178,11 +178,11 @@ export const ABERDEEN: TownLook = {
     },
   },
   road: {
-    blocked: 'The drawbridge is stuck straight up. Do all of these and it comes down.',
+    blocked: 'The drawbridge is stuck straight up, and its crank is missing. Do all of these and it comes down.',
     packed: 'Packed. Now all it needs is something to put it in.',
     opened: {
       name: 'The bridge is down',
-      about: 'The boat builder hit the drawbridge with a wrench until it saw reason. “Same as any boat!”',
+      about: 'The crank fits. The boat builder turned it, humming, and the bridge came down. “Same as any boat!”',
       note: "Astoria is next, once it's built",
       paint(g, p) {
         poly(g, p.teal, -37, 12, 37, 12, 27, 28, -27, 28);

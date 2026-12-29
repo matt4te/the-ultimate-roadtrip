@@ -1,7 +1,7 @@
 // The places you can raid: their plans, and what sets each apart. How a raid plays is in src/rules/raid.ts, the same for all of them.
 import type { Spot } from './camp.ts';
 
-export type Site = 'gas' | 'grocery' | 'cannery';
+export type Site = 'gas' | 'grocery' | 'cannery' | 'sawmill';
 export type Plan = {
   rows: string[]; // 9 wide and 12 tall, the last row being the road (what the letters mean is Tile, in raid.ts)
   den: Spot; // where Moose sleeps by day, until he's won over: in the stock room, if there is one, with a wall above it for his gap
@@ -62,6 +62,25 @@ export const SITES: Record<Site, {
       { // the packing room at the back, behind the vats
         den: { x: 4, y: 1 },
         rows: ['#########', '#B.....B#', '#B.....B#', '#..###..#', '#s......#', '#..VVV..#', '#......s#', '#H..B..s#', '##..#..##', ',,,,,,,,,', ',c,,,,t,,', 'EEEEEEEEE'],
+      },
+    ],
+  },
+  // Be loud while it's quiet. There are a lot of them, but the big saw draws every one that can get to it, if they can hear it.
+  // The office key is on one of the shelves indoors. The lever is out in the yard, well away from the saw.
+  sawmill: {
+    inside: 8, arrive: ',', late: 1, echo: 0, rain: true,
+    plans: [
+      { // the office in a corner, the saw across from it
+        den: { x: 6, y: 1 },
+        rows: ['#########', '#...#b.b#', '#...K...#', '#.S.###K#', '#.......#', '#s.s.s.H#', '#.......#', '##..#..##', ',,,,,,,,,', ',W,W,,W,c', ',t,,,,L,,', 'EEEEEEEEE'],
+      },
+      { // the office across the back, the saw in the middle of it all
+        den: { x: 2, y: 1 },
+        rows: ['#########', '#...b...#', '#b.....b#', '##K###K##', '#.......#', '#s.WSW.s#', '#.......#', '##..#..##', ',,,,,,,,,', 'c,t,W,,t,', ',,L,,,,,,', 'EEEEEEEEE'],
+      },
+      { // the saw out in the yard, so the mill empties
+        den: { x: 6, y: 1 },
+        rows: ['#########', '#s..K...#', '#...#b.b#', '#.s.##..#', '#...##K##', '#.s.....#', '#H......#', '##..#..##', ',,,,,,,,,', ',,W,,,S,,', ',L,,c,,,t', 'EEEEEEEEE'],
       },
     ],
   },

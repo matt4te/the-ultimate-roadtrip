@@ -4,7 +4,7 @@ import { TOWNS } from './journey.ts';
 import { WON_OVER } from './moose.ts';
 import type { Trip } from './trip.ts';
 
-export type Goal = 'moose' | 'bike' | 'car' | 'supplies';
+export type Goal = 'moose' | 'bike' | 'car' | 'crank' | 'supplies';
 
 export const suppliesFor = (t: Trip) => TOWNS[t.town].supplies;
 /** You've been further than this town, so its road stays open. `packed` and `opened` are about the furthest one. */
@@ -16,7 +16,7 @@ export const hasOpened = (t: Trip) => movedOn(t) || t.opened;
 /** In the order they're listed. `n` of `of`: how far along each one is. */
 export function milestones(t: Trip): { id: Goal; n: number; of: number; done: boolean }[] {
   const along: Record<Goal, [number, number]> = {
-    moose: [t.moose, WON_OVER], bike: [t.bike, JOBS.bike.length], car: [t.car, JOBS.car.length], supplies: [isPacked(t) ? 1 : 0, 1],
+    moose: [t.moose, WON_OVER], bike: [t.bike, JOBS.bike.length], car: [t.car, JOBS.car.length], crank: [t.crank ? 1 : 0, 1], supplies: [isPacked(t) ? 1 : 0, 1],
   };
   return TOWNS[t.town].goals.map((id) => {
     const [n, of] = along[id];

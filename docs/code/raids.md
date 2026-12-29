@@ -39,6 +39,8 @@ Every raid starts with 3 free bottles, a fresh 10-hit bat and a bag for 5. `kit`
 
 **The cannery**, in Aberdeen, has sealed crates (`B`) and belts (`V`, low). Prying a crate takes 2 turns (`PRY`), each heard 6 tiles off, and makes it an ordinary crate (`b`); `r.loose` holds those half open. Parts are only in the crates: 2 by day, 3 by night, more if you're lucky. Practice links: `&at=raid&site=cannery`, `&time=night`, `&wins=3`, and `&seed=0&bring=0`, where the middle crate can be reached just as the rain starts.
 
+**The sawmill**, in Aberdeen, has a lever (`L`), the big saw (`S`, low) and logs (`W`). The lever runs the saw for `SAW_TURNS`, `SAW_LOADS` times a raid. `act()` makes its noise again every turn it runs, heard everywhere, so they stay with it; `drowned` in a downpour. They give up about 6 turns after it stops, or later if they were still on the way. The key to the office doors (`K`) is on a shelf, not on a manager. `setup.crank` puts the drawbridge's crank in one of the office's crates, and `setOut()` only asks for it until `trip.crank`. `r.gotCrank` isn't in the bag, and only counts if you make it out. Up to 3 more log piles land in the yard at random: without them too many raids came out alike. Practice links: `&at=raid&site=sawmill`, `&time=night`, `&wins=3`, and `&crank` for one where you already have it.
+
 **The rain** falls at sites with `rain` in `SITES`: 8 turns of drizzle, then 4 of downpour, from the first turn (`rain()`). What's shown is what goes for your next act. In a downpour `noise()` does nothing but say `drowned`, so nobody hears it, Moose included. Sight stays the same.
 
 **A plan with a choke point** never gets past `fairRaid()`. Everywhere but the gas station the same plan is tried again, so `newRaid()` would never end. At the gas station another is picked instead, so a bad one just never turns up, which is how its second plan was missing at first. `check.ts` looks at every plan before anything else.
@@ -86,6 +88,16 @@ The cannery, the same day, with `npm run sim 100 cannery`:
 | Tier 2, day / night | 100% / 97% | 100% / 99% | 32% / 36% |
 
 They bring home about 1.5 parts by day and 2 by night, taking whatever is nearest. Reckless ones pry in the dry and are done in 40 turns, not 70, for hardly any more bites, so waiting for the rain may not pay enough yet.
+
+The sawmill, on 28 December 2026, with `npm run sim 100 sawmill`:
+
+| | Clumsy gets home | Reckless gets home | Ever cut off from the road (clumsy) |
+|---|---|---|---|
+| Tier 0, day / night | 100% / 100% | 100% / 100% | 24% / 39% |
+| Tier 1, day / night | 100% / 96% | 99% / 94% | 31% / 46% |
+| Tier 2, day / night | 100% / 91% | 99% / 90% | 45% / 54% |
+
+They bring home about 1.9 parts by day and 2.4 by night. Clumsy ones use the saw and reckless ones never do: they're done in 50 turns, not 85, but get bitten more.
 
 In narrow aisles you're cut off more often, but rarely for long. Sleepers don't count, since one hit moves them. Run this again before adding walkers or narrowing a layout: an early version with more of both got the clumsy bot home only about 75% of the time on the hardest nights.
 

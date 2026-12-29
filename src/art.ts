@@ -395,6 +395,36 @@ export function paintGap(g: Ctx, p: Palette) {
   poly(g, p.wallTop, 9, 25, 10, 22, 14, 22.5, 14, 25);
 }
 
+/** The saw's blade, on its own so that it can turn. */
+export function paintBlade(g: Ctx, p: Palette, turn = 0) {
+  g.save();
+  g.translate(0, -6);
+  g.rotate(turn);
+  shape(g, p.rock2, () => {
+    for (let i = 0; i < 12; i++) {
+      const a = (i * TAU) / 12;
+      g.lineTo(Math.cos(a) * 21, Math.sin(a) * 21);
+      g.lineTo(Math.cos(a + 0.3) * 16, Math.sin(a + 0.3) * 16);
+    }
+    g.closePath();
+  });
+  dot(g, p.metal, 0, 0, 6);
+  dot(g, p.red, 10, 0, 2);
+  g.restore();
+}
+
+/** The drawbridge's crank, about 60 across. */
+export function paintCrank(g: Ctx, p: Palette) {
+  g.save();
+  g.rotate(-0.35);
+  line(g, p.metal, 9, () => { g.moveTo(-22, 14); g.lineTo(14, 14); g.lineTo(14, -16); });
+  line(g, p.red, 10, () => { g.moveTo(14, -16); g.lineTo(30, -16); });
+  dot(g, p.metal, -22, 14, 11);
+  box(g, p.cream, -26, 10, 8, 8, 1);
+  line(g, p.cloth, 3, () => { g.moveTo(-8, 13); g.lineTo(4, 13); }); // rust
+  g.restore();
+}
+
 /** What stands on a tile. `bare`: searched, with nothing left. */
 export function paintTile(g: Ctx, t: Tile, p: Palette, bare = false) {
   const block = (front: string, top: string, h = 12) => {
@@ -485,6 +515,32 @@ export function paintTile(g: Ctx, t: Tile, p: Palette, bare = false) {
     for (const x of [-18, -6, 6, 18]) box(g, p.rock, x - 1, -12, 2, 17);
     box(g, p.red, -14, -15, 10, 12, 2);
     box(g, p.cream, -14, -11, 10, 4);
+  } else if (t === 'L') {
+    // The lever that starts the saw
+    oval(g, p.shade, 3, 19, 20, 5);
+    box(g, p.metal, -15, -4, 30, 23, 3);
+    box(g, p.ink, -4, -4, 8, 16, 2);
+    line(g, p.rock2, 5, () => { g.moveTo(0, 4); g.lineTo(9, -20); });
+    dot(g, p.red, 9.5, -21, 6);
+    dot(g, p.gold, -9, 12, 2.6);
+  } else if (t === 'S') {
+    // The big saw, on its table
+    oval(g, p.shade, 3, 19, 26, 6);
+    paintBlade(g, p);
+    box(g, p.trunk, -25, 0, 50, 18, 2);
+    box(g, p.cloth2, -25, -4, 50, 8, 2);
+    box(g, p.ink, -14, -2, 28, 3, 1);
+  } else if (t === 'W') {
+    oval(g, p.shade, 3, 20, 27, 6);
+    for (const [x, y] of [[-13, 9], [13, 9], [0, -9]]) {
+      dot(g, p.trunk, x, y, 13);
+      dot(g, p.cloth2, x, y, 10);
+      g.beginPath();
+      g.arc(x, y, 5.5, 0, TAU);
+      g.strokeStyle = p.cloth;
+      g.lineWidth = 2;
+      g.stroke();
+    }
   } else if (t === 'x') {
     oval(g, p.shade, 0, 9, 20, 7);
     for (const [x, y, turn, c] of [[-11, -5, 0.5, p.red], [9, -9, -0.6, p.teal], [2, 8, 1.4, p.gold], [-13, 11, -0.2, p.cream], [16, 9, 0.9, p.red]] as const) {

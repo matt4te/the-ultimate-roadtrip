@@ -1,6 +1,6 @@
 // The raid on screen. The rules are in src/rules/raid.ts: this shows what they say happened, and passes on what you do.
 import Phaser from 'phaser';
-import { grain, paintEyes, paintGap, paintHero, paintLoot, paintMoose, paintShape, paintTile, paintZombie, sheet, type Palette } from '../art.ts';
+import { grain, paintEyes, paintGap, paintHero, paintBlade, paintCrank, paintLoot, paintMoose, paintShape, paintTile, paintZombie, sheet, type Palette } from '../art.ts';
 import { openBackup } from '../backup.ts';
 import { itemCard } from '../item-card.ts';
 import { ON_RAID, STEPS } from '../moose.ts';
@@ -19,12 +19,20 @@ import { button, el, panel, panelOpen, setNight, show } from '../ui.ts';
 
 const STEP_MS = 130;
 const PAUSE = 60; // after each turn, so a held swipe can be stopped
-const NAMES = { food: 'food', scrap: 'scrap', parts: 'bike parts', bottle: 'a bottle', bandage: 'a bandage', fuse: 'a fuse', key: 'the key' };
-const TITLES: Record<Site, string> = { gas: 'Gas station', grocery: 'Grocery', cannery: 'Cannery' };
+const NAMES = { food: 'food', scrap: 'scrap', parts: 'bike parts', bottle: 'a bottle', bandage: 'a bandage', fuse: 'a fuse', key: 'the key', crank: 'the crank' };
+const TITLES: Record<Site, string> = { gas: 'Gas station', grocery: 'Grocery', cannery: 'Cannery', sawmill: 'Sawmill' };
+/** What the lever starts, and the prize in the office. First drafts, like the rest of the words here. */
+const CRANK = {
+  name: "The bridge's crank",
+  about: 'It was in the office, under a note: “DO NOT LOSE. We only have the one.”',
+  note: 'Get it out of here, and the drawbridge can come down',
+  paint: paintCrank,
+};
 const HINTS: Record<Site, string> = {
   gas: 'Zombies can see the red tiles, so stay off them.',
   grocery: 'Most are asleep, so keep off the noisy cans. The one in the tie has the stock room key.',
   cannery: 'The good stuff is in crates nailed shut. Prying is loud, so do it in a downpour.',
+  sawmill: 'Too many to sneak past. Pull the red lever in the yard: the saw draws them all, unless rain drowns it out.',
 };
 const RED = 0xd9573f;
 
@@ -53,6 +61,7 @@ export class Raid extends Phaser.Scene {
   private warned = new Set<number>(); // zombies he has pointed out in the dark
   private warnedAt = 0;
   private pour: Phaser.GameObjects.GameObject[] = []; // what only shows in a downpour
+  private blade: Phaser.GameObjects.Image | null = null;
   private rainBar: HTMLElement | null = null;
   private hearts!: HTMLElement;
   private row!: HTMLElement;
@@ -136,6 +145,10 @@ export class Raid extends Phaser.Scene {
   private get names() {
     return { ...NAMES, parts: `${vehicleOf(theTrip()!)} parts` };
   }
+  /** What's behind the locked doors. */
+  private get locked() {
+    return this.site === 'sawmill' ? 'office' : 'stock room';
+  }
   private get site(): Site {
     return this.r.site ?? 'gas';
   }
@@ -171,6 +184,17 @@ export class Raid extends Phaser.Scene {
             g.translate(33, 36);
             paintTile(g, kind, p, bare);
           });
+    this.blade = null;
+    if (r.tiles.includes('S')) {
+      make('r-blade', 50, 50, (g) => {
+        g.translate(25, 31);
+        paintBlade(g, p);
+      });
+      const at = spot(r.tiles.indexOf('S'));
+      const m = this.middle(at);
+      // Over the drawn one, but behind the table's front
+      this.blade = this.add.image(m.x, m.y - t * 0.12, 'r-blade').setDepth(0.95 + at.y).setVisible(false);
+    }
     make('r-wall-top', 66, 66, (g) => {
       g.fillStyle = p.wallTop;
       g.fillRect(8, 5, 50, 56);
@@ -276,6 +300,12 @@ export class Raid extends Phaser.Scene {
       }
       if (here) img.setDepth(1.3 + r.pal.at.y);
     }
+    if (this.blade && !!r.saw !== this.blade.visible) {
+      const { blade } = this;
+      blade.setVisible(!!r.saw);
+      this.tweens.killTweensOf(blade);
+      if (r.saw) this.tweens.add({ targets: blade, angle: { from: 0, to: 360 }, duration: 350, repeat: -1 });
+    }
     for (const o of this.pour) (o as Phaser.GameObjects.Rectangle).setVisible(pouring(r));
     // Beyond your flashlight, what Moose sees shows faintly
     const red = new Set<number>();
@@ -325,9 +355,9 @@ export class Raid extends Phaser.Scene {
 
   private dock() {
     const { r, p } = this;
-    this.hearts.replaceChildren(...Array.from({ length: r.hearts }, (_, i) => el('i', { class: i < r.hp ? '' : 'gone' })), el('b', { text: `${r.bat ? `Bat ${r.bat}` : 'Bat broken'}${r.key ? ' · Key' : ''}${this.catNote()}` }));
+    this.hearts.replaceChildren(...Array.from({ length: r.hearts }, (_, i) => el('i', { class: i < r.hp ? '' : 'gone' })), el('b', { text: `${r.bat ? `Bat ${r.bat}` : 'Bat broken'}${r.key ? ' · Key' : ''}${r.gotCrank ? ' · Crank' : ''}${r.saw ? ` · Saw ${r.saw}` : ''}${this.catNote()}` }));
     this.hearts.setAttribute('role', 'img');
-    this.hearts.setAttribute('aria-label', `${r.hp} of ${r.hearts} hearts. ${r.bat ? `The bat has ${r.bat} hits left` : 'The bat is broken'}${r.key ? '. You have the stock room key' : ''}`);
+    this.hearts.setAttribute('aria-label', `${r.hp} of ${r.hearts} hearts. ${r.bat ? `The bat has ${r.bat} hits left` : 'The bat is broken'}${r.key ? `. You have the key to the ${this.locked}` : ''}${r.gotCrank ? '. You have the crank' : ''}${r.saw ? `. The saw runs for ${r.saw} more turns` : ''}`);
     const sky = rain(r);
     if (sky && this.rainBar) {
       const now = r.turn % (DRIZZLE + POUR);
@@ -473,7 +503,7 @@ export class Raid extends Phaser.Scene {
     if (r.over) saveTrip(comeBack({ ...theTrip()!, raid: this.log }, r));
     else change({ raid: { ...this.log, acts: [...this.log.acts] } });
 
-    const quiet = ev.every((e) => e.t === 'arrived') && r.at !== from;
+    const quiet = ev.every((e) => e.t === 'arrived' || ((e.t === 'noise' || e.t === 'drowned') && e.from === 'saw')) && r.at !== from;
     if (!quiet) this.swipes.release();
     this.busy = true;
     if (r.at === from && a.length === 1 && a !== '.') this.bump(a as Dir);
@@ -482,11 +512,13 @@ export class Raid extends Phaser.Scene {
     this.tell(ev);
     const met = ev.find((e) => e.t === 'glimpse' || e.t === 'gift' || e.t === 'blink');
     if (met) this.mooseGoes(met.at, met.t === 'blink');
+    const crank = ev.some((e) => e.t === 'found' && e.what === 'crank');
     this.time.delayedCall(met ? 1000 : STEP_MS + PAUSE, () => {
       this.busy = false;
       const queued = this.next;
       this.next = null;
       if (met) return itemCard(STEPS[met.t as keyof typeof STEPS], r.night, () => r.over && this.finish());
+      if (crank) return itemCard(CRANK, r.night, () => r.over && this.finish());
       if (r.over) return this.finish();
       if (queued) return this.move(queued);
       const d = this.swipes.held;
@@ -537,14 +569,14 @@ export class Raid extends Phaser.Scene {
   private tell(ev: Event[]) {
     const { r } = this;
     const lines: string[] = [];
-    const drowned = ev.some((e) => e.t === 'drowned');
-    const heard = ev.some((e) => e.t === 'noise' && e.heard.length);
+    const drowned = ev.some((e) => e.t === 'drowned' && e.from !== 'saw');
+    const heard = ev.some((e) => e.t === 'noise' && e.from !== 'saw' && e.heard.length);
     const woke = ev.filter((e) => e.t === 'woke').length;
     for (const e of ev) {
       if (e.t === 'noise') {
         const m = this.middle(e.at);
         const ring = this.add.circle(m.x, m.y, this.tile * 0.3).setStrokeStyle(6, 0xf8e3b8, 0.8).setDepth(59);
-        this.tweens.add({ targets: ring, scale: (e.size + 0.5) / 0.3, alpha: 0, duration: 520, onComplete: () => ring.destroy() });
+        this.tweens.add({ targets: ring, scale: (Math.min(e.size, 9) + 0.5) / 0.3, alpha: 0, duration: 520, onComplete: () => ring.destroy() });
         const near = r.zombies.filter((z) => e.heard.includes(z.id) && senses(r, z.at));
         if (e.from === 'cans') lines.push(woke ? `Crunch! That woke ${woke === 1 ? 'one' : woke}.` : e.heard.length ? 'Crunch! Something heard that.' : 'Crunch! Nothing stirred, this time.');
         else if (woke) lines.push(`${e.from === 'bottle' ? 'Crash!' : 'Thump!'} That woke ${woke === 1 ? 'one' : woke}.`);
@@ -554,7 +586,13 @@ export class Raid extends Phaser.Scene {
         }
       } else if (e.t === 'drowned') {
         if (e.from === 'bottle') lines.push('It breaks, somewhere in all that rain. Nobody heard it.');
-      } else if (e.t === 'prying') this.float(e.at, 'Creak!'), lines.push(drowned ? 'The nails give a little. The rain covers it. Once more.' : heard ? 'CREAK! Something heard that. Once more and it opens.' : 'CREAK! Nothing near enough to hear, luckily. Once more.');
+      } else if (e.t === 'sawing') {
+        const sky = rain(r)!;
+        lines.push(ev.some((o) => o.t === 'drowned') ? 'The saw starts, but nobody can hear it in this rain.' : `The saw screams to life! They all go to look, for ${Math.min(r.saw, sky.pours ? 0 : sky.left)} turns. ${r.loads ? 'One more tank of fuel after this.' : 'That was the last of the fuel.'}`);
+      } else if (e.t === 'sawed') lines.push('The saw winds down. They start to wonder why they came.');
+      else if (e.t === 'running') lines.push("It's running already. Go!");
+      else if (e.t === 'nofuel') lines.push('Nothing. The saw is out of fuel.');
+      else if (e.t === 'prying') this.float(e.at, 'Creak!'), lines.push(drowned ? 'The nails give a little. The rain covers it. Once more.' : heard ? 'CREAK! Something heard that. Once more and it opens.' : 'CREAK! Nothing near enough to hear, luckily. Once more.');
       else if (e.t === 'pried') this.float(e.at, 'Crack!'), lines.push(drowned ? "The lid's off, and nobody heard a thing." : heard ? "CRACK! The lid's off, and something heard it." : "CRACK! The lid's off. Nothing came to look.");
       else if (e.t === 'sent') lines.push(ON_RAID.SENT);
       else if (e.t === 'fetched') this.float(r.at, `+ ${this.names[e.what]}`, '#ffd98a'), lines.unshift(ON_RAID.FETCHED.replace('{}', this.names[e.what]));
@@ -581,20 +619,20 @@ export class Raid extends Phaser.Scene {
         this.float(r.at, '-1 heart', '#ff8a6b');
         lines.unshift(r.hp > 0 ? 'Bitten! It needs a moment: get away, or hit back.' : 'Bitten!');
       } else if (e.t === 'spotted') lines.push("Spotted! Break its line of sight, hide, or fight.");
-      else if (e.t === 'killed') this.float(e.at, 'Down'), lines.push(ev.some((o) => o.t === 'noise') ? (woke ? 'Down.' : 'Down. The fight made some noise.') : drowned ? 'Down. The rain drowned it out.' : 'Down, and nothing heard it.');
+      else if (e.t === 'killed') this.float(e.at, 'Down'), lines.push(ev.some((o) => o.t === 'noise' && o.from !== 'saw') ? (woke ? 'Down.' : 'Down. The fight made some noise.') : drowned ? 'Down. The rain drowned it out.' : 'Down, and nothing heard it.');
       else if (e.t === 'bashed') lines.push('A solid hit. One more should do it.');
       else if (e.t === 'shoved') lines.push('Your bat is broken. A shove buys you a step, once.');
       else if (e.t === 'batbroke') lines.push('Your bat breaks!');
       else if (e.t === 'found') {
         this.float(e.at, `+ ${this.names[e.what]}`, '#ffd98a');
-        lines.push(e.what === 'key' ? 'You take his key. Employee of the month, too.' : e.what === 'fuse' ? 'A fuse! There was a generator outside.' : e.what === 'bandage' ? 'A bandage. You feel better.' : `You found ${this.names[e.what]}.${r.bare.includes(idx(e.at)) ? '' : " There's more in there."}`);
+        lines.push(e.what === 'crank' ? "The drawbridge's crank! Now get it out of here." : e.what === 'key' ? this.site === 'sawmill' ? 'A key, on a hook. The tag says OFFICE.' : 'You take his key. Employee of the month, too.' : e.what === 'fuse' ? 'A fuse! There was a generator outside.' : e.what === 'bandage' ? 'A bandage. You feel better.' : `You found ${this.names[e.what]}.${r.bare.includes(idx(e.at)) ? '' : " There's more in there."}`);
       } else if (e.t === 'empty') lines.push('Nothing left in there.');
       else if (e.t === 'full') lines.push('Your bag is full. Tap something in it to drop it.');
       else if (e.t === 'keep') lines.push("A bandage. You're not hurt, so leave it for later.");
       else if (e.t === 'nothing') lines.push("Another bottle, but you can't carry more.");
       else if (e.t === 'nopower') lines.push('An electric door. It needs power.');
-      else if (e.t === 'locked') lines.push('The stock room, locked. The manager has the key. He still does his rounds.');
-      else if (e.t === 'unlocked') lines.push('The key turns. The stock room is open.');
+      else if (e.t === 'locked') lines.push(this.site === 'sawmill' ? 'The office, locked. The key must be on a shelf in here somewhere.' : 'The stock room, locked. The manager has the key. He still does his rounds.');
+      else if (e.t === 'unlocked') lines.push(`The key turns. The ${this.locked} is open.`);
       else if (e.t === 'nofuse') lines.push('A generator with a burnt-out fuse. There might be a spare around.');
       else if (e.t === 'power') lines.push('The generator roars. The stock room is open, and anything nearby heard it!');
       else if (e.t === 'hid') lines.push(r.zombies.some((z) => z.knows) ? 'It saw you climb in!' : ev.some((o) => o.t === 'lost') ? 'You lost them! Wait here 3 turns to get a heart back.' : "Hidden. They can't see you in here.");
@@ -603,8 +641,8 @@ export class Raid extends Phaser.Scene {
     }
     // The rain starting or stopping
     const sky = rain(r);
-    if (sky && !lines.length && ev.length === 0) {
-      if (sky.pours && sky.left === POUR) lines.push(`Here it comes. For ${POUR} turns, nobody can hear you.`);
+    if (sky && !lines.length && ev.every((e) => e.t === 'noise' || e.t === 'drowned')) {
+      if (sky.pours && sky.left === POUR) lines.push(`Here it comes. For ${POUR} turns, nobody can hear ${r.saw ? 'the saw' : 'you'}.`);
       else if (!sky.pours && sky.left === DRIZZLE && r.turn) lines.push('It eases off. They can hear you again.');
     }
     // Something new that only he can see, now and then
@@ -619,13 +657,13 @@ export class Raid extends Phaser.Scene {
 
   private haul() {
     const { bag } = this.r;
-    return LOOT.map((l) => [l, bag.filter((b) => b === l).length] as const).filter(([, n]) => n).map(([l, n]) => `${n} ${this.names[l]}`).join(', ');
+    return LOOT.map((l) => [l, bag.filter((b) => b === l).length] as const).filter(([, n]) => n).map(([l, n]) => `${n} ${n === 1 && l === 'parts' ? this.names[l].slice(0, -1) : this.names[l]}`).join(', ');
   }
 
   private askToLeave() {
     if (this.busy || panelOpen()) return;
     const haul = this.haul();
-    const close = panel('Head back to town?', el('p', { text: haul ? `You're carrying ${haul}.` : "Your bag is empty." }),
+    const close = panel('Head back to town?', el('p', { text: `${haul ? `You're carrying ${haul}.` : 'Your bag is empty.'}${this.r.gotCrank ? ' And you have the crank.' : ''}` }),
       this.r.pal?.has ? el('p', { text: this.r.pal.away ? "Moose isn't back yet. He'll catch up, but with nothing." : `Moose still has ${this.names[this.r.pal.has]} for you, but it won't fit in your bag.` }) : null,
       button('Leave', () => {
         close();
@@ -638,7 +676,7 @@ export class Raid extends Phaser.Scene {
     const haul = this.haul();
     const night = theTrip()!.half % 2 === 1;
     panel(won ? 'You made it out' : 'They got you',
-      el('p', { text: won ? (haul ? `Back in town with ${haul}.` : 'Back in town with nothing but your skin.') : `You wake up back at camp, sore${haul ? `. ${haul[0].toUpperCase()}${haul.slice(1)}: gone` : ''}. Everything at camp is safe.` }),
+      el('p', { text: won ? (haul || this.r.gotCrank ? `Back in town with ${[this.r.gotCrank ? "the drawbridge's crank" : '', haul].filter(Boolean).join(', ')}.` : 'Back in town with nothing but your skin.') : `You wake up back at camp, sore${haul ? `. ${haul[0].toUpperCase()}${haul.slice(1)}: gone` : ''}. Everything at camp is safe.${this.r.gotCrank ? ' The crank is back in the office.' : ''}` }),
       el('p', { text: night ? 'Night is falling.' : 'The sun is coming up.' }),
       button(won ? 'Back to town' : 'Back to camp', () => this.scene.start(whereYouAre())));
   }

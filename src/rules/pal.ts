@@ -88,7 +88,7 @@ export function handOver(r: Raid, ev: Event[]) {
 export function palTurn(r: Raid, was: Spot, ev: Event[]) {
   const { pal } = r;
   if (!pal) return;
-  const noisy = ev.some((e) => e.t === 'noise');
+  const noisy = ev.some((e) => e.t === 'noise' && e.from !== 'saw'); // the saw is far off, and only drones
   if (pal.away) {
     if (noisy) {
       pal.away += BOLT;

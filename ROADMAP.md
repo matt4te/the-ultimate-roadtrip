@@ -57,9 +57,9 @@ Forks, agreed with Matt on 2026-12-28 (details in `docs/DESIGN.md`). In build or
 - [x] The map, with the next town on it
 - [x] Travelling between towns
 - [x] Aberdeen, the second town: its camp, street, people and milestones
-- [ ] Raids in the rain in Aberdeen, which bring the parts for the first car, and close the way back to Forks
+- [x] Raids in the rain in Aberdeen, which bring the parts for the first car, and close the way back to Forks
   - [x] The rain, and the cannery
-  - [ ] The sawmill, and the drawbridge's crank as the third milestone
+  - [x] The sawmill, and the drawbridge's crank as the third milestone
 - [ ] The dog, in the third town
 - [ ] Play it start to finish and tune the pace. This is the first complete slice of the game
 
