@@ -1,5 +1,5 @@
 // Aberdeen: rain, a harbor, and a car to build. How it's drawn is in aberdeen-art.ts, and its rules are in src/rules/journey.ts.
-// First drafts: Matt hasn't approved these lines yet. Words beside a portrait, and on the card, have to fit at 375 wide.
+// First drafts: Matt hasn't approved these lines yet. Words beside a portrait, and in the strip, have to fit at 375 wide.
 import { poly } from '../art.ts';
 import { BOATBUILDER, WEATHERMAN } from '../people.ts';
 import { inTurn, isNight } from '../rules/camp.ts';

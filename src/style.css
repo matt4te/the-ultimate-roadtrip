@@ -36,8 +36,19 @@ button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px
 .head span { display: block; font-size: 15px; line-height: 1.3; }
 .menu { min-height: 44px; padding: 0 20px; border-radius: 22px; background: var(--deep); color: var(--cream); font-weight: 600; }
 .card { position: absolute; left: 14px; right: 14px; bottom: var(--bottom); height: 92px; box-sizing: border-box; padding: 8px 16px; border-radius: 16px; background: var(--deep); display: grid; align-items: center; font-size: 16px; line-height: 1.3; }
-#ui > .head, #ui > .card { pointer-events: none; }
-#ui > .head button { pointer-events: auto; }
+#ui > .card { pointer-events: none; }
+
+/* What you read during play: the header, then what just happened. src/readouts.ts */
+.readouts { position: absolute; inset: 0; padding-bottom: var(--bottom); display: grid; gap: 8px; align-content: start; }
+#ui > .readouts { pointer-events: none; }
+.readouts button { pointer-events: auto; }
+.readouts .head { position: static; }
+.strip { height: 72px; box-sizing: border-box; margin: 0 10px; padding: 0 13px; border: 3px solid transparent; border-radius: 14px; background: var(--deep); color: var(--cream); display: grid; align-items: center; font-size: 16px; line-height: 1.25; transition: background-color .45s, color .45s, border-color .45s; }
+.strip.new { background: #fff3d2; color: #3a2838; border-color: var(--gold); box-shadow: 0 3px 12px rgba(20, 10, 25, .35); transition: none; }
+[data-time='night'] .strip.new { background: #f6dfa8; }
+.strip.danger, [data-time='night'] .strip.danger { background: #c23c27; color: #fff6dc; border-color: #ffc9a8; }
+.strip.long { font-size: 14px; line-height: 1.17; }
+.strip .hint { display: block; font-size: 13px; line-height: 1.2; opacity: .75; }
 
 /* At a camp with a view: the sky is behind it */
 .head.open { color: var(--ink); }
@@ -60,7 +71,6 @@ button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px
 .hearts i.gone { background: var(--cream); opacity: .25; }
 .dock { position: absolute; left: 10px; right: 10px; bottom: var(--bottom); display: grid; gap: 8px; }
 #ui > .dock { pointer-events: none; }
-.dock .words { min-height: 44px; display: grid; align-items: center; padding: 6px 14px; border-radius: 14px; background: var(--deep); font-size: 15.5px; line-height: 1.25; }
 .row { display: flex; gap: 5px; min-width: 0; pointer-events: auto; }
 .slot { flex: 1 1 36px; min-width: 0; max-width: 48px; height: 48px; padding: 0; border-radius: 10px; background: var(--deep); display: grid; place-items: center; position: relative; }
 /* How many are in it */
@@ -68,22 +78,22 @@ button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px
 .slot canvas { width: 34px; height: 34px; }
 .do { flex: 1.9 1 70px; min-height: 48px; padding: 0 4px; border-radius: 24px; background: var(--gold); color: var(--ink); font-weight: 800; font-size: 16px; white-space: nowrap; }
 /* The rain: a square for each turn, the downpour's in blue */
-.dock .rain { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 10px; padding: 3px 14px; border-radius: 12px; background: var(--deep); font-size: 15px; font-weight: 800; line-height: 22px; }
+.readouts .rain { margin: 0 10px; display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 10px; padding: 3px 14px; border-radius: 12px; background: var(--deep); font-size: 15px; font-weight: 800; line-height: 22px; }
 .rain b { min-width: 126px; }
 .rain div { display: flex; gap: 3px; }
 .rain i { flex: 1; height: 9px; border-radius: 3px; background: var(--cream); opacity: .38; }
 .rain i.pour { background: #7fc4e0; opacity: 1; }
 .rain i.past { opacity: .12; }
 .rain i.now { outline: 2px solid var(--gold); outline-offset: 1px; opacity: 1; }
-.dock .rain.pours { background: #7fc4e0; color: var(--ink); }
+.readouts .rain.pours { background: #7fc4e0; color: var(--ink); }
 .rain.pours i { background: var(--ink); opacity: .3; }
 .rain.pours i.pour { background: var(--ink); opacity: .85; }
 .rain.pours i.pour.past { opacity: .25; }
 .rain.pours i.now { outline-color: #fff6dc; }
 
 /* On the ride to a new town */
-.ride .words { min-height: 92px; align-content: center; font-size: 17px; }
-.ride .words strong { color: var(--gold); font-weight: 800; font-size: 15px; }
+.ride .strip { height: 98px; font-size: 17px; }
+.strip strong { display: block; color: #a8402c; font-weight: 800; font-size: 15px; }
 /* A bigger bag: seven or more things in the row */
 .row.full { gap: 4px; }
 .row.full .slot { flex-basis: 34px; min-width: 0; }
@@ -170,4 +180,3 @@ textarea { height: 76px; resize: none; font: 14px/1.35 ui-monospace, monospace; 
 .replies { display: grid; gap: 8px; }
 .reply { min-height: 48px; padding: 6px 16px; border-radius: 14px; background: var(--cream); color: var(--ink); font-weight: 600; font-size: 17px; line-height: 1.2; text-align: left; }
 .reply:active { transform: scale(.98); }
-.card .hint { display: block; color: var(--gold); font-size: 14px; }

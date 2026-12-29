@@ -14,6 +14,7 @@ import { SITES, type Site } from '../rules/sites.ts';
 import { wantsTip } from '../rules/tips.ts';
 import { comeBack, LOOT, openRaid, type RaidLog } from '../rules/trip.ts';
 import { showTip } from '../tips.ts';
+import { readouts, type Readouts } from '../readouts.ts';
 import { lookOf } from '../towns/index.ts';
 import { change, practising, saveTrip, theTrip, whereYouAre } from '../save.ts';
 import { Swipes } from '../swipe.ts';
@@ -57,7 +58,8 @@ export class Raid extends Phaser.Scene {
   private busy = false;
   private next: Dir | null = null;
   private aiming = false;
-  private words!: HTMLElement;
+  private top!: Readouts;
+  private hello = ''; // what Moose says as he sets out with you, once there's room for it
   private moose!: { img: Phaser.GameObjects.Image; eyes: Phaser.GameObjects.Image };
   private pack!: Phaser.GameObjects.Image; // Moose in your backpack, out of the rain
   private den: Spot | null = null; // his spot below the gap, while he's still to be won over
@@ -100,21 +102,21 @@ export class Raid extends Phaser.Scene {
     const head = el('div', { class: 'head' },
       el('div', {}, el('strong', { text: TITLES[this.site] }), el('span', { text: `Day ${dayNumber(trip.half)} · ${r.night ? 'Night' : 'Daytime'}${practising ? ' · practice' : ''}` }), this.hearts),
       el('button', { class: 'menu', text: 'Menu', click: () => this.menu() }));
-    this.words = el('div', { class: 'words' });
-    this.words.setAttribute('aria-live', 'polite');
     this.row = el('div', { class: 'row' });
     this.rainBar = rain(r) && el('div', { class: 'rain' });
-    const dock = el('div', { class: 'dock' }, this.rainBar, this.words, this.row);
-    show(head, dock);
+    this.top = readouts(head, this.rainBar);
+    const dock = el('div', { class: 'dock' }, this.row);
+    show(this.top.all, dock);
     this.dock();
     const first = !this.log.acts.length && wantsTip(trip, 'raid'); // a card says the rest
     this.say(first ? `You have a bat and ${r.bottles} bottles. Throw a bottle, and they go to look at the crash.${r.hungry ? " You're hungry: one heart less." : ''}` : !this.log.acts.length
-      ? `${HINTS[this.site]} ${r.hungry ? "You're hungry: one heart less." : this.site === 'gas' && !r.pal ? 'Search shelves by walking into them. To leave, swipe down from the road.' : ''}${r.pal ? ` ${ON_RAID[rain(r) ? 'RAIN' : 'OUT'][r.night ? 'night' : 'day']}` : ''}`.trim()
+      ? `${HINTS[this.site]} ${r.hungry ? "You're hungry: one heart less." : this.site === 'gas' && !r.pal ? 'Search shelves by walking into them. To leave, swipe down from the road.' : ''}`.trim()
       : 'Back where you left off.');
+    this.hello = r.pal && !this.log.acts.length ? ON_RAID[rain(r) ? 'RAIN' : 'OUT'][r.night ? 'night' : 'day'] : '';
 
     const w = this.scale.width;
     const perPx = w / this.scale.displaySize.width;
-    const top = (head.getBoundingClientRect().bottom + 12) * perPx;
+    const top = (this.top.space().top + 12) * perPx;
     const bottom = (dock.getBoundingClientRect().top - 8) * perPx;
     const t = (this.tile = Math.floor(Math.min((w - 24) / COLS, (bottom - top) / ROWS)));
     this.corner = { x: Math.round((w - t * COLS) / 2), y: Math.round(top + (bottom - top - t * ROWS) / 2) };
@@ -417,8 +419,8 @@ export class Raid extends Phaser.Scene {
     return !pal ? '' : pal.away ? ` · Moose ${pal.away}` : pal.gone ? ' · Moose hiding' : '';
   }
 
-  private say(text: string) {
-    this.words.textContent = text;
+  private say(text: string, danger = false) {
+    this.top.say(text, { danger });
   }
 
   // ---- What you do ----
@@ -473,6 +475,7 @@ export class Raid extends Phaser.Scene {
 
   private aim(on: boolean) {
     if (this.busy || panelOpen()) return;
+    this.top.calm();
     this.aiming = on && this.r.bottles > 0;
     this.swipes.tapsOnly = this.aiming;
     for (const a of this.aims) a.destroy();
@@ -526,6 +529,7 @@ export class Raid extends Phaser.Scene {
   private play(a: Act) {
     if (this.busy || panelOpen()) return;
     if (this.aiming) this.aim(false);
+    this.top.calm();
     const { r } = this;
     const from = r.at;
     const [turn, bag] = [r.turn, r.bag.length];
@@ -674,6 +678,7 @@ export class Raid extends Phaser.Scene {
   private tell(ev: Event[]) {
     const { r } = this;
     const lines: string[] = [];
+    const alarms = { bitten: r.hp > 0 ? 'Bitten! It needs a moment: get away, or hit back.' : 'Bitten!', spotted: 'Spotted! Break its line of sight, hide, or fight.' };
     const drowned = ev.some((e) => e.t === 'drowned' && e.from !== 'saw');
     const heard = ev.some((e) => e.t === 'noise' && e.from !== 'saw' && e.heard.length);
     const woke = ev.filter((e) => e.t === 'woke').length;
@@ -722,8 +727,8 @@ export class Raid extends Phaser.Scene {
         this.cameras.main.shake(160, 0.012);
         this.cameras.main.flash(180, 160, 40, 40);
         this.float(r.at, '-1 heart', '#ff8a6b');
-        lines.unshift(r.hp > 0 ? 'Bitten! It needs a moment: get away, or hit back.' : 'Bitten!');
-      } else if (e.t === 'spotted') lines.push("Spotted! Break its line of sight, hide, or fight.");
+        lines.unshift(alarms.bitten);
+      } else if (e.t === 'spotted') lines.push(alarms.spotted);
       else if (e.t === 'killed') this.float(e.at, 'Down'), lines.push(ev.some((o) => o.t === 'noise' && o.from !== 'saw') ? (woke ? 'Down.' : 'Down. The fight made some noise.') : drowned ? 'Down. The rain drowned it out.' : 'Down, and nothing heard it.');
       else if (e.t === 'bashed') lines.push('A solid hit. One more should do it.');
       else if (e.t === 'shoved') lines.push('Your bat is broken. A shove buys you a step, once.');
@@ -757,7 +762,10 @@ export class Raid extends Phaser.Scene {
       this.warnedAt = r.turn;
       for (const z of fresh) this.warned.add(z.id);
     }
-    if (lines.length) this.say(lines.slice(0, 2).join(' '));
+    if (this.hello && !lines.length && palHere(r)) lines.push(this.hello);
+    if (r.turn >= 3 || lines.includes(this.hello)) this.hello = ''; // too late to be setting out
+    const said = lines.slice(0, 2);
+    if (said.length) this.say(said.join(' '), said.some((l) => l === alarms.bitten || l === alarms.spotted));
   }
 
   private haul() {

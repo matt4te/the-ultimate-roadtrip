@@ -33,7 +33,7 @@ export type TownLook = {
   vista: (g: Ctx, w: number, h: number, horizon: number, p: Palette, night: boolean) => void;
   /** Behind the houses. `at`: how far down a part of the street is. */
   around: (g: Ctx, p: Palette, w: number, at: (part: number) => number, span: number) => void;
-  /** What the card says when you walk in. */
+  /** What's said when you walk in. */
   hello: { day: string; night: string; open: string; openNight: string };
   street: Record<Slot, Building>;
   camp: {
@@ -46,7 +46,7 @@ export type TownLook = {
     bike: (t: Trip) => string;
     /** The car you find here, on two tiles of its own: painted as `parked` is, by how many of its jobs are done. */
     car?: { paint: (g: Ctx, p: Palette, done: number) => void; /** Moose in it, painted over that, where he stays dry if it rains here: on the first of its tiles. */ moose?: (g: Ctx, p: Palette, done: number) => void; about: (t: Trip) => string };
-    /** The scene of finding where to camp (src/settle.ts): two lines on the card at most, so there's room to say how to go on. `hidden` and `found` are for a car you find. If you come in one, there are `look`, as you walk up to the view, and `seen`, for what's there. */
+    /** The scene of finding where to camp (src/settle.ts): two lines in the strip at most, so there's room to say how to go on. `hidden` and `found` are for a car you find. If you come in one, there are `look`, as you walk up to the view, and `seen`, for what's there. */
     settle: { enter: string; hidden?: string; found?: string; look?: string; seen?: string; camp: string };
     /** Dad, when there's no call you have to hear (those are in src/talks/dad.ts). He can't hear you, so he never answers you. */
     radio: (t: Trip) => string;
@@ -85,7 +85,7 @@ export type TownLook = {
   pitch?: string;
   /** What's said on the way here, the first time. A `cue` changes the scenery from that line on: src/rides/ has what each one does. */
   ride?: { who: 'Moose' | 'Dad' | 'You'; text: (name: string) => string; cue?: Cue }[];
-  /** The first thing the camp's card says when you get here. */
+  /** The first thing said at camp when you get here. */
   arrive: string;
 };
 

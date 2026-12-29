@@ -12,7 +12,7 @@ A mobile-first road trip video game. Matt builds it mostly from his phone, steer
 
 ## Layout
 - `src/rules/`: the game's rules, with no visuals or browser code, tested by `scripts/check.ts`
-- `src/scenes/`: one file per Phaser scene
+- `src/scenes/`: one file per Phaser scene. What you read goes at the top (`src/readouts.ts`), and the bottom is for what you touch
 - `src/rides/`: what goes by on the ride to each town
 - `src/towns/`: what each town looks like and what's said there, one file for each
 - `docs/code/`: how each system works. Read `foundations.md` before changing saves, art, input, layout or towns, `raids.md` before changing raids, and `moose.md` before changing Moose

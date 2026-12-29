@@ -11,8 +11,8 @@ import { Title } from './scenes/Title.ts';
 import { Town } from './scenes/Town.ts';
 
 loadTrip();
-// The signs in town are painted in this font, so it has to be there first. If it's slow, go on without it
-await Promise.race([document.fonts.load('800 20px Jost').catch(() => {}), new Promise((ok) => setTimeout(ok, 1500))]);
+// The signs in town are painted in this font, and messages are measured in it (src/readouts.ts), so it has to be there first. If it's slow, go on without it
+await Promise.race([Promise.all([document.fonts.load('800 20px Jost'), document.fonts.load('600 16px Jost')]).catch(() => {}), new Promise((ok) => setTimeout(ok, 1500))]);
 const scenes = { title: Title, camp: Camp, town: Town, raid: Raid, map: RoadMap, ride: Ride };
 const first = scenes[askedFor ? askedFor : practising ? whereYouAre() : 'title']; // Phaser starts with the first in the list
 const game = new Phaser.Game({

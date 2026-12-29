@@ -7,6 +7,7 @@ import { tripHead } from '../hud.ts';
 import { BY_DAY, BY_NIGHT, IN_BASKET, MOOSE } from '../moose.ts';
 import { playCall } from '../radio.ts';
 import { addRain } from '../rain.ts';
+import { readouts, type Readouts } from '../readouts.ts';
 import { holds, nextCall, onRadio, signWaits, tuneIn } from '../rules/calls.ts';
 import { isNight, isUsable, STEP, step, type Camp as Place, type Dir, type Spot, type Thing, type Usable } from '../rules/camp.ts';
 import { canTalk, isReady, leftFor } from '../rules/friends.ts';
@@ -35,7 +36,7 @@ export class Camp extends Phaser.Scene {
   private next: Dir | null = null; // a swipe made during a step waits for it
   private tile = 0;
   private corner = { x: 0, y: 0 };
-  private words!: HTMLElement;
+  private top!: Readouts;
   private moose: Spot | null = null; // where he is, if he's here: on a tile of his own, or on the bike's or the car's
   private rest: Rest = 'open';
   private radio!: Phaser.GameObjects.Image;
@@ -63,19 +64,18 @@ export class Camp extends Phaser.Scene {
     if (found) this.arriving = { news };
     setNight(night);
 
-    // ---- The page parts first: the board fits between them ----
+    // ---- The page parts first: the board fits below them ----
     const head = tripHead(this, look.camp.title, look.camp.view ? 'open' : '');
-    this.words = el('p');
-    this.words.setAttribute('aria-live', 'polite');
-    const card = el('div', { class: 'card' }, this.words);
-    show(head, card);
+    this.top = readouts(head);
+    show(this.top.all);
     this.say(savingFails() ? "This browser isn't letting the game save. A private window can cause that." : news || (signWaits(trip) ? "The radio's crackling: tap it to listen."
       : nextCall(trip) ? "The radio's crackling. Dad has something to say." : 'Swipe to take a step, and hold to keep walking. Walk into things to use them, or tap the tent, radio or road sign.'));
 
     const w = this.scale.width;
     const perPx = w / this.scale.displaySize.width;
-    const top = (head.getBoundingClientRect().bottom + 10) * perPx;
-    const bottom = (card.getBoundingClientRect().top - 10) * perPx;
+    const space = this.top.space();
+    const top = (space.top + 10) * perPx;
+    const bottom = space.bottom * perPx;
     const { w: cols, h: rows } = this.place;
     const { view } = look.camp;
     this.tile = Math.floor(Math.min((w - 32) / cols, (bottom - top) / (rows + (view ? 1 : 0)))); // a view needs some height
@@ -220,7 +220,7 @@ export class Camp extends Phaser.Scene {
       scene: this, place: this.place, tile: t, p, things, hero: this.hero, dark: this.dark, words: look.camp.settle,
       companion: trip.moose >= WON_OVER ? 'walking' : null, keepOff: this.onOwnTile ? this.moose : null,
       middle: (s) => this.middle(s),
-      say: (text) => this.words.replaceChildren(text, el('span', { class: 'hint', text: 'Tap to go on' })),
+      say: (text) => this.top.say(text, { hint: 'Tap to go on' }),
       done: (at) => {
         this.arriving = null;
         change({ at });
@@ -290,6 +290,7 @@ export class Camp extends Phaser.Scene {
 
   private move(d: Dir) {
     if (this.settling || panelOpen()) return;
+    this.top.calm();
     const from = this.at;
     const walked = step(this.place, from, d);
     const onMoose = !!this.moose && this.onOwnTile && walked.at.x === this.moose.x && walked.at.y === this.moose.y;
@@ -326,6 +327,7 @@ export class Camp extends Phaser.Scene {
   private tap(x: number, y: number) {
     if (this.settling) return this.settling.tap();
     if (panelOpen() || this.cameras.main.fadeEffect.isRunning) return;
+    this.top.calm();
     const { w, cells } = this.place;
     const off = (s: Spot) => Math.max(Math.abs(x - this.middle(s).x), Math.abs(y - this.middle(s).y));
     const up = this.rest === 'car' ? this.tile * 0.4 : 0; // he's in its window
@@ -364,7 +366,7 @@ export class Camp extends Phaser.Scene {
   }
 
   private say(text: string) {
-    this.words.textContent = text;
+    this.top.say(text);
   }
 
   // First drafts of these lines: Matt hasn't approved them yet

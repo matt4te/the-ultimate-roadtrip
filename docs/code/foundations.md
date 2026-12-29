@@ -16,12 +16,12 @@
 ## Art and layout
 - `src/art.ts` draws everything on canvases, in `DAY` or `NIGHT` colors, with a tile 50 units wide. Scenes turn those into textures as they start.
 - The game is at least 1080x1920 and grows with the screen's shape (`Scale.EXPAND`). A new screen size restarts the scene (`src/main.ts`), so a scene must be able to start again from the save at any moment.
-- Text and buttons are page elements (`src/ui.ts`, `src/style.css`). The camp measures its header and message card, and fits the board between them.
+- Text and buttons are page elements (`src/ui.ts`, `src/style.css`). The camp and the raids fit their board below what `readouts()` puts at the top.
 
 ## The town
-- `src/scenes/Town.ts` lays out the street of the town you're in between the header and the card, as parts of the height left over, and says what each place does when tapped. The camp's road sign leads in, raids start here, and you come back here if you made it out (or to camp if you didn't).
+- `src/scenes/Town.ts` lays out the street of the town you're in below the message strip, as parts of the height left over (its sky goes on up behind the strip), and says what each place does when tapped. The camp's road sign leads in, raids start here, and you come back here if you made it out (or to camp if you didn't).
 - Each place is a `tapSpot()` (`src/ui.ts`): an unseen button over the picture. It counts where the finger lifts, so a finger that slides still works. Use it for anything drawn that can be tapped.
-- The mechanic: the jobs, their order and cost are in `src/rules/bike.ts`, for the bike and the hatchback. Which one is worked on is the town's `vehicle`, and `trip.bike` and `trip.car` count the jobs done. `paintBike()` in `src/art.ts` and `paintCar()` in `src/towns/aberdeen-art.ts` draw each stage. Lines on the card have to fit in three rows at 375 wide.
+- The mechanic: the jobs, their order and cost are in `src/rules/bike.ts`, for the bike and the hatchback. Which one is worked on is the town's `vehicle`, and `trip.bike` and `trip.car` count the jobs done. `paintBike()` in `src/art.ts` and `paintCar()` in `src/towns/aberdeen-art.ts` draw each stage. What's said there goes in the strip (see "Messages").
 - The shop: stock, prices and what can be bought when are in `src/rules/shop.ts`, the same in every town so far. Goods are painted by `GOODS` in `src/art.ts`. Buying something small puts the menu straight back up; an upgrade shows its item card.
 - The wreck, for free scavenging: `src/rules/scavenge.ts`. What's found hangs on the trip's seed and the time, so it can't be tried again for something better.
 - Buying is `pickMenu()` in `src/pick-menu.ts`: pick a thing, hear about it, get it. The mechanic and the shop use it. With more than three things it goes two to a row.
@@ -30,6 +30,14 @@
 - The header and menu it shares with the camp are in `src/hud.ts`.
 - The milestones: `src/rules/milestones.ts` works them out from the trip. Which ones a town has, and what the road takes, are in `TOWNS`. `openMilestones()` in `src/milestones.ts` lists them, with the button to pack only at the road itself. After anything in town that can finish one, call `progress()` in `Town.ts`: it updates the count and shows the card when the road opens. If the last one is finished elsewhere, as Moose is, the card shows when you next see the street. `trip.opened` is set when it closes, so it shows once, and what blocks the road stays until then.
 - Check a new town at 375x553 too: that's a small iPhone with Safari's bars showing.
+
+## Messages
+`readouts()` in `src/readouts.ts` puts everything you read during play at the top: the header, the strip that says what just happened, and the rain on a raid. **The bottom is only for what you touch**, since a thumb is often over it.
+- `say()` lights the strip up: cream, or red with `danger` (bitten or spotted). `calm()` makes it dark again, which means old news. Call `calm()` at the start of anything the player does, before saying what came of it. There are no timers.
+- The strip's height is fixed, so nothing below it ever moves or gets covered. Measure with `space()`.
+- A line has to fit in three rows at 375 wide. One that doesn't (two at once, on a raid) gets smaller letters, which hold about 190 characters.
+- Cards are for the few things worth stopping for: something new, a tutorial, a milestone.
+- When Moose comes along, a raid opens with its hint, and what he says follows on the first quiet step (`hello` in `Raid.ts`).
 
 ## A new town
 Most of a town is data, in two places, both in the order of the journey:

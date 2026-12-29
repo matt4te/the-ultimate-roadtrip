@@ -19,10 +19,11 @@ import { buy, SWAP_SCRAP, WARES, wareState, type Ware } from '../rules/shop.ts';
 import { RAID_FOOD, setOut } from '../rules/trip.ts';
 import { change, saveTrip, savingFails, theTrip } from '../save.ts';
 import { showTip } from '../tips.ts';
+import { readouts, type Readouts } from '../readouts.ts';
 import { lookOf, type Slot } from '../towns/index.ts';
 import { button, el, panel, panelOpen, setNight, show, tapSpot } from '../ui.ts';
 
-/** What the card says about a place that waits for one of Dad's calls. */
+/** What's said about a place that waits for one of Dad's calls. */
 const WAITS = {
   gas: "Dad's watching for your dot at the gas station. Tap it to go there first.",
   radio: "Dad's calling! He must have seen your dot move. Go back to camp and listen.",
@@ -30,7 +31,7 @@ const WAITS = {
 };
 
 export class Town extends Phaser.Scene {
-  private words!: HTMLElement;
+  private top!: Readouts;
   private head!: HTMLElement;
   private hero!: Phaser.GameObjects.Image;
   private parked!: Phaser.GameObjects.Image; // what the mechanic is working on
@@ -55,21 +56,20 @@ export class Town extends Phaser.Scene {
     setNight(night);
 
     const head = (this.head = this.header());
-    this.words = el('p');
-    this.words.setAttribute('aria-live', 'polite');
-    const card = el('div', { class: 'card' }, this.words);
-    show(head, card);
+    this.top = readouts(head);
+    show(this.top.all);
     this.fading = false;
     const news = this.news;
     this.news = '';
     this.say(news ? news : savingFails() ? "This browser isn't letting the game save. A private window can cause that."
       : !knowsGoals(trip) ? WAITS[townWaits(trip, 'road')!] : look.hello[hasOpened(trip) ? (night ? 'openNight' : 'open') : night ? 'night' : 'day']);
 
-    // ---- Where everything goes: the street fits between the header and the card ----
+    // ---- Where everything goes: the street fits below what's said, and its sky goes on behind that ----
     const { width: w, height: h } = this.scale;
     const perPx = w / this.scale.displaySize.width;
-    const top = head.getBoundingClientRect().bottom * perPx;
-    const span = card.getBoundingClientRect().top * perPx - top;
+    const space = this.top.space();
+    const span = (space.bottom + 4 - space.top) * perPx * 1.12;
+    const top = (space.bottom + 4) * perPx - span;
     const at = (part: number) => Math.round(top + span * part);
     const horizon = at(0.27);
     const half = (y: number) => 26 + (170 * (y - horizon)) / (h - horizon); // half the road's width
@@ -142,7 +142,7 @@ export class Town extends Phaser.Scene {
       const spot = tapSpot(slot === 'road' ? this.roadName() : name, box, () => this.visit(slot, x, y));
       if (slot === 'road') this.road = spot.querySelector('span')!;
       return spot;
-    }), head, card);
+    }), this.top.all);
     this.openRoad(); // if Moose was the last milestone, that happened on a raid
     if (wantsTip(trip, 'town')) showTip('town');
   }
@@ -199,12 +199,13 @@ export class Town extends Phaser.Scene {
   }
 
   private say(text: string) {
-    this.words.textContent = text;
+    this.top.say(text);
   }
 
   // First drafts of these lines: Matt hasn't approved them yet
   private visit(slot: Slot, x: number, y: number) {
     if (panelOpen() || this.fading) return;
+    this.top.calm();
     const trip = theTrip()!;
     const night = isNight(trip.half);
     const mid = this.scale.width / 2;

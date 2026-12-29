@@ -1,5 +1,5 @@
 // Astoria: sea lions, a steep hill, and Dad, who can hear you. Only the way there and its camp so far. How it's drawn is in astoria-art.ts, and its rules are in src/rules/journey.ts.
-// Matt has approved some of these lines (docs/DESIGN.md); the rest are first drafts. Words on the card have to fit at 375 wide.
+// Matt has approved some of these lines (docs/DESIGN.md); the rest are first drafts. Words in the strip have to fit at 375 wide.
 import { inTurn, isNight } from '../rules/camp.ts';
 import { paintCar } from './aberdeen-art.ts';
 import { hillPalette, paintHilltop, paintHilltopThing, paintLookout } from './astoria-art.ts';

@@ -2,6 +2,7 @@
 // What's said is `ride` in the town's own file (src/towns/), and what goes by is in src/rides/.
 import Phaser from 'phaser';
 import { palette } from '../art.ts';
+import { readouts } from '../readouts.ts';
 import { WAYS, type Way } from '../rides/index.ts';
 import { isNight } from '../rules/camp.ts';
 import { TOWNS } from '../rules/journey.ts';
@@ -29,18 +30,16 @@ export class Ride extends Phaser.Scene {
     setNight(night);
 
     // ---- The page parts ----
-    const who = el('strong');
-    const words = el('p');
-    words.setAttribute('aria-live', 'polite');
     const go = el('button', { class: 'do', click: () => this.next() });
     const row = el('div', { class: 'row' }, el('button', { class: 'do wait', text: 'Skip', click: () => this.arrive() }), go);
-    const dock = el('div', { class: 'dock ride' }, el('div', { class: 'words' }, who, words), row);
-    show(el('div', { class: 'head poster' }, el('div', {}, el('strong', { text: `To ${TOWNS[trip.town].name}` }))), dock);
+    const top = readouts(el('div', { class: 'head poster' }, el('div', {}, el('strong', { text: `To ${TOWNS[trip.town].name}` }))));
+    top.all.classList.add('ride');
+    const dock = el('div', { class: 'dock' }, row);
+    show(top.all, dock);
     let cued = 0;
     this.tell = () => {
       const l = lines[this.said];
-      who.textContent = l.who === 'You' ? trip.name : l.who;
-      words.textContent = l.text(trip.name);
+      top.say(l.text(trip.name), { who: l.who === 'You' ? trip.name : l.who });
       go.textContent = this.said < lines.length - 1 ? 'Next' : `Into ${TOWNS[trip.town].name}`;
       for (; cued <= this.said; cued++) if (lines[cued].cue) this.way?.cue(lines[cued].cue!);
     };

@@ -50,6 +50,8 @@ Only what Matt has said or approved is under "Decided". The rest is Claude's pro
 
 **Screen and engine.** Portrait, in Phaser 4.
 
+**Messages.** A strip at the top says what just happened: cream when it's new, red when you're bitten or spotted, and dark once you've moved on. Raids show the rain just below it. The bottom is only for what you touch. No card to tap away for everyday messages: cards are for the big moments.
+
 **Towns.** You unlock a town on the map and settle in for a while. Milestones must be met before you can move on: unlocking a vehicle, finding a companion, collecting enough of a resource, and so on. NPCs include shops for bartering, mechanics and weapon stores, with more of them in larger towns.
 
 **Forks, the first town.** The camp stays as your home base on the edge of town, with Dad's radio, your bed and later Moose, and more to do there over time. Its road sign leads into town. The shopkeeper is a cheerful doomsday prepper, a little smug about being right. The mechanic is a gruff retired logger who only talks about the bike. Both are "for now". The raids are the gas station and a grocery store, and Moose can turn up at either.
