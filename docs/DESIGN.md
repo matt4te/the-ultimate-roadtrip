@@ -110,7 +110,7 @@ By day he sleeps in the stock room, so you have to open it. By night he prowls t
 
 **The ride to Astoria.** In the hatchback, over Aberdeen's lowered drawbridge in the rain, with Moose at the window. Halfway the rain stops and the sky opens, and it ends on the long green bridge, with a strange noise ahead. Dad still can't hear you.
 
-**Astoria, the third town.** Designed with Matt on 2026-12-28. Its ride and camp are built. The people left and the sea lions moved in: they lie all over the docks, the street, a bench, a parked car. The rain is over.
+**Astoria, the third town.** Designed with Matt on 2026-12-28. Its ride, camp, street and docks raid are built. The people left and the sea lions moved in: they lie all over the docks, the street, a bench, a parked car. The rain is over.
 - **The camp** is on the hill, at the foot of the Astoria Column, looking down on the town, the river and the long green bridge. The hatchback stands by the tent. You find the place by driving uphill, away from a strange noise, and from the top you see that it's hundreds of sea lions.
 - **The street** by day has low golden sun, and Victorian houses in faded pink, mint and yellow stacked up a steep hill, down to a bright river. After gray Aberdeen it should feel like opening a window. By night it's deep blue, with moonlight on the water, the bridge as an outline, a few warm windows, and sea lions as dark lumps in the road. They change places between visits.
 - **The shopkeeper** sells fish and whatever washes up. A huge sea lion lies across her counter. She's convinced he's the manager, and every deal goes through him.
@@ -196,9 +196,9 @@ By day he sleeps in the stock room, so you have to open it. By night he prowls t
 
 **Aberdeen's words** (built, for Matt to try). All of them, in `src/towns/aberdeen.ts`, are first drafts, and so is its drawbridge, stuck up until the milestones are done.
 
-**Astoria's street** (built, for Matt to try, on practice links only). The hill and its houses are on the left, the river and the docks on the right. Eight sea lions lie in the road, on the docks, on the tour bus or on your car, and all of them move every half-day. The shop's sign says “Fresh Enough”. It sells the same goods as the other towns for now, and the mechanic only talks. Both raids are shut. All the lines are first drafts.
+**Astoria's street** (built; Matt approved it). The hill and its houses are on the left, the river and the docks on the right. Eight sea lions lie in the road, on the docks, on the tour bus or on your car, and all of them move every half-day. The shop's sign says “Fresh Enough”. It sells the same goods as the other towns for now, and the mechanic only talks. The docks are open, and the film museum isn't yet. All the lines are first drafts.
 
-**Astoria's words so far** (built, for Matt to try). The ride, the scene of finding camp and Dad's call follow the lines Matt approved. The other replies, Dad's everyday lines, Moose's lines there and the closed road's message are first drafts. The road out takes 14 food and 10 scrap for now.
+**Astoria's words so far** (built, for Matt to try). The ride, the scene of finding camp and Dad's call follow the lines Matt approved. The other replies, Dad's everyday lines, Moose's lines there and the note that the game stops here for now are first drafts. The road out takes 14 food and 10 scrap for now.
 
 **The docks' numbers and words** (built, for Matt to try). 3 or 4 sea lions, 2 zombies by day and 3 by night, one more after your 3rd win. By day they bark at anyone within 2 steps, shown in gold, heard 8 steps off; by night only if you walk into one. Food brings the nearest 2 from up to 6 steps away by day, and 1 from 3 steps by night. They eat for 8 turns. The words, in `src/scenes/Raid.ts` and `src/scenes/Town.ts`, are first drafts.
 

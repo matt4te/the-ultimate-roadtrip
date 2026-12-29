@@ -68,7 +68,7 @@ From Matt playing Forks and Aberdeen on 2026-12-28. In build order: the new stor
 - [x] Radio calls you have to hear before going on: who Dad is, one before your first talk with Moose, and one at each new camp that gives the town's goals. Each with a tutorial card. The gas station is now the first mission, and the radio only goes one way
 - [x] The radio shows when there's something to hear, most of all at night
 - [x] Tutorial cards the first time you're at camp, in town and on a raid
-- [ ] The intro animation: how it all went wrong, with Moose in it, and why you're camping in the woods
+- [x] The intro animation: how it all went wrong, with Moose in it, and why you're camping in the woods
 - [x] Moose stays under cover when it rains
 - [x] Messages you notice: a bright strip at the top instead of a dark box at the bottom, and red when you're bitten or spotted
 - [x] Food and scrap stack in the bag, and parts don't. Then balance the raids, prices and road supplies again
@@ -79,15 +79,17 @@ Astoria, where Cumin the dog is. Designed with Matt on 2026-12-28 (details in `d
 - [x] Design it with Matt: its new idea, camp, street, people, two raids, milestones, and what the mechanic does in a town with no vehicle to build
 - [x] The way there: the map reaches Astoria, and the ride shows the hatchback crossing the drawbridge, with Moose aboard
 - [x] Its camp, at the foot of the Astoria Column: the scene of finding it, the hatchback parked there, and Dad's call with the town's goals
-- [ ] Its street and buildings, by day and by night, with sea lions that change places, the fish shop and its "manager", the trolley driver's barn, and the tour bus to scavenge
-- [ ] Its shop: fish heads, the fishing rod and the lighthouse lamp
-- [ ] The first raid: the docks, with sea lions that bark, block the way and follow food
-- [ ] Open the road to Astoria, which is closed until the street and the docks are in
+- [x] Its street and buildings, by day and by night, with sea lions that change places, the fish shop and its "manager", the trolley driver's barn, and the tour bus to scavenge
+- [x] The first raid: the docks, with sea lions that bark, block the way and follow food
+- [x] Open the road to Astoria
+- [ ] Make barking matter at the docks: bots that ignore it do just as well. Matt plays it first, then decides how much harsher
+- [ ] Its shop: fish heads, the fishing rod, which could also reach the boat adrift at the docks, and the lighthouse lamp
 - [ ] The second raid: the film museum, where zombies stand among the wax figures, and the parts are in the cells
 - [ ] Winning Cumin over at the docks, with Moose along: the chase, the dark and the tug of war. The main milestone
 - [ ] Cumin at camp and on raids: the charge by day and the nerves by night, a snack for courage, the row of faces to choose who comes, his conversations and friendship, his scenes with Moose, and Dad's second call
 - [ ] The mechanic's three jobs: Cumin's seat, Moose's heater and the roof rack
 - [ ] Its milestones, and the road out, where Cumin clears the sea lions
+- [ ] A small extra: tap a sea lion on the street, and it barks at you
 
 ## Second playtest
 - [ ] Play all three towns start to finish and tune the pace. This is the first complete slice of the game

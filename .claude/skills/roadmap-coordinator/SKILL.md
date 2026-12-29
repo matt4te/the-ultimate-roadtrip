@@ -55,22 +55,34 @@ Only one session ships at a time, because every ship pushes to `main` and deploy
 - Confirm it landed: fetch, find the commit on `origin/main`, and check that its deploy passed. Only then tell the others what changed on `main`, and give the next turn.
 - If a deploy fails or `main` is broken, stop the queue. The session that shipped it fixes it before anyone else ships.
 - Don't poll. The app tells you when a session ends its turn.
+- Shipping the first version doesn't finish a session. Matt often asks it for more, and each new version goes through all of this again: his approval, your check of the branch, and a shipping turn.
+
+### Is a session complete?
+Check all of these for every session, each time one reports and again before you call the round done. Its report alone isn't enough, and neither is having finished its first brief:
+- Everything Matt asked for in it is done, follow-ups included. Read his messages in its transcript, not only its last report.
+- It isn't working, or waiting for his answer (`list_sessions` with `linked`).
+- Its worktree has no uncommitted changes (`git status --short`), and its branch has nothing that isn't on `origin/main`, unless Matt dropped it.
+- The deploy of its last commit passed.
+- Matt has said he's done with it, or archived it.
+
+When you tell Matt how a round is going, say which of these is still missing for each session. "Live" and "complete" are different things.
 
 ## 5. Coordinate the roadmap
-- Tick an item once it's live, not when it's reported done.
+- Don't update the roadmap until every session from this round has ended. Matt often tweaks a feature in its session after it ships, and that can change what goes on the list. A session has ended when it passes every check in "Is a session complete?", not when it's idle or its feature is live. Until then, keep a running list of what to tick and add, and leave `ROADMAP.md`, `CLAUDE.md` and the handoff alone.
+- Then tick what's live, not what's only reported done.
 - Collect new items from every session and from Matt. Drop duplicates, and put each in the section where it belongs in build order. Bugs in something already shipped go near the top.
 - Show Matt the additions in one short list, with where each goes and anything you'd leave out. Add what he agrees to. An idea he hasn't approved isn't a decision, so it stays out of `docs/DESIGN.md`.
 - Ask before restructuring sections or changing their order.
 - Ship your own edits with `npm run ship` too, in the same queue, and gather them into one commit rather than many. His yes to the list covers committing and shipping it.
 
 ## 6. Close the round
-A round is done when each pick is live or Matt has parked it. Then:
+A round is done when each pick is live or Matt has parked it, and every session from the round has ended (see "Is a session complete?"). If the picks are live but sessions are still open, tell him which, and wait. Then:
 1. Update `ROADMAP.md`, and "Where things stand" in `CLAUDE.md`.
 2. Rewrite `docs/NEXT_ROUND.md` from scratch, under a page: what shipped, what's unfinished and on which branch, decisions Matt made, questions still open, the 2-3 picks you'd lean toward next with why they can run together, and anything about coordinating that went badly. It's a public repo, so nothing private.
 3. If something about this process should change, propose the edit to this skill.
 4. Show Matt all of it, and once he agrees, commit and ship.
 5. Give him the prompt for the next round in a code block. It should be short, since the handoff has the detail: "Coordinate the next roadmap round. Start from docs/NEXT_ROUND.md." Add only what he's said since that isn't in the file.
-6. Offer to archive the finished sessions.
+6. Offer to archive any of the round's sessions he hasn't archived himself.
 
 ## Talking to Matt
 He's on his phone. Keep it short, in game terms. When he asks how things are going, give one line per session: what it's building, its state, and what it needs from him.
