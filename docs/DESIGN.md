@@ -126,9 +126,10 @@ By day he sleeps in the stock room, so you have to open it. By night he prowls t
 **The film museum: don't trust your eyes.** It's in the old jail, and had a zombie movie exhibit on when the real thing hit. The rooms are full of figures standing still. Most are wax, and some are zombies that lunge once you're close. A noise makes the real ones turn their heads. Cumin whines near one, and at night Moose can tell from across the room. The best loot, with the parts, is in the cells, and the keys are at the front desk.
 
 **What the mechanic does in Astoria.** The hatchback runs already, so he fits it out. Only the first job is needed to move on.
-- Cumin's seat: the back seat comes out and a mattress goes in.
-- A heater for Moose, which brings you closer to him.
-- A roof rack: some leftover parts stay parts when you move on, instead of all becoming scrap.
+- Cumin's seat, 4 parts: the back seat comes out and a mattress goes in. Not built yet: the menu shows it as “Later”.
+- A heater for Moose, 2 parts, which brings you closer to him: 9 points, half of what his fourth level takes. What doesn't fit in the level you're at counts for the next.
+- A roof rack, 3 parts: up to 3 leftover parts stay parts when you move on, and the rest become 2 scrap each, as before.
+- The heater and the rack go in either order. Astoria also opens Moose's fourth level, “Trusts you”, which takes 18 points. He tells you that he saw you reach for him in Forks, and ran and hid, and that now he comes back every time. From then on he leaves you something about one sleep in two. Matt has approved that story's words. The driver's lines, and what Moose says about the heater, are first drafts.
 
 **Astoria's shop.** Fish heads, day and night, to toss to the sea lions instead of real food, and only sold here. A fishing rod, day and night, an upgrade that lasts: a few times a raid, hook something from three steps away. A lighthouse lamp, at night only, an upgrade that lasts: you see farther at night. She needs it to run the shop by day.
 
@@ -180,7 +181,7 @@ By day he sleeps in the stock room, so you have to open it. By night he prowls t
 
 **Moose's numbers and words** (built, for Matt to try). You make him out within 4 tiles, and near means 2 steps. He hides for 6 turns after a noise. His lines and cards, in `src/moose.ts`, and what the raid says about him, in `src/scenes/Raid.ts`, are first drafts, except the words on his three cards, and the line when a noise makes him hide.
 
-**Moose's friendship, numbers and words** (built, for Matt to try). A conversation is 1 point, or 2 for the reply he likes; a raid or a snack is 1. The second level takes 8, the third 14. Which towns open the last two levels isn't decided, and their stories aren't written. All the conversations, in `src/talks/moose.ts`, are first drafts.
+**Moose's friendship, numbers and words** (built, for Matt to try). A conversation is 1 point, or 2 for the reply he likes; a raid or a snack is 1. The second level takes 8, the third 14. Astoria opens the fourth, which takes 18. Which town opens the fifth isn't decided, and its story isn't written. All the conversations, in `src/talks/moose.ts`, are first drafts.
 
 **Moose's story, in words** (built, for Matt to try). At the second level he tells his side: he had a couch, and nobody asked him. At the third, Dad says sorry over the radio, and that he puts treats on the porch every night for when you both get there, and Moose is a bit less mad. The lines, in `src/talks/moose.ts`, are first drafts.
 

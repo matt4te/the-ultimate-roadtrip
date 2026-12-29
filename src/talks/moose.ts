@@ -6,7 +6,7 @@ import type { Story, Talk } from '../rules/friends.ts';
 /** What he thinks of you, by level. The panel shows it by his name. */
 export const LEVELS = ['Tolerates you', 'Used to you', "Likes you (don't tell)", 'Trusts you', 'Freaking family'];
 
-/** One each half-day, in this order. `town`: only there. The id is saved, so never change one. */
+/** One each half-day, in this order. `town`: only there. `fitted`: only with that in the car, and then it comes first. The id is saved, so never change one. */
 export const TALKS: readonly Talk[] = [
   {
     id: 'radio',
@@ -186,6 +186,18 @@ export const TALKS: readonly Talk[] = [
       { say: 'Find anything good?', back: '“A boot. Half a crab. The crab was a jerk about it.”' },
     ],
   },
+
+  // ---- What's in the car ----
+  {
+    id: 'heater',
+    fitted: 'heater',
+    line: "“There's a STOVE in the car. It's warm in there. On PURPOSE. Did you freaking even do that for ME?”",
+    replies: [
+      { say: 'No. For the car.', back: "“The car doesn't have PAWS. You're a terrible liar. ...Thank you.”", liked: true },
+      { say: 'You hate the cold.', back: "“I don't hate it. We're enemies. There's a difference. ...It's really warm.”" },
+      { say: "You're welcome!", back: "“I was ABOUT to say thank you. Now I'm freaking even not.”" },
+    ],
+  },
 ];
 
 /** What he tells you on reaching each level. The next ones come with the towns that open them (`opens` in src/rules/friends.ts). */
@@ -203,6 +215,13 @@ export const STORIES: Partial<Record<number, Story>> = {
     { line: 'Dad: “I put treats on the porch every night, for when you two get here. Silly. It\'s just so quiet. ...kssh...”', replies: ['Moose?', 'Are you okay?'] },
     { line: "“...Every night. He's freaking even asleep by NINE.”", replies: ['He misses you.', 'Still mad?'] },
     { line: "“Yes. But a smaller mad. Don't tell him. I want to see his face first. And those treats had better be fresh.”", replies: ['Our secret.'] },
+  ],
+  4: [
+    { line: "“Is the radio off? Good. I have to tell you something, and you can't freaking even laugh.”", replies: ["I won't.", 'I might.'] },
+    { line: '“In Forks, when they came through the window. I saw you reach for me. I ran anyway.”', replies: ['It all went so fast.', 'I know. I saw.'] },
+    { line: '“I hid under a stinking truck. I heard you calling me. I was too scared to freaking even meow.”', replies: ['I was scared too.', 'You were being smart.'] },
+    { line: "“When I came out, you were gone. I've got a joke for everything. I don't have one for that.”", replies: ['I came back for you.', "We're here now."] },
+    { line: "“When it's loud, I'm still going to run. I'm a cat. But now I come back. Every time. Count on it.”", replies: ['I do.'] },
   ],
 };
 

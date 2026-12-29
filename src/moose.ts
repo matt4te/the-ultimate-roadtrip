@@ -108,6 +108,12 @@ export const MOOSE: FriendLook = {
       note: 'He sleeps right by your tent now, and the things he leaves you can be parts.',
       paint: moosePicture,
     },
+    4: {
+      name: 'Trusts you',
+      about: "He told you about Forks. He'd like it known that the truck was very big.",
+      note: 'He leaves you things more often now: about every other time you sleep.',
+      paint: moosePicture,
+    },
   },
 };
 function moosePicture(g: Ctx) {

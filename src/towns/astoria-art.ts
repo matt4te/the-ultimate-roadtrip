@@ -1,5 +1,6 @@
 // How Astoria looks: the sun after all that rain, its street and buildings, the view from the hill, and the camp at the foot of the Astoria Column. In the style of src/art.ts.
 import { box, DAY, dot, line, NIGHT, oval, paintThing, pine, poly, shape, type Ctx, type Palette } from '../art.ts';
+import type { Fitting } from '../rules/bike.ts';
 import { dice } from '../rules/dice.ts';
 import { lying } from '../rules/street.ts';
 import type { Trip } from '../rules/trip.ts';
@@ -420,9 +421,42 @@ export function astoriaLoungers(t: Trip): Lounger[] {
   const d = dice(t.seed, `sea lions${t.half}`);
   return lying(t.seed, t.half, PLACES.length, 8).map((i) => {
     const [size, way, up, coat] = [0.9 + d.next() * 0.15, d.next() < 0.5 ? 1 : -1, d.next() < (night ? 0.1 : 0.4), d.below(3)] as const;
-    return { ...PLACES[i], paint: (g, awake) => paintSleeper(g, night, 0, 0, size, way, up || awake, coat) };
+    const place = PLACES[i].on === 'garage' && t.fitted.includes('rack') ? { ...PLACES[i], y: -66 } : PLACES[i]; // on top of the luggage
+    return { ...place, paint: (g, awake) => paintSleeper(g, night, 0, 0, size, way, up || awake, coat) };
   });
 }
+
+/** What the trolley driver can add to the car, for its item card and the menu. About 60 across. */
+export const FITTING_CARDS: Record<Fitting, (g: Ctx, p: Palette) => void> = {
+  heater(g, p) {
+    // The stove out of a trolley, with a cat-sized cushion in front
+    line(g, p.rock, 7, () => { g.moveTo(-6, -14); g.lineTo(-6, -31); });
+    box(g, p.ink, -22, -16, 32, 6, 2);
+    shape(g, p.rock2, () => { g.moveTo(-18, -11); g.quadraticCurveTo(-29, 4, -18, 19); g.lineTo(6, 19); g.quadraticCurveTo(17, 4, 6, -11); g.closePath(); });
+    for (const x of [-15, 0]) box(g, p.ink, x, 18, 4, 8, 1);
+    box(g, p.ink, -15, -4, 18, 15, 3);
+    poly(g, p.red, -13, 9, -11, 0, -8, 4, -5, -3, -2, 4, 0, 1, 1, 9);
+    poly(g, p.gold, -10, 9, -8, 5, -5, 2, -3, 6, -2, 9);
+    oval(g, p.teal, 20, 23, 13, 5);
+    oval(g, p.cream, 20, 21, 8, 2.6);
+  },
+  rack(g, p) {
+    box(g, '#7d2f2f', -29, -16, 23, 23, 3);
+    box(g, p.cream, -20, -16, 3, 23);
+    box(g, p.cloth2, -3, -23, 18, 30, 2);
+    line(g, p.trunk, 2, () => { for (const y of [-14, -4]) { g.moveTo(-3, y); g.lineTo(15, y); } });
+    dot(g, p.ink, 24, -2, 9);
+    dot(g, p.metal, 24, -2, 4);
+    line(g, p.ink, 4.5, () => { g.moveTo(-34, 9); g.lineTo(35, 9); for (const x of [-26, 0, 27]) { g.moveTo(x, 9); g.lineTo(x, 20); } });
+  },
+  seat(g, p) {
+    // A mattress, rolled out, and a pillow
+    box(g, '#d98d86', -31, -2, 62, 18, 6);
+    for (const x of [-20, -7, 6, 19]) box(g, '#fff6dc', x, -2, 4, 18);
+    box(g, p.teal, -29, -13, 22, 13, 6);
+    box(g, p.rock2, -31, 15, 62, 4, 2);
+  },
+};
 
 // ---- The camp ----
 /** From the top of the hill, bottom up: the town, the docks, the river with its long bridge, and Washington on the other side. */

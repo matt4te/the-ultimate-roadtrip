@@ -5,12 +5,11 @@ import { paintBubble } from '../friends.ts';
 import { tripHead } from '../hud.ts';
 import { itemCard } from '../item-card.ts';
 import { openMilestones } from '../milestones.ts';
-import { talk } from '../people.ts';
 import { pickMenu } from '../pick-menu.ts';
 import { addRain } from '../rain.ts';
 import { knowsGoals, nextCall, townWaits } from '../rules/calls.ts';
 import { isNight } from '../rules/camp.ts';
-import { jobsDone, jobsOf, mechanicIn, nextRepair, partsToGo, repair, repairState } from '../rules/bike.ts';
+import { fit, FITTINGS, fittingsOf, fittingState, jobsDone, jobsOf, mechanicIn, nextRepair, partsToGo, repair, repairState, type Fitting } from '../rules/bike.ts';
 import { TOWNS } from '../rules/journey.ts';
 import { wantsTip } from '../rules/tips.ts';
 import { goalsDone, hasOpened, milestones, roadOpen } from '../rules/milestones.ts';
@@ -243,9 +242,9 @@ export class Town extends Phaser.Scene {
     const trip = theTrip()!;
     const look = lookOf(trip);
     const { w, h, scale, paint } = look.mechanic.parked;
-    const key = `parked${trip.town}-${done}`;
+    const key = `parked${trip.town}-${done}${trip.fitted.join('')}`;
     if (this.textures.exists(key)) this.textures.remove(key);
-    this.textures.addCanvas(key, sheet(w, h, scale * this.size, (g) => paint(g, look.palette(isNight(trip.half)), done)));
+    this.textures.addCanvas(key, sheet(w, h, scale * this.size, (g) => paint(g, look.palette(isNight(trip.half)), done, trip.fitted)));
     return key;
   }
 
@@ -323,17 +322,27 @@ export class Town extends Phaser.Scene {
   private mechanic() {
     const trip = theTrip()!;
     const m = lookOf(trip).mechanic;
-    if (!mechanicIn(trip.half)) return this.say(nextRepair(trip) || 'talk' in m ? m.shut : m.shutDone);
-    if ('talk' in m) {
-      const { row, say } = talk(m.who);
-      const next = () => say(m.talk[this.visits++ % m.talk.length]);
-      next();
-      const close = panel(m.who.name, row, button('Keep talking', next), button('Leave', () => close(), 'plain'));
-      return;
-    }
+    if (!mechanicIn(trip.half)) return this.say(nextRepair(trip) || 'fits' in m ? m.shut : m.shutDone);
     const { parts } = trip.stash;
     const count = (n: number) => `${n} ${n === 1 ? 'part' : 'parts'}`;
     const turn = this.visits++;
+    if ('fits' in m) {
+      const ids = fittingsOf(trip);
+      const states = ids.map((id) => fittingState(trip, id));
+      const hellos = states.some((s) => s === 'short' || s === 'ready') ? m.talk : m.finished;
+      return pickMenu(m.who, `You have ${count(parts)}`, ids.map((id, i) => {
+        const state = states[i];
+        const { offer, paint } = m.fits[id]!;
+        return {
+          name: FITTINGS[id].name,
+          price: state === 'done' ? 'Done' : state === 'later' ? `Later · ${count(FITTINGS[id].parts)}` : count(FITTINGS[id].parts),
+          line: state === 'done' ? m.already : state === 'short' ? `${offer.slice(0, -1)} ${m.short[turn % m.short.length].slice(1)}` : offer,
+          paint,
+          action: { done: 'Already done', later: 'Not yet', short: 'Not enough parts', ready: 'Put it in' }[state],
+          buy: state === 'ready' ? () => this.fitOut(id) : null,
+        };
+      }), Math.max(0, states.findIndex((s) => s !== 'done')), { hello: hellos[turn % hellos.length] });
+    }
     pickMenu(m.who, `You have ${count(parts)}`, jobsOf(trip).map((r, i) => {
       const state = repairState(trip, i);
       return {
@@ -415,11 +424,27 @@ export class Town extends Phaser.Scene {
     return prize.what === 'parts' ? words[prize.n > 1 ? 'parts' : 'part'] : words[prize.what];
   }
 
+  /** Has something added to the car. */
+  private fitOut(id: Fitting) {
+    const m = lookOf(theTrip()!).mechanic;
+    const got = fit(theTrip()!, id);
+    if (!got || !('fits' in m)) return;
+    const { paint, done } = m.fits[id]!;
+    saveTrip(got);
+    this.visits = 0;
+    this.recount();
+    this.say(done!.said);
+    itemCard({ name: FITTINGS[id].name, about: done!.about, note: done!.note, paint }, isNight(got.half), () => {
+      this.parked.setTexture(this.parkedAt(jobsDone(got)));
+      this.tweens.add({ targets: this.parked, scale: 1.25, duration: 160, yoyo: true, ease: 'Sine.inOut' });
+    });
+  }
+
   private fix() {
     const trip = theTrip()!;
     const m = lookOf(trip).mechanic;
     const fixed = repair(trip);
-    if (!fixed || 'talk' in m) return;
+    if (!fixed || 'fits' in m) return;
     saveTrip(fixed);
     this.visits = 0;
     this.recount();

@@ -2,6 +2,7 @@
 import type { Ctx, Palette } from '../art.ts';
 import type { Item } from '../item-card.ts';
 import type { Person } from '../people.ts';
+import type { Fitting } from '../rules/bike.ts';
 import type { Camp, Thing } from '../rules/camp.ts';
 import type { Scrounged } from '../rules/scavenge.ts';
 import type { Ware } from '../rules/shop.ts';
@@ -31,7 +32,7 @@ type Garage = {
   who: Person;
   shut: string;
   /** What stands outside the garage, `x`, `y` from its foot. `foot`: how far down its picture the ground is. */
-  parked: { x: number; y: number; w: number; h: number; foot: number; scale: number; paint: (g: Ctx, p: Palette, done: number) => void };
+  parked: { x: number; y: number; w: number; h: number; foot: number; scale: number; paint: (g: Ctx, p: Palette, done: number, fitted: readonly Fitting[]) => void };
 };
 /** The lists for each job are in the order of its JOBS (src/rules/bike.ts). */
 export type Mechanic = Garage & {
@@ -46,8 +47,16 @@ export type Mechanic = Garage & {
   shutDone: string;
   cards: ((g: Ctx, p: Palette) => void)[];
 };
-/** One with no jobs for you, who only talks: these, in turn. */
-export type Talker = Garage & { talk: string[] };
+/** One who adds things to a car that runs already (FITTINGS in src/rules/bike.ts), in any order. */
+export type Fitter = Garage & {
+  /** What's said as you walk in, in turn, and once there's nothing left to add. */
+  talk: string[];
+  finished: string[];
+  already: string;
+  short: string[]; // taken in turn
+  /** `offer` is also what's said about one that comes later. That one needs no more than that. */
+  fits: Partial<Record<Fitting, { offer: string; paint: (g: Ctx, p: Palette) => void; done?: { said: string; about: string; note: string } }>>;
+};
 
 export type TownLook = {
   state: string;
@@ -74,7 +83,7 @@ export type TownLook = {
     floor?: (g: Ctx, c: Camp, p: Palette, seed: number) => void;
     bike: (t: Trip) => string;
     /** The car you find here, on two tiles of its own: painted as `parked` is, by how many of its jobs are done. */
-    car?: { paint: (g: Ctx, p: Palette, done: number) => void; /** Moose in it, painted over that, where he stays dry if it rains here: on the first of its tiles. */ moose?: (g: Ctx, p: Palette, done: number) => void; about: (t: Trip) => string };
+    car?: { paint: (g: Ctx, p: Palette, done: number, fitted: readonly Fitting[]) => void; /** Moose in it, painted over that, where he stays dry if it rains here: on the first of its tiles. */ moose?: (g: Ctx, p: Palette, done: number) => void; about: (t: Trip) => string };
     /** The scene of finding where to camp (src/settle.ts): two lines in the strip at most, so there's room to say how to go on. `hidden` and `found` are for a car you find. If you come in one, there are `look`, as you walk up to the view, and `seen`, for what's there. */
     settle: { enter: string; hidden?: string; found?: string; look?: string; seen?: string; camp: string };
     /** Dad, when there's no call you have to hear (those are in src/talks/dad.ts). He can't hear you, so he never answers you. */
@@ -82,7 +91,7 @@ export type TownLook = {
     /** What Moose says here, instead of his usual lines (src/moose.ts). */
     moose?: { day: string[]; night: string[]; basket: string[]; /** Also said by day in the car, before and after it has doors. */ car?: { open: string[]; shut: string[] }; /** Also said under the tarp, at night. */ tarp?: string[] };
   };
-  mechanic: Mechanic | Talker;
+  mechanic: Mechanic | Fitter;
   shop: {
     who: Person;
     hello: { day: string[]; night: string[] };
