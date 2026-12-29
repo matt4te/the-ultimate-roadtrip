@@ -7,7 +7,7 @@ import { addMoose, gift, mooseTurn, type Cat } from './moose.ts';
 import { addPal, fetch, handOver, palTurn, type Pal } from './pal.ts';
 import { SITES, type Site } from './sites.ts';
 
-export const RAID_RULES = 3;
+export const RAID_RULES = 4;
 export const COLS = 9;
 export const ROWS = 12;
 export const HEARTS = 4;
@@ -126,17 +126,18 @@ export const wayTo = toward;
 type Where = (...kinds: Tile[]) => number[];
 type Dice = ReturnType<typeof dice>;
 
+/** Parts are only in the stock room: one by day, two by night. The bike takes 4 (src/rules/bike.ts). */
 function gasFinds(d: Dice, night: boolean, where: Where) {
   const finds: Raid['finds'] = {};
-  const common: Find[] = ['scrap', 'scrap', 'scrap', 'food', 'food', 'bottle', 'bottle', 'bandage', 'parts'];
+  const common: Find[] = ['scrap', 'scrap', 'scrap', 'food', 'food', 'bottle', 'bottle', 'bandage'];
   const front = d.shuffle(where('s', 't'));
   front.forEach((i) => (finds[i] = d.next() < 0.2 ? [] : [d.pick(common)]));
   finds[front[0]] = ['fuse'];
   finds[front[1]] = ['food']; // enough to pay for the trip, if you get to it
-  d.shuffle(where('b')).forEach((i, k) => (finds[i] = [k < 2 ? 'parts' : d.pick(['parts', 'food', 'scrap', 'bandage'] as const)]));
+  d.shuffle(where('b')).forEach((i, k) => (finds[i] = [k < (night ? 2 : 1) ? 'parts' : d.pick(['food', 'scrap', 'scrap'] as const)]));
   if (night) {
-    for (const i of where('b')) finds[i].unshift('parts');
-    for (const i of front.slice(1)) if (finds[i][0] === 'scrap' || (!finds[i].length && d.next() < 0.5)) finds[i] = [d.next() < 0.7 ? 'parts' : 'food'];
+    for (const i of where('b')) finds[i].push('scrap');
+    for (const i of front.slice(1)) if (!finds[i].length && d.next() < 0.5) finds[i] = [d.pick(['scrap', 'food'] as const)];
   }
   return finds;
 }
@@ -149,7 +150,7 @@ function groceryFinds(d: Dice, night: boolean, where: Where) {
   front.forEach((i, k) => (finds[i] = k < 2 ? ['food'] : d.next() < 0.4 ? [] : [d.pick(common)]));
   d.shuffle(where('b')).forEach((i, k) => {
     finds[i] = k < 1 ? ['parts'] : k < 2 ? ['food', 'food'] : [d.pick(['food', 'food', 'scrap', 'bandage'] as const)];
-    if (night && k < 2) finds[i].unshift('parts');
+    if (night && k === 1) finds[i].unshift('parts');
   });
   return finds;
 }

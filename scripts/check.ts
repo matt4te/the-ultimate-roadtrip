@@ -99,7 +99,7 @@ const open = (t: string) => ['.', ',', 'E', 'c', 'H', 'x'].includes(t);
 for (const [name, { plans }] of Object.entries(SITES))
   for (const { rows } of plans) {
     assert(rows.length === 12 && rows.every((r) => r.length === 9), `${name}: every plan is 9 by 12`);
-    if (name !== 'gas') assert.deepEqual(chokes([...rows.join('')] as Raid['tiles']), [], `${name}: no plan has a tile where you could be cut off`); // the gas station picks again, so there a bad one only never turns up
+    assert.deepEqual(chokes([...rows.join('')] as Raid['tiles']), [], `${name}: no plan has a tile where you could be cut off`);
   }
 for (const site of ['gas', 'grocery', 'cannery'] as const) {
 const layouts = new Set<string>();
@@ -116,7 +116,7 @@ for (let seed = 0; seed < 600; seed++) {
   const all = Object.values(r.finds).flat();
   if (site === 'gas') {
     assert.equal(all.filter((f) => f === 'fuse').length, 1, 'one fuse');
-    assert(all.filter((f) => f === 'parts').length >= 2 && all.includes('food'));
+    assert(all.includes('food'));
   } else if (site === 'cannery') {
     const sealed = r.tiles.flatMap((t, i) => (t === 'B' ? [i] : []));
     assert(sealed.length >= 5 && sealed.every((i) => r.finds[i].length === 1), 'something in every crate');
@@ -130,6 +130,7 @@ for (let seed = 0; seed < 600; seed++) {
     for (const [i, f] of Object.entries(r.finds)) assert(r.tiles[Number(i)] === 'b' || !f.includes('parts'), 'bike parts are only in the stock room');
     assert(Object.values(r.finds).some((f) => f.includes('parts')));
   }
+  if (site !== 'cannery') assert.equal(all.filter((f) => f === 'parts').length, setup.night ? 2 : 1, 'the bike takes a few raids');
   assert(Object.keys(r.finds).every((i) => searchable(r.tiles[Number(i)]) || r.tiles[Number(i)] === 'B'));
   // Anything at all can be tried without breaking the rules, and it always plays out the same again
   const d = dice(seed, 'fuzz');

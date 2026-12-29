@@ -41,13 +41,15 @@ Every raid starts with 3 free bottles, a fresh 10-hit bat and a bag for 5. `kit`
 
 **The rain** falls at sites with `rain` in `SITES`: 8 turns of drizzle, then 4 of downpour, from the first turn (`rain()`). What's shown is what goes for your next act. In a downpour `noise()` does nothing but say `drowned`, so nobody hears it, Moose included. Sight stays the same.
 
-**A plan with a choke point** never gets past `fairRaid()`. Everywhere but the gas station the same plan is tried again, so `newRaid()` would never end: `check.ts` looks at the plans first. At the gas station another plan is picked instead, which is why its second one has never turned up. Fixing that plan would change its raids, so it has to raise `RAID_RULES`.
+**A plan with a choke point** never gets past `fairRaid()`. Everywhere but the gas station the same plan is tried again, so `newRaid()` would never end. At the gas station another is picked instead, so a bad one just never turns up, which is how its second plan was missing at first. `check.ts` looks at every plan before anything else.
 
 **The gas station** has three plans, mirrored or not, with random tires, loot and zombies. Its fairness rules hold everywhere. The whole bottom row is the road, and you can leave from any of it. `fairRaid()` rejects any site where:
 - one zombie could cut you off (`chokes()`), with the stock room shut or open. Every room needs two ways in
 - something can't be reached, the stock room is open without power, or you're seen at the start
 
 At the gas station there's always one fuse in the front, and one food.
+
+**Parts in Forks** are only in the stock rooms: 1 by day and 2 by night, at either site. Matt found the first version gave far too many for a bike that takes 4. Bots bring home about 0.9 by day and 1.5 by night from the gas station. Aberdeen's rate is set on its own, for a car that takes 8.
 
 ## How hard it is
 `tier` comes from raids won at that site (`tierFor` in `trip.ts`): 0 until the first win, 1 until the third, then 2. It adds zombies and arrivals, and at 2 a guard in the stock room. `&wins=3` on a practice link sets it.
