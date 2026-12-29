@@ -72,7 +72,7 @@ From Matt playing Forks and Aberdeen on 2026-12-28. In build order: the new stor
 - [x] Moose stays under cover when it rains
 - [x] Messages you notice: a bright strip at the top instead of a dark box at the bottom, and red when you're bitten or spotted
 - [x] Food and scrap stack in the bag, and parts don't. Then balance the raids, prices and road supplies again
-- [ ] The shops: a reason for whatever is only sold at night, and upgrades that differ from town to town
+- [x] The shops: a reason for whatever is only sold at night, and upgrades that differ from town to town
 
 ## Third town
 Astoria, where Cumin the dog is. Designed with Matt on 2026-12-28 (details in `docs/DESIGN.md`). Done before the next big playtest.
@@ -84,12 +84,15 @@ Astoria, where Cumin the dog is. Designed with Matt on 2026-12-28 (details in `d
 - [x] Open the road to Astoria
 - [ ] Make barking matter at the docks: bots that ignore it do just as well. Matt plays it first, then decides how much harsher
 - [ ] Its shop: fish heads, the fishing rod, which could also reach the boat adrift at the docks, and the lighthouse lamp
-- [ ] The second raid: the film museum, where zombies stand among the wax figures, and the parts are in the cells
+  - [ ] Decide with Matt whether the lamp replaces the flashlight from Forks. Leaning yes, which also keeps the menu shorter
+  - [ ] Batteries, an idea from Matt, still to be designed. One way: they boost the flashlight for one night raid, so they're cheap and worth buying again
+  - [ ] Room in the shop's menu for more than eight goods, which is all that fits on a small phone
+- [x] The second raid: the film museum, where zombies stand among the wax figures, and the parts are in the cells
 - [ ] Winning Cumin over at the docks, with Moose along: the chase, the dark and the tug of war. The main milestone
+- [ ] The mechanic's three jobs: Moose's heater, the roof rack, and Cumin's seat once he's won over. Until then the museum's parts pile up at camp
 - [ ] Cumin at camp and on raids: the charge by day and the nerves by night, a snack for courage, the row of faces to choose who comes, his conversations and friendship, his scenes with Moose, and Dad's second call
-- [ ] The mechanic's three jobs: Cumin's seat, Moose's heater and the roof rack
 - [ ] Its milestones, and the road out, where Cumin clears the sea lions
-- [ ] A small extra: tap a sea lion on the street, and it barks at you
+- [x] A small extra: tap a sea lion on the street, and it barks at you
 
 ## Second playtest
 - [ ] Play all three towns start to finish and tune the pace. This is the first complete slice of the game

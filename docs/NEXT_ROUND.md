@@ -1,33 +1,33 @@
 # Handoff for the next round
 
-Written at the end of the round of 2026-12-28. `ROADMAP.md` is the plan; this is what it doesn't say.
+Written at the end of the round of 2026-12-29. `ROADMAP.md` is the plan; this is what it doesn't say.
 
 ## Shipped
-- **The intro**, for new trips: a vacation in a rental car, a snack stop in Forks, zombies between you and Moose, a bike with a bent wheel, and the woods. Each scene replays until you tap. `/?at=intro` replays it.
-- **Astoria's street**, by day and by night, with sea lions that move every half-day.
-- **The docks raid**, with sea lions that bark, block the way and follow food.
-- **The road to Astoria is open.** It's the end of the game for now: Cumin and his seat are marked "Later" in the list of milestones.
+- **The shops.** Ordinary gear is sold all day. Forks has the bat and the bag, and a flashlight at night. Aberdeen has a storm coat (one more heart on every raid), and at night an unmarked crate with a surprise in it. Later towns also sell what you skipped.
+- **The film museum**, Astoria's second raid: wax figures, some of them real, and parts in the cells. You can whistle to see whose head turns, and hit a real one from behind.
+- Tapping a sea lion on Astoria's street makes it bark.
 
 Nothing is unfinished on a branch.
 
 ## What Matt decided
-- Sea lions go back to their spots after eating. The docks have no parts. Moose can jump to a boat that drifted off.
-- The roadmap isn't updated until every session of the round is complete, follow-ups included. The skill has the checks.
+- The upgrades above, with the coat at 10 scrap, the flashlight at 5 and the crate at 3.
+- The mechanic's jobs move up, ahead of Cumin at camp and on raids.
+- Batteries are an idea for a shop, not designed yet.
 
 ## Still open
-- Does barking matter enough? Bots that ignore it get home as often, and keep more food. Matt hasn't said how it feels.
-- Does the intro run smoothly on his phone? The Mac's preview is too slow to tell.
-- Which upgrades each town's shop sells, and what's only sold at night.
+- Does barking matter enough at the docks? Does the intro run smoothly on his phone? Matt hasn't said.
+- Does the lighthouse lamp replace the flashlight? The coordinator leans yes.
+- Left off the roadmap: hiding by standing still among the wax figures. Bring it up when raids are rethought.
 
 ## Picks to lean toward
-1. **The film museum raid.** Astoria has only one raid, and its parts are meant to be here. Mostly raid code: `src/rules/raid.ts`, `sites.ts`, `src/scenes/Raid.ts`. Until the mechanic's jobs are built, parts are only good for swapping.
-2. **The shops.** Ordinary gear all day, goods that belong to the night, and upgrades of each town's own. Mostly `src/rules/shop.ts`, `src/scenes/Town.ts` and `src/towns/`. Matt chooses the upgrades first. If the save has to change, this is the pick that does it.
+1. **Winning Cumin over at the docks.** The main milestone, and what most of Astoria waits for. Mostly raid code: `src/rules/raid.ts`, `lions.ts`, `pal.ts`, `src/scenes/Raid.ts`. `docs/code/raids.md` lists what he needs there.
+2. **The mechanic's heater and roof rack.** They give the museum's parts a use. Mostly `src/rules/bike.ts`, `travel.ts`, `friends.ts` and the garage in `src/scenes/Town.ts`. Cumin's seat waits until he's won over. Settle with Matt first: what each costs, and how many parts the rack keeps.
 
-They share little: the museum needs only its card and its building on the street. Leave these for later:
-- Cumin, until the museum is in: both rework the raid screen. `docs/code/raids.md` lists what he needs at the docks.
-- Fish heads, the rod and the lamp, until the shops are settled.
+They share little code, but both add something to the save, and the skill allows only one pick to do that. Either have one session add both fields and ship first, or run them one after the other.
+
+Leave Astoria's shop goods for later: the rod and fish heads rework the same raid screen as Cumin.
 
 ## Coordinating
-- The round was nearly closed when the first versions were live, while Matt was still asking for changes to the intro.
-- Every session edits `scripts/check.ts`, and practice links make `src/save.ts` collide. Both conflicts were small. Tell the next session what to keep.
-- Matt may tell a session to ship directly. That's fine if nobody else is shipping: check the result as usual.
+- The shops session shipped as soon as Matt told it to, without waiting for its turn. It checked first that nobody else was shipping, and it went fine.
+- Telling the museum session exactly what changed on `main` kept its merge to two small conflicts.
+- Only one session raised `RAID_RULES`. Name which one in the briefs.
