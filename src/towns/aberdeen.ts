@@ -4,7 +4,7 @@ import { poly } from '../art.ts';
 import { BOATBUILDER, WEATHERMAN } from '../people.ts';
 import { inTurn, isNight } from '../rules/camp.ts';
 import {
-  CAR_CARDS, paintBoatworks, paintBoatyard, paintBridge, paintCannery, paintCar, paintEdges, paintHarbor, paintSawmill, paintStation, paintTrawler, paintYardFloor, paintYardThing, wetPalette,
+  CAR_CARDS, paintMooseInCar, paintBoatworks, paintBoatyard, paintBridge, paintCannery, paintCar, paintEdges, paintHarbor, paintSawmill, paintStation, paintTrawler, paintYardFloor, paintYardThing, wetPalette,
 } from './aberdeen-art.ts';
 import type { TownLook } from './index.ts';
 import { workLeft } from './work.ts';
@@ -44,7 +44,7 @@ export const ABERDEEN: TownLook = {
     thing: paintYardThing,
     floor: paintYardFloor,
     bike: () => 'Your bike. It got you here, and it squeaks about it. It looks a bit jealous of the car.',
-    car: { paint: paintCar, about: (t) => CAR[t.car] + workLeft(t) },
+    car: { paint: paintCar, moose: paintMooseInCar, about: (t) => CAR[t.car] + workLeft(t) },
     settle: {
       enter: 'An old boatyard, down by the river. Nobody home.',
       hidden: "There's something under that tarp. Something car-shaped.",
@@ -72,11 +72,18 @@ export const ABERDEEN: TownLook = {
         "“There's something out on the pier. It's not freaking even a zombie. It's a duck. I'm still watching it.”",
         '“Your dad says wear a hat. I say sleep in the stinking boat.”',
       ],
-      basket: [
-        '“The basket has holes in it. In the BOTTOM. Who freaking even does that?”',
-        "“I'm not wet. I'm marinating.”",
-        '“Fix that car. I want a heater. And a window. And stinking snacks.”',
-      ],
+      basket: [], // never here: it rains
+      car: {
+        open: [
+          "“It has no doors. It has a ROOF. I'm freaking even dry.”",
+          "“This is my car now. You can fix it. That's your part.”",
+        ],
+        shut: [
+          "“It has doors AND a roof. That's a house. I live in a freaking house now.”",
+          "“One of my doors is teal. Nobody freaking even asked me.”",
+        ],
+      },
+      tarp: ["“I'm only here for the tarp. The tent being right there is a freaking coincidence.”"],
     },
   },
   mechanic: {

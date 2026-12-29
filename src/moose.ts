@@ -47,6 +47,7 @@ export const STARTLED = {
 /** On a raid with you. `{}` is what he found. */
 export const ON_RAID = {
   OUT: { day: "“Fine, I'm coming. It's bright out here. It's freaking rude.”", night: "“Stay close. I can see way more than you, and I'm not freaking bragging.”" },
+  RAIN: { day: "“I'm not walking in that. Turn around. I'm getting in the freaking bag.”", night: "“I'm getting in the bag. I can see way more than you, even from in here.”" },
   DANGER: ['“Something out there in the dark. It\'s not freaking even trying to be friendly.”', '“See that? No, you freaking don\'t. I do.”', '“Company. The smelly kind.”'],
   SENT: '“In and out. Touch nothing. Be freaking quiet.”',
   FETCHED: '“Found {}. It wasn\'t freaking even hard.”',

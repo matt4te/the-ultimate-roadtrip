@@ -9,8 +9,9 @@ import { HEROES, PARTS, readLook } from './rules/look.ts';
 import { WON_OVER } from './rules/moose.ts';
 import { isAct } from './rules/raid.ts';
 import { SITES, type Site } from './rules/sites.ts';
+import { TIPS } from './rules/tips.ts';
 import { ride } from './rules/travel.ts';
-import { campOf, GEAR, MAX_SPARE, newTrip, readTrip, setOut, type Trip } from './rules/trip.ts';
+import { campOf, GEAR, LOOT, MAX_SPARE, newTrip, readTrip, setOut, type Trip } from './rules/trip.ts';
 
 const KEY = 'rt.trip';
 const BROKEN = 'rt.unreadable'; // a save that couldn't be read is kept here rather than lost
@@ -60,6 +61,11 @@ function practiceTrip() {
   const call = q.get('call') ?? (askedToSettle ? (t.town ? 'goals' : 'hello') : '');
   if (call === 'hello' || call === 'goals') delete t.calls[goalsCall(t.town)];
   if (call === 'hello') delete t.calls.hello;
+  // The same for the tutorial cards: `&tip=raid,spotted`. From finding the first camp on, you get them all
+  const tips = q.get('tip')?.split(',') ?? [];
+  if (!(askedToSettle && !t.town)) t.tips = TIPS.filter((id) => !tips.includes(id));
+  for (const l of LOOT) if (tips.includes(l)) t.stash[l] ||= 1;
+  t.foundFood = tips.includes('food');
   if (call === 'goals' && !t.town) t.raids = 1;
   if (call === 'moose') {
     t.moose = WON_OVER;

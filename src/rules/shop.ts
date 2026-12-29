@@ -33,5 +33,5 @@ export function buy(t: Trip, id: Ware): Trip | null {
     stash.parts--;
     stash.scrap += SWAP_SCRAP;
   } else return { ...t, stash, gear: [...t.gear, id] };
-  return { ...t, stash };
+  return { ...t, stash, foundFood: t.foundFood || id === 'food' };
 }

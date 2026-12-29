@@ -57,6 +57,13 @@ A town whose `vehicle` isn't the bike has that car in its camp: `parkCar()` in `
 - Dad can't hear you before Astoria, so no line of his may answer you. From Astoria on he always can. He only knows what two dots on a map can tell him, and what others say on the radio.
 - Practice links count every call as heard, except `&call=hello`, `&call=goals` (`&town=aberdeen` for that one's) and `&call=moose`. `&settle` and `?at=ride` lead to the town's call, as in the real game.
 
+## Tutorial cards
+- When: `src/rules/tips.ts`. Words and pictures: `src/tips.ts`. `trip.tips` lists those you've seen, and a save without it has seen them all, so nobody partway through gets beginners' cards.
+- `camp` shows once the scene of finding it ends, `raid` before your first move, `spotted` the first time one sees you, and `town`, about the places there, once Dad's call has opened Forks' street. Each scene asks `wantsTip()` at its moment and calls `showTip()`, which never puts one on top of another panel: it waits for the next chance.
+- **Every resource gets explained the first time you're at camp with some you've found**, never before: `newLoot()`, and `showLoot()` puts all that's new on one card. A new resource needs its id in `TIPS`, a rule in `wantsTip()` and its line in `LOOT` (`src/tips.ts`). Food counts from the first you find (`trip.foundFood`), since you set out with some.
+- Don't repeat what a call's card says. A new card needs its id in `TIPS`: trips already under way will get it, unless `readTips()` says otherwise.
+- Practice links count them all as seen, except `&tip=camp` (or `raid`, `spotted`, `town`, `food`, `scrap`, `parts`, or several with commas). `&settle` in Forks plays the whole start with every card. `?at=raid&seed=2&tip=spotted&did=N`, then up, gets you spotted.
+
 ## The map
 - `src/scenes/Map.ts`, painted by `src/map-art.ts`. The open road leads there. It isn't a `place` in the save: closing the game on the map brings you back in town.
 - Towns are in `src/rules/journey.ts` by their real latitude and longitude, and the coasts and roads are drawn from the same, so a new town lands where it belongs. The close-up only covers the coast between Forks and Aberdeen: `projection()` decides what's in view, so it has to move or grow for Astoria.

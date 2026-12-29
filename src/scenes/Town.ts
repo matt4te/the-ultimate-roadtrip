@@ -11,18 +11,20 @@ import { knowsGoals, nextCall, townWaits } from '../rules/calls.ts';
 import { isNight } from '../rules/camp.ts';
 import { jobsDone, jobsOf, mechanicIn, nextRepair, partsToGo, repair, repairState } from '../rules/bike.ts';
 import { TOWNS } from '../rules/journey.ts';
+import { wantsTip } from '../rules/tips.ts';
 import { goalsDone, hasOpened, milestones, roadOpen } from '../rules/milestones.ts';
 import { WON_OVER } from '../rules/moose.ts';
 import { scavenge, underTheSeats } from '../rules/scavenge.ts';
 import { buy, SWAP_SCRAP, WARES, wareState, type Ware } from '../rules/shop.ts';
 import { RAID_FOOD, setOut } from '../rules/trip.ts';
 import { change, saveTrip, savingFails, theTrip } from '../save.ts';
+import { showTip } from '../tips.ts';
 import { lookOf, type Slot } from '../towns/index.ts';
 import { button, el, panel, panelOpen, setNight, show, tapSpot } from '../ui.ts';
 
 /** What the card says about a place that waits for one of Dad's calls. */
 const WAITS = {
-  gas: "Dad's watching for your dot at the gas station. Go there first.",
+  gas: "Dad's watching for your dot at the gas station. Tap it to go there first.",
   radio: "Dad's calling! He must have seen your dot move. Go back to camp and listen.",
   moose: 'The road can wait. Moose is back, and the radio at camp is going wild.',
 };
@@ -142,6 +144,7 @@ export class Town extends Phaser.Scene {
       return spot;
     }), head, card);
     this.openRoad(); // if Moose was the last milestone, that happened on a raid
+    if (wantsTip(trip, 'town')) showTip('town');
   }
 
   /** Dad's on the radio at camp: the same "!" and rings as over the radio itself. */

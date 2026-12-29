@@ -1,5 +1,5 @@
 // How Aberdeen looks: the wet colors, the harbor, its buildings, the boatyard you camp in, and the hatchback. In the style of src/art.ts.
-import { box, DAY, dot, line, NIGHT, oval, paintThing, pine, poly, shape, type Ctx, type Palette } from '../art.ts';
+import { box, DAY, dot, line, mooseHead, NIGHT, oval, paintThing, pine, poly, shape, type Ctx, type Palette } from '../art.ts';
 import { dice } from '../rules/dice.ts';
 import type { Camp, Thing } from '../rules/camp.ts';
 
@@ -317,6 +317,21 @@ export function paintCar(g: Ctx, p: Palette, done: number) {
       dot(g, p.metal, x, -9.5, 2);
     }
   }
+}
+
+/** Moose looking out of its back window, painted over paintCar(). Once it has doors, there's glass in front of him. */
+export function paintMooseInCar(g: Ctx, _: Palette, done: number) {
+  g.save();
+  g.beginPath();
+  if (done < 4) { g.moveTo(-40, -33); g.lineTo(-31, -66); g.lineTo(-8, -66); g.lineTo(-17, -14); g.lineTo(-20, -33); }
+  else { g.moveTo(-40, -34); g.lineTo(-32, -51); g.lineTo(-17, -51); g.lineTo(-17, -34); }
+  g.closePath();
+  g.clip();
+  g.translate(-26.5, -39);
+  g.scale(0.72, 0.72);
+  mooseHead(g, false);
+  g.restore();
+  if (done >= 4) line(g, 'rgba(255,255,255,.45)', 2, () => { g.moveTo(-36, -36); g.lineTo(-29, -50); });
 }
 
 /** What each job adds, for its item card and the menu. In the order of CAR_JOBS, about 60 across. */
