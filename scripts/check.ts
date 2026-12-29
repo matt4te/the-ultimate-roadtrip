@@ -1,6 +1,6 @@
 // npm run check: tests the rules (src/rules) without a screen. It also runs as part of every build.
 import assert from 'node:assert/strict';
-import { besideThing, DIRS, dayNumber, fair, isNight, isUsable, makeCamp, pathTo, step, thingAt, USABLES } from '../src/rules/camp.ts';
+import { besideThing, DIRS, dayNumber, fair, isNight, isUsable, makeCamp, pathTo, STEP, step, thingAt, USABLES } from '../src/rules/camp.ts';
 import { CAR_JOBS, jobsOf, mechanicIn, nextRepair, partsToGo, repair, REPAIRS, repairState } from '../src/rules/bike.ts';
 import { dice } from '../src/rules/dice.ts';
 import { canFeed, canGrow, canTalk, closer, feed, isReady, leftFor, levelUp, LIKED, needed, newFriend, nextTalk, readFriend, talked, TOP, type Friend } from '../src/rules/friends.ts';
@@ -8,8 +8,8 @@ import { HOME, miles, TOWNS } from '../src/rules/journey.ts';
 import { CHOICES, CLOTH, HEROES, PARTS, readLook, shuffled } from '../src/rules/look.ts';
 import { canPack, goalsDone, hasOpened, milestones, pack, roadOpen } from '../src/rules/milestones.ts';
 import { play } from './bot.ts';
-import { act, BAG, chokes, clearLine, DRIZZLE, fairRaid, HEARTS, idx, isAct, newRaid, POUR, pouring, PRY, rain, RAID_RULES, replay, same, stacks, SAW_LOADS, SAW_TURNS, searchable, tileAt, type Act, type Raid, type Setup } from '../src/rules/raid.ts';
-import { BLINK, canGift, inBasket, seat, seesMoose, WON_OVER, type Cat } from '../src/rules/moose.ts';
+import { act, BAG, chokes, clearLine, DRIZZLE, fairRaid, HEARTS, idx, isAct, newRaid, POUR, pouring, PRY, rain, RAID_RULES, replay, same, stacks, steps, SAW_LOADS, SAW_TURNS, searchable, tileAt, type Act, type Raid, type Setup } from '../src/rules/raid.ts';
+import { BLINK, canGift, flees, groaner, inBasket, seat, seesMoose, WON_OVER, type Cat } from '../src/rules/moose.ts';
 import { BOLT, canFetch, FETCH, palHere, senses } from '../src/rules/pal.ts';
 import { scavenge, underTheSeats } from '../src/rules/scavenge.ts';
 import { buy, SWAP_SCRAP, WARES, wareState, type Ware } from '../src/rules/shop.ts';
@@ -517,6 +517,33 @@ assert.equal(r.cat!.still, 0, 'and so does moving');
 r = meet(2, { at: { x: 4, y: 3 }, zombies: [zombie(4, 0, { face: 'S', stun: 0 })] });
 act(r, '.');
 assert(r.cat, 'zombies leave him be');
+// The scare: whoever is up groans before a sleeper does, and he runs from it, along the floor
+r = meet(0, { zombies: [zombie(4, 2, { mood: 'asleep' }), zombie(4, 8, { id: 2 })] });
+assert.deepEqual([groaner(r, r.cat!.at)!.id, groaner(meet(0), { x: 4, y: 1 })], [2, null]);
+let cornered = 0;
+for (const site of ['gas', 'grocery'] as const)
+  for (let seed = 0; seed < 200; seed++) {
+    const r = newRaid({ seed, night: true, hungry: false, tier: seed % 3, site, moose: 0 });
+    const from = r.cat!.at;
+    const before = structuredClone(r);
+    const who = groaner(r, from)!;
+    const way = flees(r, from, who.at);
+    if (!way.length || steps(way.at(-1)!, who.at) <= steps(from, who.at)) cornered++;
+    assert(way.every((s, i) => open(tileAt(r, s)) && steps(s, i ? way[i - 1] : from) === 1 && !r.zombies.some((z) => same(z.at, s))));
+    assert.deepEqual(r, before, 'and the raid stays as it was');
+  }
+assert(cornered < 60, 'nearly always away from it');
+// With every zombie dead, both visits still count, and he still has somewhere to run
+for (const site of ['gas', 'grocery'] as const)
+  for (const night of [false, true])
+    for (const moose of [0, 1]) {
+      const r: Raid = { ...newRaid({ seed: 3, night, hungry: false, tier: 0, site, moose }), zombies: [], bag: ['food'] };
+      const from = r.cat!.at;
+      r.at = DIRS.map((d) => ({ x: from.x + STEP[d].x, y: from.y + STEP[d].y })).find((s) => open(tileAt(r, s)))!;
+      act(r, moose ? 'gift' : '.');
+      assert.deepEqual([r.moose, r.cat, groaner(r, from)], [moose + 1, null, null], `${site}: a cleared place counts too`);
+      assert(flees(r, from, { x: from.x, y: 12 }).length);
+    }
 // Over a whole trip, at either site, through the save and the code
 let m = newTrip(0, 'A', 3);
 for (const [i, site] of (['gas', 'grocery', 'gas'] as const).entries()) {

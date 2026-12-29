@@ -15,6 +15,12 @@ You were travelling together, and the outbreak split you up in Forks. So you kno
 - He's in nobody's way: `slipAside()` moves him off a tile someone steps on. The gift is an act of its own (`gift`). Walking into him with food asks first, and "Keep it" just walks on.
 - `mooseTurn()` comes after everyone else's part of a turn. Steps 1 and 2: a noise makes him hide. Step 3: it only starts the count again.
 
+## The scare
+Zombies end the first two visits, but only on screen: `mooseScared()` in `src/scenes/Raid.ts` plays it after the `glimpse` or `gift` event, and the raid's rules know nothing of it. That's why it didn't raise `RAID_RULES`. Nothing it needs may change the raid: `groaner()` and `flees()` in `src/rules/moose.ts` only read it, and `check.ts` tests that.
+- By day, an arm comes through the gap over his `den`, and he runs for the road, past you. Only where that wall is the back of the building (`den.y === 1`), since nobody can be seen behind it. The grocery's middle stock room has the shop all round it, so there it's a groan by day too.
+- By night, `groaner()` groans: the nearest zombie that's up, or else the nearest sleeper. If it's out in the dark it shows for a moment, and he runs the other way.
+- With everyone dead, the groan comes from outside, past the road, and no zombie shows. The visit counts as usual.
+
 ## Along on a raid
 `trip.bring` is whether he comes, set on the raid's card in town and kept. `setOut()` then puts `withMoose` in the raid's setup, and he's `r.pal` (never `r.cat`, which is him before he's won over). A raid without it plays out as before, so adding this didn't raise `RAID_RULES`. **Changing `pal.ts` now does.**
 - `palTurn()` comes last in a turn. He takes the tile you just left, or the nearest free one (`besideYou()`). Zombies ignore him and walk onto his tile, so he moves off it.
@@ -38,6 +44,15 @@ Made for every companion: rules in `src/rules/friends.ts`, the panel in `src/fri
 `seat()` finds a free tile that blocks nothing: by the radio at level 1, halfway to the tent at 2, and by the tent from 3. It isn't part of the camp's layout, so old camps stay as they were. `inBasket()` says when he naps in the bike instead.
 
 ## Practice links
-`&moose=0` to `3`: how far you've got. `?at=raid&time=night&seed=13&moose=0` (glimpse), the same with `&moose=1` (gift), `?at=raid&site=grocery&time=night&seed=8&moose=2` (blink), `?at=raid&time=night&seed=3&moose=3` (along, seeing in the dark), `?at=raid&seed=2&moose=3` (along by day; the stock room door is up the left side), `&bring=0` to leave him behind, and `?at=camp&moose=3&bike=3` (in the basket).
+`&moose=0` to `3`: how far you've got. One swipe from each of the first two meetings (these only hold for the current rules):
+
+| | Glimpse, `&moose=0` | Gift, `&moose=1` |
+|---|---|---|
+| Gas station, day | `?at=raid&seed=53&moose=0&did=NNESEEEENENNWNNN`, left | `?at=raid&seed=53&moose=1&did=NNESEEEENENNWNNNWNNN`, up |
+| Gas station, night | `?at=raid&time=night&seed=13&moose=0&did=NN`, up | `?at=raid&time=night&seed=13&moose=1&did=NNNNNNE`, up |
+| Grocery, day | `?at=raid&site=grocery&seed=22&moose=0&did=WNNNNENE..NNWNWNEEENNEN`, right | `?at=raid&site=grocery&seed=22&moose=1&did=WNNNNENE..NNWNWNEEENNENENN`, up |
+| Grocery, night | `?at=raid&site=grocery&time=night&seed=58&moose=0&did=ENNN`, up | `?at=raid&site=grocery&time=night&seed=58&moose=1&did=ENNNNENN`, up |
+
+`?at=raid&site=grocery&seed=9&moose=0&did=ENENNSSWWWNWNN.E..W.E.WWWNNNNNENNNEEE`, then down, is the groan by day. Others: `?at=raid&site=grocery&time=night&seed=8&moose=2` (blink), `?at=raid&time=night&seed=3&moose=3` (along, seeing in the dark), `?at=raid&seed=2&moose=3` (along by day; the stock room door is up the left side), `&bring=0` to leave him behind, and `?at=camp&moose=3&bike=3` (in the basket).
 
 `&friend=1` to `5`: how close you are, which also wins him over. `&ready` fills it up, so he has something to tell you if this town opens the next level: `?at=camp&friend=1&ready` and `?at=camp&town=aberdeen&friend=2&ready`. `?at=camp&friend=2&seed=4`, then rest: he leaves you scrap.

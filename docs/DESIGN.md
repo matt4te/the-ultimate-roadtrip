@@ -45,10 +45,12 @@ Only what Matt has said or approved is under "Decided". The rest is Claude's pro
 
 **The grocery.** At the gas station you avoid being seen; here you avoid being heard. Most zombies are asleep on their feet until a noise wakes them. Spilled cans crunch underfoot, bottles wake sleepers, and every bat hit echoes, but there's always a quiet way round. The manager, in a tie, is awake and doing his rounds, and has the key to the stock room. It's mostly food; bike parts are only in the stock room. At night more of them are up, and the stock room is better. It gets harder only with wins there. It's open from the start, with a hint to try the gas station first.
 
-**Finding Moose.** In his first two meetings, zombies scare him away (not built yet: for now he's spooked, and runs from you and from noise). Noise scares cats too, so what you learn on raids wins him over. It takes three visits, at most one step on each, and each step gets a pop-up card. Each can happen at the gas station or the grocery, in any mix, so you needn't raid one place three times.
-1. The glimpse: two eyes, low down. Get close and he's gone.
-2. The gift: walk up to him and leave one food from your bag.
-3. The slow blink: wait near him for three turns without a sound, and he comes to you. Any noise, or moving, starts the three turns again.
+**Finding Moose.** He's glad to see you, but in his first two meetings zombies scare him away. Noise brings zombies, and he knows it, so what you learn on raids wins him over. It takes three visits, at most one step on each, and each step gets a pop-up card. Each can happen at the gas station or the grocery, in any mix, so you needn't raid one place three times.
+1. The glimpse: two eyes, low down. He sees it's you and starts to come over, until a zombie scares him off.
+2. The gift: walk up to him and leave one food from your bag. He digs in, until it happens again, and he bolts with the last bite.
+3. The slow blink: wait near him for three turns without a sound. This time nothing comes, and he does. Any noise, or moving, starts the three turns again.
+
+The scare is a short scene, not a real threat, so it can't lose you a raid. By day an arm bursts through his gap in the wall. By night a zombie that's really there groans in the dark, and shows for a moment, without noticing you. If you've killed them all, the groan comes from outside, and the visit still counts.
 
 By day he sleeps in the stock room, so you have to open it. By night he prowls the rest of the place, and his eyes show in the dark. Before the third step, a noise makes him hide for a few turns. Losing a raid never loses his trust, and he can't be hurt. He doesn't talk until he's won over. Afterwards he lives at camp: by Dad's radio, or by day in the bike's basket once it has one. He'll ride in it when you take the road. Finding him and fixing the bike open the road out.
 
@@ -149,11 +151,9 @@ By day he sleeps in the stock room, so you have to open it. By night he prowls t
 
 **What the radio calls hold back.** The road sign into town, at each new camp, and your first talk with Moose. Tapping either points you to the radio. The list of milestones appears after the call.
 
-**Moose's meetings, with zombies.** The scare is a short scene, not a real threat, so it can't lose you a raid. In the second he starts on the food you left before he bolts. The slow blink stays as the third.
-
 **The free scavenging spot.** Agreed: the wreck at the front of Forks' street. Searching it takes half a day, costs nothing, and always turns up one thing: scrap two times in three, otherwise food, never bike parts. The lines, in `src/towns/forks.ts`, are first drafts.
 
-**Moose's numbers and words** (built, for Matt to try). You make him out within 4 tiles, and near means 2 steps. He hides for 6 turns after a noise. His lines and cards, in `src/moose.ts`, and what the raid says about him, in `src/scenes/Raid.ts`, are first drafts, except the words on his last card.
+**Moose's numbers and words** (built, for Matt to try). You make him out within 4 tiles, and near means 2 steps. He hides for 6 turns after a noise. His lines and cards, in `src/moose.ts`, and what the raid says about him, in `src/scenes/Raid.ts`, are first drafts, except the words on his three cards, and the line when a noise makes him hide.
 
 **Moose's friendship, numbers and words** (built, for Matt to try). A conversation is 1 point, or 2 for the reply he likes; a raid or a snack is 1. The second level takes 8, the third 14. Which towns open the last two levels isn't decided, and their stories aren't written. All the conversations, in `src/talks/moose.ts`, are first drafts.
 

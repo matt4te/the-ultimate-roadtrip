@@ -1,4 +1,4 @@
-// What Moose says, and the cards for winning him over. The rules are in src/rules/moose.ts. First drafts: Matt hasn't approved these lines yet.
+// What Moose says, and the cards for winning him over. The rules are in src/rules/moose.ts. First drafts, except the three cards and STARTLED, which Matt has approved.
 import { box, dot, type Ctx, paintBowl, paintEyes, paintMoose, poly } from './art.ts';
 import type { FriendLook } from './friends.ts';
 import type { Item } from './item-card.ts';
@@ -8,13 +8,13 @@ import { FED, LEVELS, STORIES, TALKS } from './talks/moose.ts';
 export const STEPS: Record<'glimpse' | 'gift' | 'blink', Item> = {
   glimpse: {
     name: 'Two eyes, low down',
-    about: 'You know those eyes. Moose! You blinked, and he was gone. Something has him spooked.',
+    about: 'Moose! He knew you, too. He was coming over, until something dead butted in.',
     note: 'On a later raid, pick up some food first, then find him again. He could turn up at any place you raid.',
     paint: (g) => paintEyes(g, 3.2),
   },
   gift: {
-    name: 'A gift, accepted',
-    about: "It's him, and he's starving. He ate it all without taking his eyes off you. Then his nerve ran out, and so did he.",
+    name: 'Dinner, interrupted',
+    about: "He's starving, and he let you get this close. Then they had to ruin it. He took the last bite with him.",
     note: 'On a later raid, get within 2 steps of him and wait 3 turns without a sound.',
     paint: paintBowl,
   },
@@ -28,6 +28,20 @@ export const STEPS: Record<'glimpse' | 'gift' | 'blink', Item> = {
       paintMoose(g, true);
     },
   },
+};
+
+/** What ends his first two visits: an arm through his gap by day, and a groan out of the dark by night. */
+export const SCARED = {
+  GLIMPSE: "Two eyes, low down... It's Moose! And he knows you.",
+  GIFT: 'He digs right in. He must be starving.',
+  ARM: 'An arm bursts through his gap in the wall!',
+  GROAN: { day: "Something groans, and that's enough for him.", night: 'Something groans in the dark.' },
+  OUTSIDE: 'Something groans, somewhere outside.', // once you've cleared the place
+};
+/** When a noise makes him hide, before he's won over: until you've met, he's only something small. */
+export const STARTLED = {
+  UNMET: 'Something small bolts. Noise brings them, and it knows it. Stay quiet and it might come back.',
+  MET: 'Moose bolts. Noise brings them, and he knows it. Stay quiet and he might come back.',
 };
 
 /** On a raid with you. `{}` is what he found. */
