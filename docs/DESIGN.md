@@ -196,10 +196,17 @@ By day he sleeps in the stock room, so you have to open it. By night he prowls t
 
 **Aberdeen's words** (built, for Matt to try). All of them, in `src/towns/aberdeen.ts`, are first drafts, and so is its drawbridge, stuck up until the milestones are done.
 
-**Astoria's street** (built; Matt approved it). The hill and its houses are on the left, the river and the docks on the right. Eight sea lions lie in the road, on the docks, on the tour bus or on your car, and all of them move every half-day. The shop's sign says “Fresh Enough”. It sells the same goods as the other towns for now, and the mechanic only talks. The docks are open, and the film museum isn't yet. All the lines are first drafts.
+**Astoria's street** (built; Matt approved it). The hill and its houses are on the left, the river and the docks on the right. Eight sea lions lie in the road, on the docks, on the tour bus or on your car, and all of them move every half-day. The shop's sign says “Fresh Enough”. It sells the same goods as the other towns for now, and the mechanic only talks. The docks and the film museum are open. All the lines are first drafts.
 
 **Astoria's words so far** (built, for Matt to try). The ride, the scene of finding camp and Dad's call follow the lines Matt approved. The other replies, Dad's everyday lines, Moose's lines there and the note that the game stops here for now are first drafts. The road out takes 14 food and 10 scrap for now.
 
 **The docks' numbers and words** (built, for Matt to try). 3 or 4 sea lions, 2 zombies by day and 3 by night, one more after your 3rd win. By day they bark at anyone within 2 steps, shown in gold, heard 8 steps off; by night only if you walk into one. Food brings the nearest 2 from up to 6 steps away by day, and 1 from 3 steps by night. They eat for 8 turns. The words, in `src/scenes/Raid.ts` and `src/scenes/Town.ts`, are first drafts.
+
+**The film museum's rules** (built; Matt chose the first four on 2026-12-28).
+- A Whistle button, free and unlimited, tests the figures close by, but any zombie walking about comes to it. Bottles test much farther, and draw them away from you.
+- A real one that comes alive gives you one move to step away or hit it. If you're still beside it after that, it bites.
+- Hit a wax one and it topples, loudly, and the way is clear.
+- Gold tiles show where a figure you haven't tested could grab you. Wax loses its gold, and a real one's tiles turn red.
+- For Matt to try: they grab in front and beside them, not behind, so one quiet hit from behind kills a real one. 6 to 8 figures, 2 of them real by day and 3 by night, one more from the first win. 2 parts by day and 3 by night. The costumes and all the words are first drafts.
 
 **Still open in Astoria.** Every number and price, and how much the road takes. Cumin's exact words: the idea is an original voice in the spirit of Scooby-Doo, a hungry coward with sea lion barks in the middle of his words, without borrowing the show's catchphrases.

@@ -606,6 +606,24 @@ export function paintTile(g: Ctx, t: Tile, p: Palette, bare = false) {
       box(g, p.cloth2, x - 11, y - 2, 22, 3, 1);
     }
     if (!bare) { dot(g, p.red, 1, -21, 6); box(g, p.cream, -5, -22.5, 12, 3); }
+  } else if (t === 'C') {
+    // A glass case, with a prop in it
+    oval(g, p.shade, 3, 20, 25, 6);
+    box(g, p.trunk, -21, 2, 42, 18, 2);
+    box(g, 'rgba(190,225,230,.55)', -20, -26, 40, 29, 2);
+    box(g, p.metal, -21, -28, 42, 4, 1);
+    if (!bare) { box(g, p.gold, -9, -14, 18, 15, 2); dot(g, p.red, 0, -7, 4.5); }
+    line(g, 'rgba(255,255,255,.75)', 2, () => { g.moveTo(-15, -8); g.lineTo(-6, -21); });
+    box(g, p.cream, -8, 7, 16, 6, 1);
+  } else if (t === 'F') {
+    // The front desk: a till, tickets, and the hook for the keys
+    oval(g, p.shade, 3, 19, 26, 6);
+    box(g, p.trunk, -24, -4, 48, 24, 3);
+    box(g, p.cloth2, -25, -9, 50, 8, 2);
+    box(g, p.metal, -19, -23, 18, 15, 2);
+    box(g, p.cream, -16, -20, 12, 5, 1);
+    box(g, p.red, -14, 4, 28, 9, 2);
+    if (!bare) { line(g, p.gold, 2.6, () => g.arc(11, -16, 4, 0, TAU)); line(g, p.gold, 2.6, () => { g.moveTo(11, -12); g.lineTo(11, -5); g.moveTo(11, -7); g.lineTo(14, -7); }); }
   } else if (t === 'E') {
     poly(g, p.line, -12, -4, 0, 12, 12, -4, 5, -4, 5, -15, -5, -15, -5, -4);
   }

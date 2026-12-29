@@ -2,7 +2,7 @@
 // How he's won over is in src/rules/moose.ts. Rules only, no visuals.
 import { DIRS, STEP, type Spot } from './camp.ts';
 import { dice } from './dice.ts';
-import { lionAt } from './lions.ts';
+import { standing } from './figures.ts';
 import { clearLine, fits, idx, lit, open, same, shutDoor, spot, steps, tileAt, type Event, type Loot, type Raid } from './raid.ts';
 import { SITES } from './sites.ts';
 
@@ -55,7 +55,7 @@ function besideYou(r: Raid) {
   const line = [r.at];
   const free: Spot[] = [];
   for (const s of line) {
-    if (!same(s, r.at) && !r.zombies.some((z) => same(z.at, s)) && !lionAt(r, s)) free.push(s);
+    if (!same(s, r.at) && !r.zombies.some((z) => same(z.at, s)) && !standing(r, s)) free.push(s);
     for (const d of DIRS) {
       const n = { x: s.x + STEP[d].x, y: s.y + STEP[d].y };
       if (!open(tileAt(r, n)) || seen.has(idx(n))) continue;
@@ -119,7 +119,7 @@ export function palTurn(r: Raid, was: Spot, ev: Event[]) {
     ev.push({ t: 'back', at: pal.at });
   } else {
     // A step behind you, or wherever there's room if that's taken
-    const taken = (s: Spot) => same(s, r.at) || r.zombies.some((z) => same(z.at, s)) || !!lionAt(r, s);
+    const taken = (s: Spot) => same(s, r.at) || r.zombies.some((z) => same(z.at, s)) || standing(r, s);
     if (!same(was, r.at) && !taken(was)) pal.at = was;
     else if (taken(pal.at) || steps(pal.at, r.at) > 2) besideYou(r);
   }

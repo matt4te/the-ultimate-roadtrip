@@ -3,7 +3,7 @@
 import { REPAIRS } from './bike.ts';
 import { DIRS, fair, isNight, STEP, thingAt, type Camp, type Spot } from './camp.ts';
 import { dice } from './dice.ts';
-import { lionAt } from './lions.ts';
+import { standing } from './figures.ts';
 import { clearLine, idx, lit, same, spot, steps, takeOut, tileAt, wayTo, type Act, type Event, type Raid } from './raid.ts';
 
 export const WON_OVER = 3;
@@ -26,7 +26,7 @@ export type Cat = {
 };
 
 const walkable = (r: Raid, s: Spot) => ['.', ',', 'E', 'c', 'H'].includes(tileAt(r, s)); // not the cans: he knows better
-const taken = (r: Raid, s: Spot) => same(s, r.at) || r.zombies.some((z) => same(z.at, s)) || !!lionAt(r, s);
+const taken = (r: Raid, s: Spot) => same(s, r.at) || r.zombies.some((z) => same(z.at, s)) || standing(r, s);
 
 const near = (r: Raid, s: Spot, reach = SIGHT) => Math.hypot(s.x - r.at.x, s.y - r.at.y) <= reach;
 

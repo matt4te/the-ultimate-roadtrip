@@ -22,7 +22,7 @@ export type Town = Place & {
 export const TOWNS: readonly Town[] = [
   { name: 'Forks', lat: 47.95, lon: -124.385, goals: ['moose', 'bike', 'supplies'], supplies: { food: 10, scrap: 6 }, vehicle: 'bike', raids: ['gas', 'grocery'], shore: false },
   { name: 'Aberdeen', lat: 46.975, lon: -123.815, goals: ['car', 'crank', 'supplies'], supplies: { food: 12, scrap: 8 }, vehicle: 'car', raids: ['cannery', 'sawmill'], shore: true },
-  { name: 'Astoria', lat: 46.188, lon: -123.831, goals: ['dog', 'room', 'supplies'], supplies: { food: 14, scrap: 10 }, vehicle: 'car', raids: ['docks'], shore: true },
+  { name: 'Astoria', lat: 46.188, lon: -123.831, goals: ['dog', 'room', 'supplies'], supplies: { food: 14, scrap: 10 }, vehicle: 'car', raids: ['docks', 'museum'], shore: true },
 ];
 /** The furthest town there's a way to. Closed ones always come last. */
 export const LAST_OPEN = TOWNS.filter((t) => !t.closed).length - 1;

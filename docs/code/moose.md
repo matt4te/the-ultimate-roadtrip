@@ -28,6 +28,7 @@ Zombies end the first two visits, but only on screen: `mooseScared()` in `src/sc
 - The act `fetch`, once a raid, from beside a shut stock room door (`canFetch()`): he's gone 6 turns and brings food, scrap or a part from the crates. It leaves its crate as he's sent, so nothing is found twice. If your bag is full he holds it until there's room. Leaving before he hands it over loses it.
 - At the cannery he goes into the sealed crate beside you instead (`hasGap()`, `within()`), and brings what's in it. It's left open and empty.
 - At the docks he jumps to the boat adrift, from the planks beside it.
+- At the film museum, by night, he knows which figures near you are real (`figuresTurn()` in `src/rules/figures.ts`).
 - Any noise but the saw and barking makes him hide for 4 turns, or adds 4 if he's in the stock room.
 - Balance on 2026-12-28, with `MOOSE=1 npm run sim 150`: full raids bring home the same as without him. `MOOSE=grab`, where bots only send him in and leave: 1 part at the gas station in about half the turns (a full raid by day gets 2.2).
 

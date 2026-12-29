@@ -49,6 +49,8 @@ export const ON_RAID = {
   OUT: { day: "“Fine, I'm coming. It's bright out here. It's freaking rude.”", night: "“Stay close. I can see way more than you, and I'm not freaking bragging.”" },
   RAIN: { day: "“I'm not walking in that. Turn around. I'm getting in the freaking bag.”", night: "“I'm getting in the bag. I can see way more than you, even from in here.”" },
   DANGER: ['“Something out there in the dark. It\'s not freaking even trying to be friendly.”', '“See that? No, you freaking don\'t. I do.”', '“Company. The smelly kind.”'],
+  /** At the film museum, by night, when one near you isn't wax. */
+  TELLS: ["“That one's not wax. Wax doesn't freaking BREATHE.”", '“See the one turning red? Dead. The stinking kind.”', "“Don't touch that one. It's looking at me. I'm looking at it.”"],
   SENT: '“In and out. Touch nothing. Be freaking quiet.”',
   FETCHED: '“Found {}. It wasn\'t freaking even hard.”',
   HOLDING: '“I\'ve got something for you, but your stinking bag is full.” Drop something to make room.',

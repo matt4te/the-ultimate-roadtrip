@@ -257,7 +257,9 @@ export class Town extends Phaser.Scene {
     if (!site) return this.say(closed);
     const paid = trip.stash.food >= RAID_FOOD;
     const extra = trip.bottles ? el('p', { text: `You're bringing ${trip.bottles} extra ${trip.bottles === 1 ? 'bottle' : 'bottles'}.` }) : null;
-    const about = site === 'docks'
+    const about = site === 'museum'
+      ? night ? "It's dark, and the zombie movie exhibit is still up. More of the wax figures aren't wax by night, but there's more in the cells, too." : "It was a jail, then a museum, with a zombie movie exhibit on when the real thing hit. Most of the figures are wax. The car parts are in the cells, and the key is at the front desk."
+      : site === 'docks'
       ? night ? "It's dark, and the sea lions sleep like the dead. They'll hardly bark, but it takes food right under their noses to move one." : "Boats full of loot, and sea lions all over the planks. They bark at anyone who comes close, and zombies go to the noise. Food moves them."
       : site === 'cannery'
       ? night ? "It's dark, and more of them are about, but more of the crates are worth opening. Wait for a downpour before you make any noise." : "The good stuff is in crates nailed shut, and prying one open is loud. But when it pours, nobody hears a thing."
@@ -271,14 +273,14 @@ export class Town extends Phaser.Scene {
       change({ bring: !theTrip()!.bring });
       cat!.textContent = comes();
     }, 'gold');
-    const shut = panel({ gas: 'Gas station', grocery: 'Grocery', cannery: 'Cannery', sawmill: 'Sawmill', docks: 'The docks' }[site],
+    const shut = panel({ gas: 'Gas station', grocery: 'Grocery', cannery: 'Cannery', sawmill: 'Sawmill', docks: 'The docks', museum: 'Film museum' }[site],
       el('p', { text: about }),
       site === 'grocery' && !trip.wins ? el('p', { text: 'New to this? The gas station is a better place to start.' }) : null,
       el('p', { text: paid ? `Going takes ${RAID_FOOD} food and half a day.` : "You have no food, so you'd go hungry: one heart less. It takes half a day." }),
       site === 'sawmill' && !trip.crank ? el('p', { text: "The drawbridge's crank is locked in the office." }) : null,
       trip.rested ? el('p', { text: "You're rested: one extra heart." }) : null,
       extra,
-      cat && el('p', { text: site === 'docks' ? `One boat has drifted out of reach. Moose can jump it.${night ? ' And he sees farther than your flashlight.' : ''}` : site === 'cannery' ? `Moose can slip into one sealed crate, without a sound.${night ? ' And he sees farther than your flashlight.' : ''}` : night ? `Moose sees farther than your flashlight, and can slip into the ${site === 'sawmill' ? 'office' : 'stock room'}.` : `Moose can slip into the ${site === 'sawmill' ? 'office' : 'stock room'} for one thing.` }),
+      cat && el('p', { text: site === 'museum' ? (night ? 'Moose can tell which are real, a few steps off. And he fits between the bars, for one thing.' : 'Moose fits between the bars of the cells, for one thing.') : site === 'docks' ? `One boat has drifted out of reach. Moose can jump it.${night ? ' And he sees farther than your flashlight.' : ''}` : site === 'cannery' ? `Moose can slip into one sealed crate, without a sound.${night ? ' And he sees farther than your flashlight.' : ''}` : night ? `Moose sees farther than your flashlight, and can slip into the ${site === 'sawmill' ? 'office' : 'stock room'}.` : `Moose can slip into the ${site === 'sawmill' ? 'office' : 'stock room'} for one thing.` }),
       cat,
       button('Go', () => {
         saveTrip(setOut(theTrip()!, site));

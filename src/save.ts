@@ -82,7 +82,7 @@ function practiceTrip() {
   if (q.get('at') !== 'raid') return t;
   const out = setOut(t, site);
   if (q.has('seed')) out.raid!.seed = n('seed'); // the very raid asked for
-  out.raid!.acts = [...(q.get('did') ?? '')].filter(isAct); // steps already taken, such as `NNE.`
+  out.raid!.acts = [...(q.get('did') ?? '')].map((a) => (a === 'w' ? 'whistle' : a)).filter(isAct); // steps already taken, such as `NNE.`, with `w` for a whistle
   return out;
 }
 

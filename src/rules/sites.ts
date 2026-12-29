@@ -1,7 +1,7 @@
 // The places you can raid: their plans, and what sets each apart. How a raid plays is in src/rules/raid.ts, the same for all of them.
 import type { Spot } from './camp.ts';
 
-export type Site = 'gas' | 'grocery' | 'cannery' | 'sawmill' | 'docks';
+export type Site = 'gas' | 'grocery' | 'cannery' | 'sawmill' | 'docks' | 'museum';
 export type Plan = {
   rows: string[]; // 9 wide and 12 tall, the last row being the road (what the letters mean is Tile, in raid.ts)
   den: Spot; // where Moose sleeps by day, until he's won over: in the stock room, if there is one, with a wall above it for his gap
@@ -100,6 +100,25 @@ export const SITES: Record<Site, {
       { // the boathouse, out at the end
         den: { x: 4, y: 1 },
         rows: ['~#######~', '~#s...s#~', ',,.....,,', ',#..s..#,', ',##.#.##,', ',~M,~,M~,', ',,,,,,,,,', ',~~,M~,~,', ',M~,~A,~,', ',,,,,,,,,', ',,N,,,H,,', 'EEEEEEEEE'],
+      },
+    ],
+  },
+  // Don't trust your eyes. Wax figures all over, some of them not wax (src/rules/figures.ts), and the cells along the back.
+  // The key is at the front desk. A cell is only its door and what's behind it, so nobody can be shut in far.
+  museum: {
+    inside: 11, arrive: 'E', late: 0, echo: 0,
+    plans: [
+      { // one big hall
+        den: { x: 4, y: 3 },
+        rows: ['#########', '#b#b#b#b#', '#K#K#K#K#', '#.......#', '#.C...C.#', '#...C...#', '#.......#', '#C.....C#', '#.......#', '#H..F...#', '##..#..##', 'EEEEEEEEE'],
+      },
+      { // two rooms, one behind the other
+        den: { x: 4, y: 3 },
+        rows: ['#########', '#b#b#b#b#', '#K#K#K#K#', '#.......#', '#.C...C.#', '#.......#', '##..#..##', '#.......#', '#C..C..C#', '#...F..H#', '##..#..##', 'EEEEEEEEE'],
+      },
+      { // the cells on either side of a passage
+        den: { x: 4, y: 1 },
+        rows: ['#########', '#C.....C#', '#bK...Kb#', '###...###', '#bK...Kb#', '###...###', '#.......#', '#.C..C..#', '#.......#', '#F.....H#', '##..#..##', 'EEEEEEEEE'],
       },
     ],
   },

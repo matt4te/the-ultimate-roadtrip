@@ -240,7 +240,9 @@ export const paintMuseum: Paint = (g, p, night) => {
   }
   for (const x of [-27, 19]) box(g, light, x, -74, 8, 74, 1);
   box(g, p.ink, -17, -58, 34, 58, 2);
-  line(g, p.metal, 2.2, () => { for (const x of [-10, -3, 4, 11]) { g.moveTo(x, -56); g.lineTo(x, 0); } g.moveTo(-16, -30); g.lineTo(16, -30); });
+  // The barred door stands open, and there's a light on at the far end
+  poly(g, night ? '#ffcf73' : p.gold, -5, -40, 6, -40, 13, 0, -12, 0);
+  line(g, p.metal, 2.2, () => { for (const [x, y] of [[17, 0], [21, 2], [25, 4], [29, 6]]) { g.moveTo(x, y - 57); g.lineTo(x, y); } g.moveTo(17, -30); g.lineTo(29, -25); g.moveTo(17, -57); g.lineTo(29, -51); });
   box(g, p.red, -74, -88, 148, 21, 3);
   words(g, 'FILM MUSEUM', 0, -76.5, 16.5, p.cream);
   // A reel on the roof
@@ -518,4 +520,57 @@ export function paintHilltopThing(g: Ctx, thing: Thing, p: Palette, night: boole
     g.restore();
     box(g, p.gold, -2.5, -7, 5, 6, 1);
   } else paintThing(g, thing, p, night, bike);
+}
+
+// ---- Inside the film museum ----
+/** A figure from the zombie movies, on its stand, in one of four costumes. Wax and real ones look just the same, until `awake`.
+ *  `way`: seen from the front, the side (facing right) or behind. Without a `stand` it's one that has come alive. */
+export const COSTUMES = 4;
+export function paintFigure(g: Ctx, p: Palette, costume: number, way: 'front' | 'side' | 'back', awake: boolean, stand = true) {
+  const [cloth, trim] = [[p.trunk, p.gold], [p.cream, p.rock2], [p.red, p.gold], [p.ink, p.cream]][costume]; // sheriff, bride, usher, count
+  const skin = p.zombie;
+  oval(g, p.shade, 0, 20, stand ? 18 : 14, 6);
+  if (stand) {
+    oval(g, p.metal, 0, 18.5, 17, 6);
+    oval(g, p.gold, 0, 16, 17, 6);
+    oval(g, p.red, 0, 15.5, 14, 4.6);
+    g.save();
+    g.translate(0, -4);
+  }
+  if (costume === 1) poly(g, cloth, -8, 0, 8, 0, 12, 19, -12, 19);
+  else for (const x of [-7, 1]) box(g, costume === 0 ? '#5b6a8a' : p.ink, x, 8, 6, 11, 2);
+  if (costume === 3) poly(g, p.red, -9, -6, 9, -6, 13, 14, -13, 14);
+  if (way === 'back') box(g, skin, 7, -4, 5, 12, 2.5);
+  box(g, cloth, -9, -6, 18, 16, 5);
+  if (way === 'back') box(g, skin, -12, -4, 5, 12, 2.5);
+  else {
+    if (way === 'side') for (const [x, y] of [[5, -4], [3, 2]]) box(g, skin, x, y, 15, 5, 2.5);
+    else for (const x of [-13, 8]) box(g, skin, x, -3, 5, 13, 2.5);
+    if (costume === 0) dot(g, trim, -4, 0, 2.8); // his star
+    if (costume === 2) for (const y of [-2, 2, 6]) dot(g, trim, -1, y, 1.4);
+    if (costume === 3) poly(g, trim, -4, -6, 4, -6, 0, 5);
+  }
+  dot(g, skin, 0, -13, 9.5);
+  if (way !== 'back') {
+    const eyes = way === 'side' ? [-0.5, 6] : [-3.6, 3.6];
+    // Painted on, or not
+    for (const x of eyes) {
+      if (awake) { dot(g, '#fff6dc', x, -14, 3.4); dot(g, '#d9573f', x + (way === 'side' ? 0.8 : 0), -13.8, 1.5); }
+      else box(g, p.ink, x - 2, -14.4, 4, 1.8, 0.8);
+    }
+    box(g, p.ink, (eyes[0] + eyes[1]) / 2 - 3, -8.6, 6, awake ? 3.2 : 1.6, 0.8);
+  }
+  if (costume === 0) { oval(g, cloth, 0, -20, 15, 3.6); box(g, cloth, -8, -29, 16, 10, 4); box(g, trim, -8, -22.5, 16, 2.5); }
+  if (costume === 1) { if (way === 'back') box(g, cloth, -10.5, -23, 21, 26, 7); else { box(g, cloth, -12, -20, 5, 22, 2.5); oval(g, cloth, 0, -21, 10, 4.5); } for (const x of [-6, 0, 6]) dot(g, p.gold, x, -23, 2.3); }
+  if (costume === 2) { box(g, cloth, -8, -26, 16, 8, 2); box(g, trim, -8, -20, 16, 2.4); }
+  if (costume === 3) { if (way === 'back') dot(g, p.ink, 0, -13.5, 9.6); else poly(g, p.ink, -10, -13, -9, -20, -2, -24, 5, -23, 10, -14, 5, -18, 1, -15, -4, -19); }
+  if (stand) g.restore();
+}
+/** A cell's door: bars you can see through, with a lock on them. */
+export function paintBars(g: Ctx, p: Palette) {
+  box(g, 'rgba(20,14,40,.35)', -25, -25, 50, 50);
+  for (const x of [-20, -10, 0, 10, 20]) box(g, p.metal, x - 2, -27, 4, 51, 1.5);
+  for (const y of [-27, 16]) box(g, p.metal, -25, y, 50, 5, 1);
+  box(g, p.gold, -7, -5, 14, 13, 2);
+  dot(g, p.ink, 0, 1, 2.6);
 }

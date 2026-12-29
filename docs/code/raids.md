@@ -49,7 +49,19 @@ Every raid starts with 3 free bottles, a fresh 10-hit bat and a bag for 5. `kit`
 - **Fish heads**, once the shop sells them: count them in `baits()`, use them first in `toss()`, and bring them in with `Kit`. The act stays the same.
 - Practice links: `&at=raid&site=docks`, `&time=night`, `&wins=3`. `&seed=1&did=EEN` has food in the bag and two sea lions near. `&seed=24&did=N`, then right: a zombie sets one off. `&seed=4&did=WNN`, then up: Moose and the boat. `&seed=1&time=night&did=ENN`, then up: walking into one.
 
-**What Cumin will need there** (`docs/DESIGN.md`, "Winning Cumin over"). His step goes in the raid's setup, as Moose's does in `setOut()`, and only counts `withMoose`. He must be added last, with dice of his own, so older raids stay the same.
+**The film museum**, in Astoria, has figures: rules in `src/rules/figures.ts`. Glass cases (`C`) and the front desk (`F`, low) to search, and cells: a barred door (`K`) with a crate right behind it. The key is always at the desk, and parts are only in the cells: 2 by day, 3 by night.
+- **Figures** are `r.figures`, 6 to 8 of them, wax or `real` (2, one more at night and one more from the first win). They block everyone's way, but not the view. Check `standing()`, which covers sea lions too, wherever something moves.
+- **Their reach** is the tile in front and one on either side (`reach()`), not behind. Step there and a real one lunges: it becomes a zombie with the same number, and `lunging` lets it move on the next turn whichever that is. So you always get one move, and staying put always gets you bitten.
+- **Finding out** sets `known`, for good. `grabs()` gives the tiles where one might grab you (gold) and will (red). `turnHeads()` runs on every noise: real ones turn to it each time, which moves their blind side.
+- **The whistle** (the act `whistle`) is free, tests figures within 4 steps and is heard by zombies 8 steps off. A bottle tests all 9 steps it carries, and dazes a real one it hits for 4 turns.
+- **Hitting one**: from behind, or dazed, a real one dies without a sound. Wax topples, heard 5 steps off, and leaves its tile free.
+- **Moose**, by night and at your side, knows any within 4 steps that he can see. He goes between the bars as he does into a stock room.
+- **Cumin**, once he's here, only has to call `tell()` for the ones he whines at, from `figuresTurn()`.
+- `figuresFair()`: there's a way to everything round every real one, but none to the cells without crossing gold. `roomy()`: nobody can cut you off with all of them standing there. If a plan makes `newRaid()` slow, not enough layouts pass: aim for 20 ms.
+- `costume` goes by a figure's number and says nothing about what it is. Never let anything on screen depend on `real` before it's `known`.
+- Practice links: `&at=raid&site=museum`, `&time=night`, `&wins=3`. In `&did=`, `w` is a whistle. `&seed=1&did=ENN`, then Whistle: a head turns. `&seed=2&did=ENNN`, then up: a lunge. `&seed=1&did=ENNN`, then right: wax topples. `&seed=1&did=ENNNN`, then left: a quiet hit from behind. `&seed=3&time=night&did=W`, then up: Moose tells.
+
+**What Cumin will need at the docks** (`docs/DESIGN.md`, "Winning Cumin over"). His step goes in the raid's setup, as Moose's does in `setOut()`, and only counts `withMoose`. He must be added last, with dice of his own, so older raids stay the same.
 1. The chase, by day: a post in each plan for Moose to go up. `palTurn()` needs a state for it, besides `gone` and `away`.
 2. The dark, by night: a spot behind crates in each plan, and what makes a way there "safe".
 3. The tug of war, by day: the sea lions bark for him, which is a bark without anyone close by, so `bark()` needs another cause than `by`. Food already hushes them: one that isn't `asleep` never barks. He'll be on a tile of his own, so add him wherever `lionAt()` is checked.
@@ -121,6 +133,16 @@ The docks, on 28 December 2026, with `npm run sim 100 docks`:
 | Tier 2, day / night | 99% / 100% | 100% / 99% | 78% / 79% |
 
 They bring home about 2 food by day and 3 by night, and 4 scrap. Clumsy ones toss 2 or 3 food by day. Reckless ones let them bark, and keep 4 to 5 food for hardly any more bites. Being cut off counts sea lions too, which move again. With one more zombie from the first win and another latecomer, clumsy ones only got home 75% of the time at tier 2 by day.
+
+The film museum, on 28 December 2026, with `npm run sim 100 museum`:
+
+| | Clumsy gets home | Reckless gets home | Ever cut off from the road (clumsy) |
+|---|---|---|---|
+| Tier 0, day / night | 100% / 99% | 100% / 97% | 4% / 21% |
+| Tier 1, day / night | 100% / 95% | 100% / 92% | 18% / 36% |
+| Tier 2, day / night | 96% / 88% | 99% / 91% | 30% / 38% |
+
+They bring home about 1.9 parts by day and 2.4 by night, with 2 food and 2 or 3 scrap. Clumsy ones whistle and go round, and reckless ones walk straight through: done in 60 turns, not 90, for hardly any more bites by day. With a third zombie walking about on the hardest nights, clumsy ones only got home 63% of the time.
 
 In narrow aisles you're cut off more often, but rarely for long. Sleepers don't count, since one hit moves them. Run this again before adding walkers or narrowing a layout: an early version with more of both got the clumsy bot home only about 75% of the time on the hardest nights.
 
