@@ -1,13 +1,14 @@
 // The friendship with a companion: what brings you closer, how close you can get by now, and what they leave you. Rules only, no visuals.
 // The same for every companion. Their words are in src/talks/, and the panel in src/friends.ts.
 import type { Fitting } from './bike.ts';
+import { YOURS } from './cumin.ts';
 import { dice } from './dice.ts';
 import { WON_OVER } from './moose.ts';
 import type { Loot } from './raid.ts';
 import type { Trip } from './trip.ts';
 
-export type Companion = 'moose';
-export const COMPANIONS: readonly Companion[] = ['moose'];
+export type Companion = 'moose' | 'cumin';
+export const COMPANIONS: readonly Companion[] = ['moose', 'cumin'];
 
 /** It only ever grows. `level` is 1 to 5. */
 export type Friend = {
@@ -35,6 +36,7 @@ const BONDS: Record<Companion, {
   opens: readonly (number | null)[];
 }> = {
   moose: { joined: (t) => t.moose >= WON_OVER, opens: [0, 0, 1, 2, null] },
+  cumin: { joined: (t) => t.cumin >= YOURS, opens: [2, 2, null, null, null] },
 };
 
 /** A conversation. They say `line`, you pick a reply, and they answer. They like one of the replies. */

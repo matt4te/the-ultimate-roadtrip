@@ -32,6 +32,7 @@ export type Trip = {
   packed: boolean; // supplies for the road out of the furthest town are packed (src/rules/milestones.ts)
   opened: boolean; // you've seen the card that says that road is open
   bottles: number; // bought ones, on top of those every raid starts with
+  heads: number; // fish heads you own, from Astoria's shop
   gear: Gear[]; // upgrades that last
   crates: number; // how many unmarked crates you've opened, which decides what's in the next (src/rules/shop.ts)
   rested: boolean; // you've slept since your last raid, which gives the next one an extra heart
@@ -68,7 +69,7 @@ const whole = (n: unknown, below = Number.MAX_SAFE_INTEGER) => (Number.isInteger
 
 /** `look`: its parts, or the number of a ready-made one. */
 export function newTrip(look: Look | number, name: string, seed: number): Trip {
-  return { v: 2, look: readLook(look), name: cleanName(name), seed, half: 0, town: 0, reached: 0, at: makeCamp(seed).start, place: 'camp', stash: { food: 3, scrap: 0, parts: 0 }, bike: 0, car: 0, fitted: [], crank: false, packed: false, opened: false, bottles: 0, gear: [], crates: 0, rested: false, wins: 0, won: {}, raids: 0, raid: null, moose: 0, cumin: 0, mate: 'moose', calls: {}, tuned: 0, tips: [], foundFood: false, friends: { moose: newFriend() } };
+  return { v: 2, look: readLook(look), name: cleanName(name), seed, half: 0, town: 0, reached: 0, at: makeCamp(seed).start, place: 'camp', stash: { food: 3, scrap: 0, parts: 0 }, bike: 0, car: 0, fitted: [], crank: false, packed: false, opened: false, bottles: 0, heads: 0, gear: [], crates: 0, rested: false, wins: 0, won: {}, raids: 0, raid: null, moose: 0, cumin: 0, mate: 'moose', calls: {}, tuned: 0, tips: [], foundFood: false, friends: { moose: newFriend(), cumin: newFriend() } };
 }
 
 /** The camp you're at, or that belongs to the town you're in. */
@@ -96,6 +97,7 @@ export function readTrip(raw: unknown): Trip | null {
   trip.car = whole(t.car, CAR_JOBS.length + 1); // missing from saves before Aberdeen
   if (Array.isArray(t.fitted)) trip.fitted = (Object.keys(FITTINGS) as Fitting[]).filter((f) => t.fitted!.includes(f)); // missing from saves before Astoria's mechanic had work
   trip.bottles = whole(t.bottles, MAX_SPARE + 1); // missing from saves before the shop, like the next one
+  trip.heads = whole(t.heads); // missing from saves before Astoria's shop had goods of its own
   if (Array.isArray(t.gear)) trip.gear = GEAR.filter((g) => t.gear!.includes(g));
   trip.crates = whole(t.crates); // missing from saves before Aberdeen sold them
   trip.rested = t.rested === true; // missing from saves before sleep gave a heart
