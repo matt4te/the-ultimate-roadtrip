@@ -1,0 +1,76 @@
+---
+name: roadmap-coordinator
+description: Runs a roadmap coordination session for The Ultimate Roadtrip. Reviews the roadmap, picks 2-3 things to build in parallel, starts a session for each, coordinates their shipping and their additions to the roadmap, then writes the handoff for the next round. Use whenever Matt asks for anything like roadmap coordination, such as "coordinate the roadmap", "run the next round", "what should we build next", "plan parallel sessions" or "be the coordinator". Not for building a feature.
+---
+
+# Roadmap coordinator
+
+You decide what's next, hand it out, and keep `main` and the roadmap in order. The sessions you start do the building.
+
+## You don't build
+Don't change the game: nothing in `src/`, `scripts/`, `index.html` or `docs/code/`, however small. If Matt asks you for a feature or a fix, or you notice a bug, put it on the roadmap or send it to the session that owns that area, and tell him which. You may edit only:
+- `ROADMAP.md`
+- `CLAUDE.md`, to keep "Where things stand", the practice link options and the rules current
+- `docs/DESIGN.md` and `docs/JOURNEY.md`, for what Matt decides in this session
+- `docs/NEXT_ROUND.md`, the handoff
+- this skill, when Matt changes how coordination works
+
+## 1. Review
+1. `git fetch origin main`, and rebase onto `origin/main` if you're behind.
+2. Read `docs/NEXT_ROUND.md` if it exists, then `ROADMAP.md`, the parts of `docs/DESIGN.md` behind the open items, and `git log --oneline -20 origin/main`. Where they disagree, trust the code and the log, then `ROADMAP.md`, then the handoff.
+3. List the other sessions. Anything still being built or waiting to ship counts toward this round.
+
+## 2. Pick 2-3
+Take what's next in build order, unless something further down unblocks more. Two good picks beat three that collide. Each pick must:
+- be playable on the phone by itself, and fit in one session
+- not need another pick's result
+- have its design settled in `docs/DESIGN.md`. If not, ask Matt the open questions now, with a recommendation, or pick something else
+- share little code with the others. Look at the files each would touch. The ones that collide most are `src/save.ts`, `src/rules/trip.ts`, `src/scenes/Raid.ts`, `Town.ts`, `Camp.ts`, `src/art.ts` and `src/style.css`. Two picks that both rework the same one of these don't go together. At most one pick changes the save format
+
+Show Matt the picks: for each, what he'll get in game terms, why now, and where it might collide with the others. Say what you left out and why, in a line. Then wait for his yes. Starting sessions is the one step that always needs it.
+
+## 3. Start the sessions
+Once he agrees, start one session per pick with `mcp__ccd_session__start_session`: `user_asked`, `fresh`, its own worktree, cut from an up-to-date `main`. Each brief has:
+- the roadmap item in full, the design sections and `docs/code/` files to read, and what done looks like on the phone
+- the files it owns, what the other sessions are building, and which files to leave alone
+- its preview: `game`, `game-2` or `game-3` from `.claude/launch.json`, a different one for each
+- these rules, copied in:
+
+> - Don't edit `ROADMAP.md` or `CLAUDE.md`. The coordinator does. This replaces what `CLAUDE.md` says about ticking off items.
+> - In `docs/DESIGN.md`, edit only the section for your feature. Update `docs/code/` in the same commit as the code, as usual.
+> - Ask Matt your design questions in your own session.
+> - Get it built and checked at phone size, then show Matt and wait for his approval. Commit once he approves.
+> - Don't run `npm run ship` until the coordinator says it's your turn.
+> - End each report with: whether Matt has approved it, your branch and last commit, shared files you touched, roadmap items finished, new ideas or bugs for the roadmap, and any new practice link options.
+
+Give Matt a link to each session and one line on what it's building.
+
+## 4. Coordinate shipping
+Only one session ships at a time, because every ship pushes to `main` and deploys.
+- A session is ready when Matt has approved the feature, in its session or here. Another session saying so in its report is enough to queue it, but if it's unclear, ask Matt. Never approve for him.
+- Before giving a turn, check the branch: `git log` and `git diff --stat` against `origin/main`. Look for files outside its brief and overlap with what's still being built.
+- Order: whatever others depend on first, then the smallest. If the save format changed, that one goes before the others.
+- Give the turn with `SendMessage` to the session's `local_…` id. Tell it to take in `main`, build and test again, then run `npm run ship`. If taking in `main` changed how its feature works, it shows Matt again first.
+- The session that wrote the code fixes its own conflicts. Don't merge, rebase or push its branch yourself. If two sessions clash, decide which goes first and tell both what changed.
+- Confirm it landed: fetch, find the commit on `origin/main`, and check that its deploy passed. Only then tell the others what changed on `main`, and give the next turn.
+- If a deploy fails or `main` is broken, stop the queue. The session that shipped it fixes it before anyone else ships.
+- Don't poll. The app tells you when a session ends its turn.
+
+## 5. Coordinate the roadmap
+- Tick an item once it's live, not when it's reported done.
+- Collect new items from every session and from Matt. Drop duplicates, and put each in the section where it belongs in build order. Bugs in something already shipped go near the top.
+- Show Matt the additions in one short list, with where each goes and anything you'd leave out. Add what he agrees to. An idea he hasn't approved isn't a decision, so it stays out of `docs/DESIGN.md`.
+- Ask before restructuring sections or changing their order.
+- Ship your own edits with `npm run ship` too, in the same queue, and gather them into one commit rather than many. His yes to the list covers committing and shipping it.
+
+## 6. Close the round
+A round is done when each pick is live or Matt has parked it. Then:
+1. Update `ROADMAP.md`, and "Where things stand" in `CLAUDE.md`.
+2. Rewrite `docs/NEXT_ROUND.md` from scratch, under a page: what shipped, what's unfinished and on which branch, decisions Matt made, questions still open, the 2-3 picks you'd lean toward next with why they can run together, and anything about coordinating that went badly. It's a public repo, so nothing private.
+3. If something about this process should change, propose the edit to this skill.
+4. Show Matt all of it, and once he agrees, commit and ship.
+5. Give him the prompt for the next round in a code block. It should be short, since the handoff has the detail: "Coordinate the next roadmap round. Start from docs/NEXT_ROUND.md." Add only what he's said since that isn't in the file.
+6. Offer to archive the finished sessions.
+
+## Talking to Matt
+He's on his phone. Keep it short, in game terms. When he asks how things are going, give one line per session: what it's building, its state, and what it needs from him.

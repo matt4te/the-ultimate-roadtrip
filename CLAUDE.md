@@ -24,7 +24,7 @@ A mobile-first road trip video game. Matt builds it mostly from his phone, steer
 - `.github/workflows/deploy.yml`: builds and publishes to Pages on every push to `main`
 
 ## Commands
-- `npm run dev`: dev server on the LAN (the preview pane uses port 5174, from `.claude/launch.json`)
+- `npm run dev`: dev server on the LAN (the preview pane uses port 5174, from `.claude/launch.json`, where `game-2` and `game-3` are for sessions running side by side)
 - `npm run build`: typecheck + production build (must pass before any commit)
 - `npm run typecheck`: types only
 - `npm run check`: tests the rules. Every build runs it too
@@ -49,9 +49,10 @@ Practice link: `/?at=camp&time=night&seed=5&look=4&name=Riley` (or `at=town`, `a
 - For a design decision (mechanics, art direction, controls), give a recommendation and ask rather than guessing.
 
 ## Session habits
-- One session per feature; follow-up tweaks stay in the same session. At most two sessions at once, on parts that share little code. Each ships straight to `main`, so only one ships at a time, and the other takes in `main` and tests again before it ships.
+- When Matt asks for anything like roadmap coordination (what's next, the next round, parallel sessions), use the `roadmap-coordinator` skill. That session picks the work, starts the sessions, and coordinates shipping and the roadmap. It never builds features.
+- One session per feature; follow-up tweaks stay in the same session. At most two sessions at once, or three in a coordinated round, on parts that share little code. Each ships straight to `main`, so only one ships at a time, and the others take in `main` and test again before they ship.
 - Sessions usually run in a git worktree: `npm run ship` pushes to `main` from there.
-- Tick roadmap items off as they ship. Name sections by their subject, not by number, and ask Matt before restructuring it.
+- Tick roadmap items off as they ship. In a coordinated round only the coordinator edits `ROADMAP.md` and this file. Name sections by their subject, not by number, and ask Matt before restructuring it.
 - This file is read in full at the start of every session, so keep it short. Details of each system go in `docs/code/`, one file per system, updated in the same commit as the code.
 
 ## Notes
