@@ -82,6 +82,7 @@ Astoria, where Cumin the dog is. Designed with Matt on 2026-12-28 (details in `d
 - [x] Its street and buildings, by day and by night, with sea lions that change places, the fish shop and its "manager", the trolley driver's barn, and the tour bus to scavenge
 - [x] The first raid: the docks, with sea lions that bark, block the way and follow food
 - [x] Open the road to Astoria
+- [ ] Bug: Aberdeen's “The bridge is down” card still says Astoria is next, once it's built. It's open
 - [ ] Make barking matter at the docks: bots that ignore it do just as well. Matt plays it first, then decides how much harsher
 - [ ] Its shop: fish heads, the fishing rod, which could also reach the boat adrift at the docks, and the lighthouse lamp
   - [ ] Decide with Matt whether the lamp replaces the flashlight from Forks. Leaning yes, which also keeps the menu shorter
@@ -90,9 +91,9 @@ Astoria, where Cumin the dog is. Designed with Matt on 2026-12-28 (details in `d
 - [x] The second raid: the film museum, where zombies stand among the wax figures, and the parts are in the cells
 - [x] Winning Cumin over at the docks, with Moose along: the chase, the dark and the tug of war. The main milestone
 - [x] The mechanic's first two jobs: Moose's heater and the roof rack. Astoria also opens Moose's fourth level, with its story
-- [ ] Cumin's seat, the mechanic's third job and the last milestone still to build, and Dad's second call
-- [ ] The road out, where Cumin clears the sea lions. The roof rack does nothing on a real trip until then
-- [ ] Cumin on raids: the charge by day and the nerves by night, a snack for courage, and the row of faces to choose who comes
+- [x] Cumin's seat, the mechanic's third job and the last milestone, and Dad's second call
+- [x] The road out, where Cumin clears the sea lions. It leads to the map, where Portland isn't open yet
+- [x] Cumin on raids: the charge by day and the nerves by night, a snack for courage, and the row of faces to choose who comes
 - [ ] Cumin at camp: his conversations and friendship, and his scenes with Moose. For now he only has a line or two
 - [x] A small extra: tap a sea lion on the street, and it barks at you
 
@@ -102,6 +103,7 @@ Astoria, where Cumin the dog is. Designed with Matt on 2026-12-28 (details in `d
 
 ## Car towns (up to town 13)
 Each town from here on is mostly data, plus one new idea of its own, so that 30 of them is practical.
+- [ ] Portland, the fourth town: design it with Matt, then build it. The roof rack does nothing on a real trip until it opens
 - [ ] The car tiers, each with room for more companions
 - [ ] Raiders, who fight differently from zombies
 - [ ] Weapon stores

@@ -39,7 +39,7 @@ Once he agrees, start one session per pick with `mcp__ccd_session__start_session
 > - Don't edit `ROADMAP.md` or `CLAUDE.md`. The coordinator does. This replaces what `CLAUDE.md` says about ticking off items.
 > - In `docs/DESIGN.md`, edit only the section for your feature. Update `docs/code/` in the same commit as the code, as usual.
 > - Ask Matt your design questions in your own session.
-> - Get it built and checked at phone size, then show Matt and wait for his approval. Commit once he approves.
+> - Get it built and checked at phone size, then show Matt and wait for his approval. Ask for one yes that covers both committing it and publishing it to the live game with `npm run ship` once it's your turn. Auto mode blocks a ship that Matt hasn't agreed to in your session. Commit once he approves.
 > - Don't run `npm run ship` until the coordinator says it's your turn, or Matt tells you to ship in your own session. Then first check that `main` has nothing you haven't taken in and tested, and that no other ship is running (`ps aux | grep scripts/ship`).
 > - End each report with: whether Matt has approved it, your branch and last commit, shared files you touched, roadmap items finished, new ideas or bugs for the roadmap, and any new practice link options.
 
@@ -64,7 +64,7 @@ Check all of these for every session, each time one reports and again before you
 - It isn't working, or waiting for his answer (`list_sessions` with `linked`).
 - Its worktree has no uncommitted changes (`git status --short`), and its branch has nothing that isn't on `origin/main`, unless Matt dropped it.
 - The deploy of its last commit passed.
-- Matt has said he's done with it, or archived it.
+- Matt has said he's done with it. He doesn't need to archive it.
 
 When you tell Matt how a round is going, say which of these is still missing for each session. "Live" and "complete" are different things.
 
@@ -83,7 +83,8 @@ A round is done when each pick is live or Matt has parked it, and every session 
 3. If something about this process should change, propose the edit to this skill.
 4. Show Matt all of it, and once he agrees, commit and ship.
 5. Give him the prompt for the next round in a code block. It should be short, since the handoff has the detail: "Coordinate the next roadmap round. Start from docs/NEXT_ROUND.md." Add only what he's said since that isn't in the file.
-6. Offer to archive any of the round's sessions he hasn't archived himself.
+
+Leave the round's sessions as they are. Don't archive them, or offer to.
 
 ## Talking to Matt
 He's on his phone. Keep it short, in game terms. When he asks how things are going, give one line per session: what it's building, its state, and what it needs from him.
