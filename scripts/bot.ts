@@ -4,17 +4,20 @@ import { availableParallelism } from 'node:os';
 import { promisify } from 'node:util';
 import { DIRS, STEP, type Dir, type Spot } from '../src/rules/camp.ts';
 import { dice } from '../src/rules/dice.ts';
-import { act, COLS, fits, HEARTS, idx, newRaid, pouring, rain, SAW_TURNS, same, searchable, spot, tileAt, watched, wayTo, type Act, type Loot, type Raid } from '../src/rules/raid.ts';
+import { act, COLS, fits, HEARTS, idx, newRaid, pouring, rain, SAW_TURNS, same, searchable, spot, tileAt, watched, wayTo, type Act, type Loot, type Raid, type Setup } from '../src/rules/raid.ts';
 import { baits, canToss, lionAt, touchy } from '../src/rules/lions.ts';
 import { figureAt, grabs, WHISTLE_TESTS } from '../src/rules/figures.ts';
+import { canCharge, canRun, lane } from '../src/rules/hound.ts';
 import { canFetch } from '../src/rules/pal.ts';
 import { LOOT } from '../src/rules/trip.ts';
 import { SITES, type Site } from '../src/rules/sites.ts';
 
 // MOOSE=1 npm run sim: he comes along, and is sent into the stock room. MOOSE=grab: they only do that, then leave.
 const MOOSE = process.env.MOOSE;
-// CUMIN=0, 1 or 2 as well: he's at the docks, that far along.
+// CUMIN=0, 1 or 2 as well: he's at the docks, that far along. CUMIN=along, without MOOSE: he comes along, and charges at whatever is after them.
 const CUMIN = process.env.CUMIN;
+
+const setupOf = (seed: number, night: boolean, tier: number, site: Site): Setup => ({ seed, night, hungry: false, tier, site, ...(MOOSE ? { withMoose: true } : {}), ...(CUMIN === 'along' ? { withCumin: true } : CUMIN && site === 'docks' ? { cumin: Number(CUMIN) } : {}) });
 
 const step = (s: Spot, d: Dir) => ({ x: s.x + STEP[d].x, y: s.y + STEP[d].y });
 
@@ -22,6 +25,10 @@ function choose(r: Raid, careful: boolean): Act {
   if (canFetch(r)) return 'fetch';
   const grab = MOOSE === 'grab' && !!r.pal;
   if (r.turn > 220) careful = false; // enough waiting
+  // Cumin: at whatever is after them, and careful ones also at whatever stands in the way
+  const runs = canCharge(r) ? DIRS.filter((d) => canRun(r, d)).map((d) => ({ d, hits: r.zombies.filter((z) => z.mood !== 'asleep' && !z.flat && lane(r, d).some((s) => same(s, z.at))) })) : [];
+  const save = runs.find((o) => o.hits.some((z) => z.mood === 'chase'));
+  if (save) return `c${save.d}`;
   const zAt = new Map(r.zombies.map((z) => [idx(z.at), z]));
   const foe = DIRS.map((d) => [d, r.zombies.find((z) => same(z.at, step(r.at, d)))] as const).find(([, z]) => z && z.mood !== 'asleep');
   if (foe && r.bat && (foe[1]!.mood === 'chase' || careful)) return foe[0];
@@ -72,6 +79,8 @@ function choose(r: Raid, careful: boolean): Act {
       const near = DIRS.map((d) => [d, step(r.at, d)] as const).find(([d, s]) => d === 'N' && ['.', 'E'].includes(tileAt(r, s)) && !bad.has(idx(s)) && !zAt.has(idx(s)) && !figureAt(r, s));
       if (near) return near[0];
     }
+    const clear = avoid && runs.find((o) => o.hits.length);
+    if (clear) return `c${clear.d}`;
     if (avoid && dice(r.seed, `w${r.turn}`).next() < 0.75) return '.';
   }
   return foe ? foe[0] : '.';
@@ -80,7 +89,7 @@ function choose(r: Raid, careful: boolean): Act {
 export type Bot = 'careful' | 'reckless' | 'clumsy';
 /** Clumsy is the one to go by: careful, but it slips up on one turn in five, as a person might. None of them hide or throw. */
 export function play(seed: number, night: boolean, bot: Bot, tier = 1, site: Site = 'gas') {
-  const r = newRaid({ seed, night, hungry: false, tier, site, ...(MOOSE ? { withMoose: true } : {}), ...(CUMIN && site === 'docks' ? { cumin: Number(CUMIN) } : {}) });
+  const r = newRaid(setupOf(seed, night, tier, site));
   const acts: Act[] = [];
   while (!r.over && acts.length < 400) {
     const slip = bot === 'clumsy' ? dice(seed, `slip${acts.length}`) : null;
@@ -107,7 +116,7 @@ function measure({ site, tier, night }: Case, N: number) {
     let shut = 0;
     const all = Array.from({ length: N }, (_, i) => {
       const { r, acts } = play(i, night, bot, tier, site);
-      const again = newRaid({ seed: i, night, hungry: false, tier, site, ...(MOOSE ? { withMoose: true } : {}), ...(CUMIN && site === 'docks' ? { cumin: Number(CUMIN) } : {}) });
+      const again = newRaid(setupOf(i, night, tier, site));
       if (acts.some((a) => (act(again, a), !again.over && trapped(again)))) shut++;
       return r;
     });

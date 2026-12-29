@@ -5,6 +5,7 @@ import { DIRS, STEP, type Dir, type Spot } from './camp.ts';
 import { addCumin, cuminTurn, type Dog } from './cumin.ts';
 import { dice } from './dice.ts';
 import { addFigures, dazeFigure, figureAt, figuresFair, figuresTurn, hitFigure, lunges, roomy, standing, turnHeads, whistle, WHISTLE_TESTS, type Figure } from './figures.ts';
+import { addHound, charge, houndTurn, type Hound } from './hound.ts';
 import { addLions, bump, lionAt, lionsFair, lionsTurn, toss, type Lion } from './lions.ts';
 import { addMoose, gift, mooseTurn, type Cat } from './moose.ts';
 import { addPal, fetch, handOver, palTurn, type Pal } from './pal.ts';
@@ -49,6 +50,7 @@ export type Zombie = {
   lured: boolean; // hurrying to a bottle or the saw, and hardly looking anywhere else
   braced: number; // until this turn, a shove won't move it
   knows: boolean; // it saw you get into your hiding place
+  flat?: true; // Cumin ran into it, and it's down for as long as it's stunned
   figure?: true; // it stood among the wax ones, in costume
   lunging?: true; // it has just come alive: it moves next turn, whichever turn that is
   rounds?: Spot[]; beat?: number; // the manager: the places on his rounds, and the one he's heading for. He has the key
@@ -60,8 +62,9 @@ export type Kit = { bottles: number; hits: number; room: number; hearts: number;
  *  `moose`: how far you've got with him (src/rules/moose.ts). Without it he isn't there.
  *  `crank`: the drawbridge's crank is still here to find, in the sawmill's office.
  *  `withMoose`: he's yours, and came along (src/rules/pal.ts).
+ *  `withCumin`: he's yours, and came along (src/rules/hound.ts). Never both of them.
  *  `cumin`: how far you've got with him, at the docks (src/rules/cumin.ts). Without it he isn't there. */
-export type Setup = { seed: number; night: boolean; hungry: boolean; tier: number; site?: Site; kit?: Kit; moose?: number; crank?: boolean; withMoose?: boolean; cumin?: number };
+export type Setup = { seed: number; night: boolean; hungry: boolean; tier: number; site?: Site; kit?: Kit; moose?: number; crank?: boolean; withMoose?: boolean; withCumin?: boolean; cumin?: number };
 export type Raid = Setup & {
   tiles: Tile[]; finds: Record<number, Find[]>; bare: number[]; zombies: Zombie[]; nextId: number;
   at: Spot; hp: number; hearts: number; bag: Loot[]; /* in the order you found it: stacks() has the slots */ room: number; bottles: number; bat: number; fuse: boolean; key: boolean; power: boolean;
@@ -75,8 +78,9 @@ export type Raid = Setup & {
   figures: Figure[]; // wax or not, at the film museum. One that lunges becomes a zombie
   pal: Pal | null; // Moose, when he came along with you
   dog: Dog | null; // Cumin, at the docks, until he's yours
+  hound: Hound | null; // and once he is, when he came along with you
 };
-type Noise = 'bottle' | 'fight' | 'power' | 'cans' | 'pry' | 'saw' | 'bark' | 'whistle' | 'topple';
+type Noise = 'bottle' | 'fight' | 'power' | 'cans' | 'pry' | 'saw' | 'bark' | 'whistle' | 'topple' | 'charge';
 /** What happened, for the screen to show. */
 export type Event =
   | { t: 'spotted' | 'killed' | 'bashed' | 'shoved' | 'bitten' | 'arrived' | 'woke'; id: number; at: Spot }
@@ -93,13 +97,17 @@ export type Event =
   | { t: 'dog' | 'chase' | 'woof' | 'bored' | 'sits' | 'soothed' | 'follows' | 'strays' | 'joined'; at: Spot } // Cumin: you see what he is, then his three steps
   | { t: 'unsafe'; at: Spot; why: 'zombie' | 'noise' | 'far' } // Moose won't go to him, or the count waits
   | { t: 'calmer'; at: Spot; n: number }
+  | { t: 'charge'; at: Spot; way: Spot[] } // Cumin, along on a raid: where from, and every tile he runs over
+  | { t: 'flattened'; id: number; at: Spot } // where he hit it
+  | { t: 'aside' | 'eased'; at: Spot } // a sea lion gets out of his way, and he has calmed down
+  | { t: 'nervous'; at: Spot; n: 1 | 2 }
   | { t: 'lunged'; id: number; at: Spot } // a figure that wasn't wax
   | { t: 'toppled'; at: Spot } // one that was
-  | { t: 'told'; at: Spot; by: 'noise' | 'moose'; real: Spot[]; wax: Spot[] } // figures you now know about
+  | { t: 'told'; at: Spot; by: 'noise' | 'moose' | 'cumin'; real: Spot[]; wax: Spot[] } // figures you now know about
   | { t: 'drowned'; at: Spot; from: Noise } // a noise nobody heard, for the rain
   | { t: 'noise'; at: Spot; size: number; from: Noise; heard: number[] };
-/** A step, a wait, leaving, a food for Moose, sending him into the stock room, a bottle thrown at a tile, food tossed to one, a whistle, or dropping one thing from a slot of the bag. */
-export type Act = Dir | '.' | 'leave' | 'gift' | 'fetch' | 'whistle' | `t${number}` | `f${number}` | `d${number}`;
+/** A step, a wait, leaving, a food for Moose, sending him into the stock room, a bottle thrown at a tile, food tossed to one, a whistle, sending Cumin charging one way, or dropping one thing from a slot of the bag. */
+export type Act = Dir | '.' | 'leave' | 'gift' | 'fetch' | 'whistle' | `t${number}` | `f${number}` | `d${number}` | `c${Dir}`;
 
 // ---- The site ----
 // The plans are in src/rules/sites.ts. The road runs along the bottom: you can leave from anywhere on it.
@@ -249,11 +257,11 @@ function build(setup: Setup, n: number): Raid {
   if (setup.crank && name === 'sawmill') finds[dice(setup.seed, 'crank').pick(where('b'))].unshift('crank');
   const { kit } = setup;
   const hearts = HEARTS + (kit?.hearts ?? 0) + (kit?.coat ?? 0);
-  const r: Raid = { ...setup, tiles, finds, bare: [], zombies: [], nextId: 1, at: start, hp: hearts - (setup.hungry ? 1 : 0), hearts, bag: [], room: BAG + (kit?.room ?? 0), bottles: FREE_BOTTLES + (kit?.bottles ?? 0), bat: BAT_HITS + (kit?.hits ?? 0), fuse: false, key: false, power: false, rest: 0, rested: [], turn: 0, over: null, loose: [], saw: 0, loads: SAW_LOADS, gotCrank: false, cat: null, lions: [], figures: [], pal: null, dog: null };
+  const r: Raid = { ...setup, tiles, finds, bare: [], zombies: [], nextId: 1, at: start, hp: hearts - (setup.hungry ? 1 : 0), hearts, bag: [], room: BAG + (kit?.room ?? 0), bottles: FREE_BOTTLES + (kit?.bottles ?? 0), bat: BAT_HITS + (kit?.hits ?? 0), fuse: false, key: false, power: false, rest: 0, rested: [], turn: 0, over: null, loose: [], saw: 0, loads: SAW_LOADS, gotCrank: false, cat: null, lions: [], figures: [], pal: null, dog: null, hound: null };
   // Who's there. The stock room is only guarded once you know your way around
   const inStock = new Set(where('.').filter((i) => !toward(r, spot(i), start)));
   // Once everyone else is in place
-  const withMoose = () => (addMoose(r, flip ? { x: COLS - 1 - plan.den.x, y: plan.den.y } : plan.den, inStock), addPal(r), r);
+  const withMoose = () => (addMoose(r, flip ? { x: COLS - 1 - plan.den.x, y: plan.den.y } : plan.den, inStock), addPal(r), addHound(r), r);
   const add = (from: number[], more: Partial<Zombie> = {}) => {
     const s = spot(d.pick(from));
     r.zombies.push({ id: r.nextId++, at: s, face: d.pick(DIRS), hp: 2, mood: 'calm', pace: d.next() < 0.6, goal: null, timer: 0, stun: 0, lured: false, braced: 0, knows: false, ...more });
@@ -491,6 +499,11 @@ function look(r: Raid, ev: Event[]) {
   for (const z of r.zombies) if (z.mood !== 'chase' && sees(r, z, r.at)) alert(r, z, ev);
 }
 
+/** Knocks one down for this many turns after this one. Once up, it looks around: it has no idea what happened. */
+export function flatten(z: Zombie, turns: number) {
+  Object.assign(z, { mood: 'search', goal: null, timer: 4, stun: turns + 1, lured: false, knows: false, flat: true });
+  delete z.lunging;
+}
 function bash(r: Raid, z: Zombie, d: Dir, ev: Event[]) {
   const unaware = z.mood !== 'chase';
   const armed = r.bat > 0;
@@ -511,8 +524,8 @@ function bash(r: Raid, z: Zombie, d: Dir, ev: Event[]) {
     const to = go(z.at, d);
     if (open(tileAt(r, to)) && !at(r, to) && !standing(r, to) && (armed || r.turn >= z.braced)) z.at = to;
     if (!armed && r.turn >= z.braced) z.braced = r.turn + 8; // it won't fall for that twice
-    z.stun = armed ? 3 : 0; // a shove only buys distance
-    if (unaware) Object.assign(z, { mood: 'chase', goal: r.at, timer: 3, knows: false, lured: false });
+    z.stun = armed ? 3 : z.flat ? z.stun : 0; // a shove only buys distance, unless it's down already
+    if (unaware && !z.flat) Object.assign(z, { mood: 'chase', goal: r.at, timer: 3, knows: false, lured: false });
   }
   const { echo } = SITES[r.site ?? 'gas'];
   if (!unaware || z.hp > 0) noise(r, r.at, HEAR_FIGHT, 'fight', ev);
@@ -580,12 +593,13 @@ function yours(r: Raid, a: Act, ev: Event[]): boolean {
     if (!canThrow(r, s)) return false;
     r.bottles--;
     const z = at(r, s);
-    if (z) z.stun = 4;
+    if (z) z.stun = Math.max(z.stun, 4);
     dazeFigure(r, s);
     noise(r, s, HEAR_BOTTLE, 'bottle', ev);
     return true;
   }
   if (a[0] === 'f') return toss(r, spot(Number(a.slice(1))), ev);
+  if (a[0] === 'c') return charge(r, a[1] as Dir, ev);
   if (a[0] === 'd') {
     const slot = stacks(r.bag)[Number(a.slice(1))];
     if (slot) takeOut(r, slot.what);
@@ -664,7 +678,10 @@ const TURN: Record<Dir, Dir> = { N: 'E', E: 'S', S: 'W', W: 'N' };
 const BACK: Record<Dir, Dir> = { N: 'S', E: 'W', S: 'N', W: 'E' };
 
 function theirs(r: Raid, z: Zombie, ev: Event[]) {
-  if (z.stun) return void z.stun--;
+  if (z.stun) {
+    if (!--z.stun) delete z.flat;
+    return;
+  }
   if (z.mood === 'asleep') return;
   // They shuffle: a move every other turn. One on its way to a bottle hurries. At night, one that's after something makes two moves in three turns, so you can still outrun it.
   const hurry = z.lured && steps(z.at, z.goal!) > 1;
@@ -753,12 +770,13 @@ export function act(r: Raid, a: Act): Event[] {
   look(r, ev); // and what they see now
   mooseTurn(r, a, ev);
   palTurn(r, was, ev);
+  houndTurn(r, was, ev);
   cuminTurn(r, ev);
   figuresTurn(r, ev);
   return ev;
 }
 
-const ACT = /^([NESW.]|leave|gift|fetch|whistle|[tf]\d{1,3}|d\d)$/;
+const ACT = /^([NESW.]|leave|gift|fetch|whistle|[tf]\d{1,3}|d\d|c[NESW])$/;
 export const isAct = (a: unknown): a is Act => typeof a === 'string' && ACT.test(a);
 export function replay(setup: Setup, acts: Act[]): Raid {
   const r = newRaid(setup);

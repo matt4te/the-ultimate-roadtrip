@@ -5,6 +5,7 @@ import { paintBubble } from '../friends.ts';
 import { tripHead } from '../hud.ts';
 import { paintCumin } from '../cumin-art.ts';
 import { itemCard } from '../item-card.ts';
+import { pickMate } from '../mates.ts';
 import { openMilestones } from '../milestones.ts';
 import { pickMenu } from '../pick-menu.ts';
 import { addRain } from '../rain.ts';
@@ -14,7 +15,6 @@ import { fit, FITTINGS, fittingsOf, fittingState, jobsDone, jobsOf, mechanicIn, 
 import { TOWNS } from '../rules/journey.ts';
 import { wantsTip } from '../rules/tips.ts';
 import { goalsDone, hasOpened, milestones, roadOpen } from '../rules/milestones.ts';
-import { WON_OVER } from '../rules/moose.ts';
 import { scavenge, underTheSeats } from '../rules/scavenge.ts';
 import { buy, inCrate, isGear, stockOf, SWAP_SCRAP, WARES, wareState, type Prize, type Ware } from '../rules/shop.ts';
 import { RAID_FOOD, setOut, type Trip } from '../rules/trip.ts';
@@ -331,11 +331,7 @@ export class Town extends Phaser.Scene {
       : site === 'grocery'
       ? night ? "It's dark, and more of them are up and about. The cans are harder to spot, but the stock room is better." : 'Most of them are asleep on their feet. Noise wakes them, so go quietly. Mostly food in here.'
       : night ? "It's dark. They're faster at night and there are more of them, but they can't see far, and there's better loot." : "They're slow by day, but they can spot you from far off.";
-    const comes = () => (theTrip()!.bring ? 'Moose: coming along' : 'Moose: staying at camp');
-    const cat = trip.moose < WON_OVER ? null : button(comes(), () => {
-      change({ bring: !theTrip()!.bring });
-      cat!.textContent = comes();
-    }, 'gold');
+    const who = pickMate(site);
     const shut = panel({ gas: 'Gas station', grocery: 'Grocery', cannery: 'Cannery', sawmill: 'Sawmill', docks: 'The docks', museum: 'Film museum' }[site],
       el('p', { text: about }),
       site === 'grocery' && !trip.wins ? el('p', { text: 'New to this? The gas station is a better place to start.' }) : null,
@@ -343,8 +339,7 @@ export class Town extends Phaser.Scene {
       site === 'sawmill' && !trip.crank ? el('p', { text: "The drawbridge's crank is locked in the office." }) : null,
       trip.rested ? el('p', { text: "You're rested: one extra heart." }) : null,
       extra,
-      cat && el('p', { text: site === 'museum' ? (night ? 'Moose can tell which are real, a few steps off. And he fits between the bars, for one thing.' : 'Moose fits between the bars of the cells, for one thing.') : site === 'docks' ? `One boat has drifted out of reach. Moose can jump it.${night ? ' And he sees farther than your flashlight.' : ''}` : site === 'cannery' ? `Moose can slip into one sealed crate, without a sound.${night ? ' And he sees farther than your flashlight.' : ''}` : night ? `Moose sees farther than your flashlight, and can slip into the ${site === 'sawmill' ? 'office' : 'stock room'}.` : `Moose can slip into the ${site === 'sawmill' ? 'office' : 'stock room'} for one thing.` }),
-      cat,
+      who,
       button('Go', () => {
         saveTrip(setOut(theTrip()!, site));
         this.scene.start('raid');

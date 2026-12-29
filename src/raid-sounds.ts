@@ -14,6 +14,7 @@ const NOISES: Partial<Record<Extract<Event, { t: 'noise' }>['from'], Sound>> = {
 const EVENTS: Partial<Record<Event['t'], [Sound, number]>> = {
   bark: ['bark', 1], killed: ['hit', 0.6], bashed: ['hit', 0.8], shoved: ['hit', 0.6], bitten: ['bite', 1], spotted: ['snarl', 0.8], lunged: ['snarl', 1],
   // Cumin. He only barks when zombies can hear it, so spotting Moose is all breath
+  charge: ['woof', 1], flattened: ['hit', 0.8], nervous: ['whine', 0.8],
   woof: ['woof', 1], chase: ['pant', 0.9], follows: ['pant', 0.7], bored: ['pant', 0.7], soothed: ['pant', 0.6], joined: ['pant', 1],
 };
 const VOICES: Sound[] = ['bite', 'snarl', 'groan']; // one a turn, the first of these
@@ -45,6 +46,7 @@ export function turnSounds(r: Raid, a: Act, from: Spot, ev: Event[]): Cue[] {
     }
     if (e.t === 'noise') for (const z of seen) if (e.heard.includes(z.id)) add('groan', 0.6, z.at);
     if (e.t === 'woke' && lit(r, e.at)) add('groan', 0.8, e.at);
+    if (e.t === 'told' && e.by === 'cumin' && e.real.length) add('whine', 0.8);
     const own = EVENTS[e.t];
     if (own) add(own[0], own[1], e.at);
   }

@@ -22,8 +22,8 @@ Zombies end the first two visits, but only on screen: `mooseScared()` in `src/sc
 - With everyone dead, the groan comes from outside, past the road, and no zombie shows. The visit counts as usual.
 
 ## Along on a raid
-`trip.bring` is whether he comes, set on the raid's card in town and kept. `setOut()` then puts `withMoose` in the raid's setup, and he's `r.pal` (never `r.cat`, which is him before he's won over). A raid without it plays out as before, so adding this didn't raise `RAID_RULES`. **Changing `pal.ts` now does.**
-- `palTurn()` comes last in a turn. He takes the tile you just left, or the nearest free one (`besideYou()`). Zombies ignore him and walk onto his tile, so he moves off it.
+`trip.mate` is who comes, picked from the row of faces on the raid's card in town and kept (see "Cumin along" in `raids.md`). If it's him, `setOut()` puts `withMoose` in the raid's setup, and he's `r.pal` (never `r.cat`, which is him before he's won over). A raid without it plays out as before, so adding this didn't raise `RAID_RULES`. **Changing `pal.ts` now does.**
+- `palTurn()` comes last in a turn. He takes the tile you just left, or the nearest free one (`heel()`, `nearYou()`, which Cumin uses too). Zombies ignore him and walk onto his tile, so he moves off it.
 - `senses()` is `lit()` plus what he sees at night: 7 tiles, not through walls, only while he's at your side. The screen shows those zombies and their red tiles faintly. Use `lit()` for what only the flashlight shows, such as cans.
 - The act `fetch`, once a raid, from beside a shut stock room door (`canFetch()`): he's gone 6 turns and brings food, scrap or a part from the crates. It leaves its crate as he's sent, so nothing is found twice. If your bag is full he holds it until there's room. Leaving before he hands it over loses it.
 - At the cannery he goes into the sealed crate beside you instead (`hasGap()`, `within()`), and brings what's in it. It's left open and empty.
@@ -66,6 +66,6 @@ In the rain: `?at=camp&town=aberdeen&friend=1` (in the car; add `&car=4` for doo
 | Grocery, day | `?at=raid&site=grocery&seed=22&moose=0&did=WNNNNENE..NNWNWNEEENNEN`, right | `?at=raid&site=grocery&seed=22&moose=1&did=WNNNNENE..NNWNWNEEENNENENN`, up |
 | Grocery, night | `?at=raid&site=grocery&time=night&seed=58&moose=0&did=ENNN`, up | `?at=raid&site=grocery&time=night&seed=58&moose=1&did=ENNNNENN`, up |
 
-`?at=raid&site=grocery&seed=9&moose=0&did=ENENNSSWWWNWNN.E..W.E.WWWNNNNNENNNEEE`, then down, is the groan by day. Others: `?at=raid&site=grocery&time=night&seed=8&moose=2` (blink), `?at=raid&time=night&seed=3&moose=3` (along, seeing in the dark), `?at=raid&seed=2&moose=3` (along by day; the stock room door is up the left side), `&bring=0` to leave him behind, and `?at=camp&moose=3&bike=3` (in the basket).
+`?at=raid&site=grocery&seed=9&moose=0&did=ENENNSSWWWNWNN.E..W.E.WWWNNNNNENNNEEE`, then down, is the groan by day. Others: `?at=raid&site=grocery&time=night&seed=8&moose=2` (blink), `?at=raid&time=night&seed=3&moose=3` (along, seeing in the dark), `?at=raid&seed=2&moose=3` (along by day; the stock room door is up the left side), `&with=nobody` or `&bring=0` to leave him behind, and `?at=camp&moose=3&bike=3` (in the basket).
 
 `&friend=1` to `5`: how close you are, which also wins him over. `&ready` fills it up, so he has something to tell you if this town opens the next level: `?at=camp&friend=1&ready`, `?at=camp&town=aberdeen&friend=2&ready` and `?at=camp&town=astoria&friend=3&ready`. `?at=camp&town=astoria&friend=3&fitted=heater`: what he says about the heater. `?at=camp&friend=2&seed=4`, then rest: he leaves you scrap.

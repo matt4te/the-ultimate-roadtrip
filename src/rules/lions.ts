@@ -9,6 +9,7 @@ export const BARK_NEAR = 2; // by day, one barks at whoever comes this close
 export const HEAR_BARK = 8;
 const BARK_REST = 3; // turns before the same one barks again
 export const MEAL = 8; // turns it's busy with your food
+export const ASIDE = 8; // turns it stays out of the way once Cumin has come through
 const GIVES_UP = 8; // turns it waits when something's in its way to the food
 /** By night they're hard to shift: only one comes, from close by, and slowly. */
 const SMELL = { day: 6, night: 3 }; // how far off they notice food, in steps along the planks
@@ -17,9 +18,9 @@ const COMERS = { day: 2, night: 1 };
 export type Lion = {
   id: number; at: Spot;
   home: Spot; // it always goes back there. That way they can never shut you in for good: fairRaid() checks their homes
-  mood: 'asleep' | 'going' | 'eating' | 'back';
+  mood: 'asleep' | 'going' | 'eating' | 'back' | 'aside'; // aside: out of Cumin's way, mostly in the water
   goal: Spot | null; // the food it's after
-  timer: number; // turns left of eating, or of waiting for its way to clear
+  timer: number; // turns left of eating, of staying aside, or of waiting for its way to clear
   near: number[]; // who's close by already, by number, 0 being you and DOG Cumin: it barks only when someone comes
   rest: number; // turns until it can bark again
 };
@@ -116,6 +117,16 @@ export function bump(r: Raid, l: Lion, ev: Event[]) {
   return true;
 }
 
+/** Cumin comes through. It rolls into the water beside it, or failing that to the nearest free tile off his way, and goes home later. */
+export function rollOff(r: Raid, l: Lion, sides: Spot[], way: Spot[], ev: Event[]) {
+  const free = (s: Spot) => (tileAt(r, s) === '~' || [',', '.'].includes(tileAt(r, s))) && !same(s, r.at) && !lionAt(r, s) && !r.zombies.some((z) => same(z.at, s)) && !way.some((w) => same(w, s));
+  const rest = r.tiles.map((_, i) => spot(i)).sort((a, b) => steps(a, l.at) - steps(b, l.at) || idx(a) - idx(b));
+  const to = [...sides.filter((s) => tileAt(r, s) === '~'), ...sides, ...rest].find(free);
+  if (!to) return;
+  ev.push({ t: 'aside', at: l.at });
+  Object.assign(l, { at: to, mood: 'aside', goal: null, timer: ASIDE + 1 }); // this turn counts too
+}
+
 function shuffle(r: Raid, l: Lion, to: Spot) {
   const solid = (s: Spot) => same(s, r.at) || r.zombies.some((z) => same(z.at, s));
   const d = wayTo(r, l.at, to, (s) => solid(s) || !!lionAt(r, s)) ?? wayTo(r, l.at, to, solid);
@@ -138,7 +149,8 @@ export function lionsTurn(r: Raid, ev: Event[]) {
     if (l.mood === 'eating' && !--l.timer) {
       Object.assign(l, { mood: 'back', goal: null });
       ev.push({ t: 'fed', at: l.at });
-    } else if (l.mood === 'going' && !slow) {
+    } else if (l.mood === 'aside' && !--l.timer) l.mood = 'back';
+    else if (l.mood === 'going' && !slow) {
       const goal = l.goal!;
       const moved = !same(l.at, goal) && shuffle(r, l, goal);
       const other = lionAt(r, goal);

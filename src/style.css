@@ -105,6 +105,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px
 .dock .acts { grid-column: 1; }
 .dock .acts .do { flex: 1 1 0; }
 .do.toss { background: #7fc4e0; }
+.do.dog { background: #efbf7f; }
 .do.dim { opacity: .5; }
 .do.wait { background: #4b8a86; color: #fff6dc; }
 .do[aria-pressed='true'] { background: var(--red); color: #fff6dc; }
@@ -127,6 +128,16 @@ button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px
 .talk canvas { display: block; width: 104px; height: 124px; border-radius: 14px; }
 .bubble { position: relative; display: grid; align-items: center; padding: 6px 10px 6px 12px; border-radius: 14px; background: var(--cream); color: var(--ink); font-size: 16px; line-height: 1.28; }
 .bubble::before { content: ''; position: absolute; left: -9px; top: 50px; border: solid transparent; border-width: 8px 10px 8px 0; border-right-color: var(--cream); }
+/* Who comes along on a raid */
+.mates { display: grid; gap: 8px; }
+.faces { display: flex; flex-wrap: wrap; gap: 8px; }
+.face { flex: 1 1 76px; display: grid; justify-items: center; gap: 2px; padding: 8px 4px 5px; border: 3px solid transparent; border-radius: 14px; background: var(--deep); color: var(--cream); }
+.face canvas { width: 56px; height: 56px; border-radius: 50%; background: #f8e3b8; opacity: .6; }
+.face span { font-weight: 800; font-size: 16px; line-height: 1.2; }
+.face[aria-pressed='true'] { border-color: var(--gold); }
+.face[aria-pressed='true'] canvas { opacity: 1; }
+.mates p { min-height: 3.9em; }
+.mates .stays { min-height: 2.6em; color: var(--gold); font-size: 15px; }
 .picks { display: grid; gap: 8px; }
 .pick { display: grid; grid-template-columns: 46px 1fr auto; align-items: center; gap: 12px; min-height: 58px; padding: 4px 14px 4px 6px; border: 3px solid transparent; border-radius: 14px; background: var(--deep); color: var(--cream); text-align: left; }
 .pick canvas { width: 46px; height: 46px; border-radius: 50%; background: #f8e3b8; }

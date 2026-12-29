@@ -3,13 +3,15 @@
 import { DIRS, STEP, type Dir, type Spot } from './camp.ts';
 import { dice } from './dice.ts';
 import { lionAt } from './lions.ts';
+import { FLAT, houndHere } from './hound.ts';
 import { palHere } from './pal.ts';
-import { canReach, chokes, clearLine, flood, hiding, idx, noise, open, same, shutDoor, spot, steps, tileAt, type Event, type Raid } from './raid.ts';
+import { canReach, chokes, clearLine, flatten, flood, hiding, idx, noise, open, same, shutDoor, spot, steps, tileAt, type Event, type Raid } from './raid.ts';
 
 export const HEAR_WHISTLE = 8; // zombies walking about come to it from this far
 export const WHISTLE_TESTS = 4; // but only figures this close are given away by it
 export const HEAR_TOPPLE = 5; // a wax one falling over
 const MOOSE_TELLS = 4; // by night, how far off Moose knows a real one
+const CUMIN_TELLS = 2; // day or night, how near one has to be before Cumin whines at it
 const STUNNED = 4; // turns a bottle on the head keeps a real one from lunging
 
 export type Figure = {
@@ -81,8 +83,8 @@ export function addFigures(r: Raid, n: number, real: number, attempt: number) {
 }
 
 // ---- Finding out ----
-/** You know which it is from now on. Whatever else can tell (Cumin, once he's here) only has to call this. */
-function tell(at: Spot, who: Figure[], ev: Event[], by: 'noise' | 'moose') {
+/** You know which it is from now on. Whatever else can tell only has to call this. */
+function tell(at: Spot, who: Figure[], ev: Event[], by: 'noise' | 'moose' | 'cumin') {
   const fresh = who.filter((f) => !f.known);
   for (const f of fresh) f.known = true;
   if (fresh.length) ev.push({ t: 'told', at, by, real: fresh.filter((f) => f.real).map((f) => f.at), wax: fresh.filter((f) => !f.real).map((f) => f.at) });
@@ -109,6 +111,15 @@ const wake = (r: Raid, f: Figure, ev: Event[]) => {
   r.zombies.push({ id: f.id, at: f.at, face: DIRS.find((d) => same(go(f.at, d), r.at)) ?? f.face, hp: 2, mood: 'chase', pace: true, goal: r.at, timer: 3, stun: 0, lured: false, braced: 0, knows: false, figure: true, lunging: true });
   ev.push({ t: 'lunged', id: f.id, at: f.at });
 };
+/** Cumin runs into one. Wax goes over with a crash. A real one is a zombie now, and flat on its back: he sees to that. */
+export function bowlOver(r: Raid, s: Spot, ev: Event[]) {
+  const f = figureAt(r, s)!;
+  r.figures = r.figures.filter((o) => o !== f);
+  if (!f.real) return ev.push({ t: 'toppled', at: s }), noise(r, s, HEAR_TOPPLE, 'topple', ev);
+  const z: Raid['zombies'][number] = { id: f.id, at: s, face: f.face, hp: 2, mood: 'search', pace: true, goal: null, timer: 4, stun: 0, lured: false, braced: 0, knows: false, figure: true };
+  flatten(z, FLAT);
+  r.zombies.push(z);
+}
 /** Any real one that can reach you comes alive. You get one move before it bites. */
 export function lunges(r: Raid, ev: Event[]) {
   if (hiding(r)) return;
@@ -131,8 +142,9 @@ export function dazeFigure(r: Raid, s: Spot) {
   if (f?.real) f.stun = STUNNED + 1; // this turn counts too
 }
 
-/** Their part of a turn, last of all. By night Moose knows a dead thing when he sees one. */
+/** Their part of a turn, last of all. By night Moose knows a dead thing when he sees one. Cumin has to be close, but he smells it. */
 export function figuresTurn(r: Raid, ev: Event[]) {
   for (const f of r.figures) if (f.stun) f.stun--;
   if (r.night && palHere(r)) tell(r.at, r.figures.filter((f) => Math.hypot(f.at.x - r.at.x, f.at.y - r.at.y) <= MOOSE_TELLS && clearLine(r, r.at, f.at)), ev, 'moose');
+  if (houndHere(r)) tell(r.at, r.figures.filter((f) => steps(f.at, r.at) <= CUMIN_TELLS), ev, 'cumin');
 }

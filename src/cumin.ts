@@ -66,6 +66,33 @@ export const AT_DOCKS = {
   UP: "Moose is still up that post. He'll find his own way back, and he'll have opinions.",
 };
 
+/** On a raid with you, once he's yours. */
+export const ALONG = {
+  OUT: { day: "“A raid! With YOU! Point me at something. I'll chARFge ANYTHING.”", night: "“It's dARFk. It's fine. I'm fine. Is that your leg? I'm keeping it.”" },
+  CHARGE: '“COMING THROUGH!”',
+  BRAVE: "“A snack? I'm not scARFed of ANYTHING!”",
+  FLAT: { one: 'One goes flat for 5 turns. One hit finishes it.', many: '{} go flat for 5 turns. One hit finishes each.', none: 'He hits nothing, very hard.' },
+  HEARD: 'Others heard that.',
+  LIONS: 'The sea lion rolls out of his way. They know him.',
+  /** By night: something's near, and then it's nearer. He never knows where. */
+  NERVOUS: { 1: ['He whines. Something is within 5 steps, and he can\'t say where.', "“Did you hear that? I hARFly heard it. But I heard it.” Something's within 5 steps."], 2: ['He presses against your leg, shaking. Something is within 3 steps.', "“It's close. It's close. I'm being very quiet. ARF. Sorry.” Within 3 steps."] },
+  EASED: ['He stops shaking. Whatever it was, it has gone off.', '“I wasn\'t scARFed. I was stARFing to be, and then I stopped.”'],
+  /** At the film museum, when one near you isn't wax. */
+  TELLS: ['He whines at the figure turning red. That one isn\'t wax.', "“That one smells like the bad ones. The rest smell like birthday cARFds.”"],
+  AIM: { day: 'Swipe a way, or tap it, and he charges down it. Zombies in it go flat, but it\'s loud.', night: "One food from your bag, and he'll be brave for one charge. Swipe a way, or tap it." },
+  NO_ROOM: "There's no room for him to run that way.",
+  NOWHERE: "There's nowhere for him to run from here.",
+  AWAY: "He's on his way back to you. Give him a moment.",
+  SCARED: "He won't charge in the dark. Find him some food, and he'll be brave enough, once.",
+  DONE: '“That was the pARFect amount of running.” He\'s done for this raid.',
+};
+/** What he and Moose say when they stay at camp, on the raid's card. */
+export const STAYS = {
+  cumin: { day: "“I'll guARFd the tent. From here. Until you're back. Are you back?”", night: '“Oh no. I have to stay by the wARFm fire. Oh no.”' },
+  moose: { day: "“You're taking the DOG. To sneak. Freaking brilliant.”", night: "“The dog, in the dark. Sure. I'll be here, seeing everything.”" },
+  alone: { day: "“Fine. Go alone. I wasn't freaking even awake.”", night: "“Alone, at night. I'm not worried. You're worried.”" },
+};
+
 /** At camp, in turn. */
 export const DOG_BY_DAY = [
   "“I guARFded the camp. A leaf came. I told it to leave. It's a leaf, so it was already leaving.”",
