@@ -64,11 +64,17 @@ By day he sleeps in the stock room, so you have to open it. By night he prowls t
 
 **The ride between towns.** A short scene to tap through or skip, not a minigame. On the way to Aberdeen you pedal down the coast with Moose in the basket while he and Dad trade a few lines, and it starts dry and ends in rain. It takes half a day. Everything comes along, except that leftover parts become 2 scrap each, so nobody stockpiles parts for the next vehicle.
 
-**Aberdeen, the second town.** It rains day and night. The camp is an old boatyard by the river, with the tent under an upturned boat, and the bike, the radio and a new message from Dad. The street runs to a gray harbor with cranes. The shopkeeper is a former TV weatherman, wrong for 20 years, who now says rain every day and is right. The mechanic is a cheerful boat builder who has never fixed a car and keeps calling yours a boat, there by day only. The free scavenging spot is a beached fishing boat. The raids will be the cannery and the sawmill, shut until they're built. The milestones are building the hatchback and packing 10 food and 6 scrap, with a third to come with the rain raids. The hatchback takes 8 parts: tires (2), battery (1), engine (3), doors and seats (2).
+**Aberdeen, the second town.** It rains day and night. The camp is an old boatyard by the river, with the tent under an upturned boat, and the bike, the radio and a new message from Dad. The street runs to a gray harbor with cranes. The shopkeeper is a former TV weatherman, wrong for 20 years, who now says rain every day and is right. The mechanic is a cheerful boat builder who has never fixed a car and keeps calling yours a boat, there by day only. The free scavenging spot is a beached fishing boat. The raids are the cannery and the sawmill, which is shut until it's built. The milestones are building the hatchback and packing 10 food and 6 scrap, with a third to come with the sawmill: the drawbridge's missing crank, in its locked office. The hatchback takes 8 parts: tires (2), battery (1), engine (3), doors and seats (2).
 
-**Riding back, for now.** Until Aberdeen has raids there are no parts to find there, so the map lets you ride back to Forks. That ends when its raids ship, and then it's always forward again.
+**The rain on raids.** Downpours come and go on a rhythm you can see, with a countdown. While it pours nobody hears anything; in the drizzle, noise carries as usual. They see just as well either way. The two raids use it in opposite ways.
+- The cannery: be loud while it pours. The best loot is in sealed crates you have to pry open, which is noisy.
+- The sawmill: be loud while it's quiet. Switching on the big saw pulls every zombie in earshot to it for a while, and in a downpour that's wasted.
+
+**No riding back.** The way back to Forks was only open until Aberdeen had a raid. It's always forward now.
 
 ## Proposed, not yet agreed
+
+**The cannery's numbers and words** (built, for Matt to try). 8 turns of drizzle, then 4 of downpour. A crate takes 2 turns to pry open, heard 6 steps off. 2 zombies by day and 3 by night, with more as you win. Parts are only in the crates, 2 by day and 3 by night. Moose can slip into one crate, once, without a sound. If waiting for the rain gets dull, the drizzle gets shorter first.
 
 **The grocery's numbers** (built, for Matt to try). By day there are 3 sleepers and the manager; by night 2, the manager and one more awake; harder raids add sleepers. Noise wakes any within 3 steps, or 2 for a clean hit, and you get a move before they come round. The words in `src/scenes/Raid.ts` and `src/scenes/Town.ts` are first drafts.
 

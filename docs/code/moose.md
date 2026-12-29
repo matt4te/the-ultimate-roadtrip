@@ -17,6 +17,7 @@ Rules: `src/rules/moose.ts` for winning him over, `src/rules/pal.ts` for raids w
 - `palTurn()` comes last in a turn. He takes the tile you just left, or the nearest free one (`besideYou()`). Zombies ignore him and walk onto his tile, so he moves off it.
 - `senses()` is `lit()` plus what he sees at night: 7 tiles, not through walls, only while he's at your side. The screen shows those zombies and their red tiles faintly. Use `lit()` for what only the flashlight shows, such as cans.
 - The act `fetch`, once a raid, from beside a shut stock room door (`canFetch()`): he's gone 6 turns and brings food, scrap or a part from the crates. It leaves its crate as he's sent, so nothing is found twice. If your bag is full he holds it until there's room. Leaving before he hands it over loses it.
+- At the cannery he goes into the sealed crate beside you instead (`hasGap()`, `within()`), and brings what's in it. It's left open and empty.
 - Any noise makes him hide for 4 turns, or adds 4 if he's in the stock room.
 - Balance on 2026-12-28, with `MOOSE=1 npm run sim 150`: full raids bring home the same as without him. `MOOSE=grab`, where bots only send him in and leave: 1 part at the gas station in about half the turns (a full raid by day gets 2.2).
 

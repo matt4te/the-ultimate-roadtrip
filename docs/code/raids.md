@@ -37,6 +37,12 @@ Every raid starts with 3 free bottles, a fresh 10-hit bat and a bag for 5. `kit`
 
 **The grocery** has cans (`x`), locked doors (`K`) and checkouts (`R`). `quietWay()` makes sure everything can be reached without stepping on a can or passing through a sleeper. Practice links: `&at=raid&site=grocery`, with `&wins=3` for a harder one.
 
+**The cannery**, in Aberdeen, has sealed crates (`B`) and belts (`V`, low). Prying a crate takes 2 turns (`PRY`), each heard 6 tiles off, and makes it an ordinary crate (`b`); `r.loose` holds those half open. Parts are only in the crates: 2 by day, 3 by night, more if you're lucky. Practice links: `&at=raid&site=cannery`, `&time=night`, `&wins=3`, and `&seed=0&bring=0`, where the middle crate can be reached just as the rain starts.
+
+**The rain** falls at sites with `rain` in `SITES`: 8 turns of drizzle, then 4 of downpour, from the first turn (`rain()`). What's shown is what goes for your next act. In a downpour `noise()` does nothing but say `drowned`, so nobody hears it, Moose included. Sight stays the same.
+
+**A plan with a choke point** never gets past `fairRaid()`. Everywhere but the gas station the same plan is tried again, so `newRaid()` would never end: `check.ts` looks at the plans first. At the gas station another plan is picked instead, which is why its second one has never turned up. Fixing that plan would change its raids, so it has to raise `RAID_RULES`.
+
 **The gas station** has three plans, mirrored or not, with random tires, loot and zombies. Its fairness rules hold everywhere. The whole bottom row is the road, and you can leave from any of it. `fairRaid()` rejects any site where:
 - one zombie could cut you off (`chokes()`), with the stock room shut or open. Every room needs two ways in
 - something can't be reached, the stock room is open without power, or you're seen at the start
@@ -68,6 +74,16 @@ The grocery, the same day, with `npm run sim 150 grocery`:
 | Tier 0, day / night | 100% / 100% | 100% / 100% | 11% / 20% |
 | Tier 1, day / night | 100% / 99% | 100% / 98% | 24% / 31% |
 | Tier 2, day / night | 97% / 99% | 93% / 95% | 30% / 35% |
+
+The cannery, the same day, with `npm run sim 100 cannery`:
+
+| | Clumsy gets home | Reckless gets home | Ever cut off from the road (clumsy) |
+|---|---|---|---|
+| Tier 0, day / night | 100% / 99% | 100% / 100% | 16% / 26% |
+| Tier 1, day / night | 100% / 98% | 100% / 100% | 30% / 36% |
+| Tier 2, day / night | 100% / 97% | 100% / 99% | 32% / 36% |
+
+They bring home about 1.5 parts by day and 2 by night, taking whatever is nearest. Reckless ones pry in the dry and are done in 40 turns, not 70, for hardly any more bites, so waiting for the rain may not pay enough yet.
 
 In narrow aisles you're cut off more often, but rarely for long. Sleepers don't count, since one hit moves them. Run this again before adding walkers or narrowing a layout: an early version with more of both got the clumsy bot home only about 75% of the time on the hardest nights.
 

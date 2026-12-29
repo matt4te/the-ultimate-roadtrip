@@ -7,7 +7,7 @@ import { HOME, miles, TOWNS } from '../src/rules/journey.ts';
 import { CHOICES, CLOTH, HEROES, PARTS, readLook, shuffled } from '../src/rules/look.ts';
 import { canPack, goalsDone, hasOpened, milestones, pack, roadOpen } from '../src/rules/milestones.ts';
 import { play } from './bot.ts';
-import { act, BAG, chokes, clearLine, fairRaid, HEARTS, idx, isAct, newRaid, RAID_RULES, replay, same, searchable, tileAt, type Act, type Raid, type Setup } from '../src/rules/raid.ts';
+import { act, BAG, chokes, clearLine, DRIZZLE, fairRaid, HEARTS, idx, isAct, newRaid, POUR, pouring, PRY, rain, RAID_RULES, replay, same, searchable, tileAt, type Act, type Raid, type Setup } from '../src/rules/raid.ts';
 import { BLINK, canGift, inBasket, seat, seesMoose, WON_OVER, type Cat } from '../src/rules/moose.ts';
 import { BOLT, canFetch, FETCH, palHere, senses } from '../src/rules/pal.ts';
 import { scavenge, underTheSeats } from '../src/rules/scavenge.ts';
@@ -91,7 +91,13 @@ assert.equal([...cleanName('🐢'.repeat(30))].length, 12);
 
 // ---- Raids ----
 const open = (t: string) => ['.', ',', 'E', 'c', 'H', 'x'].includes(t);
-for (const site of ['gas', 'grocery'] as const) {
+// First, since a plan that isn't fair would have newRaid() looking for ever
+for (const [name, { plans }] of Object.entries(SITES))
+  for (const { rows } of plans) {
+    assert(rows.length === 12 && rows.every((r) => r.length === 9), `${name}: every plan is 9 by 12`);
+    if (name !== 'gas') assert.deepEqual(chokes([...rows.join('')] as Raid['tiles']), [], `${name}: no plan has a tile where you could be cut off`); // the gas station picks again, so there a bad one only never turns up
+  }
+for (const site of ['gas', 'grocery', 'cannery'] as const) {
 const layouts = new Set<string>();
 for (let seed = 0; seed < 600; seed++) {
   const setup = { seed, night: seed % 2 === 1, hungry: seed % 5 === 0, tier: seed % 3, site, ...(seed % 4 < 3 ? { moose: seed % 4 } : { withMoose: true }) };
@@ -107,6 +113,12 @@ for (let seed = 0; seed < 600; seed++) {
   if (site === 'gas') {
     assert.equal(all.filter((f) => f === 'fuse').length, 1, 'one fuse');
     assert(all.filter((f) => f === 'parts').length >= 2 && all.includes('food'));
+  } else if (site === 'cannery') {
+    const sealed = r.tiles.flatMap((t, i) => (t === 'B' ? [i] : []));
+    assert(sealed.length >= 5 && sealed.every((i) => r.finds[i].length === 1), 'something in every crate');
+    assert.equal(sealed.filter((i) => r.finds[i][0] === 'parts').length >= (setup.night ? 3 : 2), true);
+    for (const [i, f] of Object.entries(r.finds)) assert(sealed.includes(Number(i)) || !f.includes('parts'), 'parts are only in the crates');
+    assert(all.includes('food') && r.zombies.length >= 2);
   } else {
     assert.equal(r.zombies.filter((z) => z.rounds).length, 1, 'one manager, with the key');
     assert(r.zombies.filter((z) => z.mood === 'asleep').length >= 2 && r.tiles.includes('x'));
@@ -114,7 +126,7 @@ for (let seed = 0; seed < 600; seed++) {
     for (const [i, f] of Object.entries(r.finds)) assert(r.tiles[Number(i)] === 'b' || !f.includes('parts'), 'bike parts are only in the stock room');
     assert(Object.values(r.finds).some((f) => f.includes('parts')));
   }
-  assert(Object.keys(r.finds).every((i) => searchable(r.tiles[Number(i)])));
+  assert(Object.keys(r.finds).every((i) => searchable(r.tiles[Number(i)]) || r.tiles[Number(i)] === 'B'));
   // Anything at all can be tried without breaking the rules, and it always plays out the same again
   const d = dice(seed, 'fuzz');
   const acts: Act[] = [];
@@ -211,6 +223,40 @@ assert.deepEqual(act(r, 'N').map((e) => e.t), ['killed', 'woke', 'noise'], 'even
 r = store([zombie(8, 9, { mood: 'asleep' }), zombie(1, 6, { id: 2, mood: 'asleep' })]);
 act(r, `t${idx({ x: 2, y: 6 })}`);
 assert.deepEqual(r.zombies.map((z) => z.mood), ['asleep', 'curious'], 'a bottle wakes only those near where it lands');
+// ---- The cannery: nobody hears you while it pours ----
+const plant = (turn: number, zombies: Raid['zombies'] = []): Raid => ({ ...empty(), site: 'cannery', turn, zombies });
+assert.equal(rain(empty()), null, 'it only rains where it should');
+assert.deepEqual([0, DRIZZLE - 1, DRIZZLE, DRIZZLE + POUR - 1, DRIZZLE + POUR].map((n) => rain(plant(n))), [{ pours: false, left: DRIZZLE }, { pours: false, left: 1 }, { pours: true, left: POUR }, { pours: true, left: 1 }, { pours: false, left: DRIZZLE }], 'on a steady beat');
+for (const [turn, mood] of [[0, 'curious'], [DRIZZLE, 'calm']] as const) {
+  const far = () => plant(turn, [zombie(0, 7, { face: 'W' })]);
+  r = far();
+  assert.equal(pouring(r), mood === 'calm');
+  act(r, `t${idx({ x: 3, y: 6 })}`);
+  assert.equal(r.zombies[0].mood, mood, 'a bottle is heard in the drizzle only');
+  r = far();
+  const crate = idx({ x: 4, y: 5 });
+  r.tiles[crate] = 'B';
+  r.finds[crate] = ['parts'];
+  r.withMoose = true;
+  r.pal = { at: { x: 5, y: 6 }, gone: 0, away: 0, sent: false, has: null };
+  assert(canFetch(r), 'Moose fits into a sealed crate');
+  for (let i = 1; i <= PRY; i++) assert.equal(act(r, 'N')[0].t, i < PRY ? 'prying' : 'pried');
+  assert.equal(r.zombies[0].mood, mood, 'and so is prying');
+  assert.equal(!r.pal.gone, mood === 'calm', 'which goes for Moose too');
+  assert(!canFetch(r) && r.at.y === 6, 'an open crate is no place for him');
+  act(r, 'N');
+  assert.deepEqual([r.bag, r.loose], [['parts'], []], 'and then it can be searched');
+}
+r = plant(DRIZZLE, [zombie(4, 3, { face: 'S' })]);
+assert(act(r, 'E').some((e) => e.t === 'spotted'), 'they see just as well in the rain');
+r = plant(0);
+for (const x of [3, 5]) r.tiles[idx({ x, y: 6 })] = 'B';
+r.finds = { [idx({ x: 3, y: 6 })]: ['scrap'] };
+r.pal = { at: { x: 4, y: 7 }, gone: 0, away: 0, sent: false, has: null };
+assert.deepEqual(act(r, 'fetch').map((e) => e.t), ['sent'], 'without a sound');
+assert.deepEqual([tileAt(r, { x: 3, y: 6 }), r.bare, tileAt(r, { x: 5, y: 6 })], ['b', [idx({ x: 3, y: 6 })], 'B'], 'he leaves it open and empty');
+for (let i = 0; i < FETCH; i++) act(r, '.');
+assert.deepEqual(r.bag, ['scrap'], 'and brings you what was in it');
 const rounds = [{ x: 1, y: 1 }, { x: 3, y: 1 }];
 r = store([zombie(1, 1, { rounds, beat: 0 })]);
 r.at = { x: 8, y: 11 };

@@ -5,6 +5,7 @@ import { thingAt } from './rules/camp.ts';
 import { TOWNS } from './rules/journey.ts';
 import { HEROES, PARTS, readLook } from './rules/look.ts';
 import { WON_OVER } from './rules/moose.ts';
+import { SITES, type Site } from './rules/sites.ts';
 import { ride } from './rules/travel.ts';
 import { campOf, GEAR, MAX_SPARE, newTrip, readTrip, setOut, type Trip } from './rules/trip.ts';
 
@@ -35,14 +36,15 @@ function practiceTrip() {
   t.packed = q.has('packed');
   t.moose = Math.min(n('moose'), WON_OVER);
   t.bring = q.get('bring') !== '0';
-  const town = q.get('at') === 'raid' ? 0 : TOWNS.findIndex((p) => p.name.toLowerCase() === q.get('town')?.toLowerCase());
+  const site = (Object.keys(SITES) as Site[]).find((s) => s === q.get('site')) ?? 'gas';
+  // A raid is in the town that has it
+  const town = q.get('at') === 'raid' ? TOWNS.findIndex((p) => p.raids.includes(site)) : TOWNS.findIndex((p) => p.name.toLowerCase() === q.get('town')?.toLowerCase());
   if (town > 0) {
     // Whatever it took to get there is done
     Object.assign(t, { town, reached: town, bike: REPAIRS.length, moose: WON_OVER, car: Math.min(n('car'), CAR_JOBS.length) });
     t.at = campOf(t).start;
   } else if (askedFor) Object.assign(t, { bike: REPAIRS.length, moose: WON_OVER, packed: true, opened: true });
   t.wins = n('wins');
-  const site = q.get('site') === 'grocery' ? 'grocery' : 'gas';
   if (site !== 'gas') t.won = { [site]: n('wins') };
   if (askedFor === 'ride') return ride(t, t.town + 1) ?? t; // already there, as when it plays for real
   if (q.get('at') !== 'camp') t.place = 'town'; // raids start from town

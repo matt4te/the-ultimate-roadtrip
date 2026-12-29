@@ -61,6 +61,20 @@ button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px
 .slot { flex: 1 1 36px; max-width: 48px; height: 48px; padding: 0; border-radius: 10px; background: var(--deep); display: grid; place-items: center; }
 .slot canvas { width: 34px; height: 34px; }
 .do { flex: 1.9 1 70px; min-height: 48px; padding: 0 4px; border-radius: 24px; background: var(--gold); color: var(--ink); font-weight: 800; font-size: 16px; white-space: nowrap; }
+/* The rain: a square for each turn, the downpour's in blue */
+.dock .rain { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 10px; padding: 3px 14px; border-radius: 12px; background: var(--deep); font-size: 15px; font-weight: 800; line-height: 22px; }
+.rain b { min-width: 126px; }
+.rain div { display: flex; gap: 3px; }
+.rain i { flex: 1; height: 9px; border-radius: 3px; background: var(--cream); opacity: .38; }
+.rain i.pour { background: #7fc4e0; opacity: 1; }
+.rain i.past { opacity: .12; }
+.rain i.now { outline: 2px solid var(--gold); outline-offset: 1px; opacity: 1; }
+.dock .rain.pours { background: #7fc4e0; color: var(--ink); }
+.rain.pours i { background: var(--ink); opacity: .3; }
+.rain.pours i.pour { background: var(--ink); opacity: .85; }
+.rain.pours i.pour.past { opacity: .25; }
+.rain.pours i.now { outline-color: #fff6dc; }
+
 /* On the ride to a new town */
 .ride .words { min-height: 92px; align-content: center; font-size: 17px; }
 .ride .words strong { color: var(--gold); font-weight: 800; font-size: 15px; }

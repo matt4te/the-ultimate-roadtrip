@@ -4,7 +4,7 @@ import { availableParallelism } from 'node:os';
 import { promisify } from 'node:util';
 import { DIRS, STEP, type Dir, type Spot } from '../src/rules/camp.ts';
 import { dice } from '../src/rules/dice.ts';
-import { act, BAG, COLS, HEARTS, idx, newRaid, same, searchable, spot, tileAt, watched, wayTo, type Act, type Raid } from '../src/rules/raid.ts';
+import { act, BAG, COLS, HEARTS, idx, newRaid, pouring, same, searchable, spot, tileAt, watched, wayTo, type Act, type Raid } from '../src/rules/raid.ts';
 import { canFetch } from '../src/rules/pal.ts';
 import { SITES, type Site } from '../src/rules/sites.ts';
 
@@ -23,8 +23,8 @@ function choose(r: Raid, careful: boolean): Act {
   const bad = new Set(careful ? [...r.zombies.flatMap((z) => watched(r, z)), ...r.tiles.flatMap((t, i) => (t === 'x' ? [i] : []))] : []);
   const done = r.turn > 160 || (grab && r.pal!.sent && !r.pal!.has) || r.bag.length >= BAG || (careful && r.hp === 1);
   const goals = new Set<number>();
-  if (!done && r.pal && !r.pal.sent) r.tiles.forEach((t, i) => (t === 'D' || t === 'K') && goals.add(i));
-  if (!done && !grab) r.tiles.forEach((t, i) => (searchable(t) && r.finds[i]?.length && !(r.finds[i][0] === 'bandage' && r.hp >= HEARTS) && !(r.finds[i][0] === 'bottle' && r.bottles >= 3) || (t === 'G' && r.fuse && !r.power) || (t === 'K' && r.key)) && goals.add(i));
+  if (!done && r.pal && !r.pal.sent) r.tiles.forEach((t, i) => (t === 'D' || t === 'K' || (t === 'B' && r.finds[i]?.length)) && goals.add(i));
+  if (!done && !grab) r.tiles.forEach((t, i) => (searchable(t) && r.finds[i]?.length && !(r.finds[i][0] === 'bandage' && r.hp >= HEARTS) && !(r.finds[i][0] === 'bottle' && r.bottles >= 3) || (t === 'G' && r.fuse && !r.power) || (t === 'K' && r.key) || t === 'B') && goals.add(i));
   // Then the manager, for his key: careful ones come at him from behind, since they keep out of his sight
   const boss = r.zombies.find((z) => z.rounds);
   if (!done && !grab && !goals.size && boss && r.bat > 1) goals.add(idx(boss.at));
@@ -39,7 +39,8 @@ function choose(r: Raid, careful: boolean): Act {
           const n = step(s, d);
           const t = tileAt(r, n);
           if (n.x < 0 || n.x >= COLS) continue; // or its number would be a tile on the next row
-          if (goals.has(idx(n))) return first ?? d;
+          // At a sealed crate, careful ones wait for the downpour
+          if (goals.has(idx(n))) return careful && !grab && !first && t === 'B' && !pouring(r) ? '.' : (first ?? d);
           if (!['.', ',', 'E', 'c', 'H', 'x'].includes(t) || seen.has(idx(n)) || (!through && zAt.has(idx(n))) || (avoid && bad.has(idx(n)))) continue;
           seen.add(idx(n));
           if (t === 'E') exit ??= first ?? d;
@@ -95,7 +96,7 @@ function measure({ site, tier, night }: Case, N: number) {
 // Each case runs in a process of its own, a few at a time, and they're printed in order
 if (process.argv[1]?.endsWith('bot.ts')) {
   const N = Number(process.argv[2]) || 200;
-  const sites = (['gas', 'grocery'] as const).filter((s) => !(process.argv[3] in SITES) || s === process.argv[3]);
+  const sites = (Object.keys(SITES) as Site[]).filter((s) => !(process.argv[3] in SITES) || s === process.argv[3]);
   const cases = sites.flatMap((site) => [0, 1, 2].flatMap((tier) => [false, true].map((night): Case => ({ site, tier, night }))));
   if (process.argv[4]) measure(cases[Number(process.argv[4])], N);
   else {

@@ -467,6 +467,24 @@ export function paintTile(g: Ctx, t: Tile, p: Palette, bare = false) {
     box(g, p.ink, -21, -11, 42, 9, 2);
     box(g, p.metal, 1, -22, 17, 13, 2);
     box(g, p.gold, 4, -19, 11, 5, 1);
+  } else if (t === 'B') {
+    // Nailed shut
+    oval(g, p.shade, 3, 19, 25, 6);
+    box(g, p.trunk, -22, -22, 44, 42, 2);
+    for (const y of [-20, -7, 6]) box(g, p.cloth2, -20, y, 40, 11, 1);
+    for (const x of [-20, 12]) box(g, p.trunk, x, -22, 8, 42, 1);
+    for (const x of [-16, 16]) for (const y of [-15, 11]) dot(g, p.ink, x, y, 1.8);
+    // A fish, stamped on it
+    oval(g, p.red, -1, -1, 7, 4);
+    poly(g, p.red, 4, -1, 10, -5, 10, 3);
+  } else if (t === 'V') {
+    // A belt, low enough to see over
+    oval(g, p.shade, 2, 18, 26, 6);
+    box(g, p.metal, -25, -8, 50, 25, 2);
+    box(g, p.ink, -25, -12, 50, 17, 2);
+    for (const x of [-18, -6, 6, 18]) box(g, p.rock, x - 1, -12, 2, 17);
+    box(g, p.red, -14, -15, 10, 12, 2);
+    box(g, p.cream, -14, -11, 10, 4);
   } else if (t === 'x') {
     oval(g, p.shade, 0, 9, 20, 7);
     for (const [x, y, turn, c] of [[-11, -5, 0.5, p.red], [9, -9, -0.6, p.teal], [2, 8, 1.4, p.gold], [-13, 11, -0.2, p.cream], [16, 9, 0.9, p.red]] as const) {

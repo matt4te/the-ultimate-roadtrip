@@ -2,7 +2,7 @@
 // How he's won over is in src/rules/moose.ts. Rules only, no visuals.
 import { DIRS, STEP, type Spot } from './camp.ts';
 import { dice } from './dice.ts';
-import { clearLine, idx, lit, open, same, shutDoor, steps, tileAt, type Event, type Loot, type Raid } from './raid.ts';
+import { clearLine, idx, lit, open, same, shutDoor, spot, steps, tileAt, type Event, type Loot, type Raid } from './raid.ts';
 
 export const FETCH = 6; // turns he's in the stock room
 export const BOLT = 4; // turns he hides after a noise, or takes longer if he's in there
@@ -24,9 +24,16 @@ export const senses = (r: Raid, s: Spot) => lit(r, s) || (palHere(r) && Math.hyp
 
 const inCrates = (r: Raid) =>
   r.tiles.flatMap((t, i) => (t === 'b' ? (r.finds[i] ?? []).flatMap((what, k) => (what === 'food' || what === 'scrap' || what === 'parts' ? [{ i, k, what }] : [])) : []));
-/** Whether you can send him in: you're both at a shut stock room door. */
-export const canFetch = (r: Raid) =>
-  palHere(r) && !r.pal!.sent && !r.over && DIRS.some((d) => shutDoor(tileAt(r, { x: r.at.x + STEP[d].x, y: r.at.y + STEP[d].y }))) && inCrates(r).length > 0;
+const beside = (r: Raid) => DIRS.map((d) => ({ x: r.at.x + STEP[d].x, y: r.at.y + STEP[d].y }));
+/** What he could bring from here: anything in the stock room, from its shut door, or what's in the sealed crate beside you. */
+function within(r: Raid) {
+  if (beside(r).some((s) => shutDoor(tileAt(r, s)))) return inCrates(r);
+  return beside(r).filter((s) => tileAt(r, s) === 'B').flatMap((s) => (r.finds[idx(s)] ?? []).map((what, k) => ({ i: idx(s), k, what: what as Loot })));
+}
+/** Whether there's a gap here that he fits through and you don't. */
+export const hasGap = (r: Raid, s: Spot) => shutDoor(tileAt(r, s)) || tileAt(r, s) === 'B';
+/** Whether you can send him in. */
+export const canFetch = (r: Raid) => palHere(r) && !r.pal!.sent && !r.over && within(r).length > 0;
 
 export function addPal(r: Raid) {
   if (!r.withMoose) return;
@@ -54,8 +61,14 @@ function besideYou(r: Raid) {
 /** Sends him in. What he'll bring is out of its crate at once, so it can't be found twice. */
 export function fetch(r: Raid, ev: Event[]) {
   if (!canFetch(r)) return false;
-  const { i, k, what } = dice(r.seed, 'fetch').pick(inCrates(r));
+  const { i, k, what } = dice(r.seed, 'fetch').pick(within(r));
   r.finds[i].splice(k, 1);
+  if (tileAt(r, spot(i)) === 'B') {
+    // He leaves by the lid, so you don't pry it open for nothing
+    r.tiles = r.tiles.map((t, n) => (n === i ? 'b' : t));
+    r.bare.push(i);
+    r.loose = r.loose.filter((n) => n !== i);
+  }
   Object.assign(r.pal!, { sent: true, has: what, away: FETCH + 1 }); // this turn counts too
   ev.push({ t: 'sent', at: r.pal!.at });
   return true;

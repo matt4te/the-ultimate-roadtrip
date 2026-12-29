@@ -22,7 +22,7 @@ export const ABERDEEN: TownLook = {
   },
   street: {
     road: { name: 'Bridge', tall: 58, wide: 130, paint: (g, p, _, open) => paintBridge(g, p, open) },
-    raid1: { name: 'Cannery', tall: 148, wide: 200, paint: paintCannery, shut: "The cannery. Chained shut, and something inside is knocking. Not open yet: this raid isn't built." },
+    raid1: { name: 'Cannery', tall: 148, wide: 200, paint: paintCannery, raid: 'cannery' },
     raid2: { name: 'Sawmill', tall: 152, wide: 190, paint: paintSawmill, shut: "The sawmill. Boarded up from the inside, which is never good. Not open yet: this raid isn't built." },
     garage: { name: 'Mechanic', tall: 118, wide: 190, paint: paintBoatworks },
     shop: { name: 'Shop', tall: 164, wide: 200, paint: paintStation },

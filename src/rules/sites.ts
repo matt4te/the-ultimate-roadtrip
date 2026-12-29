@@ -1,10 +1,10 @@
 // The places you can raid: their plans, and what sets each apart. How a raid plays is in src/rules/raid.ts, the same for all of them.
 import type { Spot } from './camp.ts';
 
-export type Site = 'gas' | 'grocery';
+export type Site = 'gas' | 'grocery' | 'cannery';
 export type Plan = {
   rows: string[]; // 9 wide and 12 tall, the last row being the road (what the letters mean is Tile, in raid.ts)
-  den: Spot; // where Moose sleeps by day: in the stock room, with a wall above it for his gap
+  den: Spot; // where Moose sleeps by day, until he's won over: in the stock room, if there is one, with a wall above it for his gap
   rounds?: Spot[]; // the manager walks from each of these to the next, over and over
 };
 export const SITES: Record<Site, {
@@ -13,6 +13,7 @@ export const SITES: Record<Site, {
   arrive: ',' | 'E'; // late arrivals turn up at the sides, on this
   late: number; // how many can arrive, on top of the raid's tier
   echo: number; // how far even a clean hit with the bat is heard
+  rain?: true; // it comes down in bursts, and nothing is heard while it pours (pouring(), in raid.ts)
 }> = {
   // Don't be seen. The fuse is in one of the shelves or the trunk, and the stock room stays shut until the generator runs.
   gas: {
@@ -42,6 +43,25 @@ export const SITES: Record<Site, {
         den: { x: 5, y: 3 },
         rows: ['#########', '#.......#', '#.##K##.#', '#.sb..#.#', '#.#b..s.#', '#.sb..#.#', '#.##K##.#', '#.......#', '#.s.s.s.#', '#...H...#', '##..#..##', 'EEEEEEEEE'],
         rounds: [{ x: 1, y: 1 }, { x: 7, y: 1 }, { x: 7, y: 7 }, { x: 1, y: 7 }],
+      },
+    ],
+  },
+  // Be loud while it pours. The good things are in crates nailed shut, and prying one open is heard a long way off.
+  // Crates come in pairs, so one downpour is enough for two if you're in place when it starts.
+  cannery: {
+    inside: 9, arrive: ',', late: 1, echo: 0, rain: true,
+    plans: [
+      { // two short belts, side by side
+        den: { x: 4, y: 1 },
+        rows: ['#########', '#BB...BB#', '#...s...#', '#.VV.VV.#', '#.......#', '#.s.B.s.#', '#.VV.VV.#', '#......H#', '##..#..##', ',,,,,,,,,', ',t,,,,,c,', 'EEEEEEEEE'],
+      },
+      { // one long belt down the middle
+        den: { x: 2, y: 1 },
+        rows: ['#########', '#s..V..s#', '#...V...#', '#B..V..B#', '#B.....B#', '#...V...#', '#...V..s#', '#H..B...#', '##..#..##', ',,,,,,,,,', 'c,,,,,,t,', 'EEEEEEEEE'],
+      },
+      { // the packing room at the back, behind the vats
+        den: { x: 4, y: 1 },
+        rows: ['#########', '#B.....B#', '#B.....B#', '#..###..#', '#s......#', '#..VVV..#', '#......s#', '#H..B..s#', '##..#..##', ',,,,,,,,,', ',c,,,,t,,', 'EEEEEEEEE'],
       },
     ],
   },
