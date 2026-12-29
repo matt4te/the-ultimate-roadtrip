@@ -2,6 +2,7 @@
 // How he's won over is in src/rules/moose.ts. Rules only, no visuals.
 import { DIRS, STEP, type Spot } from './camp.ts';
 import { dice } from './dice.ts';
+import { lionAt } from './lions.ts';
 import { clearLine, fits, idx, lit, open, same, shutDoor, spot, steps, tileAt, type Event, type Loot, type Raid } from './raid.ts';
 import { SITES } from './sites.ts';
 
@@ -32,13 +33,13 @@ export const inPack = (r: Raid) => {
 const inCrates = (r: Raid) =>
   r.tiles.flatMap((t, i) => (t === 'b' ? (r.finds[i] ?? []).flatMap((what, k) => (what === 'food' || what === 'scrap' || what === 'parts' ? [{ i, k, what }] : [])) : []));
 const beside = (r: Raid) => DIRS.map((d) => ({ x: r.at.x + STEP[d].x, y: r.at.y + STEP[d].y }));
-/** What he could bring from here: anything in the stock room, from its shut door, or what's in the sealed crate beside you. */
+/** What he could bring from here: anything in the stock room, from its shut door, or what's in the sealed crate, or the boat adrift, beside you. */
 function within(r: Raid) {
   if (beside(r).some((s) => shutDoor(tileAt(r, s)))) return inCrates(r);
-  return beside(r).filter((s) => tileAt(r, s) === 'B').flatMap((s) => (r.finds[idx(s)] ?? []).map((what, k) => ({ i: idx(s), k, what: what as Loot })));
+  return beside(r).filter((s) => tileAt(r, s) === 'B' || tileAt(r, s) === 'A').flatMap((s) => (r.finds[idx(s)] ?? []).map((what, k) => ({ i: idx(s), k, what: what as Loot })));
 }
 /** Whether there's a gap here that he fits through and you don't. */
-export const hasGap = (r: Raid, s: Spot) => shutDoor(tileAt(r, s)) || tileAt(r, s) === 'B';
+export const hasGap = (r: Raid, s: Spot) => shutDoor(tileAt(r, s)) || tileAt(r, s) === 'B' || tileAt(r, s) === 'A';
 /** Whether you can send him in. */
 export const canFetch = (r: Raid) => palHere(r) && !r.pal!.sent && !r.over && within(r).length > 0;
 
@@ -54,7 +55,7 @@ function besideYou(r: Raid) {
   const line = [r.at];
   const free: Spot[] = [];
   for (const s of line) {
-    if (!same(s, r.at) && !r.zombies.some((z) => same(z.at, s))) free.push(s);
+    if (!same(s, r.at) && !r.zombies.some((z) => same(z.at, s)) && !lionAt(r, s)) free.push(s);
     for (const d of DIRS) {
       const n = { x: s.x + STEP[d].x, y: s.y + STEP[d].y };
       if (!open(tileAt(r, n)) || seen.has(idx(n))) continue;
@@ -76,6 +77,7 @@ export function fetch(r: Raid, ev: Event[]) {
     r.bare.push(i);
     r.loose = r.loose.filter((n) => n !== i);
   }
+  if (tileAt(r, spot(i)) === 'A') r.bare.push(i);
   Object.assign(r.pal!, { sent: true, has: what, away: FETCH + 1 }); // this turn counts too
   ev.push({ t: 'sent', at: r.pal!.at });
   return true;
@@ -95,7 +97,7 @@ export function handOver(r: Raid, ev: Event[]) {
 export function palTurn(r: Raid, was: Spot, ev: Event[]) {
   const { pal } = r;
   if (!pal) return;
-  const noisy = ev.some((e) => e.t === 'noise' && e.from !== 'saw'); // the saw is far off, and only drones
+  const noisy = ev.some((e) => e.t === 'noise' && e.from !== 'saw' && e.from !== 'bark'); // the saw is far off, and only drones. Sea lions he ignores, on principle
   if (pal.away) {
     if (noisy) {
       pal.away += BOLT;
@@ -117,7 +119,7 @@ export function palTurn(r: Raid, was: Spot, ev: Event[]) {
     ev.push({ t: 'back', at: pal.at });
   } else {
     // A step behind you, or wherever there's room if that's taken
-    const taken = (s: Spot) => same(s, r.at) || r.zombies.some((z) => same(z.at, s));
+    const taken = (s: Spot) => same(s, r.at) || r.zombies.some((z) => same(z.at, s)) || !!lionAt(r, s);
     if (!same(was, r.at) && !taken(was)) pal.at = was;
     else if (taken(pal.at) || steps(pal.at, r.at) > 2) besideYou(r);
   }

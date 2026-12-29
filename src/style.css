@@ -99,6 +99,11 @@ button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px
 .row.full .slot { flex-basis: 34px; min-width: 0; }
 .row.full .slot canvas { width: 30px; height: 30px; }
 .row.full .do { padding: 0 2px; font-size: 15px; }
+/* The docks: a second row, for all three things to do */
+.dock .acts { grid-column: 1; }
+.dock .acts .do { flex: 1 1 0; }
+.do.toss { background: #7fc4e0; }
+.do.dim { opacity: .5; }
 .do.wait { background: #4b8a86; color: #fff6dc; }
 .do[aria-pressed='true'] { background: var(--red); color: #fff6dc; }
 .row.full .do.wait { flex-basis: 46px; }

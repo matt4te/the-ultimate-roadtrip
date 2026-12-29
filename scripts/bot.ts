@@ -5,6 +5,7 @@ import { promisify } from 'node:util';
 import { DIRS, STEP, type Dir, type Spot } from '../src/rules/camp.ts';
 import { dice } from '../src/rules/dice.ts';
 import { act, COLS, fits, HEARTS, idx, newRaid, pouring, rain, SAW_TURNS, same, searchable, spot, tileAt, watched, wayTo, type Act, type Loot, type Raid } from '../src/rules/raid.ts';
+import { baits, canToss, lionAt, touchy } from '../src/rules/lions.ts';
 import { canFetch } from '../src/rules/pal.ts';
 import { LOOT } from '../src/rules/trip.ts';
 import { SITES, type Site } from '../src/rules/sites.ts';
@@ -21,10 +22,10 @@ function choose(r: Raid, careful: boolean): Act {
   const zAt = new Map(r.zombies.map((z) => [idx(z.at), z]));
   const foe = DIRS.map((d) => [d, r.zombies.find((z) => same(z.at, step(r.at, d)))] as const).find(([, z]) => z && z.mood !== 'asleep');
   if (foe && r.bat && (foe[1]!.mood === 'chase' || careful)) return foe[0];
-  const bad = new Set(careful ? [...r.zombies.flatMap((z) => watched(r, z)), ...r.tiles.flatMap((t, i) => (t === 'x' ? [i] : []))] : []);
+  const bad = new Set(careful ? [...r.zombies.flatMap((z) => watched(r, z)), ...r.tiles.flatMap((t, i) => (t === 'x' ? [i] : [])), ...touchy(r)] : []);
   const done = r.turn > 160 || (grab && r.pal!.sent && !r.pal!.has) || !LOOT.some((l) => fits(r, l)) || (careful && r.hp === 1);
   const goals = new Set<number>();
-  if (!done && r.pal && !r.pal.sent) r.tiles.forEach((t, i) => (t === 'D' || t === 'K' || (t === 'B' && r.finds[i]?.length)) && goals.add(i));
+  if (!done && r.pal && !r.pal.sent) r.tiles.forEach((t, i) => (t === 'D' || t === 'K' || ((t === 'B' || t === 'A') && r.finds[i]?.length)) && goals.add(i));
   if (!done && !grab) r.tiles.forEach((t, i) => (searchable(t) && r.finds[i]?.length && !(LOOT.includes(r.finds[i][0] as Loot) && !fits(r, r.finds[i][0] as Loot)) && !(r.finds[i][0] === 'bandage' && r.hp >= HEARTS) && !(r.finds[i][0] === 'bottle' && r.bottles >= 3) || (t === 'G' && r.fuse && !r.power) || (t === 'K' && r.key) || (t === 'B' && fits(r, 'parts'))) && goals.add(i));
   // The saw, once it can be heard for most of its run. Whoever is careful waits for that at the lever
   if (careful && !done && !grab && r.loads && !r.saw && r.tiles.includes('L') && r.zombies.length > 1 && goals.size) {
@@ -48,7 +49,7 @@ function choose(r: Raid, careful: boolean): Act {
           // At a sealed crate, careful ones wait for the downpour
           if (t === 'L' && goals.has(idx(n)) && !first && (pouring(r) || rain(r)!.left < SAW_TURNS - 2)) return '.';
           if (goals.has(idx(n))) return careful && !grab && !first && t === 'B' && !pouring(r) ? '.' : (first ?? d);
-          if (!['.', ',', 'E', 'c', 'H', 'x'].includes(t) || seen.has(idx(n)) || (!through && zAt.has(idx(n))) || (avoid && bad.has(idx(n)))) continue;
+          if (!['.', ',', 'E', 'c', 'H', 'x'].includes(t) || seen.has(idx(n)) || (!through && zAt.has(idx(n))) || lionAt(r, n) || (avoid && bad.has(idx(n)))) continue;
           seen.add(idx(n));
           if (t === 'E') exit ??= first ?? d;
           next.push({ s: n, first: first ?? d });
@@ -57,6 +58,11 @@ function choose(r: Raid, careful: boolean): Act {
     }
     if (tileAt(r, r.at) === 'E' && (done || (!goals.size && !r.pal?.away))) return 'leave';
     if (exit && (done || !goals.size || !avoid)) return exit;
+    // Only past a sea lion: toss it something, if that draws it away from there
+    if (avoid && !done && goals.size && baits(r) && r.lions.every((l) => l.mood === 'asleep')) {
+      const s = r.tiles.map((_, i) => spot(i)).find((s) => canToss(r, s) && [...goals].every((g) => Math.abs(spot(g).x - s.x) + Math.abs(spot(g).y - s.y) > 2));
+      if (s) return `f${idx(s)}`;
+    }
     if (avoid && dice(r.seed, `w${r.turn}`).next() < 0.75) return '.';
   }
   return foe ? foe[0] : '.';
@@ -79,7 +85,7 @@ export function play(seed: number, night: boolean, bot: Bot, tier = 1, site: Sit
 /** Whether zombies have every way to the road shut. Sleepers don't count: one hit moves them. */
 export function trapped(r: Raid) {
   if (tileAt(r, r.at) === 'E') return false;
-  const taken = new Set(r.zombies.filter((z) => z.mood !== 'asleep').map((z) => idx(z.at)));
+  const taken = new Set(r.zombies.filter((z) => z.mood !== 'asleep').map((z) => idx(z.at)).concat(r.lions.map((l) => idx(l.at))));
   return !r.tiles.some((t, i) => t === 'E' && !taken.has(i) && wayTo(r, r.at, spot(i), (s) => taken.has(idx(s))));
 }
 

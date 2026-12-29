@@ -584,6 +584,28 @@ export function paintTile(g: Ctx, t: Tile, p: Palette, bare = false) {
       oval(g, p.rock2, 7, 0, 2, 4.5);
       g.restore();
     }
+  } else if (t === 'M' || t === 'A') {
+    // A moored boat, seen from the quay. The one adrift has slipped its rope
+    const c = t === 'A' ? p.teal : p.red;
+    g.save();
+    if (t === 'A') g.rotate(-0.14);
+    oval(g, 'rgba(255,255,255,.22)', 0, 14, 25, 7);
+    shape(g, c, () => { g.moveTo(-24, -8); g.lineTo(24, -8); g.quadraticCurveTo(20, 15, 8, 16); g.lineTo(-10, 16); g.quadraticCurveTo(-21, 14, -24, -8); });
+    oval(g, p.cream, 0, -8, 24, 7);
+    oval(g, p.ink, 0, -7.5, 20, 5);
+    if (!bare) { box(g, p.gold, -11, -17, 14, 11, 2); box(g, p.cloth2, 4, -13, 9, 7, 2); }
+    else box(g, p.trunk, -4, -11, 7, 6, 1);
+    g.restore();
+    if (t === 'A') line(g, p.cream, 2, () => { g.moveTo(-21, -9); g.quadraticCurveTo(-27, 6, -16, 19); });
+  } else if (t === 'N') {
+    // Crab pots, with a buoy on top while there's something in them
+    oval(g, p.shade, 3, 20, 25, 6);
+    for (const [x, y] of [[-12, 2], [12, 2], [0, -17]]) {
+      box(g, p.ink, x - 11, y - 1, 22, 18, 3);
+      line(g, p.rock2, 1.8, () => { for (const k of [-6, 0, 6]) { g.moveTo(x + k, y); g.lineTo(x + k, y + 16); } g.moveTo(x - 10, y + 8); g.lineTo(x + 10, y + 8); });
+      box(g, p.cloth2, x - 11, y - 2, 22, 3, 1);
+    }
+    if (!bare) { dot(g, p.red, 1, -21, 6); box(g, p.cream, -5, -22.5, 12, 3); }
   } else if (t === 'E') {
     poly(g, p.line, -12, -4, 0, 12, 12, -4, 5, -4, 5, -15, -5, -15, -5, -4);
   }

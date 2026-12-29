@@ -1,7 +1,7 @@
 // The places you can raid: their plans, and what sets each apart. How a raid plays is in src/rules/raid.ts, the same for all of them.
 import type { Spot } from './camp.ts';
 
-export type Site = 'gas' | 'grocery' | 'cannery' | 'sawmill';
+export type Site = 'gas' | 'grocery' | 'cannery' | 'sawmill' | 'docks';
 export type Plan = {
   rows: string[]; // 9 wide and 12 tall, the last row being the road (what the letters mean is Tile, in raid.ts)
   den: Spot; // where Moose sleeps by day, until he's won over: in the stock room, if there is one, with a wall above it for his gap
@@ -81,6 +81,25 @@ export const SITES: Record<Site, {
       { // the saw out in the yard, so the mill empties
         den: { x: 6, y: 1 },
         rows: ['#########', '#s..K...#', '#...#b.b#', '#.s.##..#', '#...##K##', '#.s.....#', '#H......#', '##..#..##', ',,,,,,,,,', ',,W,,,S,,', ',L,,c,,,t', 'EEEEEEEEE'],
+      },
+    ],
+  },
+  // Let someone else be loud. Planks over water, all in loops, with sea lions lying across the short ways (src/rules/lions.ts).
+  // Each loop needs a second way round that stays open with them in it.
+  docks: {
+    inside: 0, arrive: 'E', late: 0, echo: 0,
+    plans: [
+      { // two basins, and a bait shed on the quay
+        den: { x: 6, y: 6 },
+        rows: ['~~M~A~~M~', '~,,,,,,,,', '~,~~,~~~,', 'M,~M,M~~,', ',,,,,,,,,', ',~,##.##,', ',M,#s..#,', ',~,##.##,', ',,,,,,,,,', 'N,,,c,,,N', ',,,,,,,,,', 'EEEEEEEEE'],
+      },
+      { // a pier with a loop on either side
+        den: { x: 4, y: 6 },
+        rows: ['~M~~~~~M~', ',,,,A,,,,', ',~~,,,~~,', ',M~,~,~M,', ',,,,,,,,,', ',~M#.#~~,', ',,,...,,,', ',~~#.#M~,', ',,,,,,,,,', ',N,,,,,H,', ',,,,,,,,N', 'EEEEEEEEE'],
+      },
+      { // the boathouse, out at the end
+        den: { x: 4, y: 1 },
+        rows: ['~#######~', '~#s...s#~', ',,.....,,', ',#..s..#,', ',##.#.##,', ',~M,~,M~,', ',,,,,,,,,', ',~~,M~,~,', ',M~,~A,~,', ',,,,,,,,,', ',,N,,,H,,', 'EEEEEEEEE'],
       },
     ],
   },

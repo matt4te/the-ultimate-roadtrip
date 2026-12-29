@@ -106,7 +106,7 @@ By day he sleeps in the stock room, so you have to open it. By night he prowls t
 
 **No riding back.** The way back to Forks was only open until Aberdeen had a raid. It's always forward now.
 
-**Astoria stays closed until its docks raid is in.** Its ride and camp are built, but in the real game the map shows it as not open yet, and you can keep raiding in Aberdeen. Whoever has finished Aberdeen drives on from there once it opens. Until then only practice links go there.
+**Astoria is open, with its docks raid.** Whoever has finished Aberdeen drives on from there. It's as far as the game goes for now: the list of milestones marks Cumin and his seat as “Later”, and says you can keep raiding until then.
 
 **The ride to Astoria.** In the hatchback, over Aberdeen's lowered drawbridge in the rain, with Moose at the window. Halfway the rain stops and the sky opens, and it ends on the long green bridge, with a strange noise ahead. Dad still can't hear you.
 
@@ -121,7 +121,7 @@ By day he sleeps in the stock room, so you have to open it. By night he prowls t
 
 **Sea lions, Astoria's new idea.** Aberdeen was about when to be loud, and Astoria is about where the noise is. They're in the way, and bark when anyone comes close, you or a zombie. Zombies go to the barking. Toss food and the nearest ones shuffle over to it, which clears your path or blocks a zombie's. Nothing can hurt them, and they don't hurt you.
 
-**The docks: let someone else be loud.** Narrow planks over water, with sheds and moored boats full of loot, and sea lions asleep across the best routes. By night they hardly bark, but are much harder to shift. All three steps with Cumin happen here.
+**The docks: let someone else be loud.** Narrow planks over water, with sheds and moored boats full of loot, and sea lions asleep across the best routes. By night they hardly bark, but are much harder to shift. All three steps with Cumin happen here. Once one has eaten, it goes back to its spot. There are no parts here. One boat has drifted out of reach, and Moose can jump to it, once a raid.
 
 **The film museum: don't trust your eyes.** It's in the old jail, and had a zombie movie exhibit on when the real thing hit. The rooms are full of figures standing still. Most are wax, and some are zombies that lunge once you're close. A noise makes the real ones turn their heads. Cumin whines near one, and at night Moose can tell from across the room. The best loot, with the parts, is in the cells, and the keys are at the front desk.
 
@@ -199,5 +199,7 @@ By day he sleeps in the stock room, so you have to open it. By night he prowls t
 **Astoria's street** (built, for Matt to try, on practice links only). The hill and its houses are on the left, the river and the docks on the right. Eight sea lions lie in the road, on the docks, on the tour bus or on your car, and all of them move every half-day. The shop's sign says “Fresh Enough”. It sells the same goods as the other towns for now, and the mechanic only talks. Both raids are shut. All the lines are first drafts.
 
 **Astoria's words so far** (built, for Matt to try). The ride, the scene of finding camp and Dad's call follow the lines Matt approved. The other replies, Dad's everyday lines, Moose's lines there and the closed road's message are first drafts. The road out takes 14 food and 10 scrap for now.
+
+**The docks' numbers and words** (built, for Matt to try). 3 or 4 sea lions, 2 zombies by day and 3 by night, one more after your 3rd win. By day they bark at anyone within 2 steps, shown in gold, heard 8 steps off; by night only if you walk into one. Food brings the nearest 2 from up to 6 steps away by day, and 1 from 3 steps by night. They eat for 8 turns. The words, in `src/scenes/Raid.ts` and `src/scenes/Town.ts`, are first drafts.
 
 **Still open in Astoria.** Every number and price, and how much the road takes. Cumin's exact words: the idea is an original voice in the spirit of Scooby-Doo, a hungry coward with sea lion barks in the middle of his words, without borrowing the show's catchphrases.
