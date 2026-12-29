@@ -7,7 +7,7 @@ import { CAR_JOBS, REPAIRS } from '../rules/bike.ts';
 import { isNight } from '../rules/camp.ts';
 import { HOME, miles, TOWNS } from '../rules/journey.ts';
 import { roadOpen } from '../rules/milestones.ts';
-import { canRide, partsFetch, ride, waitsForTown } from '../rules/travel.ts';
+import { canRide, partsFetch, partsKept, ride, waitsForTown } from '../rules/travel.ts';
 import { saveTrip, theTrip, whereYouAre } from '../save.ts';
 import { paintCar } from '../towns/aberdeen-art.ts';
 import { LOOKS } from '../towns/index.ts';
@@ -67,9 +67,9 @@ export class RoadMap extends Phaser.Scene {
     })));
     this.tweens.add({ targets: cloud, x: cloud.x + 8 * u, duration: 2600, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
     const driving = trip.town > 0 && trip.car >= CAR_JOBS.length;
-    const bike = this.add.image(hx + (driving ? 42 : 34) * u, hy - 4 * u, paint('rider', driving ? sheet(130, 90, 0.5 * u, (g) => {
-      g.translate(56, 72);
-      paintCar(g, p, trip.car);
+    const bike = this.add.image(hx + (driving ? 42 : 34) * u, hy - 4 * u, paint('rider', driving ? sheet(130, 98, 0.5 * u, (g) => {
+      g.translate(60, 76);
+      paintCar(g, p, trip.car, trip.fitted);
     }) : sheet(60, 70, 0.8 * u, (g) => {
       g.translate(30, 40);
       paintBike(g, p, REPAIRS.length);
@@ -105,10 +105,13 @@ export class RoadMap extends Phaser.Scene {
     const { name, raids } = TOWNS[to];
     const forward = to > trip.town;
     const { parts } = trip.stash;
+    const kept = partsKept(trip);
     const close = panel(name,
       el('p', { text: forward ? (LOOKS[to].pitch ?? '') : `Back up the coast to ${name}, for now. Once ${TOWNS[trip.town].name} has raids, the road only goes forward.` }),
       el('p', { text: 'The ride takes half a day. Everything you have comes along.' }),
-      forward && parts ? el('p', { text: `Except your ${parts === 1 ? 'spare bike part' : `${parts} spare bike parts`}: you trade ${parts === 1 ? 'it' : 'them'} for ${partsFetch(trip)} scrap on the way.` }) : null,
+      forward && parts ? el('p', { text: !kept ? `Except your ${parts === 1 ? 'spare part' : `${parts} spare parts`}: you trade ${parts === 1 ? 'it' : 'them'} for ${partsFetch(trip)} scrap on the way.`
+        : kept === parts ? `Your ${parts === 1 ? 'spare part rides' : `${parts} spare parts ride`} along on the roof rack.`
+        : `But your roof rack only holds ${kept} of your ${parts} spare parts. You trade the ${parts - kept === 1 ? 'other one' : `other ${parts - kept}`} for ${partsFetch(trip)} scrap on the way.` }) : null,
       forward && !raids.length ? el('p', { class: 'note', text: "There's nothing to raid there yet, so you can ride back whenever you like." }) : null,
       button(`Ride to ${name}`, () => {
         const there = ride(theTrip()!, to);

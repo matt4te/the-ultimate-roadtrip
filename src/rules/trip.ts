@@ -1,5 +1,5 @@
 // A trip: everything that's saved. Also how saves are read, and the backup code. No browser code here (src/save.ts has that).
-import { CAR_JOBS, REPAIRS } from './bike.ts';
+import { CAR_JOBS, FITTINGS, REPAIRS, type Fitting } from './bike.ts';
 import { goalsCall, readCalls, type Calls } from './calls.ts';
 import { makeCamp, thingAt, type Spot } from './camp.ts';
 import { YOURS } from './cumin.ts';
@@ -27,6 +27,7 @@ export type Trip = {
   stash: Stash; // what's at the camp
   bike: number; // how many of its repairs are done (src/rules/bike.ts)
   car: number; // the same, for the hatchback
+  fitted: Fitting[]; // what's been added to it since (src/rules/bike.ts)
   crank: boolean; // you have the drawbridge's crank, from Aberdeen's sawmill
   packed: boolean; // supplies for the road out of the furthest town are packed (src/rules/milestones.ts)
   opened: boolean; // you've seen the card that says that road is open
@@ -39,7 +40,7 @@ export type Trip = {
   raids: number; // how many you've set out on: each has its own layout
   raid: RaidLog | null; // the one you're on
   moose: number; // how far you've got with him: 0 not met, 1 glimpsed, 2 took your gift, 3 won over (src/rules/moose.ts)
-  cumin: number; // how far you've got with him: 0 not met, 3 yours (src/rules/cumin.ts)
+  cumin: number; // the same with the dog: 0 to 3, and 3 is won over
   bring: boolean; // he comes along on raids, once he's won over
   calls: Calls; // Dad's calls you've heard, or that hold nothing back (src/rules/calls.ts)
   tuned: number; // the half-day you last listened to the radio, plus one. 0: never
@@ -65,7 +66,7 @@ const whole = (n: unknown, below = Number.MAX_SAFE_INTEGER) => (Number.isInteger
 
 /** `look`: its parts, or the number of a ready-made one. */
 export function newTrip(look: Look | number, name: string, seed: number): Trip {
-  return { v: 2, look: readLook(look), name: cleanName(name), seed, half: 0, town: 0, reached: 0, at: makeCamp(seed).start, place: 'camp', stash: { food: 3, scrap: 0, parts: 0 }, bike: 0, car: 0, crank: false, packed: false, opened: false, bottles: 0, gear: [], crates: 0, rested: false, wins: 0, won: {}, raids: 0, raid: null, moose: 0, cumin: 0, bring: true, calls: {}, tuned: 0, tips: [], foundFood: false, friends: { moose: newFriend() } };
+  return { v: 2, look: readLook(look), name: cleanName(name), seed, half: 0, town: 0, reached: 0, at: makeCamp(seed).start, place: 'camp', stash: { food: 3, scrap: 0, parts: 0 }, bike: 0, car: 0, fitted: [], crank: false, packed: false, opened: false, bottles: 0, gear: [], crates: 0, rested: false, wins: 0, won: {}, raids: 0, raid: null, moose: 0, cumin: 0, bring: true, calls: {}, tuned: 0, tips: [], foundFood: false, friends: { moose: newFriend() } };
 }
 
 /** The camp you're at, or that belongs to the town you're in. */
@@ -91,6 +92,7 @@ export function readTrip(raw: unknown): Trip | null {
   if (t.stash) for (const l of LOOT) trip.stash[l] = whole(t.stash[l]); // missing from the first saves, like the next two
   trip.bike = whole(t.bike, REPAIRS.length + 1); // missing from saves before the mechanic: nothing's fixed yet
   trip.car = whole(t.car, CAR_JOBS.length + 1); // missing from saves before Aberdeen
+  if (Array.isArray(t.fitted)) trip.fitted = (Object.keys(FITTINGS) as Fitting[]).filter((f) => t.fitted!.includes(f)); // missing from saves before Astoria's mechanic had work
   trip.bottles = whole(t.bottles, MAX_SPARE + 1); // missing from saves before the shop, like the next one
   if (Array.isArray(t.gear)) trip.gear = GEAR.filter((g) => t.gear!.includes(g));
   trip.crates = whole(t.crates); // missing from saves before Aberdeen sold them
@@ -103,7 +105,7 @@ export function readTrip(raw: unknown): Trip | null {
   trip.packed = t.packed === true; // missing from saves before the milestones
   trip.opened = t.opened === true; // missing from the first saves with milestones: they see the card once
   trip.moose = whole(t.moose, WON_OVER + 1); // missing from saves before he turned up
-  trip.cumin = whole(t.cumin, YOURS + 1); // missing from saves before you could win him over
+  trip.cumin = whole(t.cumin, 4); // missing from saves before the dog
   trip.bring = t.bring !== false; // missing from saves before he came along
   trip.calls = readCalls(t.calls, trip); // missing from saves before the calls: nothing's held back then
   if (early) {

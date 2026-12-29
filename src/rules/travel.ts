@@ -11,15 +11,18 @@ export const waitsForTown = (t: Trip, to: number) => to === t.town + 1 && !!TOWN
 /** `early`: even to a town that's closed, for practice links. */
 export const canRide = (t: Trip, to: number, early = false) => !t.raid && !!TOWNS[to] && (early || !waitsForTown(t, to)) && ((to === t.town + 1 && roadOpen(t)) || (to === t.town - 1 && canRideBack(t)));
 
-/** What your leftover parts fetch when you move on: they don't fit the next vehicle, and piling them up would build it on the first day. */
-export const partsFetch = (t: Trip) => t.stash.parts * SWAP_SCRAP;
+export const RACK_HOLDS = 3;
+/** The parts that stay parts when you move on: only what fits on the roof rack. */
+export const partsKept = (t: Trip) => (t.fitted.includes('rack') ? Math.min(RACK_HOLDS, t.stash.parts) : 0);
+/** What the rest fetch: they don't fit the next vehicle, and piling them up would build it on the first day. */
+export const partsFetch = (t: Trip) => (t.stash.parts - partsKept(t)) * SWAP_SCRAP;
 
 /** Half a day later, at the next town's camp, or null if you can't go there. Everything else comes along. */
 export function ride(t: Trip, to: number, early = false): Trip | null {
   if (!canRide(t, to, early)) return null;
   const there: Trip = { ...t, town: to, place: 'camp', half: t.half + 1 };
   there.at = campOf(there).start;
-  if (to > t.town) there.stash = { ...t.stash, parts: 0, scrap: t.stash.scrap + partsFetch(t) };
+  if (to > t.town) there.stash = { ...t.stash, parts: partsKept(t), scrap: t.stash.scrap + partsFetch(t) };
   if (to > t.reached) Object.assign(there, { reached: to, packed: false, opened: false });
   return there;
 }

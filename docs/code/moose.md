@@ -35,11 +35,12 @@ Zombies end the first two visits, but only on screen: `mooseScared()` in `src/sc
 ## The friendship
 Made for every companion: rules in `src/rules/friends.ts`, the panel in `src/friends.ts`, and each one's words in `src/talks/`. Moose is the first.
 - `trip.friends.moose` holds his level (1 to 5), the points towards the next one, the half-day of the last conversation and the last snack, and the conversations you've had, by id. A save without it starts at level 1. It means nothing until he's won over (`joined()`).
-- Points come from `talked()`, `feed()` and, for a raid with him, `comeBack()`. `closer()` adds them only while the next level is open (`canGrow()`: `opens` in `BONDS` says which town opens each). Points past a full level are lost, on purpose.
+- Points come from `talked()`, `feed()` and, for a raid with him, `comeBack()`. `closer()` adds them only while the next level is open (`canGrow()`: `opens` in `BONDS` says which town opens each). Points past a full level are lost, on purpose. Not those of `headStart()`, for the heater in the car (`HEATER_PUSH`): what doesn't fit counts for the next level, and waits if that one isn't open yet. So `points` can be more than `needed()`.
 - With enough points he's `isReady()`: a "!" over him, and tapping him tells the level's story. `levelUp()` comes at its end, so closing it halfway only means hearing it again.
-- `nextTalk()` picks the conversation: this town's first, then new ones in the order of the list, then the one from longest ago. A new one needs an id of its own, and an id can never change. `check.ts` tests that they fit and that he likes one reply in each.
+- `nextTalk()` picks the conversation: one about something new in the car (`fitted`) first, then this town's, then new ones in the order of the list, then the one from longest ago. A new one needs an id of its own, and an id can never change. `check.ts` tests that they fit and that he likes one reply in each.
 - `sleep()` puts what he leaves (`leftFor()`) in the stash. It hangs on the trip's seed and the time, so trying again changes nothing.
-- **To open level 4 or 5:** write its story in `STORIES` and its card in `MOOSE.cards` (`src/moose.ts`), then put the town in `opens`.
+- From level 4 he leaves something one sleep in two, instead of one in three (`GIFT_ODDS`).
+- **To open level 5:** write its story in `STORIES` and its card in `MOOSE.cards` (`src/moose.ts`), then put the town in `opens`.
 - **A new companion:** add them to `Companion`, `COMPANIONS`, `BONDS` and `newTrip()`, write a file in `src/talks/` and a `FriendLook`, and call `openFriend()` from the camp.
 
 ## At camp
@@ -67,4 +68,4 @@ In the rain: `?at=camp&town=aberdeen&friend=1` (in the car; add `&car=4` for doo
 
 `?at=raid&site=grocery&seed=9&moose=0&did=ENENNSSWWWNWNN.E..W.E.WWWNNNNNENNNEEE`, then down, is the groan by day. Others: `?at=raid&site=grocery&time=night&seed=8&moose=2` (blink), `?at=raid&time=night&seed=3&moose=3` (along, seeing in the dark), `?at=raid&seed=2&moose=3` (along by day; the stock room door is up the left side), `&bring=0` to leave him behind, and `?at=camp&moose=3&bike=3` (in the basket).
 
-`&friend=1` to `5`: how close you are, which also wins him over. `&ready` fills it up, so he has something to tell you if this town opens the next level: `?at=camp&friend=1&ready` and `?at=camp&town=aberdeen&friend=2&ready`. `?at=camp&friend=2&seed=4`, then rest: he leaves you scrap.
+`&friend=1` to `5`: how close you are, which also wins him over. `&ready` fills it up, so he has something to tell you if this town opens the next level: `?at=camp&friend=1&ready`, `?at=camp&town=aberdeen&friend=2&ready` and `?at=camp&town=astoria&friend=3&ready`. `?at=camp&town=astoria&friend=3&fitted=heater`: what he says about the heater. `?at=camp&friend=2&seed=4`, then rest: he leaves you scrap.

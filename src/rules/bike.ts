@@ -1,5 +1,6 @@
 // The bike, and the cars after it: what the mechanic in each town does to them, in what order, and what it costs.
 import { isNight } from './camp.ts';
+import { headStart, HEATER_PUSH } from './friends.ts';
 import { TOWNS } from './journey.ts';
 import type { Trip } from './trip.ts';
 
@@ -17,6 +18,16 @@ export const CAR_JOBS = [
   { name: 'Doors and seats', parts: 2 },
 ] as const;
 
+/** What's added to a car that runs already, in any order. `trip.fitted` lists what you have. `later`: nobody can get it yet. */
+export type Fitting = 'heater' | 'rack' | 'seat';
+export const FITTINGS: Record<Fitting, { name: string; parts: number; later?: true }> = {
+  heater: { name: "Moose's heater", parts: 2 },
+  rack: { name: 'Roof rack', parts: 3 },
+  seat: { name: 'Back seat', parts: 4, later: true },
+};
+/** Which the mechanic in each town does, in the order of TOWNS. */
+const FITS: readonly (readonly Fitting[])[] = [[], [], ['heater', 'rack', 'seat']];
+
 /** Each is also the name of its count in the trip. */
 export type Vehicle = 'bike' | 'car';
 export const JOBS: Record<Vehicle, readonly { name: string; parts: number }[]> = { bike: REPAIRS, car: CAR_JOBS };
@@ -26,8 +37,9 @@ export const vehicleOf = (t: Trip): Vehicle => TOWNS[t.town].vehicle;
 export const jobsOf = (t: Trip) => JOBS[vehicleOf(t)];
 export const jobsDone = (t: Trip) => t[vehicleOf(t)];
 export const nextRepair = (t: Trip) => jobsOf(t).at(jobsDone(t)) ?? null;
-/** The parts it takes to finish it from here. */
-export const partsToGo = (t: Trip) => jobsOf(t).slice(jobsDone(t)).reduce((sum, r) => sum + r.parts, 0);
+export const fittingsOf = (t: Trip) => FITS[t.town] ?? [];
+/** The parts it takes to finish it from here, with everything that can be added to it, even later on. */
+export const partsToGo = (t: Trip) => [...jobsOf(t).slice(jobsDone(t)), ...fittingsOf(t).filter((id) => !t.fitted.includes(id)).map((id) => FITTINGS[id])].reduce((sum, r) => sum + r.parts, 0);
 export const mechanicIn = (half: number) => !isNight(half);
 
 /** Where a repair stands: done, ready to buy, short of parts, or waiting for the ones before it. */
@@ -38,4 +50,13 @@ export function repair(t: Trip): Trip | null {
   const next = nextRepair(t);
   if (!next || !mechanicIn(t.half) || t.stash.parts < next.parts) return null;
   return { ...t, [vehicleOf(t)]: jobsDone(t) + 1, stash: { ...t.stash, parts: t.stash.parts - next.parts } };
+}
+
+export const fittingState = (t: Trip, id: Fitting) => (t.fitted.includes(id) ? 'done' : FITTINGS[id].later ? 'later' : t.stash.parts < FITTINGS[id].parts ? 'short' : 'ready');
+
+/** Adds it to the car, or null if you can't right now. The heater brings you closer to Moose. */
+export function fit(t: Trip, id: Fitting): Trip | null {
+  if (!fittingsOf(t).includes(id) || !mechanicIn(t.half) || nextRepair(t) || fittingState(t, id) !== 'ready') return null;
+  const got: Trip = { ...t, fitted: [...t.fitted, id], stash: { ...t.stash, parts: t.stash.parts - FITTINGS[id].parts } };
+  return id === 'heater' ? headStart(got, 'moose', HEATER_PUSH) : got;
 }

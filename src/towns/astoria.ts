@@ -5,7 +5,7 @@ import { FISHMONGER, TROLLEY_DRIVER } from '../people.ts';
 import { inTurn, isNight } from '../rules/camp.ts';
 import { paintCar } from './aberdeen-art.ts';
 import {
-  astoriaLoungers, hillPalette, paintBarn, paintDocks, paintFishShop, paintHillCamp, paintHilltop, paintHilltopThing, paintLookout, paintMuseum, paintRiverfront, paintSealedRoad, paintTourBus, paintWaterfront,
+  astoriaLoungers, FITTING_CARDS, hillPalette, paintBarn, paintDocks, paintFishShop, paintHillCamp, paintHilltop, paintHilltopThing, paintLookout, paintMuseum, paintRiverfront, paintSealedRoad, paintTourBus, paintWaterfront,
 } from './astoria-art.ts';
 import type { TownLook } from './index.ts';
 
@@ -50,7 +50,13 @@ export const ASTORIA: TownLook = {
     view: paintLookout,
     floor: paintHilltop,
     bike: () => 'Your bike. It rode here on the back of the car, and thinks this is how it should always be.',
-    car: { paint: (g, p) => paintCar(g, p, 4), about: () => 'Your car. It made it up the hill. It would like you to know that it was a big hill.' },
+    car: {
+      paint: (g, p, _, fitted) => paintCar(g, p, 4, fitted),
+      about: ({ fitted }) => fitted.includes('heater') && fitted.includes('rack') ? 'Your car. It has a chimney and an upstairs now. You are one curtain away from a house.'
+        : fitted.includes('heater') ? 'Your car. It has a chimney now. There is cat hair on the good side of the stove.'
+        : fitted.includes('rack') ? 'Your car, with a rack on the roof. You have ducked under it twice. It is over your head.'
+        : 'Your car. It made it up the hill. It would like you to know that it was a big hill.',
+    },
     settle: {
       enter: "There's a strange noise down by the water. So you drive the other way: up, until the road runs out.",
       look: 'A tower on top of the hill, painted all the way round. You could see anything coming from here. You look down.',
@@ -81,7 +87,7 @@ export const ASTORIA: TownLook = {
       basket: [
         "“The sun's out and I'm in a basket. Come back when it's freaking night.”",
         '“One of them looked at me. From down THERE. I looked back. I won.”',
-        '“That car has no heater. This basket has the stinking sun. You do the math.”',
+        '“That car has a roof on it. This basket has the stinking sun. You do the math.”',
       ],
     },
   },
@@ -93,12 +99,39 @@ export const ASTORIA: TownLook = {
       '“A steering wheel. So any fool can change his mind at forty miles an hour.”',
       '“There were sea lions on my track. I rang the bell. They rang back.”',
       "“She runs fine. I checked. It's the going around corners I can't forgive.”",
-      "“I've been looking at your back seat. I have ideas. They're not on the timetable yet.”",
+      '“This barn has everything a car could need. It was all in a trolley first, where it was happy.”',
     ],
+    finished: [
+      "“She's warm, and she carries. All she needs now is a track.”",
+      '“Nothing else on the timetable today. I made the timetable. I checked it twice.”',
+    ],
+    already: "“That's in, and it's staying in. I used trolley bolts.”",
+    short: ['Bring me the parts.', 'No parts, no departure.', 'You are a few parts short.'].map((s) => `“${s}”`),
+    fits: {
+      heater: {
+        offer: '“A stove, out of car 9. It kept forty people warm. It should manage one cat.”',
+        paint: FITTING_CARDS.heater,
+        done: {
+          said: '“There. Chimney out the back. If it whistles, that means it likes you.”',
+          about: 'It was in a trolley for sixty years. Moose was on it before it was bolted down.',
+          note: "A big step closer to Moose. He'll have something to say about it, at camp.",
+        },
+      },
+      rack: {
+        offer: '“A roof rack, off the airport line. It holds three parts, for when you leave town.”',
+        paint: FITTING_CARDS.rack,
+        done: {
+          said: '“Tied down at both ends. Things only fall off when you turn. So, you know. Do not.”',
+          about: 'Brass, and polished every Friday since 1954. Your suitcase has never looked so important.',
+          note: 'When you move on, 3 spare parts stay parts. Any more still turn into scrap.',
+        },
+      },
+      seat: { offer: "“That back seat could come out. But who's it for? Come back when there's a passenger.”", paint: FITTING_CARDS.seat },
+    },
     shut: 'The trolley barn is shut. A note on the door: “Last trolley has left. Next one: morning. Do NOT steer anything while I am out.”',
-    parked: { x: 44, y: 6, w: 124, h: 70, foot: 62, scale: 1, paint(g, p) {
-      g.translate(56, 62);
-      paintCar(g, p, 4);
+    parked: { x: 44, y: 6, w: 136, h: 86, foot: 78, scale: 1, paint(g, p, _, fitted) {
+      g.translate(62, 78);
+      paintCar(g, p, 4, fitted);
     } },
   },
   shop: {
