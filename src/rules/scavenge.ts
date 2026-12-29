@@ -10,5 +10,5 @@ export const underTheSeats = (t: Trip): Scrounged => (dice(t.seed, `scavenge${t.
 
 export function scavenge(t: Trip): Trip {
   const found = underTheSeats(t);
-  return { ...t, half: t.half + 1, stash: { ...t.stash, [found]: t.stash[found] + 1 } };
+  return { ...t, foundFood: t.foundFood || found === 'food', half: t.half + 1, stash: { ...t.stash, [found]: t.stash[found] + 1 } };
 }

@@ -45,13 +45,13 @@ export type TownLook = {
     floor?: (g: Ctx, c: Camp, p: Palette, seed: number) => void;
     bike: (t: Trip) => string;
     /** The car you find here, on two tiles of its own: painted as `parked` is, by how many of its jobs are done. */
-    car?: { paint: (g: Ctx, p: Palette, done: number) => void; about: (t: Trip) => string };
+    car?: { paint: (g: Ctx, p: Palette, done: number) => void; /** Moose in it, painted over that, where he stays dry if it rains here: on the first of its tiles. */ moose?: (g: Ctx, p: Palette, done: number) => void; about: (t: Trip) => string };
     /** The scene of finding where to camp (src/settle.ts): two lines on the card at most, so there's room to say how to go on. `hidden` and `found` are for a car you find. If you come in one, there are `look`, as you walk up to the view, and `seen`, for what's there. */
     settle: { enter: string; hidden?: string; found?: string; look?: string; seen?: string; camp: string };
     /** Dad, when there's no call you have to hear (those are in src/talks/dad.ts). He can't hear you, so he never answers you. */
     radio: (t: Trip) => string;
     /** What Moose says here, instead of his usual lines (src/moose.ts). */
-    moose?: { day: string[]; night: string[]; basket: string[] };
+    moose?: { day: string[]; night: string[]; basket: string[]; /** Also said by day in the car, before and after it has doors. */ car?: { open: string[]; shut: string[] }; /** Also said under the tarp, at night. */ tarp?: string[] };
   };
   /** The lists for each job are in the order of its JOBS (src/rules/bike.ts). */
   mechanic: {

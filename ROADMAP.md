@@ -67,9 +67,9 @@ From Matt playing Forks and Aberdeen on 2026-12-28. In build order: the new stor
 - [x] Moose's first two meetings: zombies scare him away
 - [x] Radio calls you have to hear before going on: who Dad is, one before your first talk with Moose, and one at each new camp that gives the town's goals. Each with a tutorial card. The gas station is now the first mission, and the radio only goes one way
 - [x] The radio shows when there's something to hear, most of all at night
-- [ ] Tutorial cards the first time you're at camp, in town and on a raid
+- [x] Tutorial cards the first time you're at camp, in town and on a raid
 - [ ] The intro animation: how it all went wrong, with Moose in it, and why you're camping in the woods
-- [ ] Moose stays under cover when it rains
+- [x] Moose stays under cover when it rains
 - [x] Food and scrap stack in the bag, and parts don't. Then balance the raids, prices and road supplies again
 - [ ] The shops: a reason for whatever is only sold at night, and upgrades that differ from town to town
 

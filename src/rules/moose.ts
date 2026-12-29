@@ -161,6 +161,14 @@ export function mooseTurn(r: Raid, a: Act, ev: Event[]) {
 /** By day he naps in the bike's basket, once it has one. */
 export const inBasket = (t: { bike: number; half: number }) => t.bike >= REPAIRS.length && !isNight(t.half);
 
+/** In the rain he stays under cover: in the car you found, or, once he likes you, under a tarp by your tent at night.
+ *  `open`: on a tile of his own, as `tarp` is (`seat()`). `level`: how close you are. */
+export type Rest = 'basket' | 'car' | 'tarp' | 'open';
+export function restsAt(t: { bike: number; half: number }, level: number, rains: boolean, car: boolean): Rest {
+  if (rains) return car && !(isNight(t.half) && level >= 3) ? 'car' : 'tarp';
+  return inBasket(t) ? 'basket' : 'open';
+}
+
 /** Otherwise he sits by Dad's radio, and nearer to your tent the closer you are (`level`, src/rules/friends.ts):
  *  as near as he can without being in the way, however far that is, or where you stand. */
 export function seat(c: Camp, you: Spot, level = 1): Spot | null {

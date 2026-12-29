@@ -3,6 +3,7 @@
 import { DIRS, STEP, type Spot } from './camp.ts';
 import { dice } from './dice.ts';
 import { clearLine, fits, idx, lit, open, same, shutDoor, spot, steps, tileAt, type Event, type Loot, type Raid } from './raid.ts';
+import { SITES } from './sites.ts';
 
 export const FETCH = 6; // turns he's in the stock room
 export const BOLT = 4; // turns he hides after a noise, or takes longer if he's in there
@@ -21,6 +22,12 @@ export type Pal = {
 export const palHere = (r: Raid) => !!r.pal && !r.pal.gone && !r.pal.away;
 /** Whether you know what's here: you see it yourself, or he sees it in the dark. */
 export const senses = (r: Raid, s: Spot) => lit(r, s) || (palHere(r) && Math.hypot(s.x - r.at.x, s.y - r.at.y) <= DARK_SIGHT && clearLine(r, r.at, s));
+
+/** On a rainy raid he rides in your backpack until you're both under a roof. Only a picture: `pal.at` stays a step behind you. */
+export const inPack = (r: Raid) => {
+  const { inside, rain } = SITES[r.site ?? 'gas'];
+  return !!rain && palHere(r) && (r.at.y >= inside || r.pal!.at.y >= inside);
+};
 
 const inCrates = (r: Raid) =>
   r.tiles.flatMap((t, i) => (t === 'b' ? (r.finds[i] ?? []).flatMap((what, k) => (what === 'food' || what === 'scrap' || what === 'parts' ? [{ i, k, what }] : [])) : []));

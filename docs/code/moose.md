@@ -45,7 +45,15 @@ Once he's back, he doesn't talk until you've heard Dad's call about it (`holds(t
 
 `seat()` finds a free tile that blocks nothing: by the radio at level 1, halfway to the tent at 2, and by the tent from 3. It isn't part of the camp's layout, so old camps stay as they were. `inBasket()` says when he naps in the bike instead.
 
+## In the rain
+Where a town has `rain`, he's never out in it. Only pictures: no raid rule knows of it, so `RAID_RULES` stayed as it was.
+- At camp, `restsAt()` in `src/rules/moose.ts` says where: in the car by day, and by night too until level 3. From then on he's by your tent at night, on his usual `seat()`, under `paintTarp()`. A rainy town whose camp has no car with a `moose` picture (`camp.car` in its file) gets the tarp.
+- In the car he's on the first of its two tiles: that one talks to him, and the other is about the car. His lines there are `car` in the town's `moose` lines, `open` until its last job, the doors, is done, and `shut` after.
+- On a raid, `inPack()` in `pal.ts` says when he's in your backpack: until you're both on indoor rows (`inside` in `SITES`). `pal.at` stays a step behind you all the while.
+
 ## Practice links
+In the rain: `?at=camp&town=aberdeen&friend=1` (in the car; add `&car=4` for doors), `?at=camp&town=aberdeen&friend=3&time=night` (under the tarp), and `?at=raid&site=cannery&seed=5&friend=1` (in your backpack: up twice, right, then up twice to go in).
+
 `&moose=0` to `3`: how far you've got. One swipe from each of the first two meetings (these only hold for the current rules):
 
 | | Glimpse, `&moose=0` | Gift, `&moose=1` |

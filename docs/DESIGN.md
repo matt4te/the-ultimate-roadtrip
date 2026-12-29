@@ -10,6 +10,8 @@ Only what Matt has said or approved is under "Decided". The rest is Claude's pro
 
 **How it starts.** You were travelling with Moose, Dad's cat, for no bigger reason than that, when the outbreak hit. It separated you in Forks. At first you're only trying to find each other; getting home comes after. An intro animation shows how it happened, with Moose in it, and why you're setting up camp in the woods.
 
+**Tutorial cards.** Each once per trip, and only for new trips: your camp, right after finding it and before the radio; your first raid, before you move; the first time a zombie sees you; and Forks' street, once Dad's second call has opened all of it, which explains the places you can go. Resources are explained the first time you return to camp with them, now and for any added later. None goes on top of another card, or repeats what Dad's say. Their words, in `src/tips.ts`, are drafts Matt has seen.
+
 **Radio calls.** Some things wait until you've listened to Dad: one call very early, to establish who's on the other end; one before you can talk with Moose for the first time; and one at each new camp, which introduces the town's goals. Each gets a tutorial card. It has to be clear that the radio is worth checking, especially at night.
 
 **How Dad knows.** The radio only goes one way, until Astoria: you hear him, and he can't hear you. There's a tracker in your luggage and one in Moose's collar, so he sees two dots on a map and which town they're in. He knows you're listening because you do the first thing he asks: go to the gas station. So he never answers anything you say. In Astoria he hears you for the first time, and from then on he always does: the radio doesn't go back to one-way.
@@ -63,7 +65,7 @@ The scare is a short scene, not a real threat, so it can't lose you a raid. By d
 
 By day he sleeps in the stock room, so you have to open it. By night he prowls the rest of the place, and his eyes show in the dark. Before the third step, a noise makes him hide for a few turns. Losing a raid never loses his trust, and he can't be hurt. He doesn't talk until he's won over. Afterwards he lives at camp: by Dad's radio, or by day in the bike's basket once it has one. He'll ride in it when you take the road. Finding him and fixing the bike open the road out.
 
-**Moose himself.** Matt's real cat, a Maine Coon and tabby mix: a big, long-haired brown tabby with dark stripes, a tan belly, a white chin and a bushy, dark-tipped tail. He talks, and often says "freaking", "stinking" and "freaking even". He loves treats, exploring outside and long naps. In the story he's Dad's cat, and was travelling with you. When it rains, he stays under cover.
+**Moose himself.** Matt's real cat, a Maine Coon and tabby mix: a big, long-haired brown tabby with dark stripes, a tan belly, a white chin and a bushy, dark-tipped tail. He talks, and often says "freaking", "stinking" and "freaking even". He loves treats, exploring outside and long naps. In the story he's Dad's cat, and was travelling with you. When it rains, he stays under cover: at Aberdeen's camp in the hatchback, and at night, once he likes you, by your tent under a flap of tarp. On raids he rides in your backpack until you're indoors, which changes nothing about the raid. What he says about the car changes once it has doors.
 
 **What Moose is mad about.** The trip was Dad's idea, so he's mad at Dad, and is going home to tell him so in person. He's happy to see you. Dad knows from the first call that Moose was with you, and freaking even loves him.
 

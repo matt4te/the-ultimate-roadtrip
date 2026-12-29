@@ -300,7 +300,7 @@ export function paintZombie(g: Ctx, p: Palette, back: boolean, asleep = false, b
 const FUR = { brown: '#9c7350', dark: '#4d382f', tan: '#d8b485', white: '#fff3dc', eye: '#c3cf5e', nose: '#c9786f' };
 
 /** His head, around (0, 0), about 26 across. */
-function mooseHead(g: Ctx, blink: boolean) {
+export function mooseHead(g: Ctx, blink: boolean) {
   const { brown, dark, tan, white, eye, nose } = FUR;
   for (const s of [-1, 1]) {
     poly(g, brown, s * 11, -3, s * 11.5, -18, s * 2.5, -9);
@@ -358,6 +358,24 @@ export function paintMooseInBasket(g: Ctx, p: Palette) {
   g.restore();
   for (const x of [14, 24]) oval(g, FUR.white, x, -17.2, 2.6, 1.9);
   line(g, p.gold, 1.6, () => { g.moveTo(16.8, -18); g.lineTo(21.2, -18); });
+}
+
+/** Moose in your backpack, painted behind paintHero(): his head, out of the top of it. */
+export function paintMooseInPack(g: Ctx) {
+  g.save();
+  g.translate(-15.5, -18);
+  g.rotate(-0.16);
+  g.scale(0.74, 0.74);
+  mooseHead(g, false);
+  g.restore();
+}
+
+/** What keeps the rain off him by your tent, painted over him: a tarp on two poles. He sits on (0, 0). */
+export function paintTarp(g: Ctx, p: Palette) {
+  for (const [x, y] of [[-23, -28], [23, -34]]) line(g, p.trunk, 3, () => { g.moveTo(x, 18); g.lineTo(x, y); });
+  poly(g, p.teal, -29, -23, -21, -38, 21, -45, 30, -29, 14, -29, 0, -24, -14, -25);
+  poly(g, 'rgba(255,255,255,.14)', -21, -38, 21, -45, 25, -37, -25, -30);
+  line(g, p.gold, 1.8, () => { g.moveTo(-23, -28); g.lineTo(-28, 16); g.moveTo(23, -34); g.lineTo(28, 16); });
 }
 
 /** By day, the dark shape his eyes look out from: they'd be lost on a pale floor. */

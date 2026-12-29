@@ -1,17 +1,19 @@
 // The raid on screen. The rules are in src/rules/raid.ts: this shows what they say happened, and passes on what you do.
 import Phaser from 'phaser';
-import { grain, paintArm, paintEyes, paintGap, paintHero, paintBlade, paintCrank, paintLoot, paintMoose, paintShape, paintTile, paintZombie, sheet, type Palette } from '../art.ts';
+import { grain, paintArm, paintEyes, paintGap, paintHero, paintBlade, paintCrank, paintLoot, paintMoose, paintMooseInPack, paintShape, paintTile, paintZombie, sheet, type Palette } from '../art.ts';
 import { openBackup } from '../backup.ts';
 import { itemCard } from '../item-card.ts';
 import { ON_RAID, SCARED, STARTLED, STEPS } from '../moose.ts';
 import { vehicleOf } from '../rules/bike.ts';
 import { BLINK, canGift, flees, groaner, NEAR, seesEyes, seesMoose } from '../rules/moose.ts';
 import { addRain } from '../rain.ts';
-import { canFetch, FETCH, hasGap, palHere, senses } from '../rules/pal.ts';
+import { canFetch, FETCH, hasGap, inPack, palHere, senses } from '../rules/pal.ts';
 import { dayNumber, DIRS, STEP, type Dir, type Spot } from '../rules/camp.ts';
 import { act, BAG, canThrow, clearLine, COLS, DRIZZLE, HEAR_ASLEEP, hiding, idx, lit, POUR, pouring, rain, ROWS, searchable, spot, STACK, stacks, tileAt, watched, type Act, type Event, type Loot, type Raid as State, type Tile, type Zombie } from '../rules/raid.ts';
 import { SITES, type Site } from '../rules/sites.ts';
+import { wantsTip } from '../rules/tips.ts';
 import { comeBack, LOOT, openRaid, type RaidLog } from '../rules/trip.ts';
+import { showTip } from '../tips.ts';
 import { lookOf } from '../towns/index.ts';
 import { change, practising, saveTrip, theTrip, whereYouAre } from '../save.ts';
 import { Swipes } from '../swipe.ts';
@@ -57,6 +59,7 @@ export class Raid extends Phaser.Scene {
   private aiming = false;
   private words!: HTMLElement;
   private moose!: { img: Phaser.GameObjects.Image; eyes: Phaser.GameObjects.Image };
+  private pack!: Phaser.GameObjects.Image; // Moose in your backpack, out of the rain
   private den: Spot | null = null; // his spot below the gap, while he's still to be won over
   private gaps: Phaser.GameObjects.Image[] = []; // in the stock room's doors, for Moose
   private warned = new Set<number>(); // zombies he has pointed out in the dark
@@ -104,8 +107,9 @@ export class Raid extends Phaser.Scene {
     const dock = el('div', { class: 'dock' }, this.rainBar, this.words, this.row);
     show(head, dock);
     this.dock();
-    this.say(!this.log.acts.length
-      ? `${HINTS[this.site]} ${r.hungry ? "You're hungry: one heart less." : this.site === 'gas' && !r.pal ? 'Search shelves by walking into them. To leave, swipe down from the road.' : ''}${r.pal ? ` ${ON_RAID.OUT[r.night ? 'night' : 'day']}` : ''}`.trim()
+    const first = !this.log.acts.length && wantsTip(trip, 'raid'); // a card says the rest
+    this.say(first ? `You have a bat and ${r.bottles} bottles. Throw a bottle, and they go to look at the crash.${r.hungry ? " You're hungry: one heart less." : ''}` : !this.log.acts.length
+      ? `${HINTS[this.site]} ${r.hungry ? "You're hungry: one heart less." : this.site === 'gas' && !r.pal ? 'Search shelves by walking into them. To leave, swipe down from the road.' : ''}${r.pal ? ` ${ON_RAID[rain(r) ? 'RAIN' : 'OUT'][r.night ? 'night' : 'day']}` : ''}`.trim()
       : 'Back where you left off.');
 
     const w = this.scale.width;
@@ -118,6 +122,7 @@ export class Raid extends Phaser.Scene {
     this.paint();
     const m = this.middle(r.at);
     this.hero = this.add.image(m.x, m.y, 'r-hero').setOrigin(0.5, 32 / 56);
+    this.pack = this.add.image(m.x, m.y, 'r-moose-pack').setOrigin(0.5, 32 / 56).setVisible(false);
     const c = this.middle(r.cat?.at ?? r.pal?.at ?? r.at);
     this.moose = {
       img: this.add.image(c.x, c.y, 'r-moose').setOrigin(0.5, 50 / 80).setScale(r.pal ? 0.66 : 0.86).setVisible(false),
@@ -141,6 +146,7 @@ export class Raid extends Phaser.Scene {
 
     this.swipes = new Swipes(document.querySelector<HTMLElement>('#game')!, (d) => this.swipe(d), (x, y) => this.tap(x * perPx, y * perPx));
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.swipes.destroy());
+    if (first) showTip('raid');
   }
 
   /** What things are called here: the parts are for whatever the mechanic in this town is working on. */
@@ -222,6 +228,10 @@ export class Raid extends Phaser.Scene {
       g.translate(30, 50);
       paintMoose(g);
     });
+    make('r-moose-pack', 60, 56, (g) => {
+      g.translate(30, 32);
+      paintMooseInPack(g);
+    });
     make('r-moose-eyes', 24, 24, (g) => {
       g.translate(12, 12);
       if (!r.night) paintShape(g);
@@ -274,8 +284,12 @@ export class Raid extends Phaser.Scene {
       if (ms) this.tweens.add({ targets, x: m.x, y: m.y + dy, duration: ms });
       else for (const o of [targets].flat() as { x: number; y: number }[]) Object.assign(o, { x: m.x, y: m.y + dy });
     };
-    move(this.hero, r.at);
+    const packed = inPack(r);
+    const hopped = this.pack.visible && !packed; // out of your backpack, from where you were
+    if (hopped) this.moose.img.setPosition(this.hero.x, this.hero.y).setAlpha(1).setVisible(true);
+    move([this.hero, this.pack], r.at);
     this.hero.setDepth(1.5 + r.at.y).setAlpha(hiding(r) ? 0.45 : 1);
+    this.pack.setDepth(1.49 + r.at.y).setAlpha(this.hero.alpha).setFlipX(this.hero.flipX).setVisible(packed);
     for (const [id, b] of this.bodies)
       if (!r.zombies.some((z) => z.id === id)) {
         this.bodies.delete(id);
@@ -296,7 +310,10 @@ export class Raid extends Phaser.Scene {
     if (r.pal) {
       const { img } = this.moose;
       const here = palHere(r);
-      if (here && !img.visible) {
+      if (packed) {
+        this.tweens.killTweensOf(img);
+        img.setVisible(false);
+      } else if (here && !img.visible) {
         const c = this.middle(r.pal.at);
         this.tweens.killTweensOf(img);
         img.setPosition(c.x, c.y).setAlpha(ms ? 0 : 1).setVisible(true);
@@ -417,7 +434,7 @@ export class Raid extends Phaser.Scene {
       this.swipes.release();
       return this.askToLeave();
     }
-    if (d === 'E' || d === 'W') this.hero.setFlipX(d === 'W');
+    if (d === 'E' || d === 'W') for (const o of [this.hero, this.pack]) o.setFlipX(d === 'W');
     const c = r.cat?.at;
     if (canGift(r) && c && c.x === r.at.x + STEP[d].x && c.y === r.at.y + STEP[d].y) return this.offer(d);
     if (canFetch(r) && hasGap(r, { x: r.at.x + STEP[d].x, y: r.at.y + STEP[d].y }) && !r.key) return this.send(d);
@@ -537,6 +554,7 @@ export class Raid extends Phaser.Scene {
       if (met) return itemCard(STEPS[met.t as keyof typeof STEPS], r.night, () => r.over && this.finish());
       if (crank) return itemCard(CRANK, r.night, () => r.over && this.finish());
       if (r.over) return this.finish();
+      if (ev.some((e) => e.t === 'spotted') && wantsTip(theTrip()!, 'spotted')) return showTip('spotted');
       if (queued) return this.move(queued);
       const d = this.swipes.held;
       if (d && this.safe(d)) this.move(d);
@@ -641,7 +659,7 @@ export class Raid extends Phaser.Scene {
   private bump(d: Dir) {
     const reach = this.tile * 0.24;
     const m = this.middle(this.r.at);
-    this.tweens.add({ targets: this.hero, x: m.x + STEP[d].x * reach, y: m.y + STEP[d].y * reach, duration: 60, yoyo: true });
+    this.tweens.add({ targets: [this.hero, this.pack], x: m.x + STEP[d].x * reach, y: m.y + STEP[d].y * reach, duration: 60, yoyo: true });
   }
 
   // ---- What happened ----

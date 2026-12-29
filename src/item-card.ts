@@ -6,7 +6,8 @@ const [WIDE, TALL] = [150, 90]; // what a picture is painted in, around (0, 0) i
 
 export type Item = { name: string; about: string; note: string; paint: (g: Ctx, p: Palette) => void };
 
-export function itemCard(item: Item, night: boolean, onClose: () => void) {
+/** A picture on its poster: rays, and a pale disc. */
+export function poster(paint: Item['paint'], night: boolean) {
   const p = night ? NIGHT : DAY;
   const art = sheet(WIDE, TALL, 5, (g) => {
     // Rays from behind it, like a poster
@@ -26,14 +27,23 @@ export function itemCard(item: Item, night: boolean, onClose: () => void) {
     g.beginPath();
     g.arc(0, 0, 40, 0, Math.PI * 2);
     g.fill();
-    item.paint(g, DAY); // always in day colors: it sits on a pale disc
+    paint(g, DAY); // always in day colors: it sits on a pale disc
   });
   art.setAttribute('aria-hidden', 'true');
+  return art;
+}
+
+export function itemCard(item: Item, night: boolean, onClose: () => void) {
+  dealCard(item.name, 'Nice', onClose, poster(item.paint, night), el('p', { text: item.about }), el('p', { class: 'note', text: item.note }));
+}
+
+/** A card with anything on it, and one button to close it. */
+export function dealCard(name: string, ok: string, onClose: () => void, ...kids: HTMLElement[]) {
   const opened = performance.now();
-  const close = panel(item.name, art, el('p', { text: item.about }), el('p', { class: 'note', text: item.note }), button('Nice', () => {
+  const close = panel(name, ...kids, button(ok, () => {
     if (performance.now() - opened < 400) return; // a double tap on the button before this one
     close();
     onClose();
   }));
-  art.closest('.sheet')!.classList.add('item');
+  kids[0].closest('.sheet')!.classList.add('item');
 }
