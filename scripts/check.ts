@@ -12,6 +12,7 @@ import { play } from './bot.ts';
 import { act, BAG, chokes, clearLine, DRIZZLE, fairRaid, HEARTS, idx, isAct, newRaid, POUR, pouring, PRY, rain, RAID_RULES, replay, same, stacks, steps, SAW_LOADS, SAW_TURNS, searchable, tileAt, type Act, type Raid, type Setup } from '../src/rules/raid.ts';
 import { BLINK, canGift, flees, groaner, inBasket, restsAt, seat, seesMoose, WON_OVER, type Cat } from '../src/rules/moose.ts';
 import { BOLT, canFetch, FETCH, inPack, palHere, senses } from '../src/rules/pal.ts';
+import { baits, canToss, comers, MEAL, touchy, type Lion } from '../src/rules/lions.ts';
 import { scavenge, underTheSeats } from '../src/rules/scavenge.ts';
 import { buy, SWAP_SCRAP, WARES, wareState, type Ware } from '../src/rules/shop.ts';
 import { SITES } from '../src/rules/sites.ts';
@@ -119,7 +120,7 @@ for (const [name, { plans }] of Object.entries(SITES))
     assert.deepEqual(chokes([...rows.join('')] as Raid['tiles']), [], `${name}: no plan has a tile where you could be cut off`);
     assert.deepEqual(chokes([...rows.join('').replace(/[KD]/g, '.')] as Raid['tiles']), [], `${name}: nor with its doors open`);
   }
-for (const site of ['gas', 'grocery', 'cannery', 'sawmill'] as const) {
+for (const site of ['gas', 'grocery', 'cannery', 'sawmill', 'docks'] as const) {
 const layouts = new Set<string>();
 for (let seed = 0; seed < 600; seed++) {
   const setup = { seed, night: seed % 2 === 1, hungry: seed % 5 === 0, tier: seed % 3, site, ...(seed % 4 < 3 ? { moose: seed % 4 } : { withMoose: true }) };
@@ -144,6 +145,13 @@ for (let seed = 0; seed < 600; seed++) {
     const more = newRaid({ ...nobody, crank: true });
     assert.equal(Object.entries(more.finds).filter(([i, f]) => f.includes('crank') && r.tiles[Number(i)] === 'b').length, 1, 'the crank is in the office, while you need it');
     assert.deepEqual([more.tiles, more.zombies], [r.tiles, r.zombies], 'and changes nothing else');
+  } else if (site === 'docks') {
+    assert(!all.includes('parts') && all.filter((f) => f === 'food').length >= 3, 'food and scrap, but no parts');
+    assert(Object.entries(r.finds).some(([i, f]) => Number(i) >= 63 && f.includes('food')), 'some of it near the road, to toss');
+    assert(r.lions.length >= 3 && r.lions.every((l) => same(l.at, l.home) && l.mood === 'asleep'));
+    assert.equal(r.tiles.filter((t) => t === 'A').length, 1, 'one boat adrift');
+    const around = r.tiles.map((t, i) => (r.lions.some((l) => idx(l.home) === i) ? '~' : t)) as Raid['tiles'];
+    assert.deepEqual(chokes(around), [], 'there is always a way round them');
   } else if (site === 'cannery') {
     const sealed = r.tiles.flatMap((t, i) => (t === 'B' ? [i] : []));
     assert(sealed.length >= 5 && sealed.every((i) => r.finds[i].length === 1), 'something in every crate');
@@ -158,23 +166,24 @@ for (let seed = 0; seed < 600; seed++) {
     assert(Object.values(r.finds).some((f) => f.includes('parts')));
   }
   if (site === 'gas' || site === 'grocery') assert.equal(all.filter((f) => f === 'parts').length, setup.night ? 2 : 1, 'the bike takes a few raids');
-  assert(Object.keys(r.finds).every((i) => searchable(r.tiles[Number(i)]) || r.tiles[Number(i)] === 'B'));
+  assert(Object.keys(r.finds).every((i) => searchable(r.tiles[Number(i)]) || ['A', 'B'].includes(r.tiles[Number(i)])));
   // Anything at all can be tried without breaking the rules, and it always plays out the same again
   const d = dice(seed, 'fuzz');
   const acts: Act[] = [];
   for (let i = 0; i < 150 && !r.over; i++) {
     const roll = d.next();
-    const a: Act = canFetch(r) && roll < 0.5 ? 'fetch' : roll < 0.8 ? d.pick(DIRS) : roll < 0.88 ? '.' : roll < 0.95 ? `t${d.below(108)}` : roll < 0.97 ? `d${d.below(BAG)}` : roll < 0.98 ? 'gift' : 'leave';
+    const snack = roll < 0.4 && baits(r) ? r.tiles.findIndex((_, i) => (i + acts.length) % 3 === 0 && canToss(r, { x: i % 9, y: Math.floor(i / 9) })) : -1;
+    const a: Act = snack >= 0 ? `f${snack}` : canFetch(r) && roll < 0.5 ? 'fetch' : roll < 0.8 ? d.pick(DIRS) : roll < 0.88 ? '.' : roll < 0.95 ? `t${d.below(108)}` : roll < 0.97 ? `d${d.below(BAG)}` : roll < 0.98 ? 'gift' : 'leave';
     assert(isAct(a));
     acts.push(a);
     act(r, a);
     assert(open(tileAt(r, r.at)), 'you stand somewhere you can');
     assert(r.hp <= HEARTS && stacks(r.bag).length <= BAG && r.bottles >= 0 && r.bat >= 0);
-    const spots = [...r.zombies.map((z) => idx(z.at)), idx(r.at), ...(r.cat && !r.cat.gone && !r.over ? [idx(r.cat.at)] : [])];
+    const spots = [...r.zombies.map((z) => idx(z.at)), ...r.lions.map((l) => idx(l.at)), idx(r.at), ...(r.cat && !r.cat.gone && !r.over ? [idx(r.cat.at)] : [])];
     if (palHere(r) && !r.over) assert(open(tileAt(r, r.pal!.at)) && !same(r.pal!.at, r.at) && !r.zombies.some((z) => same(z.at, r.pal!.at)), 'Moose has a tile to himself when he is along');
     assert((r.moose ?? 0) - (setup.moose ?? 0) <= 1, 'one step with Moose at most');
     assert.equal(new Set(spots).size, spots.length, `raid ${seed}: nobody shares a tile`);
-    assert(r.zombies.every((z) => open(tileAt(r, z.at)) && z.hp > 0));
+    assert([...r.zombies, ...r.lions].every((z) => open(tileAt(r, z.at))) && r.zombies.every((z) => z.hp > 0));
   }
   assert.deepEqual(replay(setup, acts), r, `raid ${seed}: replays the same`);
 }
@@ -289,6 +298,52 @@ assert.deepEqual(act(r, 'fetch').map((e) => e.t), ['sent'], 'without a sound');
 assert.deepEqual([tileAt(r, { x: 3, y: 6 }), r.bare, tileAt(r, { x: 5, y: 6 })], ['b', [idx({ x: 3, y: 6 })], 'B'], 'he leaves it open and empty');
 for (let i = 0; i < FETCH; i++) act(r, '.');
 assert.deepEqual(r.bag, ['scrap'], 'and brings you what was in it');
+// ---- The docks: sea lions bark, block the way and follow food ----
+const lion = (x: number, y: number, more: Partial<Lion> = {}): Lion => ({ id: 1, at: { x, y }, home: { x, y }, mood: 'asleep', goal: null, timer: 0, near: [], rest: 0, ...more });
+const pier = (night: boolean, lions: Lion[], zombies: Raid['zombies'] = []): Raid => ({ ...empty(), site: 'docks', night, lions, zombies });
+r = pier(false, [lion(4, 3)], [zombie(7, 1, { face: 'E' })]);
+assert(touchy(r).includes(idx({ x: 4, y: 5 })) && !touchy(r).includes(idx(r.at)));
+assert.deepEqual([act(r, 'N').some((e) => e.t === 'bark' && e.you), r.zombies[0].mood, same(r.zombies[0].goal!, { x: 4, y: 3 })], [true, 'curious', true], 'come close, and it barks, and zombies go to it');
+for (let i = 0; i < 4; i++) assert(!act(r, '.').some((e) => e.t === 'bark' && e.you), 'once, not every turn');
+act(r, 'N');
+assert.deepEqual([act(r, 'N').map((e) => e.t).includes('budge'), r.at], [true, { x: 4, y: 4 }], 'you never get past one');
+r = pier(false, [lion(0, 0)], [zombie(3, 0, { face: 'W', pace: true })]);
+const barked = [0, 1, 2].flatMap(() => act(r, '.')).filter((e) => e.t === 'bark');
+assert.deepEqual(barked.map((e) => e.t === 'bark' && e.you), [false], 'it barks at zombies too');
+r = pier(true, [lion(4, 5)], [zombie(8, 0, { face: 'E', pace: false })]);
+assert.deepEqual([touchy(r), act(r, '.').some((e) => e.t === 'bark')], [[], false], 'by night they sleep through it');
+assert(act(r, 'N').some((e) => e.t === 'bark') && r.turn === 2, 'until you walk into one');
+// Food
+r = pier(false, [lion(4, 3), lion(8, 3, { id: 2 }), lion(0, 11, { id: 3 })]);
+const lunch = { x: 6, y: 4 };
+assert(!canToss(r, lunch), 'not without any food');
+r.bag = ['food', 'scrap'];
+assert.deepEqual(comers(r, lunch).map((l) => l.id), [1, 2], 'the nearest two come');
+assert(act(r, `f${idx(lunch)}`).some((e) => e.t === 'tossed' && e.n === 2));
+assert.deepEqual(r.bag, ['scrap'], 'it is real food');
+for (let i = 0; i < 4; i++) act(r, '.');
+assert(r.lions.slice(0, 2).every((l) => l.mood === 'eating' && steps(l.at, lunch) <= 1) && r.lions[2].mood === 'asleep');
+assert(!touchy(r).includes(idx({ x: 6, y: 5 })) && !act(r, 'N').some((e) => e.t === 'bark'), 'one with food is quiet');
+for (let i = 0; i < MEAL + 6; i++) act(r, '.');
+assert(r.lions.every((l) => l.mood === 'asleep' && same(l.at, l.home)), 'then they go back where they were');
+r = { ...pier(true, [lion(4, 3), lion(8, 3, { id: 2 })]), bag: ['food'] };
+assert.deepEqual([comers(r, { x: 5, y: 4 }).map((l) => l.id), comers(r, { x: 6, y: 5 }).length], [[1], 0], 'by night only one comes, from close by');
+// In a zombie's way
+r = pier(false, [lion(1, 0)], [zombie(0, 0, { mood: 'chase', goal: { x: 4, y: 0 }, timer: 3 })]);
+for (let i = 0; i < 9; i++) r.tiles[9 + i] = '~';
+for (let i = 0; i < 4; i++) act(r, '.');
+assert.deepEqual(r.zombies[0].at, { x: 0, y: 0 }, 'zombies do not get past one either');
+// Moose and the boat adrift
+r = { ...pier(false, [lion(0, 0)]), withMoose: true, pal: { at: { x: 4, y: 7 }, gone: 0, away: 0, sent: false, has: null } };
+const adrift = idx({ x: 5, y: 6 });
+r.tiles[adrift] = 'A';
+r.finds[adrift] = ['scrap'];
+assert.deepEqual([act(r, 'E').map((e) => e.t), r.turn], [['adrift'], 0], 'you cannot reach it');
+assert(act(r, 'fetch').some((e) => e.t === 'sent'));
+for (let i = 0; i < FETCH; i++) act(r, '.');
+assert.deepEqual([r.bag, r.tiles[adrift], canFetch(r)], [['scrap'], 'A', false], 'but he can');
+r = { ...pier(false, [lion(4, 3)]), pal: { at: { x: 4, y: 7 }, gone: 0, away: 0, sent: false, has: null } };
+assert(act(r, 'N').some((e) => e.t === 'bark') && palHere(r), 'and barking does not scare him');
 // ---- The sawmill: the saw draws them off, if they can hear it ----
 const mill = (turn: number): Raid => {
   const m = { ...empty(), site: 'sawmill' as const, turn, zombies: [zombie(8, 0, { face: 'E' })] };

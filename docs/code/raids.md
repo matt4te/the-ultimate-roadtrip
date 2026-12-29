@@ -42,6 +42,19 @@ Every raid starts with 3 free bottles, a fresh 10-hit bat and a bag for 5. `kit`
 
 **The sawmill**, in Aberdeen, has a lever (`L`), the big saw (`S`, low) and logs (`W`). The lever runs the saw for `SAW_TURNS`, `SAW_LOADS` times a raid. `act()` makes its noise again every turn it runs, heard everywhere, so they stay with it; `drowned` in a downpour. They give up about 6 turns after it stops, or later if they were still on the way. The key to the office doors (`K`) is on a shelf, not on a manager. `setup.crank` puts the drawbridge's crank in one of the office's crates, and `setOut()` only asks for it until `trip.crank`. `r.gotCrank` isn't in the bag, and only counts if you make it out. Up to 3 more log piles land in the yard at random: without them too many raids came out alike. Practice links: `&at=raid&site=sawmill`, `&time=night`, `&wins=3`, and `&crank` for one where you already have it.
 
+**The docks**, in Astoria, have sea lions: rules in `src/rules/lions.ts`. Planks (`,`) over water (`~`), sheds, moored boats (`M`, low) and crab pots (`N`) to search, and one boat adrift (`A`) that only Moose can get to. No parts: in Astoria those are in the film museum.
+- **Barking.** By day one barks when you or a zombie comes within 2 steps (`BARK_NEAR`), heard 8 steps off, once per arrival and not twice in 3 turns. `touchy()` is where it would bark at you, shown in gold. By night only when you walk into one. Nobody gets past them, zombies included.
+- **Food.** The act `f61` tosses one food from your bag onto that tile. `comers()` says who'd come: by day the nearest 2 within 6 steps along the planks, by night 1 within 3, at half the speed. `canToss()` only allows tiles where someone would, so none is wasted. They eat for 8 turns (`MEAL`), then go back to their `home`, quiet all the while.
+- **They always go home**, so they can't shut you in for good. `lionsFair()` treats every home as a wall, and everything must still be in reach with no choke point. So a plan needs plenty of loops, and a link can only take one if it leaves no more than one tile of dead end on either side: three planks long works, four doesn't.
+- **Fish heads**, once the shop sells them: count them in `baits()`, use them first in `toss()`, and bring them in with `Kit`. The act stays the same.
+- Practice links: `&at=raid&site=docks`, `&time=night`, `&wins=3`. `&seed=1&did=EEN` has food in the bag and two sea lions near. `&seed=24&did=N`, then right: a zombie sets one off. `&seed=4&did=WNN`, then up: Moose and the boat. `&seed=1&time=night&did=ENN`, then up: walking into one.
+- In a town that's still `closed`, the end of a raid leads to camp, since there's no street (`comeBack()`).
+
+**What Cumin will need there** (`docs/DESIGN.md`, "Winning Cumin over"). His step goes in the raid's setup, as Moose's does in `setOut()`, and only counts `withMoose`. He must be added last, with dice of his own, so older raids stay the same.
+1. The chase, by day: a post in each plan for Moose to go up. `palTurn()` needs a state for it, besides `gone` and `away`.
+2. The dark, by night: a spot behind crates in each plan, and what makes a way there "safe".
+3. The tug of war, by day: the sea lions bark for him, which is a bark without anyone close by, so `bark()` needs another cause than `by`. Food already hushes them: one that isn't `asleep` never barks. He'll be on a tile of his own, so add him wherever `lionAt()` is checked.
+
 **The rain** falls at sites with `rain` in `SITES`: 8 turns of drizzle, then 4 of downpour, from the first turn (`rain()`). What's shown is what goes for your next act. In a downpour `noise()` does nothing but say `drowned`, so nobody hears it, Moose included. Sight stays the same.
 
 **A plan with a choke point** never gets past `fairRaid()`. Everywhere but the gas station the same plan is tried again, so `newRaid()` would never end. At the gas station another is picked instead, so a bad one just never turns up, which is how its second plan was missing at first. `check.ts` looks at every plan before anything else.
@@ -99,6 +112,16 @@ The sawmill, on 28 December 2026, with `npm run sim 100 sawmill`:
 | Tier 2, day / night | 100% / 91% | 99% / 90% | 45% / 54% |
 
 They bring home about 1.9 parts by day and 2.4 by night. Clumsy ones use the saw and reckless ones never do: they're done in 50 turns, not 85, but get bitten more.
+
+The docks, on 28 December 2026, with `npm run sim 100 docks`:
+
+| | Clumsy gets home | Reckless gets home | Ever cut off from the road (clumsy) |
+|---|---|---|---|
+| Tier 0, day / night | 100% / 100% | 100% / 100% | 34% / 32% |
+| Tier 1, day / night | 100% / 100% | 100% / 99% | 52% / 54% |
+| Tier 2, day / night | 99% / 100% | 100% / 99% | 78% / 79% |
+
+They bring home about 2 food by day and 3 by night, and 4 scrap. Clumsy ones toss 2 or 3 food by day. Reckless ones let them bark, and keep 4 to 5 food for hardly any more bites. Being cut off counts sea lions too, which move again. With one more zombie from the first win and another latecomer, clumsy ones only got home 75% of the time at tier 2 by day.
 
 In narrow aisles you're cut off more often, but rarely for long. Sleepers don't count, since one hit moves them. Run this again before adding walkers or narrowing a layout: an early version with more of both got the clumsy bot home only about 75% of the time on the hardest nights.
 

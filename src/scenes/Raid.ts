@@ -9,13 +9,16 @@ import { BLINK, canGift, flees, groaner, NEAR, seesEyes, seesMoose } from '../ru
 import { addRain } from '../rain.ts';
 import { canFetch, FETCH, hasGap, inPack, palHere, senses } from '../rules/pal.ts';
 import { dayNumber, DIRS, STEP, type Dir, type Spot } from '../rules/camp.ts';
-import { act, BAG, canThrow, clearLine, COLS, DRIZZLE, HEAR_ASLEEP, hiding, idx, lit, POUR, pouring, rain, ROWS, searchable, spot, STACK, stacks, tileAt, watched, type Act, type Event, type Loot, type Raid as State, type Tile, type Zombie } from '../rules/raid.ts';
+import { act, BAG, canThrow, clearLine, COLS, DRIZZLE, HEAR_ASLEEP, hiding, idx, lit, POUR, pouring, rain, ROWS, same, searchable, spot, STACK, stacks, tileAt, watched, type Act, type Event, type Loot, type Raid as State, type Tile, type Zombie } from '../rules/raid.ts';
+import { baits, canToss, lionAt, MEAL, touchy } from '../rules/lions.ts';
 import { SITES, type Site } from '../rules/sites.ts';
 import { wantsTip } from '../rules/tips.ts';
 import { comeBack, LOOT, openRaid, type RaidLog } from '../rules/trip.ts';
 import { showTip } from '../tips.ts';
 import { readouts, type Readouts } from '../readouts.ts';
+import { paintSeaLion } from '../towns/astoria-art.ts';
 import { lookOf } from '../towns/index.ts';
+import { TOWNS } from '../rules/journey.ts';
 import { change, practising, saveTrip, theTrip, whereYouAre } from '../save.ts';
 import { Swipes } from '../swipe.ts';
 import { button, el, panel, panelOpen, setNight, show } from '../ui.ts';
@@ -23,7 +26,7 @@ import { button, el, panel, panelOpen, setNight, show } from '../ui.ts';
 const STEP_MS = 130;
 const PAUSE = 60; // after each turn, so a held swipe can be stopped
 const NAMES = { food: 'food', scrap: 'scrap', parts: 'bike parts', bottle: 'a bottle', bandage: 'a bandage', fuse: 'a fuse', key: 'the key', crank: 'the crank' };
-const TITLES: Record<Site, string> = { gas: 'Gas station', grocery: 'Grocery', cannery: 'Cannery', sawmill: 'Sawmill' };
+const TITLES: Record<Site, string> = { gas: 'Gas station', grocery: 'Grocery', cannery: 'Cannery', sawmill: 'Sawmill', docks: 'The docks' };
 /** What the lever starts, and the prize in the office. First drafts, like the rest of the words here. */
 const CRANK = {
   name: "The bridge's crank",
@@ -36,8 +39,11 @@ const HINTS: Record<Site, string> = {
   grocery: 'Most are asleep, so keep off the noisy cans. The one in the tie has the stock room key.',
   cannery: 'The good stuff is in crates nailed shut. Prying is loud, so do it in a downpour.',
   sawmill: 'Too many to sneak past. Pull the red lever in the yard: the saw draws them all, unless rain drowns it out.',
+  docks: 'On a gold tile, a sea lion barks at you, and zombies hear it. Food moves them.',
 };
 const RED = 0xd9573f;
+const GOLD = 0xffc93c;
+const WATER = { day: ['#4f9fa6', '#4a989f'], night: ['#1d3a66', '#1a355f'] };
 
 type Body = { img: Phaser.GameObjects.Image; mark: Phaser.GameObjects.Text; eyes: Phaser.GameObjects.Image };
 
@@ -57,7 +63,11 @@ export class Raid extends Phaser.Scene {
   private swipes!: Swipes;
   private busy = false;
   private next: Dir | null = null;
-  private aiming = false;
+  private aiming: 'bottle' | 'food' | null = null;
+  private lionBodies = new Map<number, { img: Phaser.GameObjects.Image; mark: Phaser.GameObjects.Text }>();
+  private wary: Phaser.GameObjects.Rectangle[] = []; // where a sea lion would bark at you
+  private snacks: Phaser.GameObjects.Image[] = []; // food they haven't got to yet
+  private acts: HTMLElement | null = null; // the docks have a second row of buttons
   private top!: Readouts;
   private hello = ''; // what Moose says as he sets out with you, once there's room for it
   private moose!: { img: Phaser.GameObjects.Image; eyes: Phaser.GameObjects.Image };
@@ -83,7 +93,11 @@ export class Raid extends Phaser.Scene {
     this.r = openRaid(this.log);
     const { r } = this;
     this.p = lookOf(trip).palette(r.night);
-    this.busy = this.aiming = false;
+    this.busy = false;
+    this.aiming = null;
+    this.lionBodies.clear();
+    this.wary = [];
+    this.snacks = [];
     this.next = null;
     this.bodies.clear();
     this.things.clear();
@@ -105,12 +119,13 @@ export class Raid extends Phaser.Scene {
     this.row = el('div', { class: 'row' });
     this.rainBar = rain(r) && el('div', { class: 'rain' });
     this.top = readouts(head, this.rainBar);
-    const dock = el('div', { class: 'dock' }, this.row);
+    this.acts = this.site === 'docks' ? el('div', { class: 'row acts' }) : null;
+    const dock = el('div', { class: 'dock' }, this.row, this.acts);
     show(this.top.all, dock);
     this.dock();
     const first = !this.log.acts.length && wantsTip(trip, 'raid'); // a card says the rest
     this.say(first ? `You have a bat and ${r.bottles} bottles. Throw a bottle, and they go to look at the crash.${r.hungry ? " You're hungry: one heart less." : ''}` : !this.log.acts.length
-      ? `${HINTS[this.site]} ${r.hungry ? "You're hungry: one heart less." : this.site === 'gas' && !r.pal ? 'Search shelves by walking into them. To leave, swipe down from the road.' : ''}`.trim()
+      ? `${r.night && this.site === 'docks' ? 'Sea lions only bark at night if you walk into one. Food has to land close.' : HINTS[this.site]} ${r.hungry ? "You're hungry: one heart less." : this.site === 'gas' && !r.pal ? 'Search shelves by walking into them. To leave, swipe down from the road.' : ''}`.trim()
       : 'Back where you left off.');
     this.hello = r.pal && !this.log.acts.length ? ON_RAID[rain(r) ? 'RAIN' : 'OUT'][r.night ? 'night' : 'day'] : '';
 
@@ -132,6 +147,7 @@ export class Raid extends Phaser.Scene {
     };
     r.tiles.forEach((_, i) => {
       const c = this.middle(spot(i));
+      if (r.lions.length) this.wary.push(this.add.rectangle(c.x, c.y, t - 6, t - 6, GOLD, 0.42).setDepth(0.15).setVisible(false));
       this.seen.push(this.add.rectangle(c.x, c.y, t - 6, t - 6, RED, 0.34).setDepth(0.2).setVisible(false));
       if (r.night) {
         const up = i < COLS ? Math.ceil(t * 0.14) : 0; // the top wall stands a little above the board
@@ -180,6 +196,11 @@ export class Raid extends Phaser.Scene {
       for (let y = 0; y < ROWS; y++)
         for (let x = 0; x < COLS; x++) {
           const odd = (x + y) % 2;
+          const tile = r.tiles[y * COLS + x];
+          if (this.site === 'docks' && tile !== 'E') {
+            this.paintDock(g, x, y, tile);
+            continue;
+          }
           g.fillStyle = y < SITES[this.site].inside ? (odd ? p.floor : p.floor2) : odd ? p.ground : p.ground2;
           g.fillRect(x * 50, y * 50, 50, 50);
         }
@@ -189,7 +210,7 @@ export class Raid extends Phaser.Scene {
     this.add.image(x, y, 'r-floor').setOrigin(0);
     for (const kind of new Set<Tile>([...r.tiles, ...(this.site === 'cannery' ? (['B', 'b'] as const) : [])])) // sealed crates get opened
       for (const bare of searchable(kind) ? [false, true] : [false])
-        if (kind !== '.' && kind !== ',')
+        if (kind !== '.' && kind !== ',' && kind !== '~')
           make(`r-${kind}${bare ? '-bare' : ''}`, 66, 66, (g) => {
             g.translate(33, 36);
             paintTile(g, kind, p, bare);
@@ -226,6 +247,17 @@ export class Raid extends Phaser.Scene {
         g.fill();
       }
     });
+    if (r.lions.length) {
+      for (const up of [false, true])
+        make(`r-lion${up ? '-up' : ''}`, 80, 56, (g) => {
+          g.translate(38, 45);
+          paintSeaLion(g, r.night, 0, 2, 1.7, 1, up);
+        });
+      make('r-snack', 32, 36, (g) => {
+        g.translate(16, 18);
+        paintLoot(g, 'food', p);
+      });
+    }
     make('r-moose', 60, 80, (g) => {
       g.translate(30, 50);
       paintMoose(g);
@@ -257,13 +289,67 @@ export class Raid extends Phaser.Scene {
       this.add.image(m.x, m.y, 'r-gap').setOrigin(0.5, 36 / 66).setDepth(r.cat.den.y + 0.1);
     }
     r.tiles.forEach((kind, i) => {
-      if (kind === '.' || kind === ',') return;
+      if (kind === '.' || kind === ',' || kind === '~') return;
       const m = this.middle(spot(i));
       const flat = kind === 'E' || kind === 'x';
       // Only a wall with nothing walled below it shows its front
       const key = kind === '#' && (i + COLS >= r.tiles.length || r.tiles[i + COLS] === '#') ? 'r-wall-top' : `r-${kind}`;
       this.things.set(i, this.add.image(m.x, m.y, key).setOrigin(0.5, 36 / 66).setDepth(flat ? 0.1 : 1 + spot(i).y));
-      if (r.pal && hasGap(r, spot(i))) this.gaps.push(this.add.image(m.x, m.y, 'r-gap').setOrigin(0.5, 36 / 66).setDepth(1.05 + spot(i).y).setData('at', i));
+      if (r.pal && kind !== 'A' && hasGap(r, spot(i))) this.gaps.push(this.add.image(m.x, m.y, 'r-gap').setOrigin(0.5, 36 / 66).setDepth(1.05 + spot(i).y).setData('at', i));
+    });
+  }
+
+  /** Planks with water between them, and the floors of the sheds. */
+  private paintDock(g: CanvasRenderingContext2D, x: number, y: number, tile: Tile) {
+    const { r, p } = this;
+    const [l, t] = [x * 50, y * 50];
+    const fill = (c: string, dx: number, dy: number, w: number, h: number) => {
+      g.fillStyle = c;
+      g.fillRect(l + dx, t + dy, w, h);
+    };
+    if (['~', 'M', 'A'].includes(tile)) {
+      fill(WATER[r.night ? 'night' : 'day'][(x + y) % 2], 0, 0, 50, 50);
+      g.globalAlpha = r.night ? 0.12 : 0.28;
+      fill('#ffffff', 6 + ((x * 17 + y * 5) % 18), 14, 16, 2.5);
+      fill('#ffffff', 20 - ((x * 7 + y * 11) % 14), 34, 20, 2.5);
+      g.globalAlpha = 1;
+      const above = y ? r.tiles[(y - 1) * COLS + x] : '~';
+      if (!['~', 'M', 'A'].includes(above)) fill(p.trunk, 0, 0, 50, 7); // the edge of the planks above
+      return;
+    }
+    if (tile === '.' || tile === 's' || tile === '#') return fill((x + y) % 2 ? p.floor : p.floor2, 0, 0, 50, 50);
+    fill((x + y) % 2 ? p.ground : p.ground2, 0, 0, 50, 50);
+    g.globalAlpha = 0.35;
+    for (const dy of [0, 16.5, 33]) fill(p.trunk, 0, dy, 50, 1.8);
+    g.globalAlpha = 1;
+  }
+
+  /** The sea lions, the food they're after, and the tiles where they'd bark. */
+  private showLions(ms: number) {
+    const { r, tile: t } = this;
+    if (!r.lions.length) return;
+    const gold = new Set(touchy(r));
+    this.wary.forEach((o, i) => o.setVisible(gold.has(i)));
+    for (const l of r.lions) {
+      const m = this.middle(l.at);
+      let b = this.lionBodies.get(l.id);
+      if (!b) {
+        const mark = this.add.text(m.x, m.y, '', { fontFamily: 'Jost', fontStyle: '800', fontSize: `${t * 0.4}px`, color: '#fff6dc', stroke: '#2f2635', strokeThickness: t * 0.09 }).setOrigin(0.5, 1).setDepth(61);
+        b = { img: this.add.image(m.x, m.y, 'r-lion').setOrigin(0.5, 32 / 56).setFlipX(l.id % 2 === 1), mark };
+        this.lionBodies.set(l.id, b);
+      }
+      const { img, mark } = b;
+      if (Math.abs(img.x - m.x) > 2) img.setFlipX(m.x < img.x);
+      const awake = l.mood !== 'asleep' || l.rest > 1;
+      img.setTexture(awake ? 'r-lion-up' : 'r-lion').setDepth(1.45 + l.at.y);
+      if (ms) this.tweens.add({ targets: img, x: m.x, y: m.y, duration: ms }), this.tweens.add({ targets: mark, x: m.x, y: m.y - t * 0.38, duration: ms });
+      else img.setPosition(m.x, m.y), mark.setPosition(m.x, m.y - t * 0.38);
+      mark.setText(l.mood === 'eating' ? String(l.timer) : l.mood === 'asleep' && !l.rest ? 'z' : '').setColor(l.mood === 'eating' ? '#ffd98a' : '#fff6dc').setVisible(lit(r, l.at));
+    }
+    for (const o of this.snacks) o.destroy();
+    this.snacks = [...new Set(r.lions.flatMap((l) => (l.mood === 'going' && l.goal ? [idx(l.goal)] : [])))].map((i) => {
+      const m = this.middle(spot(i));
+      return this.add.image(m.x, m.y + t * 0.1, 'r-snack').setScale(0.7).setDepth(1.4 + spot(i).y);
     });
   }
 
@@ -329,6 +415,7 @@ export class Raid extends Phaser.Scene {
       }
       if (here) img.setDepth(1.3 + r.pal.at.y);
     }
+    this.showLions(ms);
     if (this.blade && !!r.saw !== this.blade.visible) {
       const { blade } = this;
       blade.setVisible(!!r.saw);
@@ -350,7 +437,7 @@ export class Raid extends Phaser.Scene {
       b.eyes.setFlipX(z.face === 'W').setVisible(!see && !asleep && z.face !== 'N' && clearLine(r, r.at, z.at));
       const mark = asleep ? 'z' : z.stun ? '~' : z.mood === 'chase' ? '!' : z.mood === 'calm' ? '' : '?';
       b.mark.setText(mark).setColor(z.mood === 'chase' && !z.stun ? '#ff8a6b' : z.lured ? '#7fd0c0' : '#fff6dc').setVisible(see);
-      if (see) for (const i of watched(r, z)) (lit(r, spot(i)) ? red : faint).add(i);
+      if (see) for (const i of watched(r, z)) if (!['~', 'M', 'A'].includes(r.tiles[i])) (lit(r, spot(i)) ? red : faint).add(i);
     }
     this.seen.forEach((o, i) => o.setVisible(red.has(i) || faint.has(i)).setDepth(red.has(i) ? 0.2 : 50.5).setAlpha(red.has(i) ? 1 : 0.6));
     // Where a bottle broke stays marked for as long as something's going there
@@ -406,11 +493,16 @@ export class Raid extends Phaser.Scene {
       return s;
     });
     const wait = el('button', { class: 'do wait', text: 'Wait', click: () => this.play('.') });
-    const toss = el('button', { class: 'do', text: this.aiming ? 'Cancel' : `Throw ${r.bottles}`, label: this.aiming ? 'Cancel the throw' : `Throw a bottle: ${r.bottles} left`, click: () => this.aim(!this.aiming) });
+    const toss = el('button', { class: 'do', text: this.aiming === 'bottle' ? 'Cancel' : `Throw ${r.bottles}`, label: this.aiming === 'bottle' ? 'Cancel the throw' : `Throw a bottle: ${r.bottles} left`, click: () => this.aim(this.aiming === 'bottle' ? null : 'bottle') });
     toss.disabled = !r.bottles;
-    toss.setAttribute('aria-pressed', String(this.aiming));
+    toss.setAttribute('aria-pressed', String(this.aiming === 'bottle'));
     this.row.classList.toggle('full', r.room > BAG);
-    this.row.replaceChildren(...bag, wait, toss);
+    if (!this.acts) return this.row.replaceChildren(...bag, wait, toss);
+    const n = baits(r);
+    const snack = el('button', { class: `do toss${n ? '' : ' dim'}`, text: this.aiming === 'food' ? 'Cancel' : `Toss food ${n}`, label: this.aiming === 'food' ? 'Cancel the toss' : `Toss food to the sea lions: ${n} in your bag`, click: () => this.aim(this.aiming === 'food' ? null : 'food') });
+    snack.setAttribute('aria-pressed', String(this.aiming === 'food'));
+    this.row.replaceChildren(...bag);
+    this.acts.replaceChildren(wait, toss, snack);
   }
 
   /** Moose, when he isn't at your side. A number is how many turns until he's back from the stock room. */
@@ -425,7 +517,7 @@ export class Raid extends Phaser.Scene {
 
   // ---- What you do ----
   private swipe(d: Dir) {
-    if (this.aiming) this.aim(false);
+    if (this.aiming) this.aim(null);
     if (this.busy) this.next = d;
     else this.move(d);
   }
@@ -447,7 +539,7 @@ export class Raid extends Phaser.Scene {
   private send(d: Dir) {
     if (this.busy || panelOpen()) return;
     this.swipes.release();
-    const close = panel('Moose eyes the gap', el('p', { text: `Send him in? He'll bring back ${this.site === 'cannery' ? "what's in there, without a sound," : 'one thing'} in about ${FETCH} turns. He only does it once a raid.` }),
+    const close = panel(this.site === 'docks' ? 'Moose eyes the boat' : 'Moose eyes the gap', el('p', { text: this.site === 'docks' ? `The boat has drifted too far out for you, but not for him. He'll bring back what's in it in about ${FETCH} turns. He only does it once a raid.` : `Send him in? He'll bring back ${this.site === 'cannery' ? "what's in there, without a sound," : 'one thing'} in about ${FETCH} turns. He only does it once a raid.` }),
       el('p', { text: this.r.night ? "You won't have his eyes while he's gone, and noise slows him down." : 'Noise slows him down.' }),
       button('Send Moose', () => {
         close();
@@ -473,20 +565,30 @@ export class Raid extends Phaser.Scene {
       }, 'plain'));
   }
 
-  private aim(on: boolean) {
+  /** Whether what you're aiming could go there. */
+  private lands(s: Spot) {
+    return this.aiming === 'food' ? canToss(this.r, s) : canThrow(this.r, s);
+  }
+
+  private aim(what: 'bottle' | 'food' | null) {
     if (this.busy || panelOpen()) return;
     this.top.calm();
-    this.aiming = on && this.r.bottles > 0;
-    this.swipes.tapsOnly = this.aiming;
+    this.aiming = what === 'bottle' && !this.r.bottles ? null : what;
+    if (what === 'food' && !this.r.tiles.some((_, i) => canToss(this.r, spot(i)))) {
+      this.aiming = null;
+      this.say(!baits(this.r) ? 'No food in your bag to toss. Find some in the boats first.' : `None of them would come for it from here. Get closer: they notice food ${this.r.night ? 3 : 6} steps away.`);
+    }
+    this.swipes.tapsOnly = !!this.aiming;
     for (const a of this.aims) a.destroy();
     this.aims = [];
     if (this.aiming) {
       this.r.tiles.forEach((_, i) => {
-        if (!canThrow(this.r, spot(i))) return;
+        if (!this.lands(spot(i))) return;
         const m = this.middle(spot(i));
-        this.aims.push(this.add.circle(m.x, m.y, this.tile * 0.15, 0x7fd0c0, 0.9).setStrokeStyle(4, 0x2f2635).setDepth(62));
+        this.aims.push(this.add.circle(m.x, m.y, this.tile * 0.15, this.aiming === 'food' ? GOLD : 0x7fd0c0, 0.9).setStrokeStyle(4, 0x2f2635).setDepth(62));
       });
-      this.say(pouring(this.r) ? "Tap a dot. Nobody will hear it break in this rain, but a direct hit still stuns." : this.site !== 'grocery' ? 'Tap a dot. Zombies hurry to the crash and barely look around. A direct hit stuns.' : `Tap a dot. Zombies hurry to the crash. It also wakes sleepers up to ${HEAR_ASLEEP} steps from it.`);
+      if (this.aiming === 'food') this.say(this.r.night ? 'Tap a dot. The nearest sea lion goes to the food, slowly, and leaves its spot free.' : 'Tap a dot. The nearest sea lions go to the food, and are quiet until they get back.');
+      else this.say(pouring(this.r) ? "Tap a dot. Nobody will hear it break in this rain, but a direct hit still stuns." : this.site !== 'grocery' ? 'Tap a dot. Zombies hurry to the crash and barely look around. A direct hit stuns.' : `Tap a dot. Zombies hurry to the crash. It also wakes sleepers up to ${HEAR_ASLEEP} steps from it.`);
     }
     this.dock();
   }
@@ -495,22 +597,23 @@ export class Raid extends Phaser.Scene {
     if (!this.aiming || this.busy || panelOpen()) return;
     // The nearest dot, so a tap doesn't have to be exact
     const off = (s: Spot) => Math.hypot(this.middle(s).x - x, this.middle(s).y - y);
-    const s = this.r.tiles.map((_, i) => spot(i)).filter((o) => canThrow(this.r, o)).sort((a, b) => off(a) - off(b))[0];
+    const s = this.r.tiles.map((_, i) => spot(i)).filter((o) => this.lands(o)).sort((a, b) => off(a) - off(b))[0];
     if (!s || off(s) > this.tile * 1.5) return this.say("You can't throw there. Tap one of the dots.");
     const from = this.middle(this.r.at);
     const to = this.middle(s);
-    this.aim(false);
+    const food = this.aiming === 'food';
+    this.aim(null);
     if (this.textures.exists('r-bottle')) this.textures.remove('r-bottle');
     this.textures.addCanvas('r-bottle', sheet(30, 30, this.tile / 50, (g) => {
       g.translate(15, 15);
-      paintLoot(g, 'bottle', this.p);
+      paintLoot(g, food ? 'food' : 'bottle', this.p);
     }));
     const o = this.add.image(from.x, from.y, 'r-bottle').setDepth(70);
     this.busy = true;
     this.tweens.add({ targets: o, x: to.x, y: to.y, angle: 540, duration: 240, onComplete: () => {
       o.destroy();
       this.busy = false;
-      this.play(`t${idx(s)}`);
+      this.play(`${food ? 'f' : 't'}${idx(s)}`);
     } });
   }
 
@@ -528,7 +631,7 @@ export class Raid extends Phaser.Scene {
 
   private play(a: Act) {
     if (this.busy || panelOpen()) return;
-    if (this.aiming) this.aim(false);
+    if (this.aiming) this.aim(null);
     this.top.calm();
     const { r } = this;
     const from = r.at;
@@ -539,7 +642,7 @@ export class Raid extends Phaser.Scene {
     if (r.over) saveTrip(comeBack({ ...theTrip()!, raid: this.log }, r));
     else change({ raid: { ...this.log, acts: [...this.log.acts] } });
 
-    const quiet = ev.every((e) => e.t === 'arrived' || ((e.t === 'noise' || e.t === 'drowned') && e.from === 'saw')) && r.at !== from;
+    const quiet = ev.every((e) => e.t === 'arrived' || (e.t === 'bark' && !e.you) || (e.t === 'noise' && e.from === 'bark' && !ev.some((o) => o.t === 'bark' && o.you)) || e.t === 'munch' || e.t === 'fed' || ((e.t === 'noise' || e.t === 'drowned') && e.from === 'saw')) && r.at !== from;
     if (!quiet) this.swipes.release();
     this.busy = true;
     if (r.at === from && a.length === 1 && a !== '.') this.bump(a as Dir);
@@ -653,10 +756,11 @@ export class Raid extends Phaser.Scene {
     return scare + 1150;
   }
 
-  /** Holding a swipe never walks you into view, onto cans, or on while something's after you. */
+  /** Holding a swipe never walks you into view, onto cans, up to a sea lion, or on while something's after you. */
   private safe(d: Dir) {
     const { r } = this;
     const i = idx({ x: r.at.x + STEP[d].x, y: r.at.y + STEP[d].y });
+    if (lionAt(r, spot(i)) || (touchy(r).includes(i) && !touchy(r).includes(idx(r.at)))) return false;
     return r.tiles[i] !== 'x' && !(seesMoose(r) && idx(r.cat!.at) === i) && !r.zombies.some((z) => senses(r, z.at) && (z.mood === 'chase' || watched(r, z).includes(i)));
   }
 
@@ -680,7 +784,7 @@ export class Raid extends Phaser.Scene {
     const lines: string[] = [];
     const alarms = { bitten: r.hp > 0 ? 'Bitten! It needs a moment: get away, or hit back.' : 'Bitten!', spotted: 'Spotted! Break its line of sight, hide, or fight.' };
     const drowned = ev.some((e) => e.t === 'drowned' && e.from !== 'saw');
-    const heard = ev.some((e) => e.t === 'noise' && e.from !== 'saw' && e.heard.length);
+    const heard = ev.some((e) => e.t === 'noise' && e.from !== 'saw' && e.from !== 'bark' && e.heard.length);
     const woke = ev.filter((e) => e.t === 'woke').length;
     for (const e of ev) {
       if (e.t === 'noise') {
@@ -696,7 +800,29 @@ export class Raid extends Phaser.Scene {
         }
       } else if (e.t === 'drowned') {
         if (e.from === 'bottle') lines.push('It breaks, somewhere in all that rain. Nobody heard it.');
-      } else if (e.t === 'sawing') {
+      } else if (e.t === 'bark') {
+        // Who set it off flashes, so it's plain whose fault it was
+        this.float(e.at, 'ARF! ARF!', '#ffd98a');
+        const m = this.middle(e.by);
+        const o = this.add.rectangle(m.x, m.y, this.tile, this.tile, GOLD, 0.85).setDepth(0.3);
+        this.tweens.add({ targets: o, alpha: 0, duration: 900, onComplete: () => o.destroy() });
+        const n = ev.reduce((n, o) => (o.t === 'noise' && o.from === 'bark' && same(o.at, e.at) ? o.heard.length : n), 0);
+        const go = n ? `${n === 1 ? 'One zombie goes' : `${n} zombies go`} to look` : '';
+        if (e.you) lines.push(r.night ? `You walked into a sea lion. ARF! ${go ? `${go}.` : 'Nothing heard, luckily.'}` : `ARF! You came too close to a sea lion. ${go ? `${go}.` : 'Nothing heard, luckily.'}`);
+        else if (go) lines.push(`ARF! A zombie came too close to a sea lion. ${go}.`);
+      } else if (e.t === 'tossed') lines.push(e.n === 1 ? 'A sea lion smells that. Here it comes.' : `${e.n} sea lions smell that. Here they come.`);
+      else if (e.t === 'munch') {
+        this.float(e.at, 'Slurp', '#ffd98a');
+        const line = `It's busy eating for ${MEAL} turns. Now's your chance.`;
+        if (!lines.includes(line)) lines.push(line);
+      }
+      else if (e.t === 'fed') {
+        const line = "The food's gone, so it's back to the old spot.";
+        if (!lines.includes(line)) lines.push(line);
+      }
+      else if (e.t === 'budge') lines.push(`It won't budge.${baits(r) ? ' Toss it some food.' : ' Go round, or find it some food.'}`);
+      else if (e.t === 'adrift') lines.push(r.pal ? "That boat has drifted out of your reach. It isn't out of Moose's." : 'That boat has drifted out of your reach. A cat could jump it.');
+      else if (e.t === 'sawing') {
         const sky = rain(r)!;
         lines.push(ev.some((o) => o.t === 'drowned') ? 'The saw starts, but nobody can hear it in this rain.' : `The saw screams to life! They all go to look, for ${Math.min(r.saw, sky.pours ? 0 : sky.left)} turns. ${r.loads ? 'One more tank of fuel after this.' : 'That was the last of the fuel.'}`);
       } else if (e.t === 'sawed') lines.push('The saw winds down. They start to wonder why they came.');
@@ -729,7 +855,7 @@ export class Raid extends Phaser.Scene {
         this.float(r.at, '-1 heart', '#ff8a6b');
         lines.unshift(alarms.bitten);
       } else if (e.t === 'spotted') lines.push(alarms.spotted);
-      else if (e.t === 'killed') this.float(e.at, 'Down'), lines.push(ev.some((o) => o.t === 'noise' && o.from !== 'saw') ? (woke ? 'Down.' : 'Down. The fight made some noise.') : drowned ? 'Down. The rain drowned it out.' : 'Down, and nothing heard it.');
+      else if (e.t === 'killed') this.float(e.at, 'Down'), lines.push(ev.some((o) => o.t === 'noise' && o.from !== 'saw' && o.from !== 'bark') ? (woke ? 'Down.' : 'Down. The fight made some noise.') : drowned ? 'Down. The rain drowned it out.' : 'Down, and nothing heard it.');
       else if (e.t === 'bashed') lines.push('A solid hit. One more should do it.');
       else if (e.t === 'shoved') lines.push('Your bat is broken. A shove buys you a step, once.');
       else if (e.t === 'batbroke') lines.push('Your bat breaks!');
@@ -776,7 +902,7 @@ export class Raid extends Phaser.Scene {
   private askToLeave() {
     if (this.busy || panelOpen()) return;
     const haul = this.haul();
-    const close = panel('Head back to town?', el('p', { text: `${haul ? `You're carrying ${haul}.` : 'Your bag is empty.'}${this.r.gotCrank ? ' And you have the crank.' : ''}` }),
+    const close = panel(TOWNS[theTrip()!.town].closed ? 'Head back to camp?' : 'Head back to town?', el('p', { text: `${haul ? `You're carrying ${haul}.` : 'Your bag is empty.'}${this.r.gotCrank ? ' And you have the crank.' : ''}` }),
       this.r.pal?.has ? el('p', { text: this.r.pal.away ? "Moose isn't back yet. He'll catch up, but with nothing." : `Moose still has ${this.names[this.r.pal.has]} for you, but it won't fit in your bag.` }) : null,
       button('Leave', () => {
         close();
@@ -788,10 +914,12 @@ export class Raid extends Phaser.Scene {
     const won = this.r.over === 'left';
     const haul = this.haul();
     const night = theTrip()!.half % 2 === 1;
+    const shut = !!TOWNS[theTrip()!.town].closed; // no street to come back to yet
+    const back = shut ? 'Back at camp' : 'Back in town';
     panel(won ? 'You made it out' : 'They got you',
-      el('p', { text: won ? (haul || this.r.gotCrank ? `Back in town with ${[this.r.gotCrank ? "the drawbridge's crank" : '', haul].filter(Boolean).join(', ')}.` : 'Back in town with nothing but your skin.') : `You wake up back at camp, sore${haul ? `. ${haul[0].toUpperCase()}${haul.slice(1)}: gone` : ''}. Everything at camp is safe.${this.r.gotCrank ? ' The crank is back in the office.' : ''}` }),
+      el('p', { text: won ? (haul || this.r.gotCrank ? `${back} with ${[this.r.gotCrank ? "the drawbridge's crank" : '', haul].filter(Boolean).join(', ')}.` : `${back} with nothing but your skin.`) : `You wake up back at camp, sore${haul ? `. ${haul[0].toUpperCase()}${haul.slice(1)}: gone` : ''}. Everything at camp is safe.${this.r.gotCrank ? ' The crank is back in the office.' : ''}` }),
       el('p', { text: night ? 'Night is falling.' : 'The sun is coming up.' }),
-      button(won ? 'Back to town' : 'Back to camp', () => this.scene.start(whereYouAre())));
+      button(won && !shut ? 'Back to town' : 'Back to camp', () => this.scene.start(whereYouAre())));
   }
 
   private menu() {
