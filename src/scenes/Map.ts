@@ -8,7 +8,7 @@ import { isNight } from '../rules/camp.ts';
 import { HOME, miles, TOWNS } from '../rules/journey.ts';
 import { roadOpen } from '../rules/milestones.ts';
 import { canRide, partsFetch, ride, waitsForTown } from '../rules/travel.ts';
-import { saveTrip, theTrip } from '../save.ts';
+import { saveTrip, theTrip, whereYouAre } from '../save.ts';
 import { paintCar } from '../towns/aberdeen-art.ts';
 import { LOOKS } from '../towns/index.ts';
 import { button, el, panel, panelOpen, setNight, show, tapSpot } from '../ui.ts';
@@ -25,7 +25,7 @@ export class RoadMap extends Phaser.Scene {
     const p = palette(night);
     setNight(night);
     const here = TOWNS[trip.town];
-    const back = () => void this.scene.start(here.closed ? 'camp' : 'town');
+    const back = () => void this.scene.start(whereYouAre());
 
     const head = tripHead(this, 'The map', 'poster');
     const country = sheet(104, 66, 3, (g) => paintCountry(g, 104, 66, p, here));

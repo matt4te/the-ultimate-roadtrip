@@ -5,6 +5,7 @@ import { paintBubble } from '../friends.ts';
 import { tripHead } from '../hud.ts';
 import { itemCard } from '../item-card.ts';
 import { openMilestones } from '../milestones.ts';
+import { talk } from '../people.ts';
 import { pickMenu } from '../pick-menu.ts';
 import { addRain } from '../rain.ts';
 import { knowsGoals, nextCall, townWaits } from '../rules/calls.ts';
@@ -129,6 +130,19 @@ export class Town extends Phaser.Scene {
       paintHero(g, trip.look);
     }));
     this.hero = this.add.image(w / 2, at(0.9), 'walker');
+    this.sortHero();
+    for (const [i, l] of (look.loungers?.(trip) ?? []).entries()) {
+      const y = l.on ? spots[l.on].y + l.y * k : at(l.y);
+      const size = l.on ? k : k * (0.65 + l.y * 0.75);
+      const key = `lounger${i}`;
+      if (this.textures.exists(key)) this.textures.remove(key);
+      this.textures.addCanvas(key, sheet(64, 38, size, (g) => {
+        g.translate(32, 34);
+        l.paint(g);
+      }));
+      const lounger = this.add.image(l.on ? spots[l.on].x + l.x * k : w / 2 + l.x * half(y), y, key).setOrigin(0.5, 34 / 38).setDepth(l.on ? 0.01 : y / h);
+      this.tweens.add({ targets: lounger, scaleY: 1.07, duration: 1300 + ((i * 370) % 900), yoyo: true, repeat: -1, ease: 'Sine.inOut' }); // breathing
+    }
     if (nextCall(trip)) this.callFromCamp(spots.camp.x, spots.camp.y - look.street.camp.tall * k * 0.55, 100 * k);
     if (look.rain) addRain(this, 50, night);
 
@@ -147,10 +161,15 @@ export class Town extends Phaser.Scene {
     if (wantsTip(trip, 'town')) showTip('town');
   }
 
+  /** Whoever is further down the street is in front, going by their feet. */
+  private sortHero() {
+    this.hero.setDepth((this.hero.y + 36 * this.size) / this.scale.height);
+  }
+
   /** Dad's on the radio at camp: the same "!" and rings as over the radio itself. */
   private callFromCamp(x: number, y: number, size: number) {
     for (const delay of [0, 800]) {
-      const ring = this.add.circle(x, y, size * 0.4).setStrokeStyle(size * 0.06, 0xd9573f).setAlpha(0);
+      const ring = this.add.circle(x, y, size * 0.4).setStrokeStyle(size * 0.06, 0xd9573f).setAlpha(0).setDepth(2);
       this.tweens.add({ targets: ring, scale: { from: 0.6, to: 2 }, alpha: { from: 0.95, to: 0 }, duration: 1600, delay, repeat: -1, ease: 'Sine.out' });
     }
     if (this.textures.exists('calling')) this.textures.remove('calling');
@@ -158,7 +177,7 @@ export class Town extends Phaser.Scene {
       g.translate(20, 18);
       paintBubble(g, true);
     }));
-    const bubble = this.add.image(x + size * 0.35, y - size * 0.45, 'calling');
+    const bubble = this.add.image(x + size * 0.35, y - size * 0.45, 'calling').setDepth(2);
     this.tweens.add({ targets: bubble, y: bubble.y - size * 0.1, duration: 700, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
   }
 
@@ -212,7 +231,7 @@ export class Town extends Phaser.Scene {
     if (slot !== 'road') {
       this.hero.setFlipX(x < mid);
       this.tweens.killTweensOf(this.hero);
-      this.tweens.add({ targets: this.hero, x: mid + Math.sign(x - mid) * 40, y: y - 10, duration: 350, ease: 'Sine.inOut' });
+      this.tweens.add({ targets: this.hero, x: mid + Math.sign(x - mid) * 40, y: y - 10, duration: 350, ease: 'Sine.inOut', onUpdate: () => this.sortHero() });
     }
     if (slot === 'camp') {
       change({ place: 'camp' });
@@ -268,7 +287,14 @@ export class Town extends Phaser.Scene {
   private mechanic() {
     const trip = theTrip()!;
     const m = lookOf(trip).mechanic;
-    if (!mechanicIn(trip.half)) return this.say(nextRepair(trip) ? m.shut : m.shutDone);
+    if (!mechanicIn(trip.half)) return this.say(nextRepair(trip) || 'talk' in m ? m.shut : m.shutDone);
+    if ('talk' in m) {
+      const { row, say } = talk(m.who);
+      const next = () => say(m.talk[this.visits++ % m.talk.length]);
+      next();
+      const close = panel(m.who.name, row, button('Keep talking', next), button('Leave', () => close(), 'plain'));
+      return;
+    }
     const { parts } = trip.stash;
     const count = (n: number) => `${n} ${n === 1 ? 'part' : 'parts'}`;
     const turn = this.visits++;
@@ -344,12 +370,12 @@ export class Town extends Phaser.Scene {
 
   private fix() {
     const trip = theTrip()!;
+    const m = lookOf(trip).mechanic;
     const fixed = repair(trip);
-    if (!fixed) return;
+    if (!fixed || 'talk' in m) return;
     saveTrip(fixed);
     this.visits = 0;
     this.recount();
-    const m = lookOf(trip).mechanic;
     const i = jobsDone(trip);
     this.say(m.fixed[i]);
     itemCard({ name: jobsOf(trip)[i].name, about: m.about[i], note: `${m.vehicle}: ${i + 1} of ${jobsOf(trip).length} repairs done`, paint: m.cards[i] }, isNight(fixed.half), () => {
