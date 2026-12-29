@@ -10,6 +10,8 @@ Only what Matt has said or approved is under "Decided". The rest is Claude's pro
 
 **How it starts.** You were travelling with Moose, Dad's cat, for no bigger reason than that, when the outbreak hit. It separated you in Forks. At first you're only trying to find each other; getting home comes after. An intro animation shows how it happened, with Moose in it, and why you're setting up camp in the woods.
 
+**The intro.** About 30 seconds, only for new trips, to tap through or skip. You and Moose are on the road in a rental car (you earn a van much later) and stop for snacks in Forks. The outbreak hits while you're at the counter: Moose bolts one way, and the crowd pushes you the other. The car is lost, so you grab your luggage and run for the woods, the only place with nobody in it. It ends with two eyes in the dark, somewhere in town. It never mentions the tracker, since Dad does.
+
 **Tutorial cards.** Each once per trip, and only for new trips: your camp, right after finding it and before the radio; your first raid, before you move; the first time a zombie sees you; and Forks' street, once Dad's second call has opened all of it, which explains the places you can go. Resources are explained the first time you return to camp with them, now and for any added later. None goes on top of another card, or repeats what Dad's say. Their words, in `src/tips.ts`, are drafts Matt has seen.
 
 **Radio calls.** Some things wait until you've listened to Dad: one call very early, to establish who's on the other end; one before you can talk with Moose for the first time; and one at each new camp, which introduces the town's goals. Each gets a tutorial card. It has to be clear that the radio is worth checking, especially at night.
@@ -187,6 +189,8 @@ By day he sleeps in the stock room, so you have to open it. By night he prowls t
 **The night look.** `docs/look/night.png`: the same poster style in dusk colors.
 
 **Dad's radio.** You can hear him from the first camp. The signal is clearer at night, as real AM radio is, and gets better the closer you are to home. Each town has messages of its own. A call you have to hear shows a red "!" and rings; something new at night, a bubble and a glow; by day, a faint flicker. The calls' lines, in `src/talks/dad.ts`, are agreed. His everyday lines, in `src/towns/`, are first drafts.
+
+**The intro's words and pictures** (built; Matt approved them). The snacks are at the gas station. The clerk turns first, and bites the card reader. A logging truck drops its load on the rental, which is the orange of the wreck that blocks the road out. The lines are in `src/talks/intro.ts`.
 
 **The scene of finding camp** (built, for Matt to try). You walk in from the road with Moose behind you, find what's there, and set up. It plays on the camp's own board, and you tap through or skip it. Forks has one too, at the start of a new trip. In Aberdeen the car is under a tarp. The lines, `settle` in `src/towns/`, are first drafts.
 
