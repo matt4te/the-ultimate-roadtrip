@@ -128,12 +128,12 @@ export class Camp extends Phaser.Scene {
     });
     const c = this.place.cells.indexOf('car');
     if (c >= 0 && look.camp.car) {
-      make('car', 140, 90, (g) => {
-        g.translate(68, 68);
-        look.camp.car!.paint(g, p, jobsDone(trip));
+      make('car', 140, 100, (g) => {
+        g.translate(68, 78);
+        look.camp.car!.paint(g, p, jobsDone(trip), trip.fitted);
       });
       const { x, y } = this.middle({ x: c % cols, y: Math.floor(c / cols) });
-      keep('car', this.add.image(x + t / 2, y, 'car').setOrigin(68 / 140, 50 / 90).setDepth(Math.floor(c / cols)));
+      keep('car', this.add.image(x + t / 2, y, 'car').setOrigin(68 / 140, 60 / 100).setDepth(Math.floor(c / cols)));
     }
     make('hero', 44, 56, (g) => {
       g.translate(22, 32);

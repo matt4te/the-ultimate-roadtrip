@@ -1,6 +1,7 @@
 // How Aberdeen looks: the wet colors, the harbor, its buildings, the boatyard you camp in, and the hatchback. In the style of src/art.ts.
 import { box, DAY, dot, line, mooseHead, NIGHT, oval, paintThing, pine, poly, shape, type Ctx, type Palette } from '../art.ts';
 import { dice } from '../rules/dice.ts';
+import type { Fitting } from '../rules/bike.ts';
 import type { Camp, Thing } from '../rules/camp.ts';
 
 const WET_DAY: Palette = {
@@ -278,10 +279,26 @@ export function paintYardFloor(g: Ctx, c: Camp, p: Palette, seed: number) {
 }
 
 // ---- The hatchback ----
-/** By how many of its jobs are done: 1 the tires, 2 the battery, 3 the engine, 4 the doors and seats. Stands on y = 0, about 100 across, facing right. `inside` paints who's in it, behind the doors. */
-export function paintCar(g: Ctx, p: Palette, done: number, inside?: () => void) {
+/** By how many of its jobs are done: 1 the tires, 2 the battery, 3 the engine, 4 the doors and seats. Stands on y = 0, about 100 across, facing right. `fitted`: what's been added since, up to 74 tall. `inside` paints who's in it, behind the doors. */
+export function paintCar(g: Ctx, p: Palette, done: number, fitted: readonly Fitting[] = [], inside?: () => void) {
   const [body, rust] = ['#d08a3e', '#8d4a35'];
   oval(g, p.shade, 0, 0, 52, 6);
+  if (fitted.includes('heater')) {
+    // Its stovepipe goes out at the back, and up
+    line(g, p.ink, 5, () => { g.moveTo(-40, -36); g.lineTo(-47, -38); g.lineTo(-47, -64); });
+    poly(g, p.ink, -54, -64, -47, -70, -40, -64);
+    dot(g, 'rgba(255,246,220,.55)', -53, -69, 3.6);
+    dot(g, 'rgba(255,246,220,.35)', -58, -72, 2.6);
+  }
+  if (fitted.includes('rack')) {
+    // What's strapped on it: a suitcase, a crate and a spare tire
+    box(g, '#7d2f2f', -31, -71, 16, 11, 2);
+    box(g, p.cream, -26, -71, 2, 11);
+    box(g, p.cloth2, -13, -74, 12, 14, 1);
+    line(g, p.trunk, 1.6, () => { g.moveTo(-13, -69.5); g.lineTo(-1, -69.5); g.moveTo(-13, -65); g.lineTo(-1, -65); });
+    box(g, p.ink, 1, -67, 15, 7, 3.5);
+    line(g, p.metal, 3, () => { g.moveTo(-34, -60); g.lineTo(18, -60); for (const x of [-29, -9, 5]) { g.moveTo(x, -60); g.lineTo(x, -55); } });
+  }
   // The far side shows through, until it has doors
   shape(g, body, () => { g.moveTo(-49, -12); g.lineTo(-47, -32); g.lineTo(-37, -53); g.quadraticCurveTo(-35, -56, -30, -56); g.lineTo(4, -56); g.quadraticCurveTo(9, -56, 12, -52); g.lineTo(26, -34); g.lineTo(44, -30); g.quadraticCurveTo(50, -28, 50, -20); g.lineTo(50, -12); g.closePath(); });
   if (done < 4) {
@@ -290,6 +307,7 @@ export function paintCar(g: Ctx, p: Palette, done: number, inside?: () => void) 
   } else {
     poly(g, p.cream, -40, -34, -32, -51, -17, -51, -17, -34);
     poly(g, p.cream, -13, -34, -13, -51, 5, -51, 19, -34);
+    if (fitted.includes('heater')) poly(g, 'rgba(255,150,60,.5)', -40, -34, -32, -51, -17, -51, -17, -34); // the glow of it
     box(g, p.teal, -11, -44, 9, 10, 3); // seats
     inside?.();
     box(g, '#3f8a86', -16, -33, 33, 20, 3); // a door from some other car

@@ -1,6 +1,6 @@
 // The one place that touches what the browser keeps. The trip saves itself after every step.
 // On a practice link (?at=camp, ?at=town, ?at=raid, ?at=map, ?at=ride or ?at=intro) it's all held in memory: nothing real is read or changed, except whether sound is on.
-import { CAR_JOBS, REPAIRS } from './rules/bike.ts';
+import { CAR_JOBS, FITTINGS, REPAIRS, type Fitting } from './rules/bike.ts';
 import { ALL_CALLS, goalsCall, HEARD } from './rules/calls.ts';
 import { thingAt } from './rules/camp.ts';
 import { needed, TOP } from './rules/friends.ts';
@@ -40,6 +40,7 @@ function practiceTrip() {
   t.crates = n('crates');
   t.rested = q.has('rested');
   t.bike = Math.min(n('bike'), REPAIRS.length);
+  t.fitted = (Object.keys(FITTINGS) as Fitting[]).filter((f) => q.get('fitted')?.split(',').includes(f));
   t.crank = q.has('crank');
   t.packed = q.has('packed');
   t.moose = Math.min(n('moose'), WON_OVER);

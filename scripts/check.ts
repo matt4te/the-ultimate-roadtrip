@@ -2,9 +2,9 @@
 import assert from 'node:assert/strict';
 import { besideThing, DIRS, dayNumber, fair, isNight, isUsable, makeCamp, pathTo, STEP, step, thingAt, USABLES } from '../src/rules/camp.ts';
 import { ALL_CALLS, FREE, goalsCall, hear, HEARD, holds, knowsGoals, nextCall, onRadio, signWaits, townWaits, tuneIn } from '../src/rules/calls.ts';
-import { CAR_JOBS, jobsOf, mechanicIn, nextRepair, partsToGo, repair, REPAIRS, repairState } from '../src/rules/bike.ts';
+import { CAR_JOBS, fit, FITTINGS, fittingsOf, fittingState, jobsOf, mechanicIn, nextRepair, partsToGo, repair, REPAIRS, repairState } from '../src/rules/bike.ts';
 import { dice } from '../src/rules/dice.ts';
-import { canFeed, canGrow, canTalk, closer, feed, isReady, leftFor, levelUp, LIKED, needed, newFriend, nextTalk, readFriend, talked, TOP, type Friend } from '../src/rules/friends.ts';
+import { canFeed, canGrow, canTalk, closer, feed, headStart, HEATER_PUSH, isReady, leftFor, levelUp, LIKED, needed, newFriend, nextTalk, readFriend, talked, TOP, type Friend } from '../src/rules/friends.ts';
 import { HOME, LAST_OPEN, miles, TOWNS } from '../src/rules/journey.ts';
 import { CHOICES, CLOTH, HEROES, PARTS, readLook, shuffled } from '../src/rules/look.ts';
 import { canPack, endOfTheRoad, goalsDone, hasOpened, milestones, pack, roadOpen } from '../src/rules/milestones.ts';
@@ -19,7 +19,7 @@ import { buy, CRATES, inCrate, isGear, OWN, stockOf, SWAP_SCRAP, WARES, wareStat
 import { SITES } from '../src/rules/sites.ts';
 import { lying } from '../src/rules/street.ts';
 import { newLoot, sawTips, TIPS, wantsTip } from '../src/rules/tips.ts';
-import { canRide, canRideBack, partsFetch, ride, waitsForTown } from '../src/rules/travel.ts';
+import { canRide, canRideBack, partsFetch, partsKept, RACK_HOLDS, ride, waitsForTown } from '../src/rules/travel.ts';
 import { campOf, cleanName, comeBack, DEFAULT_NAME, GEAR, kitOf, makeCode, newTrip, openRaid, readCode, readTrip, MAX_SPARE, setOut, sleep, SLEEP_FOOD, winsAt, type Trip } from '../src/rules/trip.ts';
 import { callFor, GOALS, type Said } from '../src/talks/dad.ts';
 import { INTRO } from '../src/talks/intro.ts';
@@ -85,15 +85,15 @@ assert.deepEqual(readTrip({ v: 1, look: 1, name: 'Old', seed: 5, half: 2, at: { 
 // Exactly as the game saved it before Forks had a street: nothing may be lost
 const beforeTown = { v: 1, look: 3, name: 'Riley', seed: 5, half: 7, at: { x: 4, y: 6 }, stash: { food: 4, scrap: 9, parts: 3 }, wins: 2, raids: 5, raid: null };
 const now = { v: 2, look: HEROES[3].look }; // looks were a number before they came in parts
-assert.deepEqual(readTrip(beforeTown), { ...beforeTown, ...now, place: 'camp', bike: 0, town: 0, reached: 0, car: 0, crank: false, packed: false, opened: false, bottles: 0, gear: [], crates: 0, rested: false, won: {}, moose: 0, bring: true, calls: { hello: FREE, town0: FREE }, tuned: 0, tips: [...TIPS], foundFood: false, friends: { moose: newFriend() } }, 'a save from before the town carries over whole');
+assert.deepEqual(readTrip(beforeTown), { ...beforeTown, ...now, place: 'camp', bike: 0, town: 0, reached: 0, car: 0, fitted: [], cumin: 0, crank: false, packed: false, opened: false, bottles: 0, gear: [], crates: 0, rested: false, won: {}, moose: 0, bring: true, calls: { hello: FREE, town0: FREE }, tuned: 0, tips: [...TIPS], foundFood: false, friends: { moose: newFriend() } }, 'a save from before the town carries over whole');
 const midRaid = { ...beforeTown, raid: { rules: RAID_RULES, seed: 77, night: true, hungry: false, tier: 1, paid: 1, acts: ['N', '.'] } };
-assert.deepEqual(readTrip(midRaid), { ...midRaid, ...now, raid: { ...midRaid.raid, site: 'gas' }, place: 'camp', bike: 0, town: 0, reached: 0, car: 0, crank: false, packed: false, opened: false, bottles: 0, gear: [], crates: 0, rested: false, won: {}, moose: 0, bring: true, calls: { hello: FREE, town0: FREE }, tuned: 0, tips: [...TIPS], foundFood: false, friends: { moose: newFriend() } }, 'even in the middle of a raid');
+assert.deepEqual(readTrip(midRaid), { ...midRaid, ...now, raid: { ...midRaid.raid, site: 'gas' }, place: 'camp', bike: 0, town: 0, reached: 0, car: 0, fitted: [], cumin: 0, crank: false, packed: false, opened: false, bottles: 0, gear: [], crates: 0, rested: false, won: {}, moose: 0, bring: true, calls: { hello: FREE, town0: FREE }, tuned: 0, tips: [...TIPS], foundFood: false, friends: { moose: newFriend() } }, 'even in the middle of a raid');
 assert.equal(readTrip({ ...beforeTown, place: 'town' })!.place, 'town');
 assert.equal(readTrip({ ...beforeTown, place: 'moon' })!.place, 'camp');
 // Exactly as it was saved before the mechanic: the parts you'd found still count
 const beforeMechanic = { ...beforeTown, place: 'town' };
 const carried = readTrip(beforeMechanic)!;
-assert.deepEqual(carried, { ...beforeMechanic, ...now, bike: 0, town: 0, reached: 0, car: 0, crank: false, packed: false, opened: false, bottles: 0, gear: [], crates: 0, rested: false, won: {}, moose: 0, bring: true, calls: { hello: FREE, town0: FREE }, tuned: 0, tips: [...TIPS], foundFood: false, friends: { moose: newFriend() } }, 'a save from before the mechanic carries over whole');
+assert.deepEqual(carried, { ...beforeMechanic, ...now, bike: 0, town: 0, reached: 0, car: 0, fitted: [], cumin: 0, crank: false, packed: false, opened: false, bottles: 0, gear: [], crates: 0, rested: false, won: {}, moose: 0, bring: true, calls: { hello: FREE, town0: FREE }, tuned: 0, tips: [...TIPS], foundFood: false, friends: { moose: newFriend() } }, 'a save from before the mechanic carries over whole');
 assert.equal(repair({ ...carried, half: 8 })!.stash.parts, 2, 'and its parts pay for repairs');
 assert.deepEqual(readCode(makeCode({ ...carried, bike: 2 })), { ...carried, bike: 2 }, 'repairs are in the save and the code');
 for (const bike of [-1, 1.5, REPAIRS.length + 1, 'x']) assert.equal(readTrip({ ...beforeTown, bike })!.bike, 0);
@@ -852,7 +852,7 @@ assert.equal(sum, 298278294, 'camps in Forks never change');
 // Exactly as the game saved it before Aberdeen: with the road open, and standing in town
 const beforeAberdeen = { v: 2, look: HEROES[3].look, name: 'Riley', seed: 5, half: 40, at: { x: 4, y: 6 }, place: 'town', stash: { food: 4, scrap: 9, parts: 3 }, bike: 3, packed: true, opened: true, bottles: 2, gear: ['bat', 'bag'], rested: true, wins: 4, won: { grocery: 2 }, raids: 9, raid: null, moose: 3 };
 const old = readTrip(beforeAberdeen)!;
-assert.deepEqual(old, { ...beforeAberdeen, town: 0, reached: 0, car: 0, crank: false, crates: 0, bring: true, calls: { hello: FREE, town0: FREE, moose: HEARD }, tuned: 0, tips: [...TIPS], foundFood: false, friends: { moose: newFriend() } }, 'a save from before Aberdeen carries over whole, in Forks');
+assert.deepEqual(old, { ...beforeAberdeen, town: 0, reached: 0, car: 0, fitted: [], cumin: 0, crank: false, crates: 0, bring: true, calls: { hello: FREE, town0: FREE, moose: HEARD }, tuned: 0, tips: [...TIPS], foundFood: false, friends: { moose: newFriend() } }, 'a save from before Aberdeen carries over whole, in Forks');
 assert.deepEqual(readCode(makeCode(beforeAberdeen as unknown as typeof old)), old, 'and so does its backup code');
 assert(roadOpen(old) && canRide(old, 1));
 assert(!canRide(old, 0) && !canRide(old, 2) && !canRide(old, -1), 'only to the next town');
@@ -927,6 +927,67 @@ assert(TOWNS.every((t, i) => !t.closed || i > LAST_OPEN), 'closed towns come las
   assert.deepEqual(readCode(makeCode(setOut(toured, 'museum'))), setOut(toured, 'museum'));
 }
 
+// ---- What Astoria's mechanic adds to the car ----
+{
+  const { fitted: _f, cumin: _c, ...before } = { ...newTrip(0, 'A', 3), town: 2, reached: 2, bike: 3, car: CAR_JOBS.length, moose: WON_OVER, stash: { food: 3, scrap: 1, parts: 5 } };
+  const t = readTrip(before)!;
+  assert.deepEqual([t.fitted, t.cumin, t.stash.parts, t.car], [[], 0, 5, CAR_JOBS.length], 'a save from before them keeps its parts, and has neither');
+  for (const cumin of [0, 1, 2, 3]) assert.equal(readCode(makeCode({ ...t, cumin }))!.cumin, cumin);
+  for (const cumin of [-1, 4, 1.5, 'x', null]) assert.equal(readTrip({ ...t, cumin })!.cumin, 0);
+  for (const fitted of [null, 'rack', 7, ['wings']]) assert.deepEqual(readTrip({ ...t, fitted })!.fitted, []);
+  assert.deepEqual(fittingsOf(t).map((id) => [id, FITTINGS[id].parts, fittingState(t, id)]), [['heater', 2, 'ready'], ['rack', 3, 'ready'], ['seat', 4, 'later']]);
+  assert.deepEqual([partsToGo(t), partsToGo({ ...t, fitted: ['heater', 'rack'] })], [9, 4], 'the shop knows you still need them');
+  // In either order, and only parts change hands
+  for (const order of [['heater', 'rack'], ['rack', 'heater']] as const) {
+    let b = t;
+    for (const id of order) {
+      const was = b;
+      b = fit(b, id)!;
+      assert.deepEqual({ ...b, friends: was.friends }, { ...was, fitted: [...was.fitted, id], stash: { ...was.stash, parts: was.stash.parts - FITTINGS[id].parts } });
+      assert.equal(fit({ ...b, stash: { ...b.stash, parts: 9 } }, id), null, 'each only once');
+    }
+    assert.deepEqual([b.stash.parts, b.friends.moose.points, [...readCode(makeCode(b))!.fitted].sort()], [0, HEATER_PUSH, ['heater', 'rack']]);
+    assert.deepEqual(milestones(b), milestones(t), 'neither is needed for the road out');
+  }
+  assert.equal(fit({ ...t, half: 1 }, 'rack'), null, 'by day only');
+  assert.equal(fit({ ...t, stash: { ...t.stash, parts: 2 } }, 'rack'), null, 'never short of parts');
+  assert.equal(fit({ ...t, stash: { ...t.stash, parts: 9 } }, 'seat'), null, 'not yet');
+  for (const town of [0, 1]) assert.deepEqual([fittingsOf({ ...t, town }), fit({ ...t, town }, 'heater')], [[], null], 'only in Astoria');
+
+  // The heater's push is never wasted
+  const near = (level: number, points: number, reached = 2) => {
+    const at = { ...t, reached, friends: { ...t.friends, moose: { ...newFriend(), level, points } } };
+    return headStart(at, 'moose', HEATER_PUSH);
+  };
+  for (const level of [1, 2, 3]) for (const points of [0, needed(level) - 1, needed(level)]) {
+    const pushed = near(level, points);
+    assert.equal(pushed.friends.moose.points, points + HEATER_PUSH);
+    assert.deepEqual(readCode(makeCode(pushed)), pushed, 'even past a full level, the save keeps it');
+    assert.equal(closer(pushed, 'moose', 1).friends.moose.points, Math.max(points + HEATER_PUSH, Math.min(needed(level), points + HEATER_PUSH + 1)), 'and a chat never takes it back');
+    if (isReady(pushed, 'moose')) assert.deepEqual([levelUp(pushed, 'moose')!.friends.moose.level, levelUp(pushed, 'moose')!.friends.moose.points], [level + 1, points + HEATER_PUSH - needed(level)], 'the rest counts for the next level');
+  }
+  const waiting = near(4, 0);
+  assert.deepEqual([canGrow(waiting, 'moose'), waiting.friends.moose.points, closer(waiting, 'moose', 1)], [false, HEATER_PUSH, waiting], 'it waits for a level that is not open yet');
+  assert.equal(near(TOP, 0).friends.moose.points, 0);
+  // Level 4 is Astoria's, and has its story
+  assert.deepEqual([1, 2].map((reached) => canGrow(near(3, 0, reached), 'moose')), [false, true]);
+  assert.equal(levelUp(near(3, needed(3)), 'moose')!.friends.moose.level, 4);
+  assert(STORIES[4]);
+  // He brings the heater up first, and never without one
+  assert.equal(nextTalk({ ...t, fitted: ['heater'] }, 'moose', TALKS)!.id, 'heater');
+  assert.notEqual(nextTalk({ ...t, fitted: ['rack'] }, 'moose', TALKS)!.id, 'heater');
+  assert.notEqual(nextTalk(talked({ ...t, fitted: ['heater'] }, 'moose', 'heater', true), 'moose', TALKS)?.id, 'heater');
+
+  // The rack keeps three parts when you move on, and the rest turn into scrap
+  const leaving = { ...build, opened: true } as Trip;
+  for (const [parts, kept] of [[0, 0], [2, 2], [3, 3], [5, 3]]) {
+    const loaded = { ...leaving, fitted: ['rack' as const], stash: { food: 1, scrap: 1, parts } };
+    assert.deepEqual([partsKept(loaded), partsFetch(loaded), ride(loaded, 2)!.stash], [kept, (parts - kept) * SWAP_SCRAP, { food: 1, scrap: 1 + (parts - kept) * SWAP_SCRAP, parts: kept }]);
+    assert.deepEqual(ride({ ...loaded, fitted: ['heater'] }, 2)!.stash, { food: 1, scrap: 1 + parts * SWAP_SCRAP, parts: 0 }, 'without it, all of them do');
+  }
+  assert.equal(RACK_HOLDS, 3);
+}
+
 // ---- A friendship that grows ----
 const mates = (friend: Partial<Friend> = {}, more: Partial<ReturnType<typeof newTrip>> = {}) => ({ ...newTrip(0, 'A', 3), moose: WON_OVER, ...more, friends: { moose: { ...newFriend(), ...friend } } });
 const { friends: _friends, ...beforeFriends } = mates();
@@ -957,10 +1018,10 @@ assert.deepEqual([canGrow(second, 'moose'), closer(second, 'moose', 5)], [false,
 assert(canGrow({ ...second, reached: 1 }, 'moose') && canGrow({ ...second, town: 0, reached: 1 }, 'moose'), 'and stays open if you ride back');
 assert(!canGrow(mates({ level: 3 }, { town: 1, reached: 1 }), 'moose') && !canGrow(mates({ level: TOP }, { town: 1, reached: 1 }), 'moose'));
 // What he leaves: from level 2, about one sleep in three, and parts from level 3
-for (const level of [1, 2, 3, 5]) {
+for (const level of [1, 2, 3, 4, 5]) {
   const left = Array.from({ length: 3000 }, (_, seed) => leftFor(mates({ level }, { seed, half: seed % 40 }), 'moose'));
   const share = left.filter(Boolean).length / left.length;
-  assert(level < 2 ? share === 0 : share > 0.3 && share < 0.37, `level ${level}: ${share}`);
+  assert(level < 2 ? share === 0 : level < 4 ? share > 0.3 && share < 0.37 : share > 0.46 && share < 0.54, `level ${level}: ${share}`);
   assert.equal(left.includes('parts'), level >= 3);
 }
 for (let seed = 0; seed < 50; seed++) {

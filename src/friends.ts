@@ -52,7 +52,7 @@ export function openFriend(who: Companion, look: FriendLook, line: string, onClo
     const { level, points } = trip().friends[who];
     const need = needed(level);
     const paws = sheet(130, 26, 3, (g) => {
-      for (let i = 0; i < TOP; i++) paw(g, 13 + i * 26, i < level ? 1 : i === level && need ? points / need : 0);
+      for (let i = 0; i < TOP; i++) paw(g, 13 + i * 26, i < level ? 1 : i === level && need ? Math.min(1, points / need) : 0);
     });
     paws.setAttribute('role', 'img');
     paws.setAttribute('aria-label', `Friendship: ${level} of ${TOP}`);

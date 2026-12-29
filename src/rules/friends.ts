@@ -1,5 +1,6 @@
 // The friendship with a companion: what brings you closer, how close you can get by now, and what they leave you. Rules only, no visuals.
 // The same for every companion. Their words are in src/talks/, and the panel in src/friends.ts.
+import type { Fitting } from './bike.ts';
 import { dice } from './dice.ts';
 import { WON_OVER } from './moose.ts';
 import type { Loot } from './raid.ts';
@@ -11,7 +12,7 @@ export const COMPANIONS: readonly Companion[] = ['moose'];
 /** It only ever grows. `level` is 1 to 5. */
 export type Friend = {
   level: number;
-  points: number; // towards the next level
+  points: number; // towards the next level. Only a head start goes past what it takes
   talked: number | null; // the half-day of your last conversation
   fed: number | null; // and of the last snack
   heard: string[]; // the conversations you've had, by id, the longest ago first
@@ -22,20 +23,22 @@ export const TOP = 5;
 const NEED = [8, 14, 18, 22]; // points to get from each level to the next
 export const LIKED = 2; // for a reply they like
 export const SNACK_FOOD = 1;
+export const HEATER_PUSH = 9; // Moose's heater in the car: half of what his fourth level takes
 const GIFTS_FROM = 2; // the level they start leaving you things
 const PARTS_FROM = 3; // and the level those can be parts
-const GIFT_ODDS = 1 / 3; // each time you sleep
+const OFTEN_FROM = 4; // and the level they do it more often
+const GIFT_ODDS = [1 / 3, 1 / 2]; // each time you sleep, before that level and from it on
 
 const BONDS: Record<Companion, {
   joined: (t: Trip) => boolean;
   /** The town, by its place in TOWNS, that opens each level. Null: not written yet. A level needs its story in src/talks/ too. */
   opens: readonly (number | null)[];
 }> = {
-  moose: { joined: (t) => t.moose >= WON_OVER, opens: [0, 0, 1, null, null] },
+  moose: { joined: (t) => t.moose >= WON_OVER, opens: [0, 0, 1, 2, null] },
 };
 
 /** A conversation. They say `line`, you pick a reply, and they answer. They like one of the replies. */
-export type Talk = { id: string; when?: 'day' | 'night'; town?: number; line: string; replies: readonly Reply[] };
+export type Talk = { id: string; when?: 'day' | 'night'; town?: number; /** Only with this in the car. */ fitted?: Fitting; line: string; replies: readonly Reply[] };
 export type Reply = { say: string; back: string; liked?: true };
 /** What they tell you when you get closer: line by line. Any of your replies leads to the next one. */
 export type Story = readonly { line: string; replies: readonly string[] }[];
@@ -57,22 +60,32 @@ const set = (t: Trip, who: Companion, part: Partial<Friend>): Trip => ({ ...t, f
 export function closer(t: Trip, who: Companion, points: number): Trip {
   if (!canGrow(t, who)) return t;
   const f = t.friends[who];
-  return set(t, who, { points: Math.min(needed(f.level), f.points + points) });
+  return set(t, who, { points: Math.max(f.points, Math.min(needed(f.level), f.points + points)) });
 }
 
-/** You've heard their story. */
-export const levelUp = (t: Trip, who: Companion): Trip | null => (isReady(t, who) ? set(t, who, { level: t.friends[who].level + 1, points: 0 }) : null);
+/** A big push, of which nothing is lost: what doesn't fit in this level counts for the next, and if that isn't open yet, it waits. */
+export function headStart(t: Trip, who: Companion, points: number): Trip {
+  const f = t.friends[who];
+  return joined(t, who) && f.level < TOP ? set(t, who, { points: f.points + points }) : t;
+}
+
+/** You've heard their story. What a head start had left over comes along. */
+export function levelUp(t: Trip, who: Companion): Trip | null {
+  if (!isReady(t, who)) return null;
+  const { level, points } = t.friends[who];
+  return set(t, who, { level: level + 1, points: level + 1 < TOP ? points - needed(level) : 0 });
+}
 
 // ---- Once each half-day ----
 export const canTalk = (t: Trip, who: Companion) => joined(t, who) && t.friends[who].talked !== t.half;
 
-/** What they want to talk about now, or null if you've talked already. This town's first, then new ones, then the one from longest ago. */
+/** What they want to talk about now, or null if you've talked already. What's new in the car first, then this town's, then new ones, then the one from longest ago. */
 export function nextTalk(t: Trip, who: Companion, talks: readonly Talk[]): Talk | null {
   if (!canTalk(t, who)) return null;
   const { heard } = t.friends[who];
-  const now = talks.filter((k) => (!k.when || (k.when === 'night') === (t.half % 2 === 1)) && (k.town === undefined || k.town === t.town));
+  const now = talks.filter((k) => (!k.when || (k.when === 'night') === (t.half % 2 === 1)) && (k.town === undefined || k.town === t.town) && (!k.fitted || t.fitted.includes(k.fitted)));
   const fresh = now.filter((k) => !heard.includes(k.id));
-  return fresh.find((k) => k.town !== undefined) ?? fresh[0] ?? now.sort((a, b) => heard.indexOf(a.id) - heard.indexOf(b.id))[0] ?? null;
+  return fresh.find((k) => k.fitted) ?? fresh.find((k) => k.town !== undefined) ?? fresh[0] ?? now.sort((a, b) => heard.indexOf(a.id) - heard.indexOf(b.id))[0] ?? null;
 }
 
 export function talked(t: Trip, who: Companion, id: string, liked: boolean): Trip {
@@ -93,7 +106,7 @@ export function leftFor(t: Trip, who: Companion): Loot | null {
   const { level } = t.friends[who];
   if (!joined(t, who) || level < GIFTS_FROM) return null;
   const d = dice(t.seed, `gift ${who} ${t.half}`);
-  if (d.next() >= GIFT_ODDS) return null;
+  if (d.next() >= GIFT_ODDS[level < OFTEN_FROM ? 0 : 1]) return null;
   return d.pick<Loot>(level < PARTS_FROM ? ['food', 'scrap'] : ['food', 'scrap', 'parts']);
 }
 
@@ -105,7 +118,7 @@ export function readFriend(raw: unknown, half: number): Friend {
   const r = raw as Partial<Record<keyof Friend, unknown>>;
   const whole = (n: unknown, from: number, to: number): n is number => Number.isInteger(n) && (n as number) >= from && (n as number) <= to;
   if (whole(r.level, 1, TOP)) f.level = r.level;
-  if (whole(r.points, 0, needed(f.level))) f.points = r.points;
+  if (whole(r.points, 0, f.level < TOP ? needed(f.level) + HEATER_PUSH : 0)) f.points = r.points;
   if (whole(r.talked, 0, half)) f.talked = r.talked;
   if (whole(r.fed, 0, half)) f.fed = r.fed;
   if (Array.isArray(r.heard)) f.heard = [...new Set(r.heard.filter((h): h is string => typeof h === 'string'))];

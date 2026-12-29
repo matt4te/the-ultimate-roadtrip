@@ -98,13 +98,13 @@ export const river: Way = (scene, trip, night, road) => {
 
   // ---- The car, with both of you in it ----
   const rider = scene.add.container(w * 0.46, deck + 118);
-  rider.add(scene.add.image(0, 0, paint('driving', sheet(140, 80, CAR, (g) => {
-    g.translate(66, 68);
+  rider.add(scene.add.image(0, 0, paint('driving', sheet(140, 90, CAR, (g) => {
+    g.translate(66, 78);
     // The bike, on the back
     box(g, wet.ink, -61, -44, 5, 34, 2.5);
     box(g, wet.red, -59, -40, 5, 5, 1);
     line(g, wet.metal, 2.2, () => { g.moveTo(-50, -18); g.lineTo(-60, -18); g.moveTo(-48, -36); g.lineTo(-60, -36); });
-    paintCar(g, wet, 4, () => {
+    paintCar(g, wet, 4, trip.fitted, () => {
       if (night) box(g, 'rgba(255,190,90,.45)', -41, -52, 62, 19);
       g.save();
       g.beginPath();
@@ -121,7 +121,7 @@ export const river: Way = (scene, trip, night, road) => {
       paintMoose(g);
       g.restore();
     });
-  }))).setOrigin(66 / 140, 68 / 80));
+  }))).setOrigin(66 / 140, 78 / 90));
   const hub = paint('hub', sheet(11, 11, CAR, (g) => {
     dot(g, wet.rock2, 5.5, 5.5, 5);
     dot(g, wet.metal, 5.5, 5.5, 2);
