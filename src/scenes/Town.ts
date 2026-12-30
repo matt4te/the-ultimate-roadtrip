@@ -3,7 +3,6 @@ import Phaser from 'phaser';
 import { GOODS, grain, paintHero, poly, sheet } from '../art.ts';
 import { paintBubble } from '../friends.ts';
 import { tripHead } from '../hud.ts';
-import { paintCumin } from '../cumin-art.ts';
 import { FISH_HEADS } from '../moose.ts';
 import { YOURS } from '../rules/cumin.ts';
 import { itemCard } from '../item-card.ts';
@@ -14,14 +13,15 @@ import { standInLine } from '../queue.ts';
 import { addRain } from '../rain.ts';
 import { knowsGoals, nextCall, townWaits } from '../rules/calls.ts';
 import { isNight } from '../rules/camp.ts';
-import { fit, FITTINGS, fittingsOf, fittingState, helmetOn, jobsDone, jobsOf, mechanicIn, nextRepair, partsToGo, repair, repairState, type Fitting } from '../rules/bike.ts';
+import { fit, FITTINGS, fittingsOf, fittingState, jobsDone, jobsOf, mechanicIn, nextRepair, partsToGo, repair, repairState, type Fitting } from '../rules/bike.ts';
 import { TOWNS } from '../rules/journey.ts';
 import { hasQueued, wantsTip } from '../rules/tips.ts';
-import { goalsDone, hasOpened, milestones, roadOpen } from '../rules/milestones.ts';
+import { goalsDone, hasOpened, milestones, roadOpen as goalsMet } from '../rules/milestones.ts';
 import { scavenge, underTheSeats } from '../rules/scavenge.ts';
 import { buy, HEADS, hearOf, inCrate, isGear, knows, newGoods, OWN, stockOf, SWAP_SCRAP, WARES, wareState, type Prize, type Ware } from '../rules/shop.ts';
 import { turns } from '../rules/street.ts';
 import { RAID_FOOD, setOut, type Trip } from '../rules/trip.ts';
+import { atRoadOut } from '../practice.ts';
 import { change, saveTrip, savingFails, theTrip } from '../save.ts';
 import { showTip } from '../tips.ts';
 import { readouts, type Readouts } from '../readouts.ts';
@@ -39,6 +39,9 @@ const WAITS = {
   wren: "The radio at camp is going wild. Wren says it's for you, and that she hasn't touched it. Go and listen first.",
   dog: "Cumin has been barking at the radio, and now it's going wild. Go back to camp and listen first.",
 };
+
+/** All is done here. Also once you've seen the road clear, whatever a practice link left undone, and on the link that starts right there. */
+const roadOpen = (t: Trip) => goalsMet(t) || hasOpened(t) || atRoadOut;
 
 const fitWords = (m: Fitter, id: Fitting, t: Trip) => {
   const words = m.fits[id]!;
@@ -177,12 +180,12 @@ export class Town extends Phaser.Scene {
     if (this.ready) {
       const { x, y } = spots.road;
       if (this.textures.exists('waiting')) this.textures.remove('waiting');
-      this.textures.addCanvas('waiting', sheet(80, 76, 1.25 * k, (g) => {
-        g.translate(40, 48);
-        paintCumin(g, night ? 'scared' : 'happy', helmetOn(trip));
+      this.textures.addCanvas('waiting', sheet(110, 104, k, (g) => {
+        g.translate(55, 90);
+        look.road.clears!.paint(g, p, night, trip);
       }));
-      const dog = this.add.image(x - 62 * k, y + 14 * k, 'waiting').setOrigin(0.5, 66 / 76).setDepth(y / h + 0.02);
-      this.tweens.add({ targets: dog, y: dog.y - 9 * k, duration: 260, yoyo: true, repeat: -1, repeatDelay: 900, ease: 'Quad.easeOut' });
+      const who = this.add.image(x - 62 * k, y + 14 * k, 'waiting').setOrigin(0.5, 90 / 104).setDepth(y / h + 0.02);
+      this.tweens.add({ targets: who, y: who.y - 9 * k, duration: 260, yoyo: true, repeat: -1, repeatDelay: 900, ease: 'Quad.easeOut' });
       this.beckon(x, y - look.street.road.tall * k * 0.4, 100 * k);
     }
     if (nextCall(trip)) this.beckon(spots.camp.x, spots.camp.y - look.street.camp.tall * k * 0.55, 100 * k);
@@ -328,7 +331,7 @@ export class Town extends Phaser.Scene {
     if (slot === 'shop') return lookOf(trip).shop.queue && !hasQueued(trip) ? standInLine(() => this.shop()) : this.shop();
     if (slot === 'wreck') return this.wreck();
     if (slot === 'road') {
-      if (this.ready) return void this.scene.start('clear');
+      if (this.ready) return void this.scene.start(lookOf(trip).road.clears!.scene);
       if (roadOpen(trip)) return void this.scene.start('map');
       return openMilestones({
         onPack: () => {
@@ -365,12 +368,13 @@ export class Town extends Phaser.Scene {
     const shut = panel({ gas: 'Gas station', grocery: 'Grocery', cannery: 'Cannery', sawmill: 'Sawmill', docks: 'The docks', museum: 'Film museum', bookstore: 'Bookstore', workshop: 'Bike workshop' }[site],
       el('p', { text: about }),
       site === 'grocery' && !trip.wins ? el('p', { text: 'New to this? The gas station is a better place to start.' }) : null,
-      el('p', { text: paid ? `Going takes ${RAID_FOOD} food and half a day.` : "You have no food, so you'd go hungry: one heart less. It takes half a day." }),
-      site === 'sawmill' && !trip.crank ? el('p', { text: "The drawbridge's crank is locked in the office." }) : null,
-      wrens ? el('p', { text: wrens }) : null,
-      trip.rested ? el('p', { text: "You're rested: one extra heart." }) : null,
-      extra,
-      bait,
+      el('div', { class: 'notes' },
+        el('p', { text: paid ? `Going takes ${RAID_FOOD} food and half a day.` : "You have no food, so you'd go hungry: one heart less. It takes half a day." }),
+        site === 'sawmill' && !trip.crank ? el('p', { text: "The drawbridge's crank is locked in the office." }) : null,
+        wrens ? el('p', { text: wrens }) : null,
+        trip.rested ? el('p', { text: "You're rested: one extra heart." }) : null,
+        extra,
+        bait),
       who,
       button('Go', () => {
         saveTrip(setOut(theTrip()!, site));

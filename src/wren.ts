@@ -108,6 +108,13 @@ export const AT_SCHOOL = {
     gone: "Nobody at the bench. Out on the road, somebody rides round and round, ringing. She'll find your camp by herself.",
     moved: 'An empty bench, swept clean. There is a note: “Moved out. The traps stay. They live here.”',
   },
+  /** Back in town with nothing in the bag, by the step you finished with her. `handed`: she got her parts, and that's as far as it went. */
+  HOME: {
+    1: 'Back in town with an empty bag, and a shopping list from Wren.',
+    2: 'Back in town with an empty bag, but Wren got her overtime done. She had it handled.',
+    3: "Back in town with an empty bag, but Wren's bike is finished, and so is your search for a mechanic.",
+    handed: "Back in town with an empty bag, but Wren has her parts now. They're on the bench, in a neat row.",
+  } as Record<number | 'handed', string>,
   LEAVE: { parcel: "You still have Wren's parts. They go back to camp with you.", busy: "Wren isn't done. She keeps the parts, and next time she only needs you to see it through." },
 };
 

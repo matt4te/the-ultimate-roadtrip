@@ -38,7 +38,10 @@
 - Every new upgrade gets an item card: `itemCard()` in `src/item-card.ts`. The bike's pictures are `UPGRADES` in `src/art.ts`.
 - The header and menu it shares with the camp are in `src/hud.ts`.
 - The milestones: `src/rules/milestones.ts` works them out from the trip. Which ones a town has, and what the road takes, are in `TOWNS`. `openMilestones()` in `src/milestones.ts` lists them, with the button to pack only at the road itself. After anything in town that can finish one, call `progress()` in `Town.ts`: it updates the count and shows the card when the road opens. If the last one is finished elsewhere, as Moose is, the card shows when you next see the street. `trip.opened` is set when it closes, so it shows once, and what blocks the road stays until then.
-- A road that someone has to clear, as Cumin does in Astoria: with `road.ready` in the town's file, no card comes up by itself. Cumin waits at the road with a "!", and tapping it plays `src/scenes/Clear.ts`, then the card, then the map. `trip.opened` is set at the very end, so closing the game halfway means seeing it again. The scene is Astoria's own: its words are in it, and its road is `paintRoadOut()` in `src/towns/astoria-art.ts`. Practice link: `?at=town&town=astoria&cumin=3&fitted=seat&packed=1`, then tap the road out.
+- A road that someone has to clear, as Cumin does in Astoria and Wren in Portland: with `road.ready` in the town's file, no card comes up by itself. Whoever `road.clears` paints waits at the road with a "!", and tapping it plays the `scene` named there, then the card, then the map. `trip.opened` is set at the very end, so closing the game halfway means seeing it again.
+- Those scenes extend `RoadOut` (`src/scenes/RoadOut.ts`), which has the lines before and after, the buttons and the way to the map. Each brings its words, its road (`paintRoad()`), who and what is on it (`cast()`, which with `sent` shows it as it is afterwards) and what happens (`act()`, which ends with `done()`). Astoria's is `Clear.ts`, on `paintRoadOut()` in `astoria-art.ts`. Portland's is `Heap.ts`, on `paintBridgeRoad()` in `portland-art.ts`. A new one also goes in the list in `src/main.ts`.
+- Practice links: `?at=road&town=portland` (or `astoria`) is the street with everything done and someone waiting at the road, whatever the milestones say. In Portland the sidecar is on. It only works on a practice link (`atRoadOut` in `src/practice.ts`), so nothing in `milestones.ts` knows about it. `?at=town&town=astoria&cumin=3&fitted=seat&packed=1` gets there with the milestones really done.
+- A raid's card has a tighter layout on phones shorter than 640 (`.sheet:has(.mates)` in `src/style.css`), so it fits 320x568 with everything you can bring along. What it takes and what you bring goes in its `notes`, which run on as one text there.
 - Check a new town at 375x553 too: that's a small iPhone with Safari's bars showing. And its shop and mechanic at 320x568 and 360x568, with their longest lines and all four kinds of things in the purse: below 375 wide the portrait and the margins get smaller (the end of `src/style.css`), so they fit without scrolling.
 
 ## Messages
@@ -61,7 +64,7 @@ What isn't data yet: a new vehicle needs its jobs in `src/rules/bike.ts`, its co
 
 No town is closed now.
 
-Before even that, the next stop can be only a name and a place on the map: `AHEAD` in `src/rules/journey.ts`, now nothing. The map shows it as not open yet, and nobody can be there, not even with a practice link, so it needs no camp, street or goals. Once it has a camp, move it from `AHEAD` into `TOWNS`. `endOfTheRoad()` is true in the last open town, and the list of milestones says so there.
+Before even that, the next stop can be only a name and a place on the map: `AHEAD` in `src/rules/journey.ts`, now Bend. The map shows it as not open yet, and nobody can be there, not even with a practice link, so it needs no camp, street or goals. Once it has a camp, move it from `AHEAD` into `TOWNS`. `endOfTheRoad()` is true in the last open town, and the list of milestones says so there.
 
 ### A town that can't be finished yet
 **None now.** Portland was, until Wren worked on the car. To open a town before its last milestone exists, put that goal in `LATER` in `src/rules/milestones.ts`: it always counts as not done, so the road never opens, whatever else is packed or fitted. `canFinish()` is false there, and the list of milestones says that this is as far as it goes for now. Whoever builds it counts it in `milestones()` and takes it out of `LATER`. `PARTS` in `scripts/economy.ts` has the parts each town asks for.
@@ -75,6 +78,7 @@ She moves in once `trip.wren` is `RIDDEN` (3), and is the mechanic from then on.
 - **Words, menu and cards:** `AT_CAMP` and `openWren()` in `src/wren.ts`. The hello takes turns by the day and by how often you've asked. An offer has to fit with `SHORT` after it, on a 320 wide phone. `wantsYou()` is when she has the "!". Without a `grade` she asks for it first.
 - **Art:** `paintWrenAtCamp()`, `paintToolbox()` and `paintSidecar()` in `src/wren-art.ts`. `paintCar()` draws the sidecar last, from `trip.fitted`. Its `riding` puts Wren on it, for when the car is on the road. It's taller than the car: allow about 100 above the ground, or 120 with her on it, in units of a 50 tile.
 - **Cumin's helmet** is `helmet` in `trip.fitted` too, though it isn't on the car. Ask `helmetOn(trip)`, and pass it to `cuminHead()`, `paintCumin()` or `paintCuminSide()` anywhere he's drawn.
+- **On the road out:** the car waits there with her on it (`road.clears`), and in `Heap.ts` she gets down from it and back up. The map draws her riding too, and so does Portland's postcard, which always has the sidecar, and the helmet if he has it now.
 - Practice links: `?at=camp&town=portland&wren=3&grade=A&parts=8` (`A-`, `see`, or no grade, and then she asks), `&call=wren` for Dad's call, `&fitted=sidecar,helmet` for having them.
 
 ## Travelling
@@ -89,7 +93,7 @@ One for each town you've ridden on from, with your days and raids there and a li
 - `dealPostcard()` in `src/postcards.ts` shows a new one, from the map, before the trip is saved as moved on: closing the game there leaves you in the old town. `openPostcards()` goes through them all, from the tent. Out of food, the tent only opens for the cards.
 - `paintPegged()` hangs them on the tent, up to five. They're part of the tent's picture, so no camp's layout changes.
 - **A new town** needs its line in `POSTCARDS` (`src/talks/postcards.ts`), by its name, before you can ride on from it: `check.ts` says so. The types then ask for its picture in `SCENES` and its stamp's color in `INKS` (`src/postcard-art.ts`). Paint it by day, with you, whoever is with you by then and the vehicle.
-- Practice links: `?at=camp&town=portland&cards` has three, with example numbers, and without `&cards` they're as in an older trip. `?at=map&town=aberdeen&cards`, then Astoria and “Ride to Astoria”, gets you Aberdeen's.
+- Practice links: `?at=camp&town=portland&cards` has three, with example numbers, and without `&cards` they're as in an older trip. `&cards=portland` there adds Portland's own, as if you'd just ridden on, and works for any town by its name (`hangPostcard()` in `src/practice.ts`). `?at=map&town=aberdeen&cards`, then Astoria and “Ride to Astoria”, gets you Aberdeen's.
 
 ## The intro
 `src/scenes/Intro.ts` plays between "Hit the road" and finding where to camp, and only then: "Continue" never leads there. The trip is saved before it starts, so closing the game only skips it, and nothing about it is in the save.
@@ -135,7 +139,7 @@ Only to look at, by the tent where `fire` is true in `TOWNS`: lit at night, and 
 
 ## The map
 - `src/scenes/Map.ts`, painted by `src/map-art.ts`. The open road leads there. It isn't a `place` in the save: closing the game on the map brings you back in town.
-- Towns are in `src/rules/journey.ts` by their real latitude and longitude, and the coasts and roads are drawn from the same, so a new town lands where it belongs. The close-up shows the town you're in and the next one: `projection()` decides that. The road past the next one fades out. Once the next one is inland, as Portland is, it moves east. The land is drawn down to 43.6° north.
+- Towns are in `src/rules/journey.ts` by their real latitude and longitude, and the coasts and roads are drawn from the same, so a new town lands where it belongs. The close-up shows the town you're in and the next one: `projection()` decides that. The road past the next one fades out (`FADES`). Once the next one is inland, as Portland is, it moves east, and it zooms out if the two are far apart north to south, as Portland and Bend are. The land is drawn down to 42° north and out to 118.5° west: past the Cascades it's sagebrush.
 
 ## Input
 `src/swipe.ts`: a swipe is a step, and holding it keeps walking. Bumping into something lets go of it, so you never use a thing twice by accident. In camp, a tap on the tent, the radio, the road sign, Moose, Cumin or his ball uses it from anywhere.

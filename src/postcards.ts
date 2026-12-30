@@ -2,6 +2,7 @@
 import { dealCard } from './item-card.ts';
 import { paintPicture, paintStamp, PICTURE, STAMP } from './postcard-art.ts';
 import { sheet } from './art.ts';
+import { helmetOn } from './rules/bike.ts';
 import { TOWNS } from './rules/journey.ts';
 import { postcards, type Postcard } from './rules/postcards.ts';
 import type { Trip } from './rules/trip.ts';
@@ -16,7 +17,7 @@ const some = (n: number, one: string) => `${n} ${one}${n === 1 ? '' : 's'}`;
 function paper({ town, days, raids }: Postcard) {
   const { name } = TOWNS[town];
   if (!hasCard(name)) return null;
-  const picture = sheet(PICTURE.w, PICTURE.h, 3, (g) => paintPicture(g, name, theTrip()!.look));
+  const picture = sheet(PICTURE.w, PICTURE.h, 3, (g) => paintPicture(g, name, theTrip()!.look, helmetOn(theTrip())));
   picture.setAttribute('role', 'img');
   picture.setAttribute('aria-label', `Greetings from ${name}`);
   const stamp = sheet(STAMP.w, STAMP.h, 4, (g) => paintStamp(g, name));

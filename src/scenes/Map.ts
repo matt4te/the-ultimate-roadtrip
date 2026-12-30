@@ -7,7 +7,7 @@ import { CAR_JOBS, REPAIRS } from '../rules/bike.ts';
 import { isNight } from '../rules/camp.ts';
 import { HOME, miles, placeAfter, TOWNS, type Place } from '../rules/journey.ts';
 import { postcard } from '../rules/postcards.ts';
-import { roadOpen } from '../rules/milestones.ts';
+import { hasOpened, roadOpen } from '../rules/milestones.ts';
 import { canRide, partsFetch, partsKept, ride, waitsForTown } from '../rules/travel.ts';
 import { saveTrip, theTrip, whereYouAre } from '../save.ts';
 import { music } from '../sound.ts';
@@ -72,14 +72,14 @@ export class RoadMap extends Phaser.Scene {
     })));
     if (cloud) this.tweens.add({ targets: cloud, x: cloud.x + 8 * u, duration: 2600, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
     const driving = trip.town > 0 && trip.car >= CAR_JOBS.length;
-    const bike = this.add.image(hx + (driving ? 42 : 34) * u, hy - 4 * u, paint('rider', driving ? sheet(130, 98, 0.5 * u, (g) => {
-      g.translate(60, 76);
-      paintCar(g, p, trip.car, trip.fitted);
+    const bike = this.add.image(hx + (driving ? 42 : 34) * u, hy - 4 * u, paint('rider', driving ? sheet(130, 144, 0.5 * u, (g) => {
+      g.translate(60, 122); // room for Wren, up on the sidecar
+      paintCar(g, p, trip.car, trip.fitted, undefined, true);
     }) : sheet(60, 70, 0.8 * u, (g) => {
       g.translate(30, 40);
       paintBike(g, p, REPAIRS.length);
       paintMooseInBasket(g, p);
-    })));
+    }))).setOrigin(0.5, driving ? 95 / 144 : 0.5);
     this.tweens.add({ targets: bike, y: bike.y - 4 * u, duration: 500, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
 
     // ---- What there is to tap: the towns ----
@@ -88,7 +88,7 @@ export class RoadMap extends Phaser.Scene {
       const [tx, ty] = spot(t);
       return tapSpot(waitsForTown(trip, i) ? `${t.name} · not open yet` : t.name, { x: tx / u - 55, y: ty / u - 30, w: 110, h: 70 }, () => {
         if (panelOpen()) return;
-        if (waitsForTown(trip, i) && roadOpen(trip)) this.notYet(i);
+        if (waitsForTown(trip, i) && (roadOpen(trip) || hasOpened(trip))) this.notYet(i);
         else if (i === trip.town || !canRide(trip, i)) back();
         else this.offer(i);
       });

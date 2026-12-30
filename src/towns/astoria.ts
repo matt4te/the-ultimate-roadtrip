@@ -1,6 +1,7 @@
 // Astoria: sea lions, a steep hill, and Dad, who can hear you. How it's drawn is in astoria-art.ts, and its rules are in src/rules/journey.ts.
 // Matt has approved some of these lines (docs/DESIGN.md); the rest are first drafts. Words in the strip have to fit at 375 wide.
 import { poly } from '../art.ts';
+import { paintCumin } from '../cumin-art.ts';
 import { FISHMONGER, TROLLEY_DRIVER } from '../people.ts';
 import { inTurn, isNight } from '../rules/camp.ts';
 import { YOURS } from '../rules/cumin.ts';
@@ -8,6 +9,7 @@ import { paintCar } from './aberdeen-art.ts';
 import {
   astoriaLoungers, FITTING_CARDS, hillPalette, paintBarn, paintDocks, paintFishShop, paintHillCamp, paintHilltop, paintHilltopThing, paintLookout, paintMuseum, paintRiverfront, paintSealedRoad, paintTourBus, paintWaterfront,
 } from './astoria-art.ts';
+import { helmetOn } from '../rules/bike.ts';
 import type { TownLook } from './index.ts';
 
 export const ASTORIA: TownLook = {
@@ -222,6 +224,7 @@ export const ASTORIA: TownLook = {
     blocked: 'About forty sea lions are asleep on the only road out. You tried asking. Do all of these and it clears.',
     packed: 'Packed. In the road, one sea lion opens an eye, sniffs, and shuts it again.',
     ready: "That's everything! Cumin is at the road out, looking at forty sea lions. Tap the road out.",
+    clears: { scene: 'clear', paint: (g, _, night, t) => (g.scale(1.25, 1.25), g.translate(0, -18), paintCumin(g, night ? 'scared' : 'happy', helmetOn(t))) },
     opened: {
       name: 'The road is clear',
       about: 'Forty sea lions, moved by one very loud dog. They grumbled all the way down to the river.',

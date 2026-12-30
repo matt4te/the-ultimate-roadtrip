@@ -7,6 +7,7 @@ import type { CardTown } from './talks/postcards.ts';
 import { paintCannery, paintCar, paintHarbor, wetPalette } from './towns/aberdeen-art.ts';
 import { hillPalette, paintRiverfront, paintSleeper } from './towns/astoria-art.ts';
 import { paintSite } from './town-art.ts';
+import { greenPalette, paintGreenCity, parked, rose } from './towns/portland-art.ts';
 
 export const PICTURE = { w: 300, h: 186 };
 export const STAMP = { w: 62, h: 58 };
@@ -23,7 +24,7 @@ function at(g: Ctx, x: number, y: number, s: number, paint: () => void) {
 /** The towns' views are made for a street 1080 wide. `road`: where it starts, in the picture. */
 const VIEW = W / 1080;
 
-const SCENES: Record<CardTown, (g: Ctx, look: Look) => void> = {
+const SCENES: Record<CardTown, (g: Ctx, look: Look, helmet: boolean) => void> = {
   Forks(g, look) {
     const road = 126;
     at(g, 0, 0, VIEW, () => paintVista(g, 1080, H / VIEW, road / VIEW, DAY, false));
@@ -70,6 +71,21 @@ const SCENES: Record<CardTown, (g: Ctx, look: Look) => void> = {
     at(g, 162, 160, 1.05, () => paintMoose(g));
     paintSleeper(g, false, 22, 180, 1.2, 1, false, 2);
   },
+  Portland(g, look, helmet) {
+    const p = greenPalette(false);
+    const road = 122;
+    at(g, 0, 0, VIEW, () => paintGreenCity(g, 1080, H / VIEW, road / VIEW, p, false));
+    box(g, p.floor, 0, road - 1, W, H);
+    poly(g, p.road, 130, road - 1, 170, road - 1, 262, H, 38, H);
+    for (const [y, l, w] of [[127, 6, 2], [139, 9, 3], [158, 14, 4]]) box(g, p.line, 150 - w / 2, y, w, l, 1);
+    // What was on the bridge, down both sides of it
+    for (const [x, y, s, color, turn, way] of [[104, 128, 0.4, 3, 0.5, 1], [88, 132, 0.45, 0, -0.7, 1], [64, 133, 0.5, 4, 0.3, -1], [40, 138, 0.6, 2, -0.5, 1], [16, 141, 0.7, 1, 0.6, 1], [196, 128, 0.4, 2, -0.5, 1], [212, 131, 0.45, 5, 0.6, -1], [236, 134, 0.5, 1, -0.3, 1], [262, 138, 0.6, 3, 0.5, -1], [288, 142, 0.7, 0, -0.5, 1]] as const) parked(g, p, x, y, s, color, turn, way);
+    at(g, 238, 172, 1.1, () => paintCar(g, p, CAR_JOBS.length, ['seat', 'sidecar'], undefined, true));
+    at(g, 26, 157, 1.1, () => paintCumin(g, 'happy', helmet));
+    at(g, 68, 151, 1.25, () => paintHero(g, look));
+    at(g, 106, 160, 1.05, () => paintMoose(g));
+    for (const [x, y, r, c] of [[4, 183, 7, 0], [17, 186, 5.5, 1], [296, 184, 7, 3], [284, 187, 5, 0]]) rose(g, false, x, y, r, c);
+  },
 };
 
 /** Letters with a shadow to one side, as on an old poster. */
@@ -83,12 +99,12 @@ function letters(g: Ctx, text: string, x: number, y: number, size: number, color
   g.fillText(text, x, y);
 }
 
-export function paintPicture(g: Ctx, name: CardTown, look: Look) {
+export function paintPicture(g: Ctx, name: CardTown, look: Look, helmet: boolean) {
   g.save();
   g.beginPath();
   g.rect(0, 0, W, H);
   g.clip();
-  SCENES[name](g, look);
+  SCENES[name](g, look, helmet);
   letters(g, 'Greetings from', 11, 21, 14, '#fff6dc', '#3a2838', 1);
   letters(g, name.toUpperCase(), 10, 52, 36, '#fff6dc', '#d9573f', 3);
   g.globalAlpha = 0.1;
@@ -98,7 +114,7 @@ export function paintPicture(g: Ctx, name: CardTown, look: Look) {
   g.restore();
 }
 
-const INKS: Record<CardTown, string> = { Forks: '#4f7a63', Aberdeen: '#5f7f8c', Astoria: '#d99a3f' };
+const INKS: Record<CardTown, string> = { Forks: '#4f7a63', Aberdeen: '#5f7f8c', Astoria: '#d99a3f', Portland: '#b9556a' };
 /** A stamp with a paw on it, in the town's own color, and the postmark over its corner. */
 export function paintStamp(g: Ctx, name: CardTown) {
   const [x, y, w, h] = [20, 3, 38, 46];

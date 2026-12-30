@@ -9,7 +9,7 @@ import { CAR_JOBS, fit, fitterIn, FITTINGS, fittingsOf, fittingState, helmetOn, 
 import { dice } from '../src/rules/dice.ts';
 import { canFeed, canGrow, canTalk, closer, feed, headStart, HEATER_PUSH, HELMET_PUSH, isReady, leftFor, levelUp, LIKED, needed, newFriend, nextTalk, readFriend, talked, TOP, type Friend } from '../src/rules/friends.ts';
 import { postcard, postcards } from '../src/rules/postcards.ts';
-import { HOME, LAST_OPEN, miles, placeAfter, TOWNS } from '../src/rules/journey.ts';
+import { AHEAD, HOME, LAST_OPEN, miles, placeAfter, TOWNS } from '../src/rules/journey.ts';
 import { CHOICES, CLOTH, HEROES, PARTS, readLook, shuffled } from '../src/rules/look.ts';
 import { canFinish, canPack, endOfTheRoad, goalsDone, hasOpened, milestones, pack, roadOpen } from '../src/rules/milestones.ts';
 import { play, withWren } from './bot.ts';
@@ -1898,6 +1898,7 @@ if (canRideBack(there)) {
   for (const stops of [5, [], ['x', 'y'], [{ half: -1, raids: 0 }, { half: 1.5, raids: 1 }], [{ half: 999, raids: 1 }, { half: 5, raids: 999 }]]) assert.deepEqual(readTrip({ ...onward, stops })!.stops, [null, null]);
   assert.deepEqual(readTrip({ ...onward, stops: [{ half: 19, raids: 9 }, { half: 13, raids: 15 }, { half: 19, raids: 15 }] })!.stops, [{ half: 19, raids: 9 }, null], 'nor do they run backward, or outnumber the towns');
   for (const [i, t] of TOWNS.entries()) if (i < LAST_OPEN) assert(hasCard(t.name), `${t.name} has a postcard`);
+  assert(hasCard('Portland'), 'and so does the one whose road out is built');
   for (const [name, says] of Object.entries(POSTCARDS)) assert(says.length <= 75, `${name}'s line fits on its card`);
 }
 
@@ -1933,7 +1934,7 @@ assert(TOWNS.every((t, i) => !t.closed || i > LAST_OPEN), 'closed towns come las
   assert.deepEqual(readCode(makeCode(done)), done, 'the trip that waited here is whole');
   for (const part of [{ packed: false }, { cumin: YOURS - 1 }, { fitted: [] }]) assert.equal(ride({ ...done, ...part }, 3), null, 'whoever is still busy in Astoria stays there');
   assert(setOut({ ...done, half: 0 }, 'docks').raid, 'and you can go on raiding');
-  assert.deepEqual([placeAfter(0), placeAfter(1), placeAfter(2), placeAfter(3)], [TOWNS[1], TOWNS[2], TOWNS[3], null]);
+  assert.deepEqual([placeAfter(0), placeAfter(1), placeAfter(2), placeAfter(3)], [TOWNS[1], TOWNS[2], TOWNS[3], AHEAD]);
   const guest = ride(done, 3)!;
   assert.deepEqual([TOWNS[guest.town].name, guest.reached, guest.place, guest.packed, guest.opened, guest.stash], ['Portland', 3, 'camp', false, false, { food: 20, scrap: 20 + 5 * SWAP_SCRAP, parts: 0 }]);
   assert.equal(ride({ ...done, fitted: ['rack', 'seat'] }, 3)!.stash.parts, 3, 'the roof rack holds three');
