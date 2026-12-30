@@ -14,7 +14,7 @@ import { pulling, pushing, roll, wayRolling, type Roller, type Stuck } from './r
 import { SITES, type Site } from './sites.ts';
 import { addTraps, armed, spring, trapAt, trapsFair, trapsTurn, treads, type Springer, type Trap, type TrapKind } from './traps.ts';
 
-export const RAID_RULES = 9;
+export const RAID_RULES = 10;
 export const COLS = 9;
 export const ROWS = 12;
 export const HEARTS = 4;
@@ -38,6 +38,7 @@ export const SAW_TURNS = 8; // how long the big saw runs
 export const SAW_LOADS = 2; // how often it can be started
 export const PRY = 2; // turns it takes to open a sealed crate
 export const HEAR_ASLEEP = 3; // however loud it is, sleepers farther off than this sleep on
+export const WARNING = 5; // turns between knowing that another one is coming, and where, and it getting there
 const BREATHER = 3; // turns in a hiding place that give a heart back, once for each place
 
 export type Loot = 'food' | 'scrap' | 'parts';
@@ -89,6 +90,7 @@ export type Raid = Setup & {
   rollers: Roller[]; // the shelves on wheels at the bookstore, and the tool carts at the workshop
   traps: Trap[]; // at the workshop
   held: number; // turns you're stuck in a chain
+  coming: { at: Spot; left: number } | null; // another one is on its way: where it comes in, and in how many turns
 };
 type Noise = 'bottle' | 'fight' | 'power' | 'cans' | 'pry' | 'saw' | 'bark' | 'whistle' | 'topple' | 'charge' | 'roll' | 'bell' | 'crash';
 /** What happened, for the screen to show. */
@@ -97,6 +99,7 @@ export type Event =
   | { t: 'found'; what: Find; at: Spot }
   | { t: 'full'; what: Loot; at: Spot } // no room for it
   | { t: 'reached' | 'glass' | 'dropped' | 'picked'; what: Loot; n: number; at: Spot } // into the vending machine, for a heart, or not on your last one. And what a bite knocked loose, and picking that up again
+  | { t: 'coming' | 'lurks'; at: Spot } // another one is on its way, and it's there but waits for you to move off
   | { t: 'hat'; id: number; at: Spot } // that's all you knocked off
   | { t: 'empty' | 'keep' | 'batbroke' | 'nofuse' | 'power' | 'nopower' | 'hid' | 'lost' | 'rested' | 'nothing' | 'locked' | 'unlocked'; at: Spot }
   | { t: 'glimpse' | 'gift' | 'blink' | 'startled' | 'flinch' | 'still' | 'watching'; at: Spot } // Moose
@@ -306,7 +309,7 @@ function build(setup: Setup, n: number): Raid {
   if (setup.crank && name === 'sawmill') finds[dice(setup.seed, 'crank').pick(where('b'))].unshift('crank');
   const { kit } = setup;
   const hearts = HEARTS + (kit?.hearts ?? 0) + (kit?.coat ?? 0);
-  const r: Raid = { ...setup, tiles, finds, bare: [], zombies: [], nextId: 1, at: start, hp: hearts - (setup.hungry ? 1 : 0), hearts, bag: [], room: BAG + (kit?.room ?? 0), bottles: FREE_BOTTLES + (kit?.bottles ?? 0), heads: kit?.heads ?? 0, casts: kit?.rod ?? 0, bat: BAT_HITS + (kit?.hits ?? 0), fuse: false, key: false, power: false, rest: 0, rested: [], turn: 0, over: null, loose: [], saw: 0, loads: SAW_LOADS, drops: [], gotCrank: false, cat: null, lions: [], figures: [], pal: null, dog: null, hound: null, rollers: [], traps: [], held: 0 };
+  const r: Raid = { ...setup, tiles, finds, bare: [], zombies: [], nextId: 1, at: start, hp: hearts - (setup.hungry ? 1 : 0), hearts, bag: [], room: BAG + (kit?.room ?? 0), bottles: FREE_BOTTLES + (kit?.bottles ?? 0), heads: kit?.heads ?? 0, casts: kit?.rod ?? 0, bat: BAT_HITS + (kit?.hits ?? 0), fuse: false, key: false, power: false, rest: 0, rested: [], turn: 0, over: null, loose: [], saw: 0, loads: SAW_LOADS, drops: [], gotCrank: false, cat: null, lions: [], figures: [], pal: null, dog: null, hound: null, rollers: [], traps: [], held: 0, coming: null };
   // Who's there. The stock room is only guarded once you know your way around
   const inStock = new Set(where('.').filter((i) => !toward(r, spot(i), start)));
   // Once everyone else is in place
@@ -934,16 +937,30 @@ function theirs(r: Raid, z: Zombie, ev: Event[]) {
   else z.face = TURN[z.face];
 }
 
-/** Another one turns up from the road now and then, so you can't stay for ever. */
+/** The one that's on its way, as it will be when it gets here. */
+export const comer = (r: Raid): Zombie | null =>
+  r.coming && { id: r.nextId, at: r.coming.at, face: r.coming.at.x ? 'W' : 'E', hp: 2, mood: 'curious', pace: true, goal: { ...r.at }, timer: 3, stun: 0, lured: false, braced: 0, knows: false };
+/** Another one turns up from the road now and then, so you can't stay for ever. Where it will is settled `WARNING` turns ahead, and shown. */
 function arrivals(r: Raid, ev: Event[]) {
+  if (r.coming) {
+    if (r.coming.left > 1) return void r.coming.left--;
+    // Never right on top of you: it waits for you to move off, or for whoever is standing there
+    if (steps(r.coming.at, r.at) <= 1) return void ev.push({ t: 'lurks', at: r.coming.at });
+    if (at(r, r.coming.at) || standing(r, r.coming.at)) return;
+    const z = comer(r)!;
+    r.nextId++;
+    r.zombies.push(z);
+    r.coming = null;
+    return void ev.push({ t: 'arrived', id: z.id, at: z.at });
+  }
   const every = r.night ? 40 : 50;
+  const due = r.turn + WARNING;
   const { arrive, late } = SITES[r.site ?? 'gas'];
-  if (r.turn % every || r.turn > every * (r.tier + late)) return;
+  if (due % every || due > every * (r.tier + late)) return;
   const sides = r.tiles.flatMap((t, i) => (t === arrive && (i % COLS === 0 || i % COLS === COLS - 1) ? [spot(i)] : [])).filter((s) => !at(r, s) && !standing(r, s) && steps(s, r.at) >= 5);
   if (!sides.length) return;
-  const s = dice(r.seed, `arrival${r.turn}`).pick(sides);
-  r.zombies.push({ id: r.nextId++, at: s, face: s.x ? 'W' : 'E', hp: 2, mood: 'curious', pace: true, goal: { ...r.at }, timer: 3, stun: 0, lured: false, braced: 0, knows: false });
-  ev.push({ t: 'arrived', id: r.nextId - 1, at: s });
+  r.coming = { at: dice(r.seed, `arrival${due}`).pick(sides), left: WARNING };
+  ev.push({ t: 'coming', at: r.coming.at });
 }
 
 /** Plays one act, changing the raid. */

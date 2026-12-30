@@ -4,7 +4,7 @@ import { availableParallelism } from 'node:os';
 import { promisify } from 'node:util';
 import { DIRS, STEP, type Dir, type Spot } from '../src/rules/camp.ts';
 import { dice } from '../src/rules/dice.ts';
-import { act, behindGlass, COLS, fits, fitsAll, flood, HEARTS, idx, newRaid, pouring, rain, SAW_TURNS, same, searchable, spot, tileAt, watched, wayTo, type Act, type Loot, type Raid, type Setup } from '../src/rules/raid.ts';
+import { act, behindGlass, COLS, comer, fits, fitsAll, flood, HEARTS, idx, newRaid, pouring, rain, SAW_TURNS, same, searchable, spot, tileAt, watched, wayTo, type Act, type Loot, type Raid, type Setup } from '../src/rules/raid.ts';
 import { baits, canToss, lionAt, touchy } from '../src/rules/lions.ts';
 import { figureAt, grabs, WHISTLE_TESTS } from '../src/rules/figures.ts';
 import { canCharge, canRun, lane } from '../src/rules/hound.ts';
@@ -39,7 +39,7 @@ function choose(r: Raid, careful: boolean): Act {
   const zAt = new Map(r.zombies.map((z) => [idx(z.at), z]));
   const foe = DIRS.map((d) => [d, r.zombies.find((z) => same(z.at, step(r.at, d)))] as const).find(([, z]) => z && z.mood !== 'asleep');
   if (foe && r.bat && (foe[1]!.mood === 'chase' || careful)) return foe[0];
-  const bad = new Set(careful ? [...r.zombies.flatMap((z) => watched(r, z)), ...r.tiles.flatMap((t, i) => (t === 'x' ? [i] : [])), ...touchy(r), ...grabs(r).might, ...grabs(r).will, ...armed(r)] : []);
+  const bad = new Set(careful ? [...r.zombies.flatMap((z) => watched(r, z)), ...r.tiles.flatMap((t, i) => (t === 'x' ? [i] : [])), ...touchy(r), ...grabs(r).might, ...grabs(r).will, ...armed(r), ...(r.coming && r.coming.left <= 2 ? [idx(r.coming.at), ...watched(r, comer(r)!)] : [])] : []);
   const done = r.turn > 160 || (grab && r.pal!.sent && !r.pal!.has) || !LOOT.some((l) => fits(r, l)) || (careful && r.hp === 1);
   const goals = new Set<number>();
   if (!done && r.pal && !r.pal.sent) r.tiles.forEach((t, i) => (t === 'D' || t === 'K' || ((t === 'B' || t === 'A') && r.finds[i]?.length)) && goals.add(i));

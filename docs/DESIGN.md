@@ -224,7 +224,7 @@ Built, on a practice link, without Wren. Matt agreed to the plan the same day:
 
 **Ideas from other games.** Matt agreed to these on 2026-12-30, after a comparison with other games. How each one works in detail is still to be designed with him.
 - **Postcards:** one for each town you finish, with your days, raids and a line from Moose. There's a place at camp to look through them all.
-- **A warning before another zombie arrives** on a raid, instead of only a message afterwards.
+- **A warning before another zombie arrives** on a raid. Built: Matt chose a marker on the very tile where it will come in, counting down from 5 turns ahead, in the dark too, with a groan. The spot stays put, so you can plan for it, and it never comes in right on top of you.
 - **A better end to a raid:** turns, bites, times spotted, and a word from whoever came along.
 - **Favors:** people in town ask you for something from a raid. The item can only be found once they've asked. After the first raid, a marker shows on the place of whoever has a favor to ask.
 - **Stopover towns:** short stops with one small challenge for the team you already have. See `docs/JOURNEY.md`.

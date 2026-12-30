@@ -22,7 +22,9 @@ Every raid starts with 3 free bottles, a fresh 10-hit bat and a bag for 5. `kit`
 1. You act. A step, a wait, a throw, a hit, or finding something takes a turn. Dropping things, bumping into walls, and searching something empty don't.
 2. Any zombie whose view you're now in spots you. The red tiles are exactly these views, so what's shown is what counts.
 3. The zombies move, except those that just spotted you. They move every other turn, those hurrying to a bottle every turn, and at night those after something two turns in three. So you can always outrun a chaser.
-4. Every so often another arrives (every 50 turns, 40 at night, up to `tier` + 1 of them). Then they look again.
+4. Every so often another arrives (every 50 turns, 40 at night, up to `tier` + `late` of them). Then they look again.
+
+**The warning.** `WARNING` (5) turns before one arrives, `arrivals()` settles where, at least 5 steps from you, and puts it in `r.coming`. The screen counts down on that tile, in the dark too, and on the last turn shows in red what it will see as it comes in (`comer()`). With you on that tile or right beside it, it waits until you've moved off (`lurks`), and it waits for anyone standing there. Matt chose this on 2026-12-30, and it's the same on every raid. Practice links: `&at=raid&seed=3&wins=3&did=` and 44 dots, then wait. By night, 34 dots. With `npm run sim 60` before and after, nobody gets home more or less often at any site.
 
 ## Zombies
 - `calm`: paces or stands and turns. Sees a cone ahead: 4 tiles by day, 2 at night. Blind to the side and behind.

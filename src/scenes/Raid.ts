@@ -14,7 +14,7 @@ import { BLINK, canGift, flees, groaner, NEAR, seesEyes, seesMoose } from '../ru
 import { addRain } from '../rain.ts';
 import { canFetch, FETCH, hasGap, inPack, palHere, senses } from '../rules/pal.ts';
 import { dayNumber, DIRS, STEP, type Dir, type Spot } from '../rules/camp.ts';
-import { act, BAG, behindGlass, canThrow, fitsAll, clearLine, COLS, DRIZZLE, HEAR_ASLEEP, hiding, idx, lit, POUR, pouring, rain, ROWS, same, searchable, spot, STACK, stacks, tileAt, upHigh, watched, type Act, type Event, type Loot, type Raid as State, type Tile, type Zombie } from '../rules/raid.ts';
+import { act, BAG, behindGlass, canThrow, comer, fitsAll, clearLine, COLS, DRIZZLE, HEAR_ASLEEP, hiding, idx, lit, POUR, pouring, rain, ROWS, same, searchable, spot, STACK, stacks, tileAt, upHigh, watched, type Act, type Event, type Loot, type Raid as State, type Tile, type Zombie } from '../rules/raid.ts';
 import { canCharge, canRun, houndHere, lane } from '../rules/hound.ts';
 import { grabs, standing, WHISTLE_TESTS, type Figure } from '../rules/figures.ts';
 import { baits, canToss, MEAL, touchy } from '../rules/lions.ts';
@@ -118,6 +118,7 @@ export class Raid extends Phaser.Scene {
   private chalk: Phaser.GameObjects.Graphics | null = null; // where each wheel would go
   private minded: { i: number; at: number } | null = null; // the trap you've been asked about, and when
   private shown: Phaser.GameObjects.GameObject[] = []; // what it would do
+  private coming: Phaser.GameObjects.GameObject[] = []; // another one on its way: where, and in how many turns
   private rainBar: HTMLElement | null = null;
   private hearts!: HTMLElement;
   private row!: HTMLElement;
@@ -141,6 +142,7 @@ export class Raid extends Phaser.Scene {
     this.holding = null;
     this.guides = [];
     this.traps.clear();
+    this.coming = [];
     this.chalk = null;
     this.minded = null;
     this.shown = [];
@@ -797,6 +799,20 @@ export class Raid extends Phaser.Scene {
     return way.length * PACE;
   }
 
+  /** Where another one will come in, and in how many turns. It shows in the dark, too. */
+  private showComing(z: Zombie | null) {
+    const { r, tile: t } = this;
+    for (const o of this.coming) this.tweens.killTweensOf(o), o.destroy();
+    this.coming = [];
+    if (!z || r.over) return;
+    const m = this.middle(z.at);
+    const frame = this.add.rectangle(m.x, m.y, t - 6, t - 6, 0x2f2635, 0.55).setStrokeStyle(6, 0xff8a6b, 1).setDepth(60.2);
+    const who = this.add.image(m.x, m.y, 'r-zombie').setOrigin(0.5, 32 / 56).setFlipX(z.face === 'W').setAlpha(0.55).setDepth(60.3);
+    const n = this.add.text(m.x, m.y + t * 0.02, String(r.coming!.left), { fontFamily: 'Jost', fontStyle: '800', fontSize: `${t * 0.62}px`, color: '#fff6dc', stroke: '#2f2635', strokeThickness: t * 0.12 }).setOrigin(0.5).setDepth(61);
+    this.tweens.add({ targets: frame, scale: 1.12, duration: 420, yoyo: true, repeat: -1 });
+    this.coming = [frame, who, n];
+  }
+
   private body(z: Zombie): Body {
     let b = this.bodies.get(z.id);
     if (!b) {
@@ -897,6 +913,10 @@ export class Raid extends Phaser.Scene {
       b.mark.setText(mark).setColor(z.mood === 'chase' && !z.stun ? '#ff8a6b' : z.lured ? '#7fd0c0' : '#fff6dc').setVisible(see);
       if (see) for (const i of watched(r, z)) if (!['~', 'M', 'A'].includes(r.tiles[i])) (lit(r, spot(i)) ? red : faint).add(i);
     }
+    // And what the next one will see as it comes in
+    const next = comer(r);
+    if (next && r.coming!.left === 1) for (const i of watched(r, next)) (lit(r, spot(i)) ? red : faint).add(i);
+    this.showComing(next);
     for (const i of grabs(r).will) (lit(r, spot(i)) ? red : faint).add(i);
     this.seen.forEach((o, i) => o.setVisible(red.has(i) || faint.has(i)).setDepth(red.has(i) ? 0.2 : 50.5).setAlpha(red.has(i) ? 1 : 0.6));
     // Where a bottle broke stays marked for as long as something's going there
@@ -1545,6 +1565,8 @@ export class Raid extends Phaser.Scene {
       else if (e.t === 'power') lines.push('The generator roars. The stock room is open, and anything nearby heard it!');
       else if (e.t === 'hid') lines.push(r.zombies.some((z) => z.knows) ? 'It saw you climb in!' : ev.some((o) => o.t === 'lost') ? 'You lost them! Wait here 3 turns to get a heart back.' : "Hidden. They can't see you in here.");
       else if (e.t === 'rested') this.float(r.at, '+1 heart', '#ffd98a'), lines.push('You catch your breath. One heart back.');
+      else if (e.t === 'coming') lines.push(`Something's shuffling up the road, from the ${e.at.x ? 'right' : 'left'}. It's here in ${r.coming!.left} turns.`);
+      else if (e.t === 'lurks') lines.push("It's right there, waiting for you to move off.");
       else if (e.t === 'arrived') lines.push('Another one shuffles in from the road.');
     }
     // The rain starting or stopping

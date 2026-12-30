@@ -12,7 +12,7 @@ import { HOME, LAST_OPEN, miles, placeAfter, TOWNS } from '../src/rules/journey.
 import { CHOICES, CLOTH, HEROES, PARTS, readLook, shuffled } from '../src/rules/look.ts';
 import { canPack, endOfTheRoad, goalsDone, hasOpened, milestones, pack, roadOpen } from '../src/rules/milestones.ts';
 import { play } from './bot.ts';
-import { act, BAG, canReach, chokes, clearLine, COLS, DRIZZLE, fairRaid, flood, HEARTS, idx, isAct, lit, newRaid, POUR, pouring, PRY, rain, RAID_RULES, replay, same, stacks, steps, SAW_LOADS, SAW_TURNS, searchable, spot, tileAt, watched, type Act, type Loot, type Raid, type Setup } from '../src/rules/raid.ts';
+import { act, BAG, canReach, chokes, clearLine, COLS, DRIZZLE, fairRaid, flood, HEARTS, idx, isAct, lit, newRaid, POUR, pouring, PRY, rain, RAID_RULES, replay, same, stacks, steps, SAW_LOADS, SAW_TURNS, searchable, spot, tileAt, WARNING, watched, type Act, type Loot, type Raid, type Setup } from '../src/rules/raid.ts';
 import { BLINK, canGift, flees, groaner, inBasket, restsAt, seat, seesMoose, WON_OVER, type Cat } from '../src/rules/moose.ts';
 import { canCharge, canRun, FLAT, houndHere, lane, type Hound } from '../src/rules/hound.ts';
 import { BOLT, canFetch, FETCH, inPack, palHere, senses } from '../src/rules/pal.ts';
@@ -643,6 +643,36 @@ assert(act(r, '.').some((e) => e.t === 'bark' && e.dog && !e.you), 'it barks for
     assert(s && !thingAt(c, s) && !same(s, c.start) && !(cat && same(s, cat)), 'at camp he has a tile of his own');
   }
 }
+// ---- Another one on its way: you're told five turns ahead, and where ----
+{
+  const late = (night = false, more: Partial<Raid> = {}): Raid => ({ ...empty(), night, tier: 2, ...more });
+  for (const night of [false, true]) {
+    const every = night ? 40 : 50;
+    const r = late(night);
+    for (let n = 1; n <= every * 4; n++) {
+      const was = r.coming && { ...r.coming, at: { ...r.coming.at } };
+      const ev = act(r, '.');
+      const due = every * Math.ceil(n / every);
+      const said = ev.some((e) => e.t === 'coming');
+      assert.equal(said, n === due - WARNING && due <= every * 3, 'only as often as before');
+      if (said) assert(r.coming!.left === WARNING && steps(r.coming!.at, r.at) >= 5);
+      else if (was && r.coming) assert.deepEqual(r.coming, { at: was.at, left: was.left - 1 }, 'it counts down, and the spot stays the same');
+      const here = ev.find((e) => e.t === 'arrived');
+      assert.equal(!!here, n === due && due <= every * 3);
+      if (here) assert(was!.left === 1 && same(here.at, was!.at) && !r.coming), (r.zombies = []);
+      Object.assign(r, { hp: 4, over: null });
+    }
+  }
+  // Not on top of you, nor of anyone else
+  const r = late(false, { turn: 49, coming: { at: { x: 0, y: 8 }, left: 1 }, at: { x: 1, y: 8 } });
+  for (let i = 0; i < 3; i++) assert(act(r, '.').some((e) => e.t === 'lurks') && !r.zombies.length && r.coming);
+  act(r, 'S');
+  assert(r.zombies.length === 1 && same(r.zombies[0].at, { x: 0, y: 8 }) && r.zombies[0].mood !== 'chase', 'two steps off it comes in, and from the side it hasn\'t seen you');
+  const q = late(false, { coming: { at: { x: 0, y: 8 }, left: 1 }, zombies: [zombie(0, 8, { stun: 2 })] });
+  act(q, '.');
+  assert(q.coming && q.zombies.length === 1);
+}
+
 // ---- The bike workshop: traps ----
 {
   type Kind = Raid['traps'][number]['kind'];
