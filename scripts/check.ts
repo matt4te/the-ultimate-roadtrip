@@ -1,4 +1,7 @@
 // npm run check: tests the rules (src/rules) without a screen. It also runs as part of every build.
+import { execFile } from 'node:child_process';
+import { availableParallelism } from 'node:os';
+import { promisify } from 'node:util';
 import assert from 'node:assert/strict';
 import { besideThing, bikeOff, DIRS, dayNumber, fair, isNight, isUsable, makeCamp, pathTo, seedForTrip, STEP, step, thingAt, USABLES } from '../src/rules/camp.ts';
 import { ALL_CALLS, FREE, goalsCall, hear, HEARD, holds, knowsGoals, nextCall, onRadio, signWaits, townWaits, tuneIn } from '../src/rules/calls.ts';
@@ -9,7 +12,7 @@ import { HOME, LAST_OPEN, miles, placeAfter, TOWNS } from '../src/rules/journey.
 import { CHOICES, CLOTH, HEROES, PARTS, readLook, shuffled } from '../src/rules/look.ts';
 import { canPack, endOfTheRoad, goalsDone, hasOpened, milestones, pack, roadOpen } from '../src/rules/milestones.ts';
 import { play } from './bot.ts';
-import { act, BAG, chokes, clearLine, COLS, DRIZZLE, fairRaid, flood, HEARTS, idx, isAct, lit, newRaid, POUR, pouring, PRY, rain, RAID_RULES, replay, same, stacks, steps, SAW_LOADS, SAW_TURNS, searchable, spot, tileAt, watched, type Act, type Loot, type Raid, type Setup } from '../src/rules/raid.ts';
+import { act, BAG, canReach, chokes, clearLine, COLS, DRIZZLE, fairRaid, flood, HEARTS, idx, isAct, lit, newRaid, POUR, pouring, PRY, rain, RAID_RULES, replay, same, stacks, steps, SAW_LOADS, SAW_TURNS, searchable, spot, tileAt, watched, type Act, type Loot, type Raid, type Setup } from '../src/rules/raid.ts';
 import { BLINK, canGift, flees, groaner, inBasket, restsAt, seat, seesMoose, WON_OVER, type Cat } from '../src/rules/moose.ts';
 import { canCharge, canRun, FLAT, houndHere, lane, type Hound } from '../src/rules/hound.ts';
 import { BOLT, canFetch, FETCH, inPack, palHere, senses } from '../src/rules/pal.ts';
@@ -19,7 +22,8 @@ import { ASIDE, baits, canToss, comers, HEAR_BARK, lionAt, MEAL, touchy, type Li
 import { scavenge, underTheSeats } from '../src/rules/scavenge.ts';
 import { buy, CRATES, HEADS, inCrate, hearOf, isGear, knows, newGoods, OWN, stockOf, SWAP_SCRAP, WARES, wareState, type Ware } from '../src/rules/shop.ts';
 import { canCast, CASTS } from '../src/rules/rod.ts';
-import { HEAR_ROLL, OPPOSITE, pulling, pushing, rollerAt } from '../src/rules/rolling.ts';
+import { HEAR_ROLL, OPPOSITE, pulling, pushing, rollerAt, wayRolling } from '../src/rules/rolling.ts';
+import { armed, guardOf, trapAt } from '../src/rules/traps.ts';
 import { SITES, type Site } from '../src/rules/sites.ts';
 import { lying } from '../src/rules/street.ts';
 import { newLoot, sawTips, TIPS, wantsTip } from '../src/rules/tips.ts';
@@ -135,6 +139,15 @@ assert.equal(cleanName('   '), DEFAULT_NAME);
 assert.equal([...cleanName('🐢'.repeat(30))].length, 12);
 
 
+async function sideBySide(names: string[]) {
+  const queue = [...names];
+  const run = promisify(execFile);
+  const worker = async () => {
+    for (let name = queue.shift(); name; name = queue.shift()) await run(process.execPath, [process.argv[1], name]);
+  };
+  await Promise.all(Array.from({ length: Math.max(1, Math.min(6, availableParallelism() - 2)) }, worker));
+}
+
 // ---- Raids ----
 const open = (t: string) => ['.', ',', 'E', 'c', 'H', 'x'].includes(t);
 // First, since a plan that isn't fair would have newRaid() looking for ever
@@ -144,7 +157,10 @@ for (const [name, { plans }] of Object.entries(SITES))
     assert.deepEqual(chokes([...rows.join('')] as Raid['tiles']), [], `${name}: no plan has a tile where you could be cut off`);
     assert.deepEqual(chokes([...rows.join('').replace(/[KDU]/g, '.')] as Raid['tiles']), [], `${name}: nor with its doors open`);
   }
-for (const site of ['gas', 'grocery', 'cannery', 'sawmill', 'docks', 'museum', 'bookstore'] as const) {
+// Hundreds of layouts for each site take a while, so each site is tested in a process of its own, a few at a time, while the rest goes on here
+const only = process.argv[2] as Site | undefined;
+const others = only ? null : sideBySide(Object.keys(SITES));
+for (const site of only ? [only] : []) {
 const layouts = new Set<string>();
 for (let seed = 0; seed < 600; seed++) {
   const setup = { seed, night: seed % 2 === 1, hungry: seed % 5 === 0, tier: seed % 3, site, ...(seed % 4 < 3 ? { moose: seed % 4 } : { withMoose: true }) };
@@ -195,6 +211,16 @@ for (let seed = 0; seed < 600; seed++) {
     assert.equal(r.tiles.filter((t) => t === 'T').length, 3, 'three high shelves');
     assert(r.rollers.length >= 5 && r.rollers.every((o) => tileAt(r, o.at) === 'U') && r.tiles.filter((t) => t === 'U').length === r.rollers.length);
     assert(all.includes('food') && all.includes('scrap') && r.zombies.length >= 2);
+  } else if (site === 'workshop') {
+    const lockers = r.tiles.flatMap((t, i) => (t === 'P' ? [i] : []));
+    assert.deepEqual([lockers.length, all.filter((f) => f === 'parts').length], [3, setup.night ? 3 : 2], 'three lockers, with the parts');
+    assert(lockers.every((i) => r.finds[i].length) && Object.entries(r.finds).every(([i, f]) => r.tiles[Number(i)] === 'P' || !f.includes('parts')));
+    assert.deepEqual(r.traps.map((t) => t.kind).sort(), ['bell', 'bell', 'chain', 'chain', 'wheel', 'wheel'], 'six traps, two of each');
+    assert(r.traps.every((t) => !t.sprung && tileAt(r, t.at) === '.') && new Set(r.traps.map((t) => idx(t.at))).size === 6);
+    assert.deepEqual(lockers.map((i) => guardOf(r, i)?.kind).sort(), ['bell', 'chain', 'wheel'], 'one of each in front of a locker');
+    const round = r.tiles.map((t, i) => (armed(r).has(i) || t === 'P' ? '#' : t)) as Raid['tiles'];
+    assert(canReach({ tiles: round, at: r.at }), 'and a way to all the rest without stepping in one');
+    assert(r.rollers.length >= 2 && r.zombies.length >= 3 && r.tiles.includes('Z'));
   } else if (site === 'cannery') {
     const sealed = r.tiles.flatMap((t, i) => (t === 'B' ? [i] : []));
     assert(sealed.length >= 5 && sealed.every((i) => r.finds[i].length === 1), 'something in every crate');
@@ -294,6 +320,8 @@ r.zombies[0].face = 'N';
 act(r, 'N');
 r.zombies[0].face = 'S';
 assert(!act(r, '.').some((e) => e.t === 'spotted'), 'nothing sees you in a wreck');
+
+if (only) process.exit();
 
 // ---- Hearts for loot, bites, and hard hats ----
 {
@@ -615,6 +643,125 @@ assert(act(r, '.').some((e) => e.t === 'bark' && e.dog && !e.you), 'it barks for
     assert(s && !thingAt(c, s) && !same(s, c.start) && !(cat && same(s, cat)), 'at camp he has a tile of his own');
   }
 }
+// ---- The bike workshop: traps ----
+{
+  type Kind = Raid['traps'][number]['kind'];
+  const room = (traps: [number, number, Kind, Dir?][], more: Partial<Raid> = {}, carts: [number, number][] = []): Raid => {
+    const o: Raid = { ...empty(), site: 'workshop', tiles: Array(108).fill('.'), ...more };
+    for (let x = 0; x < COLS; x++) o.tiles[99 + x] = 'E';
+    o.traps = traps.map(([x, y, kind, face = 'N'], id) => ({ id, at: { x, y }, kind, face, sprung: false }));
+    o.rollers = carts.map(([x, y], id) => ({ id, at: { x, y }, on: '.' }));
+    for (const { at } of o.rollers) o.tiles[idx(at)] = 'U';
+    return o;
+  };
+  const at = (s: { x: number; y: number }) => `${s.x},${s.y}`;
+  const hunting = { mood: 'chase' as const, goal: { x: 4, y: 6 }, timer: 3 };
+  // You, at 4,6: the bell brings them
+  let r = room([[4, 5, 'bell']], { zombies: [zombie(4, 0), zombie(0, 0, { id: 2 })] });
+  let ev = act(r, 'N');
+  assert(ev.some((e) => e.t === 'sprung' && e.by === 'you') && r.zombies[0].mood === 'curious' && r.zombies[1].mood === 'calm', 'heard 6 steps off, and no farther');
+  assert.deepEqual([at(r.at), r.hp, r.traps[0].sprung], ['4,5', HEARTS, true]);
+  act(r, 'S');
+  assert(!act(r, 'N').some((e) => e.t === 'sprung'), 'once only');
+  // The chain holds you for two turns, whatever you try, and lets go
+  for (const tries of [['N', 'W'], ['.', '.'], ['S', '.']] as const) {
+    r = room([[4, 5, 'chain']]);
+    act(r, 'N');
+    assert.equal(r.held, 2);
+    for (const a of tries) act(r, a);
+    assert.deepEqual([at(r.at), r.turn, r.held, r.hp], ['4,5', 3, 0, HEARTS]);
+    act(r, 'N');
+    assert.equal(at(r.at), '4,4', 'and off you go');
+  }
+  r = room([[4, 5, 'chain']], { zombies: [zombie(4, 3, { stun: 9 })] });
+  act(r, 'N');
+  ev = act(r, 'N');
+  assert(ev.some((e) => e.t === 'tangled'));
+  r.zombies[0].at = { x: 4, y: 4 };
+  assert(act(r, 'N').some((e) => e.t === 'killed' || e.t === 'bashed'), 'but you can hit from there');
+  // The wheel puts you back where you were, and bowls over the rest
+  r = room([[4, 5, 'wheel', 'N']], { zombies: [zombie(4, 2, { face: 'N' }), zombie(4, 0, { id: 2, face: 'N' }), zombie(5, 2, { id: 3, face: 'N' })] });
+  ev = act(r, 'N');
+  assert.deepEqual([at(r.at), r.hp, r.zombies.map((z) => !!z.flat)], ['4,6', HEARTS, [true, true, false]]);
+  assert(ev.some((e) => e.t === 'knocked') && ev.some((e) => e.t === 'noise' && e.from === 'crash') && r.zombies[2].mood !== 'calm');
+  // Zombies: held, but not harmless
+  r = room([[4, 4, 'chain']], { zombies: [zombie(4, 3, hunting)] });
+  let turns = 0;
+  while (!r.zombies[0].held) act(r, '.');
+  assert.equal(r.zombies[0].held, 5);
+  for (; r.zombies[0].held; turns++) assert.equal(at(r.zombies[0].at), '4,4'), act(r, '.');
+  assert.deepEqual([turns, r.hp], [5, HEARTS], 'five turns, and it can\'t reach you from there');
+  r = room([[4, 5, 'chain']], { zombies: [zombie(4, 5, { ...hunting, held: 5 })] });
+  for (let i = 0; i < 4; i++) act(r, '.');
+  assert(r.hp < HEARTS, 'right beside it, it bites');
+  r = room([[4, 4, 'wheel', 'W']], { zombies: [zombie(4, 3, hunting), zombie(1, 4, { id: 2, face: 'W', pace: false })] });
+  for (let i = 0; i < 2; i++) act(r, '.');
+  assert.deepEqual([r.zombies.map((z) => [!!z.flat, z.stun <= 5]), r.hp], [[[true, true], [true, true]], HEARTS], 'the one that stepped in it, and one down the line');
+  // Calm ones keep out of them. A bottle on one brings the first right in
+  r = room([[4, 4, 'bell'], [5, 4, 'chain']], { zombies: [zombie(2, 4, { face: 'E', pace: true })] });
+  r.at = { x: 0, y: 9 };
+  for (let i = 0; i < 40; i++) act(r, '.');
+  assert(r.traps.every((t) => !t.sprung));
+  r = room([[4, 3, 'chain']], { zombies: [zombie(8, 3, { face: 'N', pace: false })] });
+  assert(!act(r, `t${idx({ x: 4, y: 3 })}`).some((e) => e.t === 'sprung'), 'too light to set it off');
+  for (let i = 0; i < 9 && !r.traps[0].sprung; i++) act(r, '.');
+  assert(r.zombies[0].held && at(r.zombies[0].at) === '4,3');
+  // A cart sets one off, and can be rolled on. From in front of a wheel, you're in its way
+  for (const kind of ['bell', 'chain', 'wheel'] as const) {
+    r = room([[4, 4, kind, 'E']], {}, [[4, 5]]);
+    ev = act(r, 'N');
+    assert(ev.some((e) => e.t === 'sprung' && e.by === 'roller') && at(r.at) === '4,5' && !r.held);
+    act(r, 'pS');
+    assert.deepEqual([at(r.at), at(r.rollers[0].at)], ['4,6', '4,5']);
+  }
+  r = room([[4, 4, 'wheel', 'S']], {}, [[4, 5]]);
+  ev = act(r, 'N');
+  assert(ev.some((e) => e.t === 'knocked') && at(r.at) === '4,6' && r.hp === HEARTS);
+  // Backing onto a wheel with a cart in hand: there's no way back, so you stay
+  r = room([[4, 7, 'wheel', 'E']], {}, [[4, 5]]);
+  act(r, 'pS');
+  assert.deepEqual([at(r.at), at(r.rollers[0].at)], ['4,7', '4,6']);
+  // One sets off another, a hit can send one in, and Cumin sets off all of them
+  r = room([[4, 5, 'wheel', 'W'], [2, 5, 'bell'], [1, 5, 'chain']]);
+  assert.deepEqual(act(r, 'N').flatMap((e) => (e.t === 'sprung' ? [`${e.kind} ${e.by}`] : [])), ['wheel you', 'bell wheel', 'chain wheel']);
+  r = room([[4, 4, 'chain']], { zombies: [zombie(4, 5, { ...hunting, stun: 2 })] });
+  act(r, 'N');
+  assert(r.zombies[0].held && at(r.zombies[0].at) === '4,4', 'knocked into it');
+  r = room([[4, 4, 'chain'], [4, 2, 'bell']], { hound: { at: { x: 4, y: 7 }, runs: 2, out: false, nerves: 0 } });
+  act(r, 'cN');
+  assert(r.traps.every((t) => t.sprung));
+  // Lockers are for hands only
+  r = room([], { casts: 3 });
+  r.tiles[idx({ x: 4, y: 4 })] = 'P';
+  r.finds[idx({ x: 4, y: 4 })] = ['parts'];
+  assert(!canCast(r, { x: 4, y: 4 }));
+  // And only from the front, or you'd get round the trap
+  for (const [x, y, a, n] of [[3, 4, 'E', 0], [5, 4, 'W', 0], [4, 3, 'S', 0], [4, 5, 'N', 1]] as const) {
+    r.at = { x, y };
+    act(r, a);
+    assert.deepEqual([r.bag.length, r.turn], [n, n]);
+  }
+  // Nothing in there can trap you. Blunder about at random: no trap takes a heart, nothing holds you for more than two turns, and there's always a way to the road
+  for (let seed = 0; seed < 150; seed++) {
+    const r = newRaid({ seed, night: seed % 2 === 1, hungry: false, tier: seed % 3, site: 'workshop', ...(seed % 3 ? {} : { withMoose: true }) });
+    const d = dice(seed, 'blunder');
+    let still = 0;
+    for (let i = 0; i < 160; i++) {
+      Object.assign(r, { hp: 4, over: null });
+      const way = d.pick(DIRS);
+      const beside = rollerAt(r, { x: r.at.x + STEP[way].x, y: r.at.y + STEP[way].y });
+      const before = r.turn;
+      const ev = act(r, beside && d.next() < 0.5 ? `p${OPPOSITE[way]}` : way);
+      assert.equal(r.hp, 4 - ev.filter((e) => e.t === 'bitten' || e.t === 'reached').length + ev.filter((e) => e.t === 'rested').length - Math.max(0, ev.some((e) => e.t === 'found' && e.what === 'bandage') ? -1 : 0), 'only bites and broken glass hurt');
+      still = !r.held ? 0 : r.turn > before ? still + 1 : still; // bumping into a wall takes no turn
+      assert(still <= 3 && open(tileAt(r, r.at)) && r.rollers.every((o) => tileAt(r, o.at) === 'U'));
+      assert(!r.zombies.some((z) => (z.held ?? 0) > 5 || trapAt(r, z.at)));
+    }
+    const alone = { ...structuredClone(r), zombies: [], held: 0 };
+    assert([...flood(alone.tiles, [idx(alone.at)], () => false)].some((i) => alone.tiles[i] === 'E') || wayRolling(alone, (s) => tileAt(alone, s) === 'E'), 'and there is a way out');
+  }
+}
+
 // ---- The bookstore: shelves on wheels ----
 {
   const shop = (shelves: [number, number][], more: Partial<Raid> = {}): Raid => {
@@ -1891,4 +2038,5 @@ for (const [mood, { day, night }] of Object.entries(TUNES))
       last = way;
     }
   }
+await others;
 console.log('Rules: all good');

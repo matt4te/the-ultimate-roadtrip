@@ -4,6 +4,7 @@ import { GOODS, grain, paintArm, paintEyes, paintGap, paintHero, paintBlade, pai
 import { openBackup } from '../backup.ts';
 import { itemCard } from '../item-card.ts';
 import { BOOK, paintHigh, paintRolling, SHELVES } from '../bookstore.ts';
+import { CARTS, CHALK, LINO, paintBench, paintCart, paintLocker, paintLoose, paintRack, paintTrap, TRAPS } from '../workshop.ts';
 import { ALONG, AT_DOCKS, CUMIN_STEPS, HELLO } from '../cumin.ts';
 import { paintAfter, paintCumin, paintCuminSide, paintPost, paintWedged } from '../cumin-art.ts';
 import { ON_RAID, SCARED, STARTLED, STEPS } from '../moose.ts';
@@ -19,6 +20,7 @@ import { grabs, standing, WHISTLE_TESTS, type Figure } from '../rules/figures.ts
 import { baits, canToss, MEAL, touchy } from '../rules/lions.ts';
 import { canCast, REACH } from '../rules/rod.ts';
 import { OPPOSITE, pulling, pushing, rollerAt } from '../rules/rolling.ts';
+import { guardOf, HEAR_BELL, track, trapAt, wouldHear, type Trap } from '../rules/traps.ts';
 import { SITES, type Site } from '../rules/sites.ts';
 import { wantsTip } from '../rules/tips.ts';
 import { comeBack, LOOT, openRaid, winsAt, type RaidLog } from '../rules/trip.ts';
@@ -36,7 +38,7 @@ import { button, el, panel, panelOpen, setNight, show } from '../ui.ts';
 const STEP_MS = 130;
 const PAUSE = 60; // after each turn, so a held swipe can be stopped
 const NAMES = { food: 'food', scrap: 'scrap', parts: 'bike parts', bottle: 'a bottle', bandage: 'a bandage', fuse: 'a fuse', key: 'the key', crank: 'the crank' };
-const TITLES: Record<Site, string> = { gas: 'Gas station', grocery: 'Grocery', cannery: 'Cannery', sawmill: 'Sawmill', docks: 'The docks', museum: 'Film museum', bookstore: 'Bookstore' };
+const TITLES: Record<Site, string> = { gas: 'Gas station', grocery: 'Grocery', cannery: 'Cannery', sawmill: 'Sawmill', docks: 'The docks', museum: 'Film museum', bookstore: 'Bookstore', workshop: 'Bike workshop' };
 /** What the lever starts, and the prize in the office. First drafts, like the rest of the words here. */
 const CRANK = {
   name: "The bridge's crank",
@@ -52,10 +54,12 @@ const HINTS: Record<Site, string> = {
   docks: 'On a gold tile, a sea lion barks at you, and zombies hear it. Food moves them.',
   museum: 'Some of these figures are real, and grab you on the gold tiles. Whistle, and the real ones turn their heads.',
   bookstore: SHELVES.HINT,
+  workshop: TRAPS.HINT,
 };
 const RED = 0xd9573f;
 const GOLD = 0xffc93c;
 const BLUE = 0x7fd0c0;
+const SURE = 350; // ms before a second swipe towards a trap counts as one you meant
 const WATER = { day: ['#4f9fa6', '#4a989f'], night: ['#1d3a66', '#1a355f'] };
 const STONE = { day: ['#d3cbd0', '#c9c0c7'], night: ['#626a94', '#5a6189'] }; // the museum's floor: gold has to stand out on it
 
@@ -110,6 +114,10 @@ export class Raid extends Phaser.Scene {
   private rolling = new Map<number, Phaser.GameObjects.Image>(); // the shelves on wheels
   private holding: number | null = null; // the one you've grabbed
   private guides: Phaser.GameObjects.GameObject[] = []; // where those beside you would go
+  private traps = new Map<number, Phaser.GameObjects.Image>();
+  private chalk: Phaser.GameObjects.Graphics | null = null; // where each wheel would go
+  private minded: { i: number; at: number } | null = null; // the trap you've been asked about, and when
+  private shown: Phaser.GameObjects.GameObject[] = []; // what it would do
   private rainBar: HTMLElement | null = null;
   private hearts!: HTMLElement;
   private row!: HTMLElement;
@@ -132,6 +140,10 @@ export class Raid extends Phaser.Scene {
     this.rolling.clear();
     this.holding = null;
     this.guides = [];
+    this.traps.clear();
+    this.chalk = null;
+    this.minded = null;
+    this.shown = [];
     this.wary = [];
     this.dog = null;
     this.tugging = null;
@@ -166,7 +178,7 @@ export class Raid extends Phaser.Scene {
     this.row = el('div', { class: 'row' });
     this.rainBar = rain(r) && el('div', { class: 'rain' });
     this.top = readouts(head, this.rainBar);
-    this.acts = this.site === 'docks' || this.site === 'museum' || this.site === 'bookstore' || r.hound || r.kit?.rod ? el('div', { class: 'row acts' }) : null;
+    this.acts = this.site === 'docks' || this.site === 'museum' || r.rollers.length || r.hound || r.kit?.rod ? el('div', { class: 'row acts' }) : null;
     const dock = el('div', { class: 'dock' }, this.row, this.acts);
     show(this.top.all, dock);
     this.dock();
@@ -224,6 +236,10 @@ export class Raid extends Phaser.Scene {
   private get locked() {
     return this.site === 'sawmill' ? 'office' : this.site === 'museum' ? 'cells' : 'stock room';
   }
+  /** What's said about the things that roll here. */
+  private get rolls() {
+    return this.site === 'workshop' ? CARTS : SHELVES;
+  }
   private get site(): Site {
     return this.r.site ?? 'gas';
   }
@@ -250,7 +266,8 @@ export class Raid extends Phaser.Scene {
             this.paintDock(g, x, y, tile);
             continue;
           }
-          const stone = this.site === 'museum' ? STONE[r.night ? 'night' : 'day'] : [p.floor2, p.floor];
+          const own = this.site === 'museum' ? STONE : this.site === 'workshop' ? LINO : null;
+          const stone = own ? own[r.night ? 'night' : 'day'] : [p.floor2, p.floor];
           g.fillStyle = y < SITES[this.site].inside ? stone[odd] : odd ? p.ground : p.ground2;
           g.fillRect(x * 50, y * 50, 50, 50);
         }
@@ -263,7 +280,10 @@ export class Raid extends Phaser.Scene {
         if (kind !== '.' && kind !== ',' && kind !== '~')
           make(`r-${kind}${bare ? '-bare' : ''}`, 66, 66, (g) => {
             g.translate(33, 36);
-            if (kind === 'U') paintRolling(g, p);
+            if (kind === 'U') (this.site === 'workshop' ? paintCart : paintRolling)(g, p);
+            else if (kind === 'P') paintLocker(g, p, bare);
+            else if (kind === 'Z') paintBench(g, p, bare);
+            else if (kind === 's' && this.site === 'workshop') paintRack(g, p, bare);
             else if (kind === 'T') paintHigh(g, p, null);
             else if (kind === 'K' && this.site === 'museum') paintBars(g, p);
             else paintTile(g, kind, p, bare);
@@ -279,6 +299,10 @@ export class Raid extends Phaser.Scene {
           g.translate(33, 36);
           paintHigh(g, p, what, STACK[what]);
         });
+    if (r.traps.length) {
+      for (const kind of ['bell', 'chain', 'wheel'] as const) make(`r-trap-${kind}`, 50, 50, (g) => (g.translate(25, 25), paintTrap(g, kind, p)));
+      make('r-wheel', 44, 44, (g) => (g.translate(22, 22), paintLoose(g, p)));
+    }
     for (const what of LOOT)
       make(`r-loose-${what}`, 32, 36, (g) => {
         g.translate(16, 18);
@@ -499,7 +523,9 @@ export class Raid extends Phaser.Scene {
       const shelf = { x: r.at.x + STEP[d].x, y: r.at.y + STEP[d].y };
       if (typeof push !== 'string') {
         if (held) ghost(push.to);
-        arrow(shelf, d, !!held);
+        const trap = trapAt(r, push.to); // it would set that off
+        if (trap) this.guides.push(this.add.rectangle(this.middle(push.to).x, this.middle(push.to).y, t - 5, t - 5).setStrokeStyle(5, GOLD, 1).setDepth(55));
+        arrow(shelf, d, !!held || !!trap);
       }
       if (!held) continue;
       const m = this.middle(shelf);
@@ -521,7 +547,7 @@ export class Raid extends Phaser.Scene {
     const d = way ?? beside.find((d) => typeof pulling(this.r, OPPOSITE[d]) !== 'string') ?? beside[0];
     const letGo = this.holding !== null && (!way || way === this.heldWay());
     this.holding = letGo || !d ? null : rollerAt(this.r, { x: this.r.at.x + STEP[d].x, y: this.r.at.y + STEP[d].y })!.id;
-    this.say(letGo ? SHELVES.FREE : d ? SHELVES.GRABBED : SHELVES.NONE);
+    this.say(letGo ? this.rolls.FREE : d ? this.rolls.GRABBED : this.rolls.NONE);
     this.showGuides();
     this.dock();
   }
@@ -530,13 +556,91 @@ export class Raid extends Phaser.Scene {
     if (this.busy || panelOpen()) return;
     const { r } = this;
     const off = (s: Spot) => Math.hypot(this.middle(s).x - x, this.middle(s).y - y);
-    const s = r.tiles.flatMap((k, i) => (k === 'U' || k === 'T' ? [spot(i)] : [])).sort((a, b) => off(a) - off(b))[0];
-    if (!s || off(s) > this.tile * 0.8) return;
+    const s = [...r.tiles.flatMap((k, i) => (k === 'U' || k === 'T' ? [spot(i)] : [])), ...r.traps.filter((o) => !o.sprung).map((o) => o.at)].sort((a, b) => off(a) - off(b))[0];
+    if (!s || off(s) > this.tile * 0.8) return this.forget();
+    const trap = trapAt(r, s);
+    if (trap) return this.explain(trap);
     if (tileAt(r, s) === 'T') return this.say(this.highUp(s));
     const d = DIRS.find((d) => same(s, { x: r.at.x + STEP[d].x, y: r.at.y + STEP[d].y }));
     if (d) this.grab(d);
-    else this.say(SHELVES.FAR);
+    else this.say(this.rolls.FAR);
   }
+  /** The traps, each wheel's line of chalk, and what's left of those that went off. */
+  private showTraps() {
+    const { r, tile: t } = this;
+    if (!r.traps.length) return;
+    this.chalk ??= this.add.graphics().setDepth(0.16);
+    this.chalk.clear().lineStyle(t * 0.05, CHALK, 0.75);
+    for (const o of r.traps) {
+      const m = this.middle(o.at);
+      let img = this.traps.get(o.id);
+      if (!img) this.traps.set(o.id, (img = this.add.image(m.x, m.y, `r-trap-${o.kind}`).setAngle(o.kind === 'wheel' ? DIRS.indexOf(o.face) * 90 : 0)));
+      const holds = o.kind === 'chain' && o.sprung && ((r.held && same(r.at, o.at)) || r.zombies.some((z) => z.held && same(z.at, o.at)));
+      // The reflectors show in the dark
+      const dark = !lit(r, o.at);
+      img.setDepth(dark && !o.sprung ? 50.55 : 0.18).setAlpha(!o.sprung ? (dark ? 0.8 : 1) : holds ? 1 : 0.22).setVisible(!(o.sprung && o.kind === 'wheel'));
+      if (o.sprung || o.kind !== 'wheel') continue;
+      const way = track(r, o);
+      for (let i = 1; i < way.length; i++) {
+        const c = this.middle(way[i]);
+        const [dx, dy] = [STEP[o.face].x * t, STEP[o.face].y * t];
+        for (const k of [-0.36, 0.14]) this.chalk.lineBetween(c.x + dx * k, c.y + dy * k, c.x + dx * (k + 0.24), c.y + dy * (k + 0.24));
+      }
+    }
+  }
+  /** What one would do: where the wheel goes, or how far the bell is heard, and by whom of those you can see. */
+  private explain(o: Trap, ask = false) {
+    const { r, tile: t } = this;
+    this.forget();
+    const mark = (s: Spot, alpha: number) => {
+      const m = this.middle(s);
+      this.shown.push(this.add.rectangle(m.x, m.y, t - 4, t - 4, CHALK, alpha).setDepth(50.45));
+    };
+    if (o.kind === 'wheel') for (const s of track(r, o)) mark(s, 0.4);
+    if (o.kind === 'bell') {
+      r.tiles.forEach((k, i) => ['.', 'E', 'H'].includes(k) && Math.abs(spot(i).x - o.at.x) + Math.abs(spot(i).y - o.at.y) <= HEAR_BELL && mark(spot(i), 0.26));
+      for (const z of wouldHear(r, o).filter((z) => senses(r, z.at))) {
+        const m = this.middle(z.at);
+        this.shown.push(this.add.circle(m.x, m.y, t * 0.5).setStrokeStyle(6, GOLD, 1).setDepth(61));
+      }
+    }
+    const m = this.middle(o.at);
+    const ring = this.add.circle(m.x, m.y, t * 0.5).setStrokeStyle(7, ask ? GOLD : CHALK, 1).setDepth(61);
+    this.tweens.add({ targets: ring, scale: 1.18, duration: 420, yoyo: true, repeat: -1 });
+    this.shown.push(ring);
+    this.say(ask ? `${TRAPS.ASK[o.kind]} ${TRAPS.AGAIN}` : TRAPS.ABOUT[o.kind], ask);
+  }
+  private forget() {
+    for (const o of this.shown) this.tweens.killTweensOf(o), o.destroy();
+    this.shown = [];
+    this.minded = null;
+  }
+  /** Before you'd step in a trap: the first swipe only shows what it does, and costs no turn. True if this one is meant. */
+  private sure(d: Dir) {
+    const to = { x: this.r.at.x + STEP[d].x, y: this.r.at.y + STEP[d].y };
+    const o = trapAt(this.r, to);
+    if (!o || this.r.held || this.r.zombies.some((z) => same(z.at, to))) return true;
+    this.swipes.release();
+    if (this.minded?.i !== idx(to)) {
+      this.explain(o, true);
+      this.minded = { i: idx(to), at: performance.now() };
+      return false;
+    }
+    return performance.now() - this.minded.at >= SURE;
+  }
+  /** Off it goes, and whoever it hits is down as it gets there. */
+  private rollWheels(ev: Event[]) {
+    for (const e of ev) {
+      if (e.t !== 'launched') continue;
+      const [from, to] = [this.middle(e.way[0]), this.middle(e.way[e.way.length - 1])];
+      const PACE = 60; // a tile
+      const o = this.add.image(from.x, from.y, 'r-wheel').setDepth(58);
+      this.tweens.add({ targets: o, x: to.x, y: to.y, angle: 200 * e.way.length * (to.x < from.x ? -1 : 1), duration: PACE * e.way.length, onComplete: () => this.tweens.add({ targets: o, alpha: 0, duration: 250, onComplete: () => o.destroy() }) });
+      for (const b of ev) if (b.t === 'bowled') this.time.delayedCall(PACE * Math.max(0, e.way.findIndex((s) => same(s, b.at))), () => this.float(b.at, 'BONK!', '#ffd98a'));
+    }
+    if (ev.some((e) => e.t === 'bowled' || e.t === 'knocked')) this.cameras.main.shake(100, 0.007);
+  }
+
   private highUp(s: Spot) {
     const all = upHigh(this.r, s);
     if (!all) return SHELVES.EMPTY;
@@ -769,6 +873,7 @@ export class Raid extends Phaser.Scene {
     this.showHound(ms);
     this.showFigures();
     this.showRolling(ms);
+    this.showTraps();
     if (this.blade && !!r.saw !== this.blade.visible) {
       const { blade } = this;
       blade.setVisible(!!r.saw);
@@ -788,7 +893,7 @@ export class Raid extends Phaser.Scene {
       const asleep = z.mood === 'asleep';
       b.img.setTexture(z.figure ? `${this.figureKey(z)}-loose` : asleep ? 'r-zombie-asleep' : `r-zombie${z.rounds ? '-boss' : z.hat ? '-hat' : ''}${z.face === 'N' ? '-back' : ''}`).setFlipX(z.face === 'W').setDepth(near ? 1.4 + z.at.y : 51).setAlpha(near ? 1 : 0.55).setVisible(see).setAngle(z.flat ? 82 : z.stun ? 14 : 0);
       b.eyes.setFlipX(z.face === 'W').setVisible(!see && !asleep && z.face !== 'N' && clearLine(r, r.at, z.at));
-      const mark = asleep ? 'z' : z.flat ? String(z.stun) : z.stun ? '~' : z.mood === 'chase' ? '!' : z.mood === 'calm' ? '' : '?';
+      const mark = asleep ? 'z' : z.flat ? String(z.stun) : z.held ? String(z.held) : z.stun ? '~' : z.mood === 'chase' ? '!' : z.mood === 'calm' ? '' : '?';
       b.mark.setText(mark).setColor(z.mood === 'chase' && !z.stun ? '#ff8a6b' : z.lured ? '#7fd0c0' : '#fff6dc').setVisible(see);
       if (see) for (const i of watched(r, z)) if (!['~', 'M', 'A'].includes(r.tiles[i])) (lit(r, spot(i)) ? red : faint).add(i);
     }
@@ -833,9 +938,9 @@ export class Raid extends Phaser.Scene {
 
   private dock() {
     const { r, p } = this;
-    this.hearts.replaceChildren(...Array.from({ length: r.hearts }, (_, i) => el('i', { class: `${i < (r.kit?.coat ?? 0) ? 'coat' : ''} ${i < r.hp ? '' : 'gone'}` })), el('b', { text: `${r.bat ? `Bat ${r.bat}` : 'Bat broken'}${r.key ? ' · Key' : ''}${r.gotCrank ? ' · Crank' : ''}${r.saw ? ` · Saw ${r.saw}` : ''}${this.catNote()}` }));
+    this.hearts.replaceChildren(...Array.from({ length: r.hearts }, (_, i) => el('i', { class: `${i < (r.kit?.coat ?? 0) ? 'coat' : ''} ${i < r.hp ? '' : 'gone'}` })), el('b', { text: `${r.bat ? `Bat ${r.bat}` : 'Bat broken'}${r.key ? ' · Key' : ''}${r.gotCrank ? ' · Crank' : ''}${r.held ? ` · Chained ${r.held}` : ''}${r.saw ? ` · Saw ${r.saw}` : ''}${this.catNote()}` }));
     this.hearts.setAttribute('role', 'img');
-    this.hearts.setAttribute('aria-label', `${r.hp} of ${r.hearts} hearts. ${r.bat ? `The bat has ${r.bat} hits left` : 'The bat is broken'}${r.key ? `. You have the key to the ${this.locked}` : ''}${r.gotCrank ? '. You have the crank' : ''}${r.saw ? `. The saw runs for ${r.saw} more turns` : ''}`);
+    this.hearts.setAttribute('aria-label', `${r.hp} of ${r.hearts} hearts. ${r.bat ? `The bat has ${r.bat} hits left` : 'The bat is broken'}${r.key ? `. You have the key to the ${this.locked}` : ''}${r.gotCrank ? '. You have the crank' : ''}${r.held ? `. A chain holds you for ${r.held} more turns` : ''}${r.saw ? `. The saw runs for ${r.saw} more turns` : ''}`);
     const sky = rain(r);
     if (sky && this.rainBar) {
       const now = r.turn % (DRIZZLE + POUR);
@@ -871,10 +976,11 @@ export class Raid extends Phaser.Scene {
       this.row.replaceChildren(...bag);
       return this.acts.replaceChildren(wait, toss, el('button', { class: 'do toss', text: 'Whistle', label: 'Whistle: real figures nearby turn their heads, and zombies walking about come to you', click: () => this.play('whistle') }), ...more);
     }
-    if (this.site === 'bookstore') {
+    if (r.rollers.length) {
+      const what = this.site === 'workshop' ? 'cart' : 'shelf';
       const near = DIRS.some((d) => rollerAt(r, { x: r.at.x + STEP[d].x, y: r.at.y + STEP[d].y }));
       const held = this.holding !== null;
-      const grab = el('button', { class: `do toss${near ? '' : ' dim'}`, text: held ? 'Let go' : 'Grab', label: held ? 'Let go of the shelf' : 'Grab the shelf beside you, to pull it', click: () => this.grab() });
+      const grab = el('button', { class: `do toss${near ? '' : ' dim'}`, text: held ? 'Let go' : 'Grab', label: held ? `Let go of the ${what}` : `Grab the ${what} beside you, to pull it`, click: () => this.grab() });
       grab.setAttribute('aria-pressed', String(held));
       this.acts.classList.toggle('five', more.length > 1);
       this.row.replaceChildren(...bag);
@@ -919,7 +1025,7 @@ export class Raid extends Phaser.Scene {
     const held = this.heldWay();
     if (held && d === OPPOSITE[held]) {
       // Backing up, unless there's a zombie to hit first
-      if (pulling(r, d) !== 'zombie') return this.play(`p${d}`);
+      if (pulling(r, d) !== 'zombie') return void (this.sure(d) && this.play(`p${d}`));
     } else if (held && d !== held) this.holding = null;
     if (d === 'E' || d === 'W') for (const o of [this.hero, this.pack]) o.setFlipX(d === 'W');
     const c = r.cat?.at;
@@ -927,6 +1033,7 @@ export class Raid extends Phaser.Scene {
     if (canFetch(r) && hasGap(r, { x: r.at.x + STEP[d].x, y: r.at.y + STEP[d].y }) && !r.key) return this.send(d);
     const prize = behindGlass(r, { x: r.at.x + STEP[d].x, y: r.at.y + STEP[d].y });
     if (prize && (r.hp > 1 || r.casts) && fitsAll(r, prize)) return this.reachIn(d, prize);
+    if (!this.sure(d)) return;
     this.play(d);
   }
 
@@ -1000,6 +1107,7 @@ export class Raid extends Phaser.Scene {
   private aim(what: 'bottle' | 'food' | 'rod' | 'charge' | null) {
     if (this.busy || panelOpen()) return;
     this.top.calm();
+    this.forget();
     this.aiming = what === 'bottle' && !this.r.bottles ? null : what;
     if (what === 'food' && !this.r.tiles.some((_, i) => canToss(this.r, spot(i)))) {
       this.aiming = null;
@@ -1114,6 +1222,7 @@ export class Raid extends Phaser.Scene {
     if (this.busy || panelOpen()) return;
     if (this.aiming) this.aim(null);
     this.top.calm();
+    this.forget();
     const { r } = this;
     const from = r.at;
     const [turn, bag] = [r.turn, r.bag.length];
@@ -1132,6 +1241,7 @@ export class Raid extends Phaser.Scene {
     if (ride) this.time.delayedCall(ride, () => this.refresh(STEP_MS));
     else this.refresh(STEP_MS);
     this.dock();
+    this.rollWheels(ev);
     this.tell(ev);
     playAll(turnSounds(r, a, from, ev));
     goOn(raidLoops(r));
@@ -1252,7 +1362,7 @@ export class Raid extends Phaser.Scene {
     if (standing(r, spot(i)) || (touchy(r).includes(i) && !touchy(r).includes(idx(r.at)))) return false;
     const { might, will } = grabs(r);
     if (will.has(i) || (might.has(i) && !might.has(idx(r.at)))) return false;
-    return r.tiles[i] !== 'x' && r.tiles[i] !== 'U' && !(seesMoose(r) && idx(r.cat!.at) === i) && !r.zombies.some((z) => senses(r, z.at) && (z.mood === 'chase' || watched(r, z).includes(i)));
+    return !trapAt(r, spot(i)) && r.tiles[i] !== 'x' && r.tiles[i] !== 'U' && !(seesMoose(r) && idx(r.cat!.at) === i) && !r.zombies.some((z) => senses(r, z.at) && (z.mood === 'chase' || watched(r, z).includes(i)));
   }
 
   private bump(d: Dir) {
@@ -1284,7 +1394,7 @@ export class Raid extends Phaser.Scene {
         this.tweens.add({ targets: ring, scale: (Math.min(e.size, 9) + 0.5) / 0.3, alpha: 0, duration: 520, onComplete: () => ring.destroy() });
         const near = r.zombies.filter((z) => e.heard.includes(z.id) && senses(r, z.at));
         if (e.from === 'cans') lines.push(woke ? `Crunch! That woke ${woke === 1 ? 'one' : woke}.` : e.heard.length ? 'Crunch! Something heard that.' : 'Crunch! Nothing stirred, this time.');
-        else if (e.from === 'roll') e.heard.length && !ev.some((o) => o.t === 'nudged') && lines.push(SHELVES.HEARD);
+        else if (e.from === 'roll') e.heard.length && !ev.some((o) => o.t === 'nudged') && lines.push(this.rolls.HEARD);
         else if (e.from === 'whistle') {
           for (const z of near) this.float(z.at, 'Huh?');
           lines.push(`${this.heads(ev)}${e.heard.length ? ` ${e.heard.length === 1 ? 'Something is' : `${e.heard.length} are`} coming to look.` : ''}`);
@@ -1325,9 +1435,27 @@ export class Raid extends Phaser.Scene {
       } else if (e.t === 'nervous') {
         this.float(e.at, e.n === 2 ? 'Hnnnn!' : 'Hnn?', '#ffd98a');
         if (!ev.some((o) => o.t === 'spotted' || o.t === 'bitten')) lines.push(ALONG.NERVOUS[e.n][this.whined++ % 2]); // by then you know
-      } else if (e.t === 'nudged') this.float(e.at, 'Hrmf!'), lines.push(SHELVES.NUDGED[r.turn % 2]);
-      else if (e.t === 'stuck') lines.push(e.why === 'zombie' ? SHELVES.PINNED : same(e.at, r.at) ? SHELVES.BACK : SHELVES.WALL[this.holding === null ? 'walk' : 'held']);
+      } else if (e.t === 'nudged') this.float(e.at, 'Hrmf!'), lines.push(this.rolls.NUDGED[r.turn % 2]);
+      else if (e.t === 'stuck') lines.push(e.why === 'zombie' ? this.rolls.PINNED : same(e.at, r.at) ? this.rolls.BACK : this.rolls.WALL[this.holding === null ? 'walk' : 'held']);
       else if (e.t === 'high') this.float(e.at, 'Too high!', '#ffd98a'), lines.push(this.highUp(e.at));
+      else if (e.t === 'sprung') {
+        if (e.kind !== 'wheel' || e.by !== 'you') this.float(e.at, e.kind === 'bell' ? 'DING! DING!' : e.kind === 'chain' ? 'CLACK!' : 'WHIRR!', '#ffd98a');
+        if (e.by === 'cumin') lines.includes(TRAPS.CUMIN) || lines.push(TRAPS.CUMIN);
+        else if (e.kind === 'wheel') e.by === 'you' && lines.push(TRAPS.YOU.wheel);
+        else if (e.by !== 'wheel') {
+          // Only what you can know: who heard it, as far as you can see
+          const heard = ev.some((o) => o.t === 'noise' && o.from === 'bell' && o.heard.some((id) => id !== e.id && r.zombies.some((z) => z.id === id && senses(r, z.at))));
+          const say = TRAPS[e.by === 'you' ? 'YOU' : e.by === 'zombie' ? 'ZOMBIE' : 'ROLLER'][e.kind];
+          if (e.by !== 'zombie' || senses(r, e.at)) lines.push(typeof say === 'string' ? say : say[heard ? 'heard' : 'quiet']);
+          else if (e.kind === 'bell') lines.push('DING! Something out there found a bell.');
+        }
+      } else if (e.t === 'launched') {
+        const n = new Set(ev.flatMap((o) => (o.t === 'bowled' ? [o.id] : []))).size; // two wheels may hit the same one
+        const line = n === 1 ? TRAPS.DOWN.one : n ? TRAPS.DOWN.many.replace('{}', String(n)) : ev.some((o) => o.t === 'knocked') ? '' : TRAPS.DOWN.none;
+        if (line && !lines.includes(line)) lines.push(line);
+      } else if (e.t === 'knocked') this.float(e.at, 'OOF!', '#ff8a6b'), ev.some((o) => o.t === 'sprung' && o.kind === 'wheel' && o.by === 'you') || lines.push(TRAPS.HIT);
+      else if (e.t === 'side') lines.push(guardOf(r, idx(e.at)) ? TRAPS.SIDE : TRAPS.SIDE_FREE);
+      else if (e.t === 'tangled') this.float(e.at, 'Clink', '#fff6dc'), lines.push(TRAPS.TANGLED[e.n > 0 ? 'more' : 'last']);
       else if (e.t === 'eased') lines.push(ALONG.EASED[this.whined % 2]);
       else if (e.t === 'toppled') !ev.some((o) => o.t === 'charge') && this.float(e.at, 'Thud!');
       else if (e.t === 'tossed') lines.push(e.n === 1 ? 'A sea lion smells that. Here it comes.' : `${e.n} sea lions smell that. Here they come.`);

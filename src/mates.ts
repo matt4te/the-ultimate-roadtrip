@@ -30,11 +30,12 @@ function goodFor(who: Mate, site: Site, night: boolean) {
     if (site === 'docks') return `One boat has drifted out of reach. Moose can jump it.${eyes}`;
     if (site === 'cannery') return `Moose can slip into one sealed crate, without a sound.${eyes}`;
     if (site === 'bookstore') return `Nothing to slip into here. Moose has opinions about the cat section, though.${eyes}`;
+    if (site === 'workshop') return `Moose steps around every trap in there, and looks at you as if that were easy.${eyes}`;
     return `Moose can slip into the ${site === 'sawmill' ? 'office' : 'stock room'} for one thing.${eyes}`;
   }
   const nose = site === 'museum' ? ' He whines at figures that are real.' : '';
   if (night) return `Cumin whines when a zombie is close${site === 'museum' ? ', or a figure is real' : ''}. For one food you find in there, he'll charge, once.`;
-  return `Cumin charges ${CHARGES.day === 2 ? 'twice' : `${CHARGES.day} times`}, and zombies in his way go flat for ${FLAT} turns. It's loud.${site === 'docks' ? ' Sea lions make way.' : nose}`;
+  return `Cumin charges ${CHARGES.day === 2 ? 'twice' : `${CHARGES.day} times`}, and zombies in his way go flat for ${FLAT} turns. It's loud.${site === 'docks' ? ' Sea lions make way.' : site === 'workshop' ? ' He sets off every trap in his way.' : nose}`;
 }
 
 /** What whoever stays home says. Alone, it's Moose who has an opinion. */

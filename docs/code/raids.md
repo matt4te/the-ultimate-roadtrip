@@ -79,9 +79,22 @@ Agreed with Matt on 2026-12-30, after he found raids too easy and hearts worth n
 - **Crates** (`b`) are each right behind a shelf in the plan. `shelvesFair()` makes sure they're out of reach at first, and that moving a single shelf will do (`wayRolling()`, which the bots use too). Two more shelves land at random. 1 part by day and by night.
 - **High shelves** (`T`, `upHigh()`): 3 in place of a wall, as the vending machine is. Only the rod gets what's up there, all of it in one cast. A pair of food or scrap, and by night one has a part.
 - **The book** needs nothing in the save: it's yours once `winsAt(trip, 'bookstore')` is over 0. `finish()` shows its card after that first win.
-- **For the workshop**: anything can be a roller. To push one onto a trap, let `rollsOnto()` allow the trap's tile and look for the `rolled` event. What it covers is in `on`.
+- **Anything can be a roller.** What it covers is in `on`, and the `rolled` event says where it went. The workshop's carts are the same thing.
 - On screen, tapping a shelf beside you or the Grab button holds it (`holding`, which isn't saved). Then a swipe away pulls, and one sideways lets go, as does being spotted or bitten.
 - Practice links: `&at=raid&site=bookstore`, `&time=night`, `&tier=2`. `&seed=5&did=WNNN`, then right: a push. Tap it and swipe left: a pull. `&seed=5&did=ENNNNE`, then up: too high, and with `&gear=rod` the rod gets it. `&seed=61&with=nobody&did=ENNNWNNWNWNNNENEEESWSSWWSNSSSWNNNNNEEpSSWWNNE`, then right: a zombie is shoved back. `&seed=38&did=ENNNWNNEESWWWWWNNNEWNN`, then grab the one above and go down: a crate. `&seed=5&with=nobody&did=ENNNENNWNNNENWSSWWSWSSWSENNNNNNWNESSpENWSWWEEESSSSSS`, then down and leave: the book. In `&did=`, `pS` is backing down with the shelf above you.
+
+**The bike workshop**, in Portland, has traps: rules in `src/rules/traps.ts`, art and words in `src/workshop.ts`. It's in no town's `raids` yet, so only a practice link gets there.
+- **A trap** is in `r.traps`, not in `r.tiles`: the tile stays plain floor, so walking, seeing and rolling work by themselves. `trapAt()` only finds those that still work. `spring()` sets one off, whoever did it.
+- **Who sets them off:** you (`stepOnto()`), a zombie on the move (`treads()`), a cart (`roll()`), Cumin's charge, and a wheel that rolls over one. A `calm` zombie treats a trap as a wall. A thrown bottle does nothing to one, but a zombie goes all the way onto a noise's tile if there's a trap on it.
+- **The bell** (`HEAR_BELL`, 6 steps) makes them `curious`, not `lured`. They look around as long as after a bottle.
+- **The chain:** `z.held` for 5 turns, `r.held` for 2. Held, you can still hit, throw, search and wait. Trying to walk takes a turn, so it always lets go. A held zombie still sees, and bites whoever is beside it.
+- **The wheel** rolls along `track()`, from its own tile to anything solid, a cart included, and flattens as Cumin does. If you stepped in it, you go back where you came from. If you were only in its way, you go one step along with it. Either is heard 5 steps off. With no room, you stay. So rolling a cart onto one from in front gets you hit, and from the side it doesn't.
+- `trapsTurn()`, last in a turn, keeps the counts the same whenever in the turn it happened.
+- **You can't be trapped:** a trap blocks nothing, each works once, and carts follow the rules of the shelves. `check.ts` blunders about at random to make sure.
+- **Lockers** (`P`) are put in a wall at random, each above a trap of a different kind. They open from below only (`side`), or you'd get round the trap. By hand only: `canCast()` leaves them out. The other three traps, one of each kind, go anywhere on the floor. `trapsFair()`: everything but the lockers is in reach without stepping in a trap, and something can be rolled onto each trap in front of one (`rollOnto()`, which the bots use too).
+- **For Wren:** the bench (`Z`) is at the back of every plan, and holds 2 scrap for now. For her visits: `addTraps()` could leave most of them `sprung`, and "to the bench by day" means standing beside `Z`. All six traps work by night too, for now.
+- **On screen**, `sure()` holds back the first swipe towards a trap, and any other within 350 ms (`SURE`). It isn't in the rules, so `&did=` steps right in. A held swipe stops there (`safe()`). `explain()` shows what a trap would do.
+- Practice links: `&at=raid&site=workshop`, `&time=night`, `&tier=2`. In all of these the last step is yours. **A zombie:** `&seed=31&did=t69`, then wait: a bell. `&seed=16&did=t64`, then wait: a chain. `&seed=21&did=t74`, then wait: two wheels, and two go down. **A cart:** `&seed=34&did=ENNNN`, then up: a bell. `&seed=21&did=ENNW`, then up: a chain. `&seed=22&did=ENNN`, then left: a wheel. **You,** with two swipes: `&seed=2&did=ENN`, then up: a bell. `&seed=30&did=ENN`, then up: a chain. `&seed=6&did=ENN`, then up: a wheel. The last three work with `&time=night` as well.
 
 **Cumin**, until he's yours, is at the docks: rules in `src/rules/cumin.ts`, words and cards in `src/cumin.ts`, art in `src/cumin-art.ts`. `trip.cumin` is how far you've got: 0 to 3, 3 being yours. `setOut()` puts it in the raid as `cumin`, and he's `r.dog`. Without it he isn't there, so adding him didn't raise `RAID_RULES`. **Changing his rules now does.**
 - He's added last, needs no dice, and is in nobody's way: `slipAside()` moves him off a tile someone steps on. He isn't in `standing()`. `r.cumin` goes up when a step is done (`closer()`), once a raid, and `comeBack()` keeps it, won or lost. Without `withMoose` nothing moves on.
@@ -245,5 +258,15 @@ The bookstore, on 30 December 2026, with `npm run sim 60 bookstore`, and with `G
 | Tier 2, day / night | 98% / 93% | 95% / 67% | 100% / 97% |
 
 They bring home about 0.6 parts, 3.5 food and 3.7 scrap, in about 105 turns, or 70 with the rod. They only roll a shelf aside once there's nothing left they can walk to, so their bag is often full before they get to the crates. The rod's pairs fill it sooner still. People who want the part should go for the crates first. Every other raid came out exactly as before.
+
+The bike workshop, on 30 December 2026, with `npm run sim 60 workshop`:
+
+| | Careful gets home | Clumsy gets home | Reckless gets home | Clumsy's parts, day / night |
+|---|---|---|---|---|
+| Tier 0, day / night | 100% / 100% | 100% / 98% | 97% / 95% | 1.3 / 2.1 |
+| Tier 1, day / night | 100% / 100% | 100% / 95% | 97% / 93% | 1.2 / 2.0 |
+| Tier 2, day / night | 93% / 90% | 98% / 87% | 98% / 82% | 1.1 / 1.3 |
+
+Careful and clumsy bots roll a cart onto the trap in front of a locker before anything else, in about 95 turns. Reckless ones step in every trap in their way, and are done in 50. Zombies set off 1 or 2 traps a raid by themselves, on their way to something. Nobody uses traps as a weapon, so people can do better. Every other raid came out exactly as before.
 
 **Bots do far better than people.** They know every rule and see every zombie. When they got home about half the time, Matt never did. Trust what he says over these numbers, and use them to compare one version with another.

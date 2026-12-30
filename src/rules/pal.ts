@@ -5,6 +5,7 @@ import { dice } from './dice.ts';
 import { standing } from './figures.ts';
 import { clearLine, fits, idx, lit, open, same, shutDoor, spot, steps, tileAt, type Event, type Loot, type Raid } from './raid.ts';
 import { SITES } from './sites.ts';
+import { trapAt } from './traps.ts';
 
 export const FETCH = 6; // turns he's in the stock room
 export const BOLT = 4; // turns he hides after a noise, or takes longer if he's in there
@@ -64,7 +65,7 @@ export function nearYou(r: Raid): Spot {
       line.push(n);
     }
   }
-  return free.find((s) => !['c', 'H'].includes(tileAt(r, s))) ?? free[0] ?? r.at;
+  return free.find((s) => !['c', 'H'].includes(tileAt(r, s)) && !trapAt(r, s)) ?? free[0] ?? r.at;
 }
 /** Where whoever follows you goes, from `at`: a step behind you, or wherever there's room if that's taken. `was`: where you stood before this turn. */
 export function heel(r: Raid, at: Spot, was: Spot): Spot {

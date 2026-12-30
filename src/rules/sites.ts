@@ -1,7 +1,7 @@
 // The places you can raid: their plans, and what sets each apart. How a raid plays is in src/rules/raid.ts, the same for all of them.
 import type { Spot } from './camp.ts';
 
-export type Site = 'gas' | 'grocery' | 'cannery' | 'sawmill' | 'docks' | 'museum' | 'bookstore';
+export type Site = 'gas' | 'grocery' | 'cannery' | 'sawmill' | 'docks' | 'museum' | 'bookstore' | 'workshop';
 export type Plan = {
   rows: string[]; // 9 wide and 12 tall, the last row being the road (what the letters mean is Tile, in raid.ts)
   den: Spot; // where Moose sleeps by day, until he's won over: in the stock room, if there is one, with a wall above it for his gap
@@ -141,6 +141,25 @@ export const SITES: Record<Site, {
       { // a narrow middle, with a crate on either side of it
         den: { x: 1, y: 1 },
         rows: ['#########', '#.......#', '#.s.s.s.#', '#...U...#', '###...###', '#bU...Ub#', '###.s.###', '#.......#', '#.s.U.s.#', '#H..s...#', '##..#..##', 'EEEEEEEEE'],
+      },
+    ],
+  },
+  // Let the traps do the work. Bike parts on wires (src/rules/traps.ts), tool carts to roll onto them (src/rules/rolling.ts), and three lockers, each behind a trap.
+  // The lockers, the traps and two more carts turn up anywhere that leaves a way round. The bench (Z) is at the back, for whoever rigged all this.
+  workshop: {
+    inside: 11, arrive: 'E', late: 0, echo: 0, tough: true,
+    plans: [
+      { // one big classroom
+        den: { x: 1, y: 1 },
+        rows: ['#########', '#...Z...#', '#.......#', '#.#.s.#.#', '#..U....#', '#.......#', '#.s...s.#', '#....U..#', '#.......#', '#H..s...#', '##..#..##', 'EEEEEEEEE'],
+      },
+      { // two rooms, with the bench in the one behind
+        den: { x: 1, y: 1 },
+        rows: ['#########', '#.......#', '#.s.Z.s.#', '#.......#', '#...U...#', '#.......#', '##..#..##', '#.......#', '#.s.U.s.#', '#......H#', '##..#..##', 'EEEEEEEEE'],
+      },
+      { // an alcove at the back, and storage on either side
+        den: { x: 1, y: 1 },
+        rows: ['#########', '#.......#', '#.#sZs#.#', '#.......#', '#..U.U..#', '#.......#', '##.....##', '#..s.s..#', '#.......#', '#.s...H.#', '##..#..##', 'EEEEEEEEE'],
       },
     ],
   },

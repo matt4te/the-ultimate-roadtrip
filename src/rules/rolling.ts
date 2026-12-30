@@ -1,8 +1,9 @@
 // Things on wheels that you can move, such as the bookstore's shelves. Walk into one to push it a step, or hold it and back up to pull it. Rules only, no visuals.
-// Nothing here knows what it is that rolls, or what it rolls onto beyond `rollsOnto()`. So a workshop can push something onto a trap by allowing the trap's tile there, and looking at the `rolled` event.
+// Nothing here knows what it is that rolls. A trap is on plain floor, so anything can roll onto it, and sets it off (src/rules/traps.ts).
 // Every push can be undone by a pull, and every pull by a push. That's why no arrangement can trap you: whatever you add, keep that true.
 import { DIRS, STEP, type Dir, type Spot } from './camp.ts';
 import { standing } from './figures.ts';
+import { spring, trapAt, treads } from './traps.ts';
 import { idx, noise, open, same, spot, stepOnto, tileAt, type Event, type Raid, type Tile, type Zombie } from './raid.ts';
 
 export const HEAR_ROLL = 3; // steps
@@ -35,7 +36,7 @@ function shutIn(r: Raid) {
  *  Only when that's what keeps you from the road does it squeeze out to the nearest free tile, so you can always get out. */
 function backOff(r: Raid, z: Zombie, d: Dir): Spot | null {
   const free = (s: Spot) => open(tileAt(r, s)) && !zombieAt(r, s) && !standing(r, s) && !same(s, r.at);
-  if (free(go(z.at, d))) return go(z.at, d);
+  if (!z.held && free(go(z.at, d))) return go(z.at, d);
   if (!shutIn(r)) return null;
   const seen = new Set([idx(z.at)]);
   for (const i of seen)
@@ -74,6 +75,7 @@ export function roll(r: Raid, { roller, to, you, back }: Roll, ev: Event[]) {
   if (back) {
     ev.push({ t: 'nudged', id: back.z.id, at: back.to });
     back.z.at = back.to;
+    delete back.z.held;
   }
   const under = r.tiles[idx(to)];
   r.tiles = r.tiles.map((t, i) => (i === idx(from) ? roller.on : i === idx(to) ? 'U' : t));
@@ -84,11 +86,14 @@ export function roll(r: Raid, { roller, to, you, back }: Roll, ev: Event[]) {
   ev.push({ t: 'rolled', id: roller.id, at: to, from });
   stepOnto(r, you, ev);
   noise(r, to, HEAR_ROLL, 'roll', ev);
+  if (back) treads(r, back.z, ev);
+  const trap = trapAt(r, to);
+  if (trap) spring(r, trap, 'roller', ev);
 }
 
 /** Finds the fewest steps to somewhere, moving one shelf at most, as if nobody else were there. Null if there's no way.
- *  Checks a new site, and tells the bots how. `there`: whether that will do. */
-export function wayRolling(r: Raid, there: (at: Spot) => boolean): (Dir | `p${Dir}`)[] | null {
+ *  Checks a new site, and tells the bots how. `there`: whether that will do, with you and the shelf where they are. `shut`: tiles you won't step on. */
+export function wayRolling(r: Raid, there: (at: Spot, it: Spot) => boolean, shut: (i: number) => boolean = () => false): (Dir | `p${Dir}`)[] | null {
   let best: (Dir | `p${Dir}`)[] | null = null;
   for (const { at: start, on } of r.rollers) {
     const bare = r.tiles.map((t, i) => (i === idx(start) ? on : t));
@@ -98,13 +103,14 @@ export function wayRolling(r: Raid, there: (at: Spot) => boolean): (Dir | `p${Di
     const seen = new Set([idx(r.at) * N + idx(start)]);
     const tile = (s: Spot, it: number) => (idx(s) === it && tileAt({ tiles: bare }, s) !== '#' ? 'U' : tileAt({ tiles: bare }, s));
     const add = (you: Spot, it: Spot, was: number, by: Dir | `p${Dir}`) => {
+      if (shut(idx(you))) return;
       const key = idx(you) * N + idx(it);
       if (!seen.has(key)) seen.add(key), line.push({ you: idx(you), it: idx(it), was, by });
     };
     for (let k = 0; k < line.length; k++) {
       const { you, it } = line[k];
       const [at, its] = [spot(you), spot(it)];
-      if (there(at)) {
+      if (there(at, its)) {
         const way: (Dir | `p${Dir}`)[] = [];
         for (let s = line[k]; s.by; s = line[s.was]) way.unshift(s.by);
         if (!best || way.length < best.length) best = way;

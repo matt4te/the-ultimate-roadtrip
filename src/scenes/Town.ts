@@ -337,7 +337,7 @@ export class Town extends Phaser.Scene {
     const bait = site === 'docks' && trip.heads ? el('p', { text: `You're bringing ${trip.heads} fish ${trip.heads === 1 ? 'head' : 'heads'} for the sea lions.` }) : null;
     // Moose is always with you by now, and knows what sea lions like. Until you've heard about it in the shop
     const who = pickMate(site, site === 'docks' && !knows(trip, 'heads') && trip.cumin < YOURS ? FISH_HEADS : null);
-    const shut = panel({ gas: 'Gas station', grocery: 'Grocery', cannery: 'Cannery', sawmill: 'Sawmill', docks: 'The docks', museum: 'Film museum', bookstore: 'Bookstore' }[site],
+    const shut = panel({ gas: 'Gas station', grocery: 'Grocery', cannery: 'Cannery', sawmill: 'Sawmill', docks: 'The docks', museum: 'Film museum', bookstore: 'Bookstore', workshop: 'Bike workshop' }[site],
       el('p', { text: about }),
       site === 'grocery' && !trip.wins ? el('p', { text: 'New to this? The gas station is a better place to start.' }) : null,
       el('p', { text: paid ? `Going takes ${RAID_FOOD} food and half a day.` : "You have no food, so you'd go hungry: one heart less. It takes half a day." }),

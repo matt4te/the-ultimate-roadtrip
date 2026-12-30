@@ -4,6 +4,7 @@ import { DIRS, STEP, type Dir, type Spot } from './camp.ts';
 import { bowlOver, figureAt, standing } from './figures.ts';
 import { HEAR_BARK, lionAt, rollOff } from './lions.ts';
 import { heel, nearYou } from './pal.ts';
+import { spring, trapAt } from './traps.ts';
 import { flatten, noise, open, same, steps, takeOut, tileAt, wayTo, type Event, type Raid } from './raid.ts';
 
 export const CHARGES = { day: 2, night: 1 }; // a raid
@@ -39,7 +40,7 @@ const someone = (r: Raid, s: Spot) => r.zombies.some((z) => same(z.at, s)) || st
 /** Whether there's any point: room to run, or somebody to run into. */
 export const canRun = (r: Raid, d: Dir) => {
   const way = lane(r, d);
-  return way.length > 1 || way.some((s) => someone(r, s));
+  return way.length > 1 || way.some((s) => someone(r, s) || trapAt(r, s));
 };
 /** Whether he's here, has one left, and by night has a snack to be brave on. */
 export const canCharge = (r: Raid) => houndHere(r) && !r.over && r.hound!.runs > 0 && (!r.night || r.bag.includes('food'));
@@ -58,12 +59,15 @@ export function charge(r: Raid, d: Dir, ev: Event[]) {
     const lion = lionAt(r, s);
     if (lion) rollOff(r, lion, sides.map((o) => go(s, o)), way, ev);
     if (figureAt(r, s)) bowlOver(r, s, ev);
+    const trap = trapAt(r, s);
+    if (trap) spring(r, trap, 'cumin', ev); // every one of them. He thinks they're toys
     const z = r.zombies.find((z) => same(z.at, s));
     if (!z) continue;
     flatten(z, FLAT);
+    delete z.held;
     ev.push({ t: 'flattened', id: z.id, at: s });
     // Off to one side if there's room, so the way is clear
-    const free = sides.map((o) => go(s, o)).find((n) => open(tileAt(r, n)) && !['c', 'H'].includes(tileAt(r, n)) && !someone(r, n));
+    const free = sides.map((o) => go(s, o)).find((n) => open(tileAt(r, n)) && !['c', 'H'].includes(tileAt(r, n)) && !someone(r, n) && !trapAt(r, n));
     if (free) z.at = free;
   }
   hound.at = way.filter((s) => !someone(r, s)).pop() ?? r.at;

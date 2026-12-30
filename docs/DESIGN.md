@@ -190,7 +190,24 @@ By day he sleeps in the stock room, so you have to open it. By night he prowls t
 - Only the fishing rod gets what's on the high shelves, and the game says so when you walk into one, tap one, or leave without what's up there.
 - First drafts: all the words, and the book, “How to Sit Still, Volume Two”, which comes home with your first win. There's 1 part behind a shelf, and by night another up high.
 
-**The school's bike workshop: let the traps do the work.** The class was building bikes. It's summer, so the school is empty and no zombie was a student. Wren has rigged the place with bike parts: chains, wheels, bells on tripwires. You can see every trap. Step around them, lure zombies in, or push something onto one to set it off.
+**The school's bike workshop: let the traps do the work.** The class was building bikes. It's summer, so the school is empty and no zombie was a student. Wren has rigged the place with bike parts: chains, wheels, bells on tripwires. You can see every trap. Step around them, lure zombies in, or push something onto one to set it off. About 6 traps a raid, and each works once. No trap ever takes a heart: they're made for zombies, and being stuck with one coming is scary enough. Matt agreed to this table on 2026-12-30:
+
+| Trap | What it does to a zombie | What it does to you |
+|---|---|---|
+| Bell on a tripwire | Everyone nearby comes to look | The same, so they come to you |
+| Chain | Held for 5 turns | Held for 2 turns |
+| Wheel | Knocks down a whole line of them | Knocks you back a step, loudly |
+
+Built, on a practice link, without Wren. Matt agreed to the plan the same day:
+- Three traps each stand in front of a locker, and the parts are in the lockers: 2 by day, 3 by night. The other three are out on the floor. There's always a way round to everything else.
+- Tool carts roll like the bookstore's shelves. Rolling one onto a trap sets it off.
+- Zombies that are after something step right in. Calm ones walk round. A bottle is too light to set a trap off, but the first one to come looking steps in.
+- Cumin's charge sets off every trap in his way. Following you he sets off none, and Moose never does.
+- A wheel sets off the traps it rolls over. One that's chained can't follow you, but still bites whoever is beside it.
+- A line of chalk shows where a wheel goes, and a tap shows how far a bell is heard. Reflectors show the traps in the dark.
+- Your first swipe towards a trap only shows what it would do. A second one steps in.
+- The fishing rod can't open lockers.
+- First drafts: all the words. Her bench is there, tidy, with something tall under a sheet, and nobody says whose it is.
 
 **Wren, the teen mechanic.** The third companion and the first person, 16, and a she. She isn't based on anyone. She doesn't think she needs rescuing: you wandered into her workshop, and you're touching things. She's still finishing the class project, a ridiculously tall bike due in September, because nobody said it wasn't due. Underneath, it's the last normal thing she has, and finishing it means admitting that nobody is coming to grade it. Her name is painted on every tool, so Cumin thinks all wrenches are called Wren and somebody ran out of paint. Moose respects her, because she doesn't fuss. Cumin sets off every trap. On raids she gets dead machines running. She's a kid you look out for, and good enough at the job to be a bit insufferable about it.
 

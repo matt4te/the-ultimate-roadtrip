@@ -11,6 +11,7 @@ import { canCharge, canRun, lane } from '../src/rules/hound.ts';
 import { canFetch } from '../src/rules/pal.ts';
 import { canCast, CASTS } from '../src/rules/rod.ts';
 import { pushing, wayRolling } from '../src/rules/rolling.ts';
+import { armed, guardOf, rollOnto, trapAt, type Springer } from '../src/rules/traps.ts';
 import { LOOT, MAX_HEADS } from '../src/rules/trip.ts';
 import { SITES, type Site } from '../src/rules/sites.ts';
 
@@ -38,7 +39,7 @@ function choose(r: Raid, careful: boolean): Act {
   const zAt = new Map(r.zombies.map((z) => [idx(z.at), z]));
   const foe = DIRS.map((d) => [d, r.zombies.find((z) => same(z.at, step(r.at, d)))] as const).find(([, z]) => z && z.mood !== 'asleep');
   if (foe && r.bat && (foe[1]!.mood === 'chase' || careful)) return foe[0];
-  const bad = new Set(careful ? [...r.zombies.flatMap((z) => watched(r, z)), ...r.tiles.flatMap((t, i) => (t === 'x' ? [i] : [])), ...touchy(r), ...grabs(r).might, ...grabs(r).will] : []);
+  const bad = new Set(careful ? [...r.zombies.flatMap((z) => watched(r, z)), ...r.tiles.flatMap((t, i) => (t === 'x' ? [i] : [])), ...touchy(r), ...grabs(r).might, ...grabs(r).will, ...armed(r)] : []);
   const done = r.turn > 160 || (grab && r.pal!.sent && !r.pal!.has) || !LOOT.some((l) => fits(r, l)) || (careful && r.hp === 1);
   const goals = new Set<number>();
   if (!done && r.pal && !r.pal.sent) r.tiles.forEach((t, i) => (t === 'D' || t === 'K' || ((t === 'B' || t === 'A') && r.finds[i]?.length)) && goals.add(i));
@@ -47,6 +48,22 @@ function choose(r: Raid, careful: boolean): Act {
   if (!done && !grab) {
     for (const o of r.drops) if (fits(r, o.what) && o.at !== idx(r.at)) goals.add(o.at);
     r.tiles.forEach((_, i) => { const all = behindGlass(r, spot(i)); if (all && fitsAll(r, all) && r.hp > (careful ? 2 : 1)) goals.add(i); });
+  }
+  // Careful ones go for the workshop's lockers first: roll a cart onto the trap in front, then out of the way. Reckless ones step in it
+  if (careful && !done && !grab && r.traps.length && !r.zombies.some((z) => z.mood === 'chase')) {
+    const live = armed(r);
+    if (goals.has(idx(step(r.at, 'N'))) && tileAt(r, step(r.at, 'N')) === 'P') return 'N';
+    const ways = [...goals].filter((i) => r.tiles[i] === 'P').map((i) => {
+      const guard = guardOf(r, i);
+      return guard ? rollOnto(r, guard) : wayRolling(r, (at) => same(step(at, 'N'), spot(i)), (k) => live.has(k));
+    }).filter((w) => w !== null && w.length > 0) as (Dir | `p${Dir}`)[][];
+    const [a] = ways.sort((a, b) => a.length - b.length)[0] ?? [];
+    if (a) {
+      const to = idx(step(r.at, a.at(-1) as Dir));
+      if (a.length === 1 && pushing(r, a as Dir) === 'zombie') return '.';
+      if (!zAt.has(to) && (!bad.has(to) || dice(r.seed, `w${r.turn}`).next() < 0.25)) return a;
+      if (!zAt.has(to)) return '.';
+    }
   }
   // What the rod could get from here, that they want and would have room for
   const hooks = done || grab ? [] : r.tiles.flatMap((_, i) => (canCast(r, spot(i)) && r.finds[i]?.length && ((r.tiles[i] === 'J' || r.tiles[i] === 'T' ? fitsAll(r, r.finds[i] as Loot[]) : goals.has(i)) || (r.tiles[i] === 'A' && fits(r, r.finds[i][0] as Loot))) ? [i] : []));
@@ -63,7 +80,7 @@ function choose(r: Raid, careful: boolean): Act {
   // Once there's nothing left that they can walk to, they roll a shelf out of the way: of a crate, or of the road if they've shut themselves in
   if (r.rollers.length) {
     const walk = flood(r.tiles, [idx(r.at)], () => false);
-    const by = (at: Spot, i: number) => DIRS.some((d) => same(step(at, d), spot(i)));
+    const by = (at: Spot, i: number) => DIRS.some((d) => same(step(at, d), spot(i)) && (d === 'N' || r.tiles[i] !== 'P'));
     const near = [...goals].filter((i) => walk.has(i) || [...walk].some((w) => by(spot(w), i)));
     const want = [...goals].filter((i) => !near.includes(i));
     const out = ![...walk].some((i) => r.tiles[i] === 'E');
@@ -90,6 +107,7 @@ function choose(r: Raid, careful: boolean): Act {
           if (n.x < 0 || n.x >= COLS) continue; // or its number would be a tile on the next row
           // At a sealed crate, careful ones wait for the downpour
           if (t === 'L' && goals.has(idx(n)) && !first && (pouring(r) || rain(r)!.left < SAW_TURNS - 2)) return '.';
+          if (t === 'P' && d !== 'N') continue; // they open from the front
           if (goals.has(idx(n))) return careful && !grab && !first && t === 'B' && !pouring(r) ? '.' : (first ?? d);
           if (!['.', ',', 'E', 'c', 'H', 'x'].includes(t) || seen.has(idx(n)) || (!through && zAt.has(idx(n))) || lionAt(r, n) || figureAt(r, n) || (avoid && bad.has(idx(n)))) continue;
           seen.add(idx(n));
@@ -124,15 +142,16 @@ export type Bot = 'careful' | 'reckless' | 'clumsy';
 export function play(seed: number, night: boolean, bot: Bot, tier = 1, site: Site = 'gas') {
   const r = newRaid(setupOf(seed, night, tier, site));
   const acts: Act[] = [];
+  const sprung: Springer[] = [];
   while (!r.over && acts.length < 400) {
     const slip = bot === 'clumsy' ? dice(seed, `slip${acts.length}`) : null;
     let a = slip && slip.next() < 0.2 ? slip.pick([...DIRS, '.'] as Act[]) : null;
-    if (a && a !== '.' && behindGlass(r, step(r.at, a as Dir))) a = '.'; // the game asks first, so nobody does that by accident
+    if (a && a !== '.' && (behindGlass(r, step(r.at, a as Dir)) || trapAt(r, step(r.at, a as Dir)))) a = '.'; // the game asks first, so nobody does that by accident
     a ??= choose(r, bot !== 'reckless');
     acts.push(a);
-    act(r, a);
+    for (const e of act(r, a)) if (e.t === 'sprung') sprung.push(e.by);
   }
-  return { r, acts };
+  return { r, acts, sprung };
 }
 
 /** Whether zombies have every way to the road shut. Sleepers don't count: one hit moves them. */
@@ -149,8 +168,10 @@ type Case = { site: Site; tier: number; night: boolean };
 function measure({ site, tier, night }: Case, N: number) {
   for (const bot of ['careful', 'clumsy', 'reckless'] as const) {
     let shut = 0;
+    const by: Springer[] = [];
     const all = Array.from({ length: N }, (_, i) => {
-      const { r, acts } = play(i, night, bot, tier, site);
+      const { r, acts, sprung } = play(i, night, bot, tier, site);
+      by.push(...sprung);
       const again = newRaid(setupOf(i, night, tier, site));
       if (acts.some((a) => (act(again, a), !again.over && trapped(again)))) shut++;
       return r;
@@ -158,7 +179,7 @@ function measure({ site, tier, night }: Case, N: number) {
     const won = all.filter((r) => r.over === 'left');
     const mean = (f: (r: Raid) => number, l = won) => (l.reduce((s, r) => s + f(r), 0) / (l.length || 1)).toFixed(1);
     const share = (n: number) => String(Math.round((100 * n) / N)).padStart(3);
-    console.log(`${site.padEnd(7)} tier ${tier} ${night ? 'night' : 'day  '} ${bot.padEnd(8)} home ${share(won.length)}%  ever trapped ${share(shut)}%  stock room ${share(all.filter((r) => r.power || (r.key && !r.tiles.includes('K'))).length)}%  stuck ${all.filter((r) => !r.over).length}  turns ${mean((r) => r.turn, all)}  hearts ${mean((r) => r.hp)}  parts ${mean((r) => r.bag.filter((b) => b === 'parts').length)}  food ${mean((r) => r.bag.filter((b) => b === 'food').length)}  scrap ${mean((r) => r.bag.filter((b) => b === 'scrap').length)}  left behind ${share(all.filter(leftBehind).length)}%`);
+    console.log(`${site.padEnd(7)} tier ${tier} ${night ? 'night' : 'day  '} ${bot.padEnd(8)} home ${share(won.length)}%  ever trapped ${share(shut)}%  stock room ${share(all.filter((r) => r.power || (r.key && !r.tiles.includes('K'))).length)}%  stuck ${all.filter((r) => !r.over).length}  turns ${mean((r) => r.turn, all)}  hearts ${mean((r) => r.hp)}  parts ${mean((r) => r.bag.filter((b) => b === 'parts').length)}  food ${mean((r) => r.bag.filter((b) => b === 'food').length)}  scrap ${mean((r) => r.bag.filter((b) => b === 'scrap').length)}  left behind ${share(all.filter(leftBehind).length)}%${by.length ? `  traps by ${(['you', 'zombie', 'roller', 'wheel', 'cumin'] as const).map((w) => `${w} ${(by.filter((o) => o === w).length / N).toFixed(1)}`).join(', ')}` : ''}`);
   }
 }
 

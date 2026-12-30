@@ -340,6 +340,23 @@ function trundle(o: Out) {
   tone(o, { f: 240, to: 150, type: 'triangle', at: 0.23, len: 0.06, vol: 0.2 });
 }
 
+/** A bicycle bell, twice: brring, brring. */
+function bikeBell(o: Out) {
+  for (const at of [0, 0.3])
+    for (let i = 0; i < 6; i++) for (const [f, part] of [[2350, 1], [3870, 0.6], [5900, 0.3]]) tone(o, { f: f * rnd(0.995, 1.005), at: at + i * 0.028, len: 0.32, vol: 0.13 * part * (i < 5 ? 0.6 : 1), attack: 0.001 });
+}
+/** A chain snapping tight: a rattle, then the clack. */
+function snap(o: Out) {
+  for (let i = 0; i < 6; i++) puff(o, { f: rnd(2600, 4200), q: 3, at: i * 0.024, len: 0.018, vol: 0.5 });
+  tone(o, { f: 980, to: 640, type: 'triangle', at: 0.16, len: 0.09, vol: 0.4, attack: 0.001 });
+  puff(o, { f: 2400, to: 900, q: 0.8, at: 0.16, len: 0.06, vol: 1 });
+}
+/** The spring, then a freewheel ticking away. */
+function spin(o: Out) {
+  tone(o, { f: 300, to: 760, type: 'triangle', len: 0.12, vol: 0.3 });
+  for (let i = 0; i < 16; i++) puff(o, { f: 3300 * rnd(0.95, 1.05), q: 4, at: 0.06 + i * 0.026 + i * i * 0.0006, len: 0.01, vol: 0.6 * (1 - i / 20) });
+}
+
 function clank(o: Out) {
   for (const [at, f] of [[0, 940], [0.07, 1270], [0.17, 820]]) {
     tone(o, { f: f * rnd(0.96, 1.04), at, len: 0.12, vol: 0.13, attack: 0.001 });
@@ -385,7 +402,7 @@ export const SOUNDS = {
   bottle: (o: Out) => bottle(o, { shards: 26, spread: 0.55, low: 0.9 }),
   bark: (o: Out) => bark(o, { times: 4, gap: 0.27, pitch: 330, breath: 0.25 }),
   cans, creak, power, whistle, topple, crackle, woof, whine, pant,
-  gulls, shutter, parks, door, shopbell, beep, chomp, hiss: catHiss, yowl, horn, truck, log, crush, clank, trundle,
+  gulls, shutter, parks, door, shopbell, beep, chomp, hiss: catHiss, yowl, horn, truck, log, crush, clank, trundle, bikeBell, snap, spin,
 };
 export type Sound = keyof typeof SOUNDS;
 
