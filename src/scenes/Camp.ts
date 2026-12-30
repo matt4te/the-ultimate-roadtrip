@@ -1,6 +1,7 @@
 // The camp outside the town you're in: your home base, to walk around by day and by night. What it looks like is in src/towns/.
 import Phaser from 'phaser';
 import { grain, paintHero, paintMoose, paintMooseInBasket, paintTarp, sheet } from '../art.ts';
+import { lightFire, paintFirePit } from '../campfire.ts';
 import { CUMIN, DOG_BY_DAY, DOG_BY_NIGHT } from '../cumin.ts';
 import { paintCumin, paintCuminSide } from '../cumin-art.ts';
 import { jobsDone, nextRepair } from '../rules/bike.ts';
@@ -21,7 +22,7 @@ import { nearness, sawScene, sceneDue, sitBy } from '../rules/together.ts';
 import { campOf, sleep, SLEEP_FOOD, type Trip } from '../rules/trip.ts';
 import { askedToSettle, change, practising, saveTrip, savingFails, theTrip } from '../save.ts';
 import { settle, type Settling } from '../settle.ts';
-import { ambience, music, play } from '../sound.ts';
+import { ambience, goOn, music, play } from '../sound.ts';
 import { Swipes } from '../swipe.ts';
 import { showLoot, showTip } from '../tips.ts';
 import { lookOf } from '../towns/index.ts';
@@ -131,7 +132,8 @@ export class Camp extends Phaser.Scene {
     for (const thing of new Set(this.place.cells.filter((c): c is Thing => !!c && c !== 'car')))
       make(thing, 60, 70, (g) => {
         g.translate(30, 40);
-        look.camp.thing(g, thing, p, night, trip.bike);
+        if (thing === 'fire') paintFirePit(g, p, night);
+        else look.camp.thing(g, thing, p, night, trip.bike);
       });
     this.place.cells.forEach((thing, i) => {
       if (!thing || thing === 'car') return;
@@ -251,7 +253,10 @@ export class Camp extends Phaser.Scene {
     this.signal = [];
     if (!this.arriving) this.showSignal(make);
     if (look.rain) addRain(this, 50, night);
-    ambience(this, [...(look.rain ? ['drizzle' as const] : night ? ['fire' as const] : []), ...(!this.arriving && nextCall(trip) ? ['radio' as const] : [])]);
+    const pit = this.place.cells.indexOf('fire');
+    const light = () => night && pit >= 0 && lightFire(this, make, t, this.middle({ x: pit % cols, y: Math.floor(pit / cols) }));
+    if (!this.arriving) light(); // or once you've set up
+    ambience(this, [...(look.rain ? ['drizzle' as const] : night && pit >= 0 && !this.arriving ? ['fire' as const] : []), ...(!this.arriving && nextCall(trip) ? ['radio' as const] : [])]);
     music('camp', night);
 
     this.swipes = new Swipes(document.querySelector<HTMLElement>('#game')!, (d) => (this.busy ? (this.next = d) : this.move(d)), (x, y) => this.tap(x * perPx, y * perPx));
@@ -271,6 +276,9 @@ export class Camp extends Phaser.Scene {
       carries: trip.bike < 2, // it can't stand up yet
       middle: (s) => this.middle(s),
       say: (text) => this.top.say(text, { hint: 'Tap to go on' }),
+      setUp: () => {
+        if (light()) goOn(['fire']);
+      },
       done: (at) => {
         this.arriving = null;
         change({ at });

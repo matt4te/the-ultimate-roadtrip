@@ -82,7 +82,8 @@ const ready = () => !!ctx && !stale && (ctx.state === 'running' || performance.n
 /** One thing to play. `vol`: 1 is as loud as it gets. `at`: seconds from now. `gap`: only if that many seconds have passed since the last one of these. */
 export type Cue = { sound: Sound; vol?: number; at?: number; gap?: number };
 
-export function play(sound: Sound, { vol = 1, at = 0, gap = 0.06 }: Omit<Cue, 'sound'> = {}) {
+export const play = (sound: Sound, how: Omit<Cue, 'sound'> = {}) => playInto(() => into, sound, how);
+function playInto(where: () => AudioNode, sound: Sound, { vol = 1, at = 0, gap = 0.06 }: Omit<Cue, 'sound'>) {
   if (!soundOn() || !ready()) return;
   safely(() => {
     const now = performance.now() / 1000 + at;
@@ -90,11 +91,33 @@ export function play(sound: Sound, { vol = 1, at = 0, gap = 0.06 }: Omit<Cue, 's
     last.set(sound, now);
     const g = ctx!.createGain();
     g.gain.value = vol;
-    g.connect(into);
+    g.connect(where());
     SOUNDS[sound]({ ctx: ctx!, dest: g, t: ctx!.currentTime + 0.01 + at });
   });
 }
 export const playAll = (cues: Cue[]) => cues.forEach(({ sound, ...how }) => play(sound, how));
+
+/** For a scene you can tap away from: plays like `play()`, but `cut()` ends whatever is still sounding. */
+export function cuttable() {
+  let out: { ctx: AudioContext; g: GainNode } | null = null;
+  return {
+    play: (sound: Sound, how: Omit<Cue, 'sound'> = {}) => playInto(() => {
+      if (out?.ctx !== ctx) {
+        out = { ctx: ctx!, g: ctx!.createGain() };
+        out.g.connect(into);
+      }
+      return out!.g;
+    }, sound, how),
+    cut() {
+      const was = out;
+      out = null;
+      if (was) safely(() => {
+        was.g.gain.setTargetAtTime(0, was.ctx.currentTime, 0.03);
+        setTimeout(() => was.g.disconnect(), 400);
+      });
+    },
+  };
+}
 
 /** Brings in what should be going on, and fades out the rest. */
 function settle() {

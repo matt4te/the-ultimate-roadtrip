@@ -5,7 +5,7 @@ import { palette } from '../art.ts';
 import { SHOTS } from '../intro.ts';
 import { readouts, type Readouts } from '../readouts.ts';
 import { theTrip } from '../save.ts';
-import { music } from '../sound.ts';
+import { ambience, cuttable, goOn, music } from '../sound.ts';
 import { Swipes } from '../swipe.ts';
 import { INTRO } from '../talks/intro.ts';
 import { el, setNight, show } from '../ui.ts';
@@ -14,6 +14,8 @@ export class Intro extends Phaser.Scene {
   private shot = 0; // kept if the screen changes size
   private left = 0; // how long until this shot starts over, in ms
   private painted: string[] = [];
+  private rounds = 0; // how often this shot has started over
+  private sounds = cuttable();
   private move: ((ms: number) => void) | void = undefined;
   private top!: Readouts;
   private room = { top: 0, foot: 0 };
@@ -25,6 +27,7 @@ export class Intro extends Phaser.Scene {
   create() {
     if (!theTrip()) return void this.scene.start('title');
     music(null);
+    ambience(this, []); // each shot names its own, and they end with the scene
     this.top = readouts(el('div', { class: 'head poster' }, el('div', {}, el('strong', { text: 'Day zero' }))));
     this.top.all.classList.add('ride');
     const dock = el('div', { class: 'dock' }, el('div', { class: 'row' },
@@ -47,6 +50,7 @@ export class Intro extends Phaser.Scene {
     this.left -= ms;
     if (this.left > 0) return;
     this.sweep();
+    this.rounds++;
     this.play();
     if (SHOTS[this.shot].fade) this.cameras.main.fadeIn(260, 21, 18, 40);
   }
@@ -60,7 +64,9 @@ export class Intro extends Phaser.Scene {
   /** Takes the last shot away and sets up this one. */
   private cut() {
     this.clear();
-    const { night } = SHOTS[this.shot];
+    const { night, loops = [] } = SHOTS[this.shot];
+    this.rounds = 0;
+    goOn([...loops]);
     const { text, danger } = INTRO[this.shot];
     setNight(night);
     this.cameras.main.setBackgroundColor(palette(night).road);
@@ -76,6 +82,12 @@ export class Intro extends Phaser.Scene {
     this.move = play({
       scene: this, look: theTrip()!.look, w: this.scale.width, h: this.scale.height, ...this.room,
       still: matchMedia('(prefers-reduced-motion: reduce)').matches,
+      // Quieter when it comes round again, so it doesn't wear on whoever is still reading. It waits on the scene's clock, which sweep() clears
+      sound: (name, { at = 0, vol = 1, once = false } = {}) => {
+        if (once && this.rounds) return;
+        const how = { vol: vol * [1, 0.7, 0.5][Math.min(this.rounds, 2)] };
+        this.time.delayedCall(at, () => this.sounds.play(name, how));
+      },
       paint: (make) => {
         const key = `intro-${n++}`;
         if (n > this.painted.length) {
@@ -95,6 +107,7 @@ export class Intro extends Phaser.Scene {
 
   /** Everything but the textures. */
   private sweep() {
+    this.sounds.cut();
     this.move = undefined;
     this.tweens.killAll();
     this.time.removeAllEvents();

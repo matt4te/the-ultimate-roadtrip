@@ -1233,6 +1233,29 @@ assert.deepEqual([{}, { bring: true }, { bring: false }, { mate: 'cumin' }, { ma
 let sum = 0;
 for (let seed = 0; seed < 500; seed++) for (const ch of JSON.stringify(makeCamp(seed))) sum = (Math.imul(sum, 31) + ch.charCodeAt(0)) >>> 0;
 assert.equal(sum, 298278294, 'camps in Forks never change');
+// The campfire lies on top of that: by the tent, in nobody's way, and never where it always rains
+{
+  let near = 0;
+  for (const town of TOWNS.keys()) for (let seed = 0; seed < 1000; seed++) {
+    const [bare, c] = [makeCamp(seed, town), campOf({ seed, town })];
+    const pits = c.cells.flatMap((t, i) => (t === 'fire' ? [i] : []));
+    assert.equal(pits.length, TOWNS[town].fire ? 1 : 0, `${TOWNS[town].name} ${seed}: one fire, or none in the rain`);
+    if (!pits.length) continue;
+    const [i] = pits;
+    const at = { x: i % c.w, y: Math.floor(i / c.w) };
+    assert.deepEqual(c.cells.map((t, k) => (k === i ? null : t)), bare.cells, 'everything else is where it was');
+    assert(fair(c) && !same(at, c.start), 'and still in reach');
+    const tent = c.cells.indexOf('tent');
+    if (Math.hypot(at.x - (tent % c.w), at.y - Math.floor(tent / c.w)) <= 2.3) near++;
+    // A save from before it, standing right there
+    if (seed < 40) assert.deepEqual(readTrip({ ...newTrip(4, 'A', seed), town, reached: town, at })!.at, c.start, 'nobody stands in the flames');
+    if (seed < 60) for (const level of [1, 2, 3]) {
+      const cat = seat(c, c.start, level);
+      assert(cat && !same(cat, at) && !same(dogSeat(c, c.start, cat)!, at), 'or sits in them');
+    }
+  }
+  assert(near > 1950, `it's by the tent, not ${near} times in 2000`);
+}
 // Exactly as the game saved it before Aberdeen: with the road open, and standing in town
 const beforeAberdeen = { v: 2, look: HEROES[3].look, name: 'Riley', seed: 5, half: 40, at: { x: 4, y: 6 }, place: 'town', stash: { food: 4, scrap: 9, parts: 3 }, bike: 3, packed: true, opened: true, bottles: 2, gear: ['bat', 'bag'], rested: true, wins: 4, won: { grocery: 2 }, raids: 9, raid: null, moose: 3 };
 const old = readTrip(beforeAberdeen)!;

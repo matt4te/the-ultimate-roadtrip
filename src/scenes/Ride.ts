@@ -7,7 +7,7 @@ import { WAYS, type Way } from '../rides/index.ts';
 import { isNight } from '../rules/camp.ts';
 import { TOWNS } from '../rules/journey.ts';
 import { theTrip } from '../save.ts';
-import { music } from '../sound.ts';
+import { ambience, music, play } from '../sound.ts';
 import { Swipes } from '../swipe.ts';
 import { lookOf } from '../towns/index.ts';
 import { el, setNight, show } from '../ui.ts';
@@ -44,6 +44,8 @@ export class Ride extends Phaser.Scene {
       top.say(l.text(trip.name), { who: l.who === 'You' ? trip.name : l.who });
       go.textContent = this.said < lines.length - 1 ? 'Next' : `Into ${TOWNS[trip.town].name}`;
       for (; cued <= this.said; cued++) if (lines[cued].cue) this.way?.cue(lines[cued].cue!);
+      if (l.who === 'Dad') play('crackle', { vol: 0.45 }); // he's on the radio
+      if (this.said === this.last) this.way?.last?.();
     };
     this.last = lines.length - 1;
     this.said = Math.min(this.said, Math.max(0, this.last));
@@ -55,6 +57,7 @@ export class Ride extends Phaser.Scene {
     const road = Math.round(foot - Math.min(330, h * 0.17));
     this.cameras.main.setBackgroundColor(palette(night).road);
     this.way = WAYS[trip.town](this, trip, night, road);
+    ambience(this, [...this.way.loops]);
 
     const swipes = new Swipes(document.querySelector<HTMLElement>('#game')!, () => {}, () => this.next());
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => swipes.destroy());

@@ -2,6 +2,7 @@
 import Phaser from 'phaser';
 import { box, dot, grain, line, paintHero, paintMoose, pine, poly, sheet, type Ctx, type Palette } from '../art.ts';
 import { addRain } from '../rain.ts';
+import { goOn, play } from '../sound.ts';
 import { paintCar, wetPalette } from '../towns/aberdeen-art.ts';
 import { GREEN, hillPalette } from '../towns/astoria-art.ts';
 import type { Way } from './index.ts';
@@ -141,15 +142,23 @@ export const river: Way = (scene, trip, night, road) => {
   let onBridge = false;
   let started = 0;
   return {
+    loops: ['engine', 'drizzle'],
     cue(what) {
       if (what === 'dry') {
+        goOn(['engine']);
         scene.tweens.add({ targets: rain, alpha: 0, duration: 1800 });
         scene.tweens.add({ targets: bright, alpha: 1, duration: 3000, ease: 'Sine.inOut' });
         scene.tweens.add({ targets: dryWoods, alpha: 1, duration: 3000, ease: 'Sine.inOut' });
       } else if (what === 'bridge') {
         onBridge = true;
+        goOn(['engine', 'seams']);
         enter(girders);
       }
+    },
+    // What's that noise? A long way off yet
+    last() {
+      for (const [at, vol] of [[500, 0.22], [2300, 0.3]]) scene.time.delayedCall(at, () => play('bark', { vol }));
+      scene.time.addEvent({ delay: 5200, loop: true, callback: () => play('bark', { vol: 0.26 }) });
     },
     update(ms) {
       // Slowly over the drawbridge, then off into the woods

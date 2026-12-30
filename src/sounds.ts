@@ -238,6 +238,108 @@ function pant(o: Out) {
   for (let i = 0; i < 6; i++) puff(o, { f: i % 2 ? 1900 : 1150, to: i % 2 ? 1500 : 800, q: 1.3, at: i * 0.145, len: 0.12, vol: 0.55 * (1 - i * 0.1), attack: 0.035 });
 }
 
+// ---- The intro, and the rides ----
+
+/** Gulls, two or three of them: a cry that falls, over and over. */
+function gulls(o: Out) {
+  for (const [at, f, times] of [[0, 1450, 3], [0.55, 1750, 2]]) {
+    const p = rnd(0.94, 1.06);
+    for (let i = 0; i < times; i++) {
+      const len = 0.24 - i * 0.03;
+      tone(o, { f: f * p * 0.8, to: f * p * 1.12, at: at + i * 0.3, len: 0.05, vol: 0.05, attack: 0.02 });
+      voice(o, { at: at + i * 0.3 + 0.03, len, pitch: [f * 0.5, f * 0.56, f * 0.48, f * 0.38].map((v) => v * p), loud: [0.7, 1, 0.7, 0.2], vowel: [[1700, 1350, 3, 1], [3000, 2600, 5, 0.5]], breath: 0.1, rasp: 0.25, raspRate: 60, vol: 0.42 });
+    }
+  }
+}
+
+/** A camera: up goes the mirror, and down again. */
+function shutter(o: Out) {
+  for (const [at, f, v] of [[0, 2600, 1], [0.075, 1900, 0.8]]) {
+    puff(o, { f, q: 1.2, at, len: 0.022, vol: 0.9 * v, attack: 0.001 });
+    tone(o, { f: f * 0.45, to: f * 0.3, type: 'triangle', at, len: 0.03, vol: 0.2 * v });
+  }
+}
+
+/** Pulling up on gravel, and the engine shaking itself to a stop. */
+function parks(o: Out) {
+  puff(o, { f: 1300, to: 500, q: 0.6, len: 1.1, vol: 0.4, attack: 0.08 });
+  for (let i = 0; i < 26; i++) puff(o, { f: rnd(1800, 4600), q: 2.5, at: Math.random() ** 0.7 * 1.05, len: rnd(0.01, 0.025), vol: rnd(0.15, 0.5) });
+  for (let i = 0; i < 4; i++) tone(o, { f: 170 - i * 12, to: 100, type: 'sawtooth', at: 1.1 + i * 0.075, len: 0.05, vol: 0.16 - i * 0.03 });
+}
+
+/** A car door. */
+function door(o: Out) {
+  tone(o, { f: 230, to: 90, type: 'triangle', len: 0.11, vol: 0.5 });
+  puff(o, { f: 850, to: 350, q: 0.7, len: 0.09, vol: 0.8 });
+  puff(o, { f: 2900, q: 2, at: 0.015, len: 0.02, vol: 0.4 });
+}
+
+/** The bell over a shop door. */
+function shopbell(o: Out) {
+  for (const [at, v] of [[0, 1], [0.13, 0.6], [0.3, 0.35]])
+    for (const [f, part, len] of [[2093, 1, 0.7], [3322, 0.5, 0.4], [5480, 0.25, 0.2]]) tone(o, { f, at, len, vol: 0.13 * v * part, attack: 0.001 });
+}
+
+/** A till that has read something, and is pleased. */
+const beep = (o: Out) => tone(o, { f: 1480, type: 'square', len: 0.09, vol: 0.15, attack: 0.004 });
+
+/** A bite out of a card reader. It objects. */
+function chomp(o: Out) {
+  puff(o, { f: 1700, to: 600, q: 0.7, len: 0.07, vol: 1.1 });
+  tone(o, { f: 280, to: 110, type: 'triangle', len: 0.08, vol: 0.4 });
+  for (let i = 0; i < 10; i++) puff(o, { f: rnd(1400, 4200), q: 2, at: rnd(0.02, 0.32), len: rnd(0.012, 0.03), vol: rnd(0.3, 0.8) });
+  for (const [i, f] of [1480, 1180, 1390, 760].entries()) tone(o, { f, to: f * (i === 3 ? 0.45 : 1), type: 'square', at: 0.3 + i * 0.11, len: i === 3 ? 0.35 : 0.07, vol: 0.1 });
+}
+
+/** Moose, twice his size. */
+const catHiss = (o: Out) => {
+  puff(o, { f: 3600, to: 5200, q: 0.7, len: 0.6, vol: 0.42, attack: 0.03 });
+  puff(o, { f: 1900, to: 1500, q: 1.5, len: 0.35, vol: 0.3, attack: 0.01 });
+};
+
+/** Moose, leaving: a yowl that goes up, and trails off. */
+const yowl = (o: Out) => voice(o, { len: 0.85, pitch: [430, 640, 760, 690, 480].map((f) => f * rnd(0.97, 1.03)), loud: [0.5, 1, 1, 0.7, 0.2], vowel: [[700, 1250, 3, 1.2], [1700, 1300, 4, 0.8], [3100, 2900, 5, 0.4]], buzz: 0.8, breath: 0.12, rasp: 0.35, raspRate: 50, vol: 0.62 });
+
+/** A big truck's horn: two notes that don't quite get along. */
+function horn(o: Out) {
+  for (const f of [311, 370]) for (const [times, part] of [[1, 1], [2, 0.6], [3.01, 0.4]]) tone(o, { f: f * times, to: f * times * 0.985, type: 'sawtooth', len: 1.0, vol: 0.16 * part, attack: 0.03 });
+}
+
+/** The truck itself, going by. */
+function truck(o: Out) {
+  puff(o, { f: 380, to: 900, q: 0.5, len: 0.8, vol: 0.5, attack: 0.6 });
+  puff(o, { f: 900, to: 280, q: 0.5, at: 0.75, len: 1.1, vol: 0.55, attack: 0.05 });
+  for (let i = 0; i < 40; i++) tone(o, { f: i < 18 ? 190 : 165, to: 95, type: 'sawtooth', at: 0.1 + i * 0.042, len: 0.036, vol: 0.17 * Math.sin(((i + 1) / 41) * Math.PI) });
+}
+
+/** One log, landing on your car. */
+function log(o: Out) {
+  const p = rnd(0.85, 1.15);
+  tone(o, { f: 340 * p, to: 190 * p, type: 'triangle', len: 0.12, vol: 0.5 });
+  tone(o, { f: 760 * p, to: 610 * p, type: 'triangle', len: 0.05, vol: 0.2 });
+  puff(o, { f: 1100 * p, to: 400, q: 0.8, len: 0.08, vol: 0.8 });
+}
+
+/** The car, under the first of them: the roof gives, and then the windows. */
+function crush(o: Out) {
+  puff(o, { f: 1500, to: 350, q: 0.5, len: 0.35, vol: 1.1 });
+  tone(o, { f: 250, to: 70, type: 'triangle', len: 0.25, vol: 0.6 });
+  for (const f of [523, 811, 1290]) tone(o, { f: f * rnd(0.97, 1.03), to: f * 0.8, at: 0.02, len: 0.3, vol: 0.1, attack: 0.002 });
+  for (let i = 0; i < 16; i++) {
+    const at = 0.06 + Math.random() ** 2 * 0.6;
+    tone(o, { f: rnd(2300, 6800), at, len: rnd(0.04, 0.14), vol: 0.16 * (1 - at), attack: 0.001 });
+  }
+}
+
+/** A bike nobody wants, as you pick it up: a rattle, and its bell. */
+function clank(o: Out) {
+  for (const [at, f] of [[0, 940], [0.07, 1270], [0.17, 820]]) {
+    tone(o, { f: f * rnd(0.96, 1.04), at, len: 0.12, vol: 0.13, attack: 0.001 });
+    puff(o, { f: f * 2.4, q: 2, at, len: 0.025, vol: 0.5 });
+  }
+  for (const [f, part] of [[2637, 1], [5320, 0.4]]) tone(o, { f, at: 0.24, len: 0.6, vol: 0.1 * part, attack: 0.001 });
+}
+
 /** To add one: a line here, then `play('its name')`. See docs/code/sound.md. */
 export const SOUNDS = {
   tap: (o: Out) => {
@@ -275,6 +377,7 @@ export const SOUNDS = {
   bottle: (o: Out) => bottle(o, { shards: 26, spread: 0.55, low: 0.9 }),
   bark: (o: Out) => bark(o, { times: 4, gap: 0.27, pitch: 330, breath: 0.25 }),
   cans, creak, power, whistle, topple, crackle, woof, whine, pant,
+  gulls, shutter, parks, door, shopbell, beep, chomp, hiss: catHiss, yowl, horn, truck, log, crush, clank,
 };
 export type Sound = keyof typeof SOUNDS;
 
@@ -289,11 +392,12 @@ function loop(secs: number, fill: (d: Float32Array, n: number) => void) {
 
 /** Noise, with some of its low end brought up. */
 function wash(d: Float32Array, high: number, low: number) {
+  const w = Float32Array.from(d, () => Math.random() * 2 - 1);
   let l = 0;
+  for (const v of w.subarray(-200)) l += (v - l) * 0.12; // it starts as it ends, so the seam doesn't click
   for (let i = 0; i < d.length; i++) {
-    const w = Math.random() * 2 - 1;
-    l += (w - l) * 0.12;
-    d[i] += w * high + l * low;
+    l += (w[i] - l) * 0.12;
+    d[i] += w[i] * high + l * low;
   }
 }
 
@@ -336,6 +440,58 @@ export const LOOPS = {
     wash(d, 0.006, 0.09);
     rings(d, n, 70, [1200, 4200], [15, 60], 0.5);
     rings(d, n, 14, [500, 1400], [60, 200], 0.5);
+  }) },
+  // A small engine, and the road under it. Mostly road, since it can go on for as long as you like
+  engine: { vol: 0.11, make: () => loop(3, (d, n) => {
+    wash(d, 0.05, 0.42);
+    for (let i = 0; i < n; i++) {
+      const t = (i / RATE) * Math.PI * 2;
+      const p = t * 74 + Math.sin(t) * 1.6 + Math.sin(t * 5 / 3) * 0.5;
+      d[i] += (Math.sin(p) * 0.2 + Math.sin(p * 2) * 0.14 + Math.sin(p * 4) * 0.09 + Math.sin(p * 6) * 0.05) * (0.85 + 0.15 * Math.sin(t * 37 / 3));
+    }
+  }) },
+  // Two waves, one bigger than the other, that come in and draw back
+  waves: { vol: 0.2, make: () => loop(9, (d, n) => {
+    const at = (i: number, from: number, len: number) => {
+      const k = ((((i / n - from) % 1) + 1) % 1) / len;
+      return k < 1 ? (k < 0.35 ? Math.sin((k / 0.35) * (Math.PI / 2)) ** 2 : Math.cos(((k - 0.35) / 0.65) * (Math.PI / 2)) ** 2) : 0;
+    };
+    let l = 0;
+    for (let i = 0; i < n; i++) {
+      const v = 0.12 + at(i, 0.05, 0.6) * 0.88 + at(i, 0.55, 0.55) * 0.55;
+      const w = Math.random() * 2 - 1;
+      l += (w - l) * (0.06 + v * 0.16); // brighter as it breaks
+      d[i] = (l * 0.75 + w * 0.05) * v;
+    }
+  }) },
+  // Pedalling: the chain ticks faster and slower as your feet go round
+  pedals: { vol: 0.6, make: () => loop(1.6, (d, n) => {
+    for (let k = 0; k < 26; k++) {
+      const push = 0.5 + 0.5 * Math.sin((k / 26) * Math.PI * 4);
+      const start = Math.round(((k + 0.22 * Math.sin((k / 26) * Math.PI * 4)) / 26) * n + n) % n;
+      const f = ((2300 + (k % 3) * 260) * Math.PI * 2) / RATE;
+      for (let i = 0; i < 420; i++) d[(start + i) % n] += (Math.sin(i * f) * 0.5 + (Math.random() * 2 - 1) * 0.5) * Math.exp(-i / 70) * (0.12 + push * 0.3);
+    }
+  }) },
+  // A long bridge: both axles, over one seam after another
+  seams: { vol: 0.25, make: () => loop(2.4, (d, n) => {
+    for (const at of [0.1, 0.24, 1.3, 1.44]) {
+      const start = Math.round(at * RATE);
+      for (let i = 0; i < 0.11 * RATE; i++) {
+        const t = (i / RATE) * Math.PI * 2;
+        d[(start + i) % n] += (Math.sin(t * 118) * 0.6 + Math.sin(t * 330) * 0.35 + (Math.random() * 2 - 1) * 0.3) * Math.exp(-i / 900) * Math.min(1, i / 40) * 0.6;
+      }
+    }
+  }) },
+  // A summer night, as if nothing had happened
+  crickets: { vol: 0.1, make: () => loop(4, (d, n) => {
+    for (const [f, every, off, v] of [[4180, 0.8, 0, 0.5], [4620, 1, 0.37, 0.3], [3890, 4 / 3, 0.7, 0.35]])
+      for (let c = 0; c < 4 / every - 0.01; c++)
+        for (let pulse = 0; pulse < 3; pulse++) {
+          const start = Math.round((off + c * every + pulse * 0.052) * RATE);
+          const len = Math.round(0.036 * RATE);
+          for (let i = 0; i < len; i++) d[(start + i) % n] += Math.sin((i / RATE) * Math.PI * 2 * f) * Math.sin((i / len) * Math.PI) ** 2 * v;
+        }
   }) },
   // Two bursts and a pause, as the rings over the radio come
   radio: { vol: 0.22, make: () => loop(3.2, (d, n) => {

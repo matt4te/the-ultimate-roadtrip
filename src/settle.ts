@@ -9,7 +9,7 @@ const STEP_MS = 190;
 type Pic = Phaser.GameObjects.Image | Phaser.GameObjects.Arc;
 export type Settling = { tap: () => void; skip: () => void };
 
-export function settle({ scene, place, tile, p, things, hero, dark, words, companion, keepOff, carries, middle, say, done }: {
+export function settle({ scene, place, tile, p, things, hero, dark, words, companion, keepOff, carries, middle, say, setUp, done }: {
   scene: Phaser.Scene;
   place: Camp;
   tile: number;
@@ -26,6 +26,8 @@ export function settle({ scene, place, tile, p, things, hero, dark, words, compa
   carries: boolean;
   middle: (s: Spot) => { x: number; y: number };
   say: (text: string) => void;
+  /** Everything's up: time to light the fire. */
+  setUp: () => void;
   done: (at: Spot) => void;
 }): Settling {
   let over = false;
@@ -35,7 +37,7 @@ export function settle({ scene, place, tile, p, things, hero, dark, words, compa
   const all = (name: Thing | 'moose') => things.get(name) ?? [];
 
   // Everything you bring or set up isn't there yet
-  const brought = ['tent', 'radio', 'bike', 'moose'] as const;
+  const brought = ['tent', 'radio', 'bike', 'moose', 'fire'] as const;
   for (const t of brought) for (const o of all(t)) o.setVisible(false);
 
   // In from the road
@@ -176,6 +178,7 @@ export function settle({ scene, place, tile, p, things, hero, dark, words, compa
     load?.destroy();
     brought.forEach((t, i) => all(t).forEach((o) => pop(o, i * 260)));
     if (pal) scene.tweens.add({ targets: pal, alpha: 0, duration: 200, delay: 780 });
+    scene.time.delayedCall(brought.length * 260 + 100, () => over || setUp());
     await tap;
     if (!over) skip();
   };
