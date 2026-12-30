@@ -106,24 +106,25 @@ Astoria, where Cumin the dog is. Designed with Matt on 2026-12-28 (details in `d
 - [x] The bike stands close to the tent at every camp. In Forks, only on new trips
 - [x] Cumin's last step at the docks: make it clear that you lead Moose to the road with Cumin close behind, and when it has worked. Matt thinks he did it by accident
 - [x] Each town's own shop goods are hard to miss: marked as new, always with what they do, and Moose brings up fish heads before the docks
-- [ ] The mechanics in Forks and Aberdeen say what a job is, even when you're short on parts
+- [x] The mechanics in Forks and Aberdeen say what a job is, even when you're short on parts
 - [ ] Check the hardest nights again once Matt has played them, at the sawmill and the film museum. If they feel unfair, the hard hat goes first
 - [ ] Make barking matter at the docks: bots that ignore it still bring home the most food. Matt plays it first, now that there are fish heads, then decides how much harsher
 - [ ] Decide whether "Rethink how raids play" should come sooner
+- [ ] On the narrowest phones (320 px wide), the shop and the mechanics' menus scroll a little. Make them fit
 
 ## The shape of the journey
-From Matt on 2026-12-29, for after the second playtest and before more towns are designed. Details in `docs/JOURNEY.md`.
-- [ ] Agree on what each stretch of the country is about: raiding, then crafting, then fighting, then farming. It's tentative, and towns or companions can move to fit
+From Matt on 2026-12-29, and settled with him on 2026-12-30. Details in `docs/JOURNEY.md`. Portland, in the next section, is a raiding town and comes before all of these.
+- [x] Agree on what each stretch of the country is about: raiding, then crafting from Bend, then fighting, then farming. Towns or companions can still move to fit
 - [ ] Design crafting (towns 5 to 10)
 - [ ] Design fighting (towns 10 to 15)
 - [ ] Design farming (towns 15 to 20)
-- [ ] Wildcard towns: decide which ones, then design the first. A different direction and loop, with its own intro and mini games, and no raids
+- [ ] Wildcard towns: design the first, Branson (16), and decide on the later ones. A different direction and loop, with its own intro and mini games, and no raids
 
 ## Car towns (up to town 13)
 Each town from here on is mostly data, plus one new idea of its own, so that 30 of them is practical.
 - [ ] Portland, the fourth town: design it with Matt, then build it. The roof rack does nothing on a real trip until it opens
   - [ ] Loot out of reach on its raids, for the fishing rod, which does very little away from the docks
-  - [ ] The rod pulls things out of vending machines, without costing a heart. This one works in every town
+  - [x] The rod pulls things out of vending machines, without costing a heart. This one works in every town
   - [ ] Batteries for its shop, an idea from Matt, still to be designed. One way: they boost your light for one night raid, so they're cheap and worth buying again
 - [ ] The car tiers, each with room for more companions
 - [ ] Raiders, who fight differently from zombies
@@ -150,8 +151,8 @@ Matt wants to get through a few towns first. It sits before the van towns becaus
 
 ## Polish
 - [x] A first pass at sound, made in code: raids, the radio, the campfire and taps, with a switch in the menu
-- [ ] Sound for the intro and the rides
-- [ ] A campfire you can see at camp: at night you can only hear it
+- [x] Sound for the intro and the rides
+- [x] A campfire you can see at camp, lit at night, where it isn't raining
 - [ ] Music for each stretch of the country: a tune for each region
 - [ ] Balance over the whole journey
 - [ ] In-game help

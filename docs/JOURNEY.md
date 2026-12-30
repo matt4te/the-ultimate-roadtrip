@@ -14,12 +14,12 @@ Every town has a new idea of its own, so the raids don't blur together. Moving o
 | | **Rusty hatchback** (3) | | |
 | 3 | Astoria, OR | Sea lions, which bark at anyone close and draw zombies. Companion: **Cumin the dog** | Win Cumin over |
 | 4 | Portland, OR | Companion: **the teen mechanic**. Night market | Rescue the mechanic |
-| 5 | Bend, OR | Raiders | Take back stolen fuel |
+| 5 | Bend, OR | Crafting | Brew your own fuel |
 | 6 | Burns, OR | Desert heat: water runs down in day raids | Build the sedan |
 | | **Old sedan** (4) | | |
 | 7 | Boise, ID | Companion: **the raccoon**. Companion raids | Catch the raccoon |
 | 8 | Twin Falls, ID | Bridges and drops: shove enemies off | Repair the bridge |
-| 9 | Salt Lake City, UT | Weapon store | Build the station wagon |
+| 9 | Salt Lake City, UT | To be designed: the weapon store moved to town 10 or later | Build the station wagon |
 | | **Station wagon** (5) | | |
 | 10 | Moab, UT | Canyon mazes, echoes that carry noise | Open the canyon road |
 | 11 | Durango, CO | Companion: **the nurse**. Snow and footprints | Get the clinic running |
@@ -29,7 +29,7 @@ Every town has a new idea of its own, so the raids don't blur together. Moving o
 | 14 | Dodge City, KS | First raider boss | Win the showdown |
 | 15 | Tulsa, OK | Companion: **the rodeo rider**. Storms | Survive the twister and build the Sprinter |
 | | **Sprinter van** (7) | | |
-| 16 | Branson, MO | Scammers | Get even with a con artist |
+| 16 | Branson, MO | The first wildcard town, a town of theaters. Scammers | Get even with a con artist |
 | 17 | Hot Springs, AR | Flooded sites | Drain the bathhouses |
 | 18 | Memphis, TN | Companion: **the musician**. Luring crowds with music | Play the big show and build the camper |
 | | **Worn-out camper** (8) | | |
@@ -49,27 +49,31 @@ Every town has a new idea of its own, so the raids don't blur together. Moving o
 | 30 | St. Augustine, FL | Home, and Dad | The finale |
 
 ## Regions and wildcards
-From Matt on 2026-12-29. Tentative, to settle after the second playtest. The table above hasn't been changed to match.
+From Matt on 2026-12-29, and settled with him on 2026-12-30. What each stretch's focus plays like is still to be designed.
 
 **What each stretch is about.** Each region of the country has a focus, and the game builds on it from town to town:
 
 | Towns | Focus |
 |---|---|
-| 1 to 5 | Raiding and looting |
+| 1 to 4 | Raiding and looting |
 | 5 to 10 | Crafting (to be designed) |
 | 10 to 15 | Fighting (to be designed) |
 | 15 to 20 | Farming (to be designed) |
 | After 20 | Open |
 
 Where a town or a companion doesn't fit its stretch, it can move or change.
+- **Portland (4)** stays a raiding town. The teen mechanic you rescue there leads into crafting.
+- **Bend (5)** starts crafting: you brew your own fuel, instead of taking it back from raiders.
+- **Raiders and the weapon store** come at town 10 or later, where fighting starts. Which towns isn't decided.
+- **The farm** is planter boxes on the Sprinter's roof, from Tulsa (15), so it travels with you.
 
-**Wildcard towns.** Now and then, a town where the direction and the loop are totally different: another kind of intro, no raids, new mini games. They're fairly rare, come right after a new vehicle's first build is finished, and never before town 6.
+**Wildcard towns.** Now and then, a town where the direction and the loop are totally different: another kind of intro, no raids, new mini games. They're fairly rare, come right after a new vehicle's first build is finished, and never before town 6. The first is Branson (16), the town of theaters.
 
-**Where the table and this disagree** (Claude's notes, not decided):
+**Still open** (Claude's notes, not decided):
+- Salt Lake City (9) needs a new idea of its own.
+- Whether Branson's scammers and its con artist fit a wildcard town, or move.
 - Fits already: Twin Falls' bridge repair (8) for crafting, and Roswell (12) and Dodge City's raider boss (14) for fighting.
-- Doesn't yet: raiders arrive in Bend (5) and the weapon store in Salt Lake City (9), both before the fighting stretch. Nothing from 15 to 20 is about farming.
-- A farm has to come along, since you never go back. The camper, built in Memphis (18), could carry one, but that's late in the stretch.
-- The first stops in a new vehicle, so the places a wildcard could go: Boise (7), Moab (10), Dodge City (14), Branson (16), Vicksburg (19), Birmingham (22) and Macon (26). Branson, a town of theaters, and Vicksburg, with its riverboat, look best.
+- Other first stops in a new vehicle, where a later wildcard could go: Vicksburg (19), with its riverboat, looks best, then Birmingham (22) and Macon (26).
 
 ## Companions
 11 in all: five animals (Moose, Cumin, the raccoon, the parrot, Gibbz) and six people.

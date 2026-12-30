@@ -1,40 +1,53 @@
 # Handoff for the next round
 
-Written at the end of the round of 2026-12-30, which came out of Matt's second playtest. `ROADMAP.md` is the plan; this is what it doesn't say.
+Written at the end of the second round of 2026-12-30. `ROADMAP.md` is the plan; this is what it doesn't say.
 
 ## Shipped
-- **Music:** eight guitar tunes made in code, day and night for camp, town, raids and rides, with a switch.
-- **Harder raids:** a vending machine on every raid (a heart for 2 food or 2 scrap), bites that knock loot loose, and from Aberdeen on a harder start and a zombie in a hard hat.
-- **Aberdeen's balance:** its raids give fewer parts, and more food and scrap. For bots it's all done in about 6 raids.
-- **Fixes:** the bike by the tent, Cumin's last step made clear, and the camera that stuck at Astoria's camp.
-- **Shops:** new goods are marked, and everything says what it does even when you're short.
+- **The rod and vending machines:** one cast takes both items, from beside the machine or up to 3 steps away, for no heart, even on your last one.
+- **The mechanics in Forks and Aberdeen** say what a job is when you're short on parts.
+- **A campfire** at night in Forks and Astoria, with cold stones by day. Aberdeen is too wet for one.
+- **Sound** for the intro and both rides.
+- **A fix:** the message box covered the header, for a few hours after the shop update.
 
 Nothing is unfinished on a branch.
 
 ## What Matt decided
-- Hearts can be spent, but wounds never last between raids.
-- Steel strings for the guitar.
-- Vending machines are in every town, on purpose, though the vibe check asks for things that belong to one place.
-- Shop prices stay as they are until he has tried the goods. He finished the playtest without coming across the rod, fish heads or lamp.
+- **The journey:** Portland stays a raiding town. Crafting starts in Bend, where you brew your own fuel. Raiders and the weapon store come at town 10 or later. The farm is planter boxes on the Sprinter's roof. Branson is the first wildcard town. All of it is in `docs/JOURNEY.md`, with what it leaves open.
+- The rod gives its owners less reason to spend hearts, on purpose.
+- Tapping the campfire says nothing, and the intro has no music.
 
-## Ask Matt first
+## First: design Portland with Matt
+Do this before picking anything that builds it. He has seen the draft below and hasn't answered yet, so **none of it is decided**. What was already on the roadmap for Portland: the teen mechanic to rescue, a night market, loot only the rod can reach, and batteries.
+- **The new idea, "move things around":** until now you've worked with places as they are. Here you change them, which leads toward crafting.
+- **Raid 1, a giant bookstore, "build your own way":** push rolling shelves to block a zombie's view, shut one in, or open a shortcut. The best loot is on high shelves, for the rod.
+- **Raid 2, a school workshop, "let the traps do the work":** the teen has rigged it, and you can see every trap. Step around them, lure zombies in, or push something in to set one off.
+- **The teen mechanic** is holed up there, still finishing a class project, since nobody said it wasn't due, and doesn't think they need rescuing. On raids they get machines running. They take the hatchback's last seat.
+- **The night market** is a lot of food carts: a few sleepy ones by day, lights and several traders by night. It sells batteries that boost your light for one night raid. Keep it small, so New Orleans (20), “a town that wakes at night”, can go all out.
+
+Three questions he still has to answer:
+1. Is "move things around" the right idea? The runner-up was tunnels under the city, but Chattanooga has caves.
+2. Is a school OK, empty for the summer so that no zombie was a student? The other choice is a bike factory.
+3. Is the teen based on anyone, as Moose and Cumin are? If so, their name and what they're like.
+
+After that: the camp, the street, the people, the milestones, and what the mechanic does there. Astoria's design in `docs/DESIGN.md` shows how much detail a town needs.
+
+## Ask Matt too
 He hasn't said how any of this plays yet.
-- **Hard nights:** are the sawmill and the museum unfair? Careful bots get home 82% and 78% of the time, and bots do better than people.
-- **Hearts:** does he ever spend one at a vending machine? Does he notice the machine? Nothing points it out.
+- **Hard nights:** are the sawmill and the museum unfair? If so, the hard hat goes first.
+- **Hearts:** does he notice the vending machines, and spend a heart?
 - **Aberdeen:** is the grind gone?
 - **Rod, lamp and fish heads:** worth their price? This also decides the barking at the docks.
-- **Text over the early animations:** still there on a new trip? It couldn't be reproduced, and may have been the keyboard bug under Fixes.
-- **Music:** does any tune grate after a while? Is the game still smooth, and the phone cool?
-- The new lines for the shops are first drafts.
+- **Text over the early animations:** still there on a new trip? The box bug fixed in this round is newer than what he saw, so it doesn't explain it.
+- **The new sounds and the music:** too loud, or annoying after a while? Sessions can only measure them.
+- The new lines for the mechanics are first drafts.
 
 ## Picks to lean toward
-1. **The shape of the journey, then Portland:** design both with Matt before any session starts. Portland is only a name on the map (`AHEAD` in `src/rules/journey.ts`).
-2. **Small fixes in town:** the mechanics' lines when you're short on parts, and the rod with vending machines. The first touches `Town.ts` and the town files, the second the raid rules, so it raises `RAID_RULES`.
-3. **Sound for the intro and the rides**, and a campfire you can see. They share little code with the others.
-
-2 and 3 can run together while Portland is being designed.
+1. **Portland's first pieces**, once it's designed: its ride and camp, and its street, can be two sessions, as they were for Astoria. The raid with the new idea comes after, by itself, since it changes the raid rules.
+2. **Whatever his next playtest turns up.**
+3. **Small and safe beside the others:** the shop on the narrowest phones.
 
 ## Coordinating
-- **Sessions don't take Matt's yes from the coordinator.** Auto mode blocked a ship he had approved only in the coordinator's session. Send him to each session with the exact words to reply, in the first message that says something is ready.
-- Reviewing a session's changes before he approves, and giving it the turn in advance, saved a wait.
-- When a playtest note says something was never seen, first check when it shipped and whether anything in the game points to it.
+- Two small picks with separate files, both briefed with who owns what, went from start to live without a conflict.
+- Give Matt the exact words to reply in each session. It worked: neither ship was blocked.
+- A new class name in `src/style.css` can catch something else that already uses it. `.new` did. Ask sessions that add styles to search for the name first.
+- Ask Matt design questions one at a time, apart from shipping news. The three about Portland got lost in it.
