@@ -6,12 +6,14 @@ import { paintCloud, paintCountry, paintMap, paintPin, projection } from '../map
 import { CAR_JOBS, REPAIRS } from '../rules/bike.ts';
 import { isNight } from '../rules/camp.ts';
 import { HOME, miles, placeAfter, TOWNS, type Place } from '../rules/journey.ts';
+import { postcard } from '../rules/postcards.ts';
 import { roadOpen } from '../rules/milestones.ts';
 import { canRide, partsFetch, partsKept, ride, waitsForTown } from '../rules/travel.ts';
 import { saveTrip, theTrip, whereYouAre } from '../save.ts';
 import { music } from '../sound.ts';
 import { paintCar } from '../towns/aberdeen-art.ts';
 import { LOOKS } from '../towns/index.ts';
+import { dealPostcard } from '../postcards.ts';
 import { button, el, panel, panelOpen, setNight, show, tapSpot } from '../ui.ts';
 
 export class RoadMap extends Phaser.Scene {
@@ -121,10 +123,15 @@ export class RoadMap extends Phaser.Scene {
         const there = ride(theTrip()!, to);
         if (!there) return close();
         const first = there.reached > trip.reached;
-        saveTrip(there); // before the ride: closing the game on the way only skips it
-        show(); // nothing left to tap on the way
-        this.cameras.main.fadeOut(350, 21, 18, 40);
-        this.cameras.main.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => (first && LOOKS[to].ride ? this.scene.start('ride') : this.scene.start('camp', { news: LOOKS[to].arrive, settle: first })));
+        const go = () => {
+          saveTrip(there); // before the ride: closing the game on the way only skips it
+          show(); // nothing left to tap on the way
+          this.cameras.main.fadeOut(350, 21, 18, 40);
+          this.cameras.main.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => (first && LOOKS[to].ride ? this.scene.start('ride') : this.scene.start('camp', { news: LOOKS[to].arrive, settle: first })));
+        };
+        if (!first) return go();
+        close();
+        dealPostcard(postcard(there, trip.town), go); // the town you're leaving. Closing the game here leaves you in it
       }), button('Not now', () => close(), 'plain'));
   }
 }

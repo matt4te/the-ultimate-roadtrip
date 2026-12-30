@@ -9,6 +9,8 @@ import { openFriend, paintBubble } from '../friends.ts';
 import { tripHead } from '../hud.ts';
 import { BY_DAY, BY_NIGHT, IN_BASKET, MOOSE } from '../moose.ts';
 import { playCall } from '../radio.ts';
+import { paintPegged } from '../postcard-art.ts';
+import { openPostcards } from '../postcards.ts';
 import { addRain } from '../rain.ts';
 import { readouts, type Readouts } from '../readouts.ts';
 import { holds, nextCall, onRadio, signWaits, tuneIn } from '../rules/calls.ts';
@@ -144,6 +146,7 @@ export class Camp extends Phaser.Scene {
           g.translate(30, 40);
           if (thing === 'fire') paintFirePit(g, p, night);
           else look.camp.thing(g, thing, p, night, trip.bike, kind);
+          if (thing === 'tent') paintPegged(g, trip.stops.length, look.rain);
         });
     this.place.cells.forEach((thing, i) => {
       if (!thing || thing === 'car') return;
@@ -534,8 +537,13 @@ export class Camp extends Phaser.Scene {
       return this.say(lookOf(trip).camp.radio(trip));
     }
     const rested = sleep(trip);
-    if (!rested) return this.say("You're too hungry to sleep. Find some food first. A raid passes the time too, even on an empty stomach.");
-    const close = panel('Your tent', el('p', { text: `${night ? 'Sleep until morning?' : 'Rest until dark?'} It takes ${SLEEP_FOOD} food. You have ${trip.stash.food}.` }),
+    const hungry = "You're too hungry to sleep. Find some food first. A raid passes the time too, even on an empty stomach.";
+    const cards = trip.stops.length ? button('Look at your postcards', () => {
+      close();
+      openPostcards(trip);
+    }, 'gold') : null;
+    if (!rested && !cards) return this.say(hungry);
+    const close = !rested ? panel('Your tent', el('p', { text: hungry }), cards, button('Not now', () => close(), 'plain')) : panel('Your tent', el('p', { text: `${night ? 'Sleep until morning?' : 'Rest until dark?'} It takes ${SLEEP_FOOD} food. You have ${trip.stash.food}.` }),
       el('p', { text: trip.rested ? "You're already rested, so this only passes the time." : "You'll be rested: one extra heart on your next raid." }),
       button(night ? 'Sleep until morning' : 'Rest until dark', () => {
         saveTrip(rested);
@@ -543,6 +551,6 @@ export class Camp extends Phaser.Scene {
         this.busy = true;
         this.cameras.main.fadeOut(350, 21, 18, 40);
         this.cameras.main.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => this.scene.restart({ news: this.leftByFriends(rested) }));
-      }), button('Not yet', () => close(), 'plain'));
+      }), cards, button('Not yet', () => close(), 'plain'));
   }
 }

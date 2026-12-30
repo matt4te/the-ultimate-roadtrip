@@ -152,6 +152,17 @@ button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px
 .pick.off canvas { opacity: .5; }
 .pick[aria-pressed='true'] { border-color: var(--gold); }
 @media (max-height: 639px) { .sheet:has(.picks) { gap: 7px; padding: 14px 20px 8px; } .picks { gap: 6px; } .pick { min-height: 52px; } .pick canvas { width: 40px; height: 40px; } }
+/* Postcards: src/postcards.ts */
+.postcard { padding: 7px 7px 9px; border-radius: 4px; background: #fff3d2; color: #3a2838; text-align: left; display: grid; gap: 7px; box-shadow: 0 3px 10px rgba(20, 10, 25, .4); }
+.sheet .postcard canvas { display: block; width: 100%; border-radius: 2px; }
+.postcard .back { min-height: 5em; /* the longest line, so the buttons below stay put */ display: grid; grid-template-columns: 1fr 62px; align-items: start; gap: 8px; padding-left: 5px; font-size: 16px; line-height: 1.25; }
+.sheet .postcard .back canvas { width: 62px; height: 58px; }
+.postcard b { display: block; font-weight: 800; color: #a8402c; }
+.postcard .count { padding: 5px 5px 0; border-top: 2px solid rgba(58, 40, 56, .2); font-weight: 800; font-size: 16px; line-height: 1.2; }
+.album { touch-action: pan-y; }
+@media (max-height: 639px) { .sheet:has(.postcard) { gap: 8px; padding: 12px 20px; } .postcard { gap: 5px; padding-bottom: 6px; } }
+.leaf { display: grid; grid-template-columns: 72px 1fr 72px; align-items: center; text-align: center; }
+.leaf .do { font-size: 26px; line-height: 1; }
 /* What opens the road out */
 .goals { display: grid; gap: 8px; }
 .goal { display: grid; grid-template-columns: 32px 1fr auto; align-items: center; gap: 0 12px; padding: 8px 14px 8px 10px; border-radius: 14px; background: var(--deep); }
