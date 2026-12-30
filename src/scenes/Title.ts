@@ -2,7 +2,7 @@
 import Phaser from 'phaser';
 import { grain, paintHero, paintVan, paintVista, palette, sheet } from '../art.ts';
 import { openBackup } from '../backup.ts';
-import { dayNumber, isNight } from '../rules/camp.ts';
+import { dayNumber, isNight, seedForTrip } from '../rules/camp.ts';
 import { CHOICES, CLOTH, GLASSES, HAIR, HAIR_COLORS, HATS, HEROES, PARTS, readLook, shuffled, SKINS, type Look, type Part } from '../rules/look.ts';
 import { cleanName, DEFAULT_NAME, NAME_MAX, newTrip } from '../rules/trip.ts';
 import { newSeed, practising, savingFails, saveTrip, theTrip, whereYouAre } from '../save.ts';
@@ -144,7 +144,7 @@ export class Title extends Phaser.Scene {
     });
     const note = trip && !practising ? el('p', { class: 'note', text: `This replaces your trip as ${trip.name}.` }) : null;
     const go = button('Hit the road', () => {
-      saveTrip(newTrip(look, cleanName(name.value), newSeed()));
+      saveTrip(newTrip(look, cleanName(name.value), seedForTrip(newSeed)));
       this.scene.start('intro'); // which leads to finding where to camp
     });
     const close = panel('Who are you?',

@@ -1,6 +1,6 @@
 // npm run check: tests the rules (src/rules) without a screen. It also runs as part of every build.
 import assert from 'node:assert/strict';
-import { besideThing, DIRS, dayNumber, fair, isNight, isUsable, makeCamp, pathTo, STEP, step, thingAt, USABLES } from '../src/rules/camp.ts';
+import { besideThing, bikeOff, DIRS, dayNumber, fair, isNight, isUsable, makeCamp, pathTo, seedForTrip, STEP, step, thingAt, USABLES } from '../src/rules/camp.ts';
 import { ALL_CALLS, FREE, goalsCall, hear, HEARD, holds, knowsGoals, nextCall, onRadio, signWaits, townWaits, tuneIn } from '../src/rules/calls.ts';
 import { CAR_JOBS, fit, FITTINGS, fittingsOf, fittingState, jobsOf, mechanicIn, nextRepair, partsToGo, repair, REPAIRS, repairState } from '../src/rules/bike.ts';
 import { dice } from '../src/rules/dice.ts';
@@ -14,7 +14,7 @@ import { BLINK, canGift, flees, groaner, inBasket, restsAt, seat, seesMoose, WON
 import { canCharge, canRun, FLAT, houndHere, lane, type Hound } from '../src/rules/hound.ts';
 import { BOLT, canFetch, FETCH, inPack, palHere, senses } from '../src/rules/pal.ts';
 import { figureAt, grabs, HEAR_TOPPLE, reach, WHISTLE_TESTS, type Figure } from '../src/rules/figures.ts';
-import { CALM, CHASE, dogSeat, ring, ringSafe, YOURS } from '../src/rules/cumin.ts';
+import { keeper, tug, CALM, CHASE, dogSeat, ring, ringSafe, YOURS } from '../src/rules/cumin.ts';
 import { ASIDE, baits, canToss, comers, HEAR_BARK, lionAt, MEAL, touchy, type Lion } from '../src/rules/lions.ts';
 import { scavenge, underTheSeats } from '../src/rules/scavenge.ts';
 import { buy, CRATES, HEADS, inCrate, isGear, OWN, stockOf, SWAP_SCRAP, WARES, wareState, type Ware } from '../src/rules/shop.ts';
@@ -38,6 +38,7 @@ assert.notDeepEqual(roll(7, 'a'), roll(7, 'b'), 'another name rolls something el
 
 const seen = new Set<string>();
 let beside = 0;
+let bikes = 0;
 for (const [town, { name, shore, vehicle }] of TOWNS.entries())
   for (let seed = 0; seed < 2000; seed++) {
     const c = makeCamp(seed, town);
@@ -54,6 +55,10 @@ for (const [town, { name, shore, vehicle }] of TOWNS.entries())
       assert(cars[1] === cars[0] + 1 && Math.floor(cars[0] / c.w) === Math.floor(cars[1] / c.w) && off <= 2, `${name} ${seed}: it stands by the tent, not ${off} away`);
       if (off === 1) beside++;
     }
+    if (town) {
+      assert(bikeOff(c) < 2.3, `${name} ${seed}: the bike is by the tent, not ${bikeOff(c)} away`);
+      if (bikeOff(c) === 1) bikes++;
+    }
     for (const u of USABLES) {
       if (u !== 'car') assert.equal(c.cells.filter((t) => t === u).length, 1, `${name} ${seed}: one ${u}`);
       // Settling in: you can walk up to each thing from the road
@@ -63,6 +68,14 @@ for (const [town, { name, shore, vehicle }] of TOWNS.entries())
     if (town) assert.notDeepEqual(c.cells, makeCamp(seed).cells, 'every town has a camp of its own');
   }
 assert(beside > 1900, `the car is nearly always right by the tent, not ${beside} times in 2000`);
+assert(bikes > 3800, `the bike is nearly always right beside it, not ${bikes} times in 4000`);
+// Forks' camps can't change, so a new trip gets a seed that has it near already
+{
+  const d = dice(1, 'new trips');
+  const seeds = Array.from({ length: 200 }, () => seedForTrip(() => d.below(2 ** 32)));
+  for (const seed of seeds) assert(bikeOff(makeCamp(seed)) < 2.3, `Forks ${seed}: the bike is near the tent`);
+  assert(new Set(seeds.map((s) => JSON.stringify(makeCamp(s).cells))).size > 190, 'and they still differ');
+}
 for (let seed = 0; seed < 2000; seed++) {
   const c = makeCamp(seed);
   assert.deepEqual(c, makeCamp(seed));
@@ -481,21 +494,29 @@ act(r, '.');
 const n = r.dog!.n;
 assert(said(r, 't60').includes('unsafe') && r.dog!.n === n && said(r, '.').includes('calmer') && r.dog!.n === n + 1, 'a noise only pauses the count');
 // The tug of war
-const tug = (more: Partial<Raid> = {}) => { const r = cumins(2, false, { at: { x: 4, y: 3 }, ...more }); r.dog!.mood = 'torn'; r.tiles = r.tiles.map((t, i) => (i > 98 ? 'E' : t)); return r; };
-r = tug();
+const tugs = (more: Partial<Raid> = {}) => { const r = cumins(2, false, { at: { x: 4, y: 3 }, ...more }); r.dog!.mood = 'torn'; r.tiles = r.tiles.map((t, i) => (i > 98 ? 'E' : t)); return r; };
+r = tugs();
 assert(said(r, 'S').includes('follows') && r.dog!.after === 'moose', 'he goes where Moose goes');
 for (let i = 0; i < 6; i++) act(r, 'S');
-assert.equal(r.cumin, 2);
+assert.deepEqual([r.cumin, tug(r)], [2, 'moose'], 'the sign over him says so');
 assert(said(r, 'S').includes('joined') && r.cumin === 3, 'and on the road he is yours');
-r = tug({ lions: [lion(5, 4)] });
+assert.equal(tug(r), null, 'and the signs are gone');
+r = tugs({ lions: [lion(5, 4)] });
 let called = false;
 for (let i = 0; i < 6; i++) called ||= act(r, i < 3 ? 'S' : '.').some((e) => e.t === 'strays');
 assert(called && r.dog!.after === 'lion' && steps(r.dog!.at, r.lions[0].at) === 1, 'but a sea lion calls him back');
+assert.deepEqual([tug(r), keeper(r)], ['lion', r.lions[0]], 'and you can see which');
 r.bag = ['food'];
 act(r, `f${idx({ x: 8, y: 7 })}`);
 for (let i = 0; i < 6; i++) act(r, '.');
 assert.equal(r.dog!.after, 'moose', 'until it has something to eat');
-r = tug({ at: { x: 4, y: 11 }, lions: [lion(4, 3, { near: [] })], pal: null });
+assert.equal(keeper(r), null);
+r = tugs({ at: { x: 4, y: 11 } });
+r.pal!.at = { x: 4, y: 11 };
+assert.equal(tug(r), 'far', 'too far off to notice Moose');
+r.pal!.gone = 2;
+assert.equal(tug(r), 'hiding');
+r = tugs({ at: { x: 4, y: 11 }, lions: [lion(4, 3, { near: [] })], pal: null });
 assert(act(r, '.').some((e) => e.t === 'bark' && e.dog && !e.you), 'it barks for him, with nobody else around');
 // What's kept
 {
@@ -1158,6 +1179,14 @@ assert.deepEqual(there, { ...old, town: 1, reached: 1, at: campOf(there).start, 
 assert.equal(partsFetch(old), 3 * SWAP_SCRAP);
 assert.deepEqual(readCode(makeCode(there)), there, 'the town you are in is in the save and the code');
 assert.deepEqual(readTrip({ ...there, at: { x: 0, y: 0 } })!.at, campOf(there).start, 'never standing in the river');
+// Nor in the bike, for someone whose save was standing where it is now
+for (const town of [1, 2]) {
+  const t = { ...there, town, reached: town };
+  const c = campOf(t);
+  const i = c.cells.indexOf('bike');
+  assert.deepEqual(readTrip({ ...t, at: { x: i % c.w, y: Math.floor(i / c.w) } })!.at, c.start, 'you are back at the start');
+  for (const at of besideThing(c, 'bike')) assert.deepEqual(readTrip({ ...t, at })!.at, at, 'and beside it you stay where you were');
+}
 for (const town of [-1, 1.5, TOWNS.length, 'x']) assert.deepEqual([readTrip({ ...there, town })!.town, readTrip({ ...there, town, reached: town })!.reached], [0, 0], 'a town that is not there is Forks');
 assert.equal(readTrip({ ...there, reached: 0 })!.reached, 1, 'you have been where you are');
 // Its own milestones: the car and supplies, and nothing from Forks counts

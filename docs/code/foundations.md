@@ -3,7 +3,7 @@
 ## Rules and visuals
 - `src/rules/` holds what happens. It can't import Phaser, the page or the save, so `scripts/check.ts` runs it in Node. Imports there need the `.ts` ending. Add a check with every new rule.
 - `src/rules/dice.ts`: anything random in the rules comes from `dice(seed, 'a name')`, never `Math.random`. Use a new name for each new use, so older places stay the same.
-- `src/rules/camp.ts`: each town's camp, its layout from a seed, steps, and time. `campOf(trip)` is the one you're at. Forks' layouts can never change, since saves stand in them: `check.ts` compares them with a sum. Time is counted in half days: even is day, odd is night. A raid takes a half, and `sleep()` in `trip.ts` skips one for food.
+- `src/rules/camp.ts`: each town's camp, its layout from a seed, steps, and time. `campOf(trip)` is the one you're at. Forks' layouts can never change, since saves stand in them: `check.ts` compares them with a sum. The bike stands by the tent: `parkBike()` puts it there after everything else in every later town, and for Forks `seedForTrip()` picks a new trip's seed until the bike is near already, so practice links with a `&seed=` there may still have it far off. If a layout changes under a save, `readTrip()` puts whoever would stand in something back at the start, and `fair()` keeps everywhere in reach from there. Time is counted in half days: even is day, odd is night. A raid takes a half, and `sleep()` in `trip.ts` skips one for food.
 
 ## Saves
 - `src/save.ts` is the only file that touches the browser's storage. `change({...})` updates the trip and saves it. A save that can't be read is kept under `rt.unreadable`.

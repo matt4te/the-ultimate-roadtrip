@@ -23,7 +23,7 @@ export const CUMIN_STEPS: Record<'bored' | 'soothed' | 'joined', Item> = {
   joined: {
     name: 'Cumin',
     about: "“I'm coming with YOU? Me? This is the pARFect day. Do you have sARFdines? I'm stARFving.” Moose says it's fine. He says it's freaking fine.",
-    note: 'Cumin is yours. He has run ahead to camp, in what he thinks is the right direction',
+    note: 'You got him to the road with Moose, so Cumin is yours. He has run ahead to camp, in what he thinks is the right direction',
     paint: (g) => paintCumin(big(g)),
   },
 };
@@ -64,6 +64,20 @@ export const AT_DOCKS = {
   WAITS: { zombie: "A zombie's on his planks, and he's shaking again. Get rid of it, or lure it off.", noise: 'He jumps at the noise. The count waits until it\'s quiet.', far: "“Where did you GO?” Stay within 2 steps of him." },
   FOLLOWS: '“Oh boy. Cat!” He comes after Moose. Lead him to the road, and round the gold tiles.',
   STRAYS: '“My sea lions! I hARFly saw you there!” Toss them food, and he\'ll remember Moose.',
+  /** The last step: what to do, as the raid starts, and what's written on the road. */
+  GOAL: 'Lead Cumin here, to the road. He follows Moose, but any sea lion he comes near calls him over. Toss it food, and he follows again.',
+  ROAD: 'Bring Cumin here',
+  /** You're on the road, and he isn't with you yet: why not. */
+  NOT_HERE: {
+    lion: "This is the road, but a sea lion has Cumin. Toss it some food, and he'll come after Moose.",
+    hungry: "This is the road, but a sea lion has Cumin, and you've no food to toss. There may be more around here.",
+    moose: "This is the road. Wait here: Cumin is after Moose, and he's yours once he's within 2 steps of you.",
+    hiding: "This is the road, but Moose is hiding, so Cumin has nobody to follow. Wait until he's back.",
+    far: 'This is the road, but Cumin has lost Moose. Go back until Moose is within 6 steps of him.',
+  },
+  HERE: 'You did it: all three of you, on the road. Cumin sits down, very pleased with everyone.',
+  /** Leaving without him. */
+  WITHOUT: "Cumin isn't with you. He'll be back with his sea lions next time.",
   LEFT: "The dog is no longer interested. He flops down, right where he is.",
   UP: "Moose is still up that post. He'll find his own way back, and he'll have opinions.",
 };

@@ -103,26 +103,48 @@ export function makeCamp(seed: number, town = 0): Camp {
     });
     c.cells[dice(seed, named('sign', town)).pick(edge)] = 'sign';
     if (TOWNS[town].vehicle !== 'bike') parkCar(c);
+    if (town) parkBike(c); // Forks' camps stay as they are: see seedForTrip()
     return c;
   }
 }
 
-/** The car you found, as near to the tent as there's room for, in place of a rock or two if need be. After everything else, so the rest of a camp stays as it was. */
-function parkCar(c: Camp) {
+/** Puts something as near to the tent as there's room for, in place of a rock or two if need be. After everything else, so the rest of a camp stays as it was. `wide`: how many tiles it takes, side by side. */
+function byTent(c: Camp, thing: Thing, wide: number) {
   const tent = c.cells.indexOf('tent');
   const [tx, ty] = [tent % W, Math.floor(tent / W)];
+  const tiles = (i: number) => Array.from({ length: wide }, (_, n) => i + n);
   const spots: { i: number; off: number }[] = [];
   for (let y = 1; y < H - 1; y++)
-    for (let x = 1; x < W - 2; x++) {
+    for (let x = 1; x < W - wide; x++) {
       const i = y * W + x;
-      const free = [i, i + 1].every((k) => !isUsable(c.cells[k]) && k !== c.start.y * W + c.start.x);
-      if (free) spots.push({ i, off: Math.min(Math.hypot(x - tx, y - ty), Math.hypot(x + 1 - tx, y - ty)) + (y === ty ? 0 : 0.2) }); // rather in line with it
+      const free = tiles(i).every((k) => !isUsable(c.cells[k]) && k !== c.start.y * W + c.start.x);
+      if (free) spots.push({ i, off: Math.min(...tiles(x).map((k) => Math.hypot(k - tx, y - ty))) + (y === ty ? 0 : 0.2) }); // rather in line with it
     }
   for (const { i } of spots.sort((a, b) => a.off - b.off)) {
-    const cells = c.cells.map((t, k) => (k === i || k === i + 1 ? 'car' : t));
+    const cells = c.cells.map((t, k) => (tiles(i).includes(k) ? thing : t));
     if (fair({ ...c, cells })) return void (c.cells = cells);
   }
 }
+/** The car you found. */
+const parkCar = (c: Camp) => byTent(c, 'car', 2);
+/** The bike, from wherever it was. Someone may have a save standing on its new tile: readTrip() puts them back at the start, and from there everything is in reach. */
+function parkBike(c: Camp) {
+  c.cells[c.cells.indexOf('bike')] = null;
+  byTent(c, 'bike', 1);
+}
+
+/** How far the bike is from the tent, in a straight line. */
+export function bikeOff(c: Camp) {
+  const [tent, bike] = [c.cells.indexOf('tent'), c.cells.indexOf('bike')];
+  return Math.hypot((tent % c.w) - (bike % c.w), Math.floor(tent / c.w) - Math.floor(bike / c.w));
+}
+/** A seed for a new trip. Forks' camps can't change, since trips under way are in them, so this picks one that has the bike near the tent already: about one in sixteen. `roll` gives any seed. */
+export function seedForTrip(roll: () => number) {
+  let seed = roll();
+  for (let n = 0; n < 500 && bikeOff(makeCamp(seed)) > BIKE_NEAR; n++) seed = roll();
+  return seed;
+}
+const BIKE_NEAR = 2.3; // with a tile between them, which is as near as they get in Forks
 
 /** A step from `at`: where you end up, and what you walked into, if anything. */
 export function step(c: Camp, at: Spot, d: Dir): { at: Spot; hit: Thing | null } {
