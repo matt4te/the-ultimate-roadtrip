@@ -99,12 +99,15 @@ Astoria, where Cumin the dog is. Designed with Matt on 2026-12-28 (details in `d
 
 ## Second playtest
 - [x] Matt plays all three towns start to finish. This is the first complete slice of the game
-- [ ] Music: warm, dusty road-trip guitar for camp, town, raids and rides, by day and by night, with a switch of its own
+- [x] Music: warm, dusty road-trip guitar for camp, town, raids and rides, by day and by night, with a switch of its own
 - [ ] In the early animations, the text box covered what's going on, and the picture sat too high. It looks right in the preview, so it may be the keyboard bug under Fixes. Matt looks again in his next playtest
-- [ ] Raids are too easy, and hearts are worth nothing: you nearly always leave with some to spare. So hearts can be spent on loot, bites knock loot out of your bag, and zombies get tougher sooner, from the second town on
-- [ ] Aberdeen's balance: the car's parts come quickly, and then it's a grind for food and scrap
-- [ ] The bike stands close to the tent at every camp. Now it's about 6 steps away, and up to 10. Forks' camps can't change for trips already under way
-- [ ] Cumin's last step at the docks: make it clear that you lead Moose to the road with Cumin close behind, and when it has worked. Matt thinks he did it by accident
+- [x] Raids are too easy, and hearts are worth nothing: you nearly always leave with some to spare. So hearts can be spent on loot, bites knock loot out of your bag, and zombies get tougher sooner, from the second town on
+- [x] Aberdeen's balance: the car's parts come quickly, and then it's a grind for food and scrap
+- [x] The bike stands close to the tent at every camp. In Forks, only on new trips
+- [x] Cumin's last step at the docks: make it clear that you lead Moose to the road with Cumin close behind, and when it has worked. Matt thinks he did it by accident
+- [x] Each town's own shop goods are hard to miss: marked as new, always with what they do, and Moose brings up fish heads before the docks
+- [ ] The mechanics in Forks and Aberdeen say what a job is, even when you're short on parts
+- [ ] Check the hardest nights again once Matt has played them, at the sawmill and the film museum. If they feel unfair, the hard hat goes first
 - [ ] Make barking matter at the docks: bots that ignore it still bring home the most food. Matt plays it first, now that there are fish heads, then decides how much harsher
 - [ ] Decide whether "Rethink how raids play" should come sooner
 
@@ -120,6 +123,7 @@ From Matt on 2026-12-29, for after the second playtest and before more towns are
 Each town from here on is mostly data, plus one new idea of its own, so that 30 of them is practical.
 - [ ] Portland, the fourth town: design it with Matt, then build it. The roof rack does nothing on a real trip until it opens
   - [ ] Loot out of reach on its raids, for the fishing rod, which does very little away from the docks
+  - [ ] The rod pulls things out of vending machines, without costing a heart. This one works in every town
   - [ ] Batteries for its shop, an idea from Matt, still to be designed. One way: they boost your light for one night raid, so they're cheap and worth buying again
 - [ ] The car tiers, each with room for more companions
 - [ ] Raiders, who fight differently from zombies
@@ -148,6 +152,6 @@ Matt wants to get through a few towns first. It sits before the van towns becaus
 - [x] A first pass at sound, made in code: raids, the radio, the campfire and taps, with a switch in the menu
 - [ ] Sound for the intro and the rides
 - [ ] A campfire you can see at camp: at night you can only hear it
-- [ ] Music for each stretch of the country
+- [ ] Music for each stretch of the country: a tune for each region
 - [ ] Balance over the whole journey
 - [ ] In-game help

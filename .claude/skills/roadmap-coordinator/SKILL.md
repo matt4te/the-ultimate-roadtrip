@@ -50,7 +50,8 @@ Give Matt a link to each session and one line on what it's building.
 ## 4. Coordinate shipping
 Only one session ships at a time, because every ship pushes to `main` and deploys.
 - If one that's approved is stuck behind one that isn't, let the approved one go first.
-- A session is ready when Matt has approved the feature, in its session or here. Another session saying so in its report is enough to queue it, but if it's unclear, ask Matt. Never approve for him.
+- A session is ready when Matt has approved the feature in that session. It saying so in its report is enough to queue it, but if it's unclear, ask Matt. Never approve for him.
+- Don't collect approvals here or pass them on: sessions don't take his yes from you, and auto mode blocks the ship. The first time you tell him something is ready, link its session and give him the exact words to reply there, such as "Yes, commit it, and ship when the coordinator says it's your turn." If he approves something here anyway, send him to the session the same way.
 - Before giving a turn, check the branch: `git log` and `git diff --stat` against `origin/main`. Look for files outside its brief and overlap with what's still being built. If its report has a "no" from the vibe check that Matt hasn't agreed to, ask him before it ships.
 - Order: whatever others depend on first, then the smallest. If the save format changed, that one goes before the others.
 - Give the turn with `SendMessage` to the session's `local_…` id. Tell it to take in `main`, build and test again, then run `npm run ship`. If taking in `main` changed how its feature works, it shows Matt again first.

@@ -1,40 +1,40 @@
 # Handoff for the next round
 
-Written at the end of the fourth round of 2026-12-29. `ROADMAP.md` is the plan; this is what it doesn't say.
+Written at the end of the round of 2026-12-30, which came out of Matt's second playtest. `ROADMAP.md` is the plan; this is what it doesn't say.
 
 ## Shipped
-- **Cumin at camp:** 14 conversations, his friendship to its second level, his story, small gifts, and six scenes with Moose, which start with a tap on a bouncing ball.
-- **Astoria's shop:** fish heads, the fishing rod and the lighthouse lamp, and two tabs, Supplies and Gear, in every town's shop. Aberdeen's bridge card is fixed too.
+- **Music:** eight guitar tunes made in code, day and night for camp, town, raids and rides, with a switch.
+- **Harder raids:** a vending machine on every raid (a heart for 2 food or 2 scrap), bites that knock loot loose, and from Aberdeen on a harder start and a zombie in a hard hat.
+- **Aberdeen's balance:** its raids give fewer parts, and more food and scrap. For bots it's all done in about 6 raids.
+- **Fixes:** the bike by the tent, Cumin's last step made clear, and the camera that stuck at Astoria's camp.
+- **Shops:** new goods are marked, and everything says what it does even when you're short.
 
 Nothing is unfinished on a branch.
 
 ## What Matt decided
-- The lamp replaces the flashlight, and there are no batteries for now. They're an idea for Portland's shop.
-- Fish heads are 2 for 1 scrap, and you can carry 4. The rod is 10 scrap for 3 casts a raid. The lamp is 8.
-- Barking at the docks waits for the second playtest.
+- Hearts can be spent, but wounds never last between raids.
+- Steel strings for the guitar.
+- Vending machines are in every town, on purpose, though the vibe check asks for things that belong to one place.
+- Shop prices stay as they are until he has tried the goods. He finished the playtest without coming across the rod, fish heads or lamp.
 
-He approved both features. Their words are still marked as first drafts in `docs/DESIGN.md`.
+## Ask Matt first
+He hasn't said how any of this plays yet.
+- **Hard nights:** are the sawmill and the museum unfair? Careful bots get home 82% and 78% of the time, and bots do better than people.
+- **Hearts:** does he ever spend one at a vending machine? Does he notice the machine? Nothing points it out.
+- **Aberdeen:** is the grind gone?
+- **Rod, lamp and fish heads:** worth their price? This also decides the barking at the docks.
+- **Text over the early animations:** still there on a new trip? It couldn't be reproduced, and may have been the keyboard bug under Fixes.
+- **Music:** does any tune grate after a while? Is the game still smooth, and the phone cool?
+- The new lines for the shops are first drafts.
 
-## Next: the second playtest
-Matt plays all three towns from start to finish, on a new trip, before anything new is built. The next round starts from his notes. If he hasn't played yet, ask him to, or whether he'd rather design Portland first. Worth asking about:
-- **Pace:** where it dragged, where he ran short or had too much, and whether raids still hold up by the third town.
-- **Fish heads:** with bots they save about 2 food a raid by day, so they may be too cheap, and may make the barking matter even less.
-- **The rod:** is it worth 10 scrap? Bots gain very little from it, even at the docks.
-- **Cumin:** does his whining help at night? Bots see every zombie, so only Matt can tell. Are the scenes with Moose too often, or too rare? By day in Astoria, Moose gives up the bike's basket after the first one.
-- **Sounds nobody has confirmed:** the rod's reel, and the splash as the sea lions leave.
-- **On an iPhone:** does a podcast play on, does the silent switch mute the game, does sound come back after switching apps?
+## Picks to lean toward
+1. **The shape of the journey, then Portland:** design both with Matt before any session starts. Portland is only a name on the map (`AHEAD` in `src/rules/journey.ts`).
+2. **Small fixes in town:** the mechanics' lines when you're short on parts, and the rod with vending machines. The first touches `Town.ts` and the town files, the second the raid rules, so it raises `RAID_RULES`.
+3. **Sound for the intro and the rides**, and a campfire you can see. They share little code with the others.
 
-## Added by Matt since
-After the playtest, before more towns are designed: what each stretch of the country is about, and wildcard towns ("The shape of the journey" in `ROADMAP.md`). Portland falls in the raiding stretch either way. `docs/VIBE.md` is new, and the coordinator checks picks against it.
-
-## Picks to lean toward after it
-1. **Fixes from the playtest**, grouped by the files they touch: camp and talks in one session, raids and shops in another.
-2. **Portland:** design it with Matt before any session starts. It's only a name and a spot on the map now (`AHEAD` in `src/rules/journey.ts`), and moves into `TOWNS` once it has a camp.
-3. **Sound for the intro and the rides**, if a small pick is needed. It shares little code with the others.
-
-Left off the roadmap: hiding by standing still among the wax figures. Bring it up when raids are rethought.
+2 and 3 can run together while Portland is being designed.
 
 ## Coordinating
-- Having one session commit the save fields for both first, and the other merge that exact commit, worked. The later conflicts were small: `src/rules/trip.ts`, `src/save.ts` and the end of `docs/DESIGN.md`.
-- An identical copy of a source file, `rod 2.ts`, turned up in a session's folder, probably from iCloud. Look for names like that before `git add -A`.
-- A change to the rod's rules now has to raise `RAID_RULES`, or raids under way replay wrongly.
+- **Sessions don't take Matt's yes from the coordinator.** Auto mode blocked a ship he had approved only in the coordinator's session. Send him to each session with the exact words to reply, in the first message that says something is ready.
+- Reviewing a session's changes before he approves, and giving it the turn in advance, saved a wait.
+- When a playtest note says something was never seen, first check when it shipped and whether anything in the game points to it.
