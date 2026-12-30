@@ -63,6 +63,14 @@ function practiceTrip() {
     Object.assign(t, { town: from, reached: from, bike: REPAIRS.length, moose: WON_OVER, car: from > 1 ? CAR_JOBS.length : Math.min(n('car'), CAR_JOBS.length), crank: t.crank || from > 1 });
     if (from > 2) Object.assign(t, { cumin: YOURS, fitted: [...new Set<Fitting>([...t.fitted, 'seat'])] });
     t.at = campOf(t).start;
+    t.stops = Array(from).fill(null);
+  }
+  if (q.has('cards')) {
+    // As if you'd kept count since the start, so the postcards have their numbers
+    const stop = (i: number) => ({ half: 13 + 18 * i, raids: 9 + 11 * i });
+    t.stops = t.stops.map((_, i) => stop(i));
+    t.half += stop(from).half + 1;
+    t.raids = stop(from).raids;
   }
   if (askedFor && askedFor !== 'intro') Object.assign(t, { bike: REPAIRS.length, moose: WON_OVER, packed: true, opened: true, ...(from > 0 ? { car: CAR_JOBS.length, crank: true } : {}), ...(from > 1 ? { cumin: YOURS, fitted: [...new Set<Fitting>([...t.fitted, 'seat'])] } : {}) });
   if (q.has('friend')) {

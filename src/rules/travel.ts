@@ -23,6 +23,6 @@ export function ride(t: Trip, to: number, early = false): Trip | null {
   const there: Trip = { ...t, town: to, place: 'camp', half: t.half + 1 };
   there.at = campOf(there).start;
   if (to > t.town) there.stash = { ...t.stash, parts: partsKept(t), scrap: t.stash.scrap + partsFetch(t) };
-  if (to > t.reached) Object.assign(there, { reached: to, packed: false, opened: false });
+  if (to > t.reached) Object.assign(there, { reached: to, packed: false, opened: false, stops: [...t.stops, { half: t.half, raids: t.raids }] });
   return there;
 }

@@ -7,6 +7,7 @@ import { closer, COMPANIONS, joined, leftFor, newFriend, readFriend, type Compan
 import { LAST_OPEN, TOWNS } from './journey.ts';
 import { readLook, type Look } from './look.ts';
 import { WON_OVER } from './moose.ts';
+import { readStops, type Stop } from './postcards.ts';
 import { isAct, RAID_RULES, replay, type Act, type Kit, type Loot, type Raid } from './raid.ts';
 import { CASTS } from './rod.ts';
 import { OWN, type Ware } from './shop.ts';
@@ -24,6 +25,7 @@ export type Trip = {
   half: number; // time, in half days (src/rules/camp.ts)
   town: number; // the one you're in, by its place in TOWNS (src/rules/journey.ts)
   reached: number; // the furthest one you've been to
+  stops: (Stop | null)[]; // when you rode on from each town before the furthest, for its postcard (src/rules/postcards.ts). Null: from before those
   at: Spot; // where you stand in its camp
   place: Place; // where you are, when you're not on a raid
   stash: Stash; // what's at the camp
@@ -74,7 +76,7 @@ const whole = (n: unknown, below = Number.MAX_SAFE_INTEGER) => (Number.isInteger
 
 /** `look`: its parts, or the number of a ready-made one. */
 export function newTrip(look: Look | number, name: string, seed: number): Trip {
-  return { v: 2, look: readLook(look), name: cleanName(name), seed, half: 0, town: 0, reached: 0, at: makeCamp(seed).start, place: 'camp', stash: { food: 3, scrap: 0, parts: 0 }, bike: 0, car: 0, fitted: [], crank: false, packed: false, opened: false, bottles: 0, heads: 0, gear: [], crates: 0, looked: [], rested: false, wins: 0, won: {}, raids: 0, raid: null, moose: 0, cumin: 0, mate: 'moose', calls: {}, tuned: 0, tips: [], foundFood: false, scenes: [], friends: { moose: newFriend(), cumin: newFriend() } };
+  return { v: 2, look: readLook(look), name: cleanName(name), seed, half: 0, town: 0, reached: 0, stops: [], at: makeCamp(seed).start, place: 'camp', stash: { food: 3, scrap: 0, parts: 0 }, bike: 0, car: 0, fitted: [], crank: false, packed: false, opened: false, bottles: 0, heads: 0, gear: [], crates: 0, looked: [], rested: false, wins: 0, won: {}, raids: 0, raid: null, moose: 0, cumin: 0, mate: 'moose', calls: {}, tuned: 0, tips: [], foundFood: false, scenes: [], friends: { moose: newFriend(), cumin: newFriend() } };
 }
 
 /** The camp you're at, or that belongs to the town you're in. */
@@ -111,6 +113,7 @@ export function readTrip(raw: unknown): Trip | null {
   if (Array.isArray(t.looked)) trip.looked = OWN.flat().filter((id) => t.looked!.includes(id)); // missing from saves before goods were marked as new: they're pointed out once
   trip.rested = t.rested === true; // missing from saves before sleep gave a heart
   trip.raids = whole(t.raids);
+  trip.stops = readStops(t.stops, trip); // missing from saves before the postcards: those have their cards, without the numbers
   trip.wins = whole(t.wins);
   for (const s of ELSEWHERE) if (whole(t.won?.[s])) trip.won[s] = whole(t.won![s]); // missing from saves before the grocery
   // Missing from saves before the sawmill. If Aberdeen's road was open by then, it stays open

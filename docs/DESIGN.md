@@ -206,7 +206,12 @@ By day he sleeps in the stock room, so you have to open it. By night he prowls t
 **Batteries.** Cheap, sold in Portland at night. Your flashlight or lamp reaches farther for one night raid.
 
 **Ideas from other games.** Matt agreed to these on 2026-12-30, after a comparison with other games. How each one works in detail is still to be designed with him.
-- **Postcards:** one for each town you finish, with your days, raids and a line from Moose. There's a place at camp to look through them all.
+- **Postcards:** one for each town you finish, with your days, raids and a line from Moose. There's a place at camp to look through them all. Built. Matt chose these on 2026-12-30:
+  - You get it as you ride on, before the ride.
+  - They hang on a string across your tent, one more for each town. Tap the tent to look through them.
+  - You're in the picture yourself, with whoever is with you by then and what you drive.
+  - A town finished before the postcards has its card without the days and raids.
+  - They're only a keepsake: they give nothing, and there's nothing to choose. Matt has approved Moose's lines, in `src/talks/postcards.ts`.
 - **A warning before another zombie arrives** on a raid, instead of only a message afterwards.
 - **A better end to a raid:** turns, bites, times spotted, and a word from whoever came along.
 - **Favors:** people in town ask you for something from a raid. The item can only be found once they've asked. After the first raid, a marker shows on the place of whoever has a favor to ask.

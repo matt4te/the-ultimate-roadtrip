@@ -65,6 +65,15 @@ Before even that, the next stop can be only a name and a place on the map: `AHEA
 - While a town has no `raids`, `canRideBack()` lets you return to the one before, so nobody is stuck without parts. **Giving Aberdeen raids ends that by itself.** Someone back in Forks by then can still ride forward.
 - `src/scenes/Ride.ts` is the scene on the way, the first time only. What goes by is a `Way` in `src/rides/`, one for each town, and a line's `cue` changes it: rain, sun, the long bridge, the city, or the tall hedges. The trip is saved as arrived before it starts, so closing the game only skips it.
 
+## Postcards
+One for each town you've ridden on from, with your days and raids there and a line from Moose.
+- Rules: `src/rules/postcards.ts`. `trip.stops` holds, for each town before the furthest, the half-day and the raids so far when you rode on. `ride()` adds one, and `postcard()` works out a town's own numbers from its stop and the one before.
+- Trips from before the postcards have `null` there. Those cards leave the numbers out, and so does the next town's, since nobody knows when that trip got there. `readStops()` also turns anything that can't be right into `null`, so a card never shows a made-up number.
+- `dealPostcard()` in `src/postcards.ts` shows a new one, from the map, before the trip is saved as moved on: closing the game there leaves you in the old town. `openPostcards()` goes through them all, from the tent. Out of food, the tent only opens for the cards.
+- `paintPegged()` hangs them on the tent, up to five. They're part of the tent's picture, so no camp's layout changes.
+- **A new town** needs its line in `POSTCARDS` (`src/talks/postcards.ts`), by its name, before you can ride on from it: `check.ts` says so. The types then ask for its picture in `SCENES` and its stamp's color in `INKS` (`src/postcard-art.ts`). Paint it by day, with you, whoever is with you by then and the vehicle.
+- Practice links: `?at=camp&town=portland&cards` has three, with example numbers, and without `&cards` they're as in an older trip. `?at=map&town=aberdeen&cards`, then Astoria and “Ride to Astoria”, gets you Aberdeen's.
+
 ## The intro
 `src/scenes/Intro.ts` plays between "Hit the road" and finding where to camp, and only then: "Continue" never leads there. The trip is saved before it starts, so closing the game only skips it, and nothing about it is in the save.
 - The words: `src/talks/intro.ts`. The shots, in the same order: `SHOTS` in `src/intro.ts`. What only they need drawn: `src/intro-art.ts`.
