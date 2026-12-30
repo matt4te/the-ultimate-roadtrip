@@ -249,14 +249,73 @@ Built. Matt decided the details on 2026-12-30:
   - Moose or Cumin picks what stands out: never spotted, nothing brought home, 2 bites or more, spotted 5 times or more, one bite, very long (130 turns) or short (25), or just fine. After a lost raid they're kind about it. The lines, in `src/talks/recap.ts`, are approved.
 - **Favors:** people in town ask you for something from a raid. The item can only be found once they've asked. After the first raid, a marker shows on the place of whoever has a favor to ask.
 - **Stopover towns:** short stops with one small challenge for the team you already have. See `docs/JOURNEY.md`.
-- **Packing for a raid:** you pick a few pieces of gear instead of bringing it all. In which town it starts, and how it's introduced, is open.
+- **Packing for a raid:** you pick a few pieces of gear instead of bringing it all. It starts in Bend: see Packing, below.
 - **Supplies for the road** stop going up after Portland, at 16 food and 12 scrap. A town can ask for more as its own gimmick, if it also gives you a way to earn it.
 - **Later in development:** raid twists, two companions on one raid, packing the trunk as a puzzle, a daily raid, a sticker on the car for each town, and a reminder to copy the backup code.
 - **Not in this game:** companions dying, real-world timers, random bad luck, and an undo button.
 
+**Crafting: put any two things together.** Designed with Matt on 2026-12-30, and not built yet. It starts in Bend and grows until Moab (10).
+- **Who:** you pick two things at Wren's workbench at camp, and she builds it, with an opinion. You see what it makes before you agree, and it's ready at once.
+- **From what:** food, scrap, a part or a bottle, one of each. Every town from 5 to 10 adds one new material, which opens new pairs. Bend's is the fuel you brew.
+- **What:** gadgets, which are used up on a raid, and better versions of gear you own, which last.
+- **Shop and mechanic:** the shop is where you get things, and Wren is where they get better. Each town's shop sells new gear, and one ready-made gadget of its own. Wren makes gadgets, improves your gear, and still works on the car.
+- **How it grows:** she starts with a few pairs and gets more throughout the game, above all upgrades: at least two in every town after Bend. For a pair she can't make yet, she says she's working on it.
+- **Things for camp** come later.
+
+| Put together | You get | What it does | From when |
+|---|---|---|---|
+| Scrap + part | Alarm clock | Rings 3 turns after you put it down | The start |
+| Scrap + bottle | Marbles | The next zombie to step there falls flat | The start |
+| Food + bottle | Soup | One heart back during a raid | The start |
+| Food + part | Nothing, and it costs nothing | “That's a sandwich with a bolt in it.” | The start |
+| Bottle + part | Foam bottle | A small patch of foam to hide in | Your first win at the brewery |
+| Fuel + bottle | Bottle rocket | A loud bang anywhere you point | Once you've brewed |
+| Fuel + part | Toy car | Drives off in a line, and zombies follow it | Once you've brewed |
+| Food + scrap | Snack tin | Your companion can use their trick once more | Burns or later |
+| Fuel + scrap | Fire can | Lights up a room at night | Burns or later |
+| Fuel + food | Chili | Two steps a turn, for 4 turns | Burns or later |
+
+Bend's two upgrades: bat + scrap makes your hits quiet, and rod + part gives one more cast.
+
+**Packing: you bring 3 things.** Designed with Matt on 2026-12-30, and not built yet. It starts with your first raid in Bend.
+- Gear and gadgets share the 3 spots. The game remembers your last pick.
+- An upgrade is the thing itself, not something on top: you own one bat, in its best version, and it takes one spot. The same goes for your light, the storm coat, the fishing rod and the trekking poles.
+- What you leave behind, you really go without. With no bat you can only shove. With no light at night you see just the tiles beside you, so Moose is worth bringing. By day the light can stay home.
+- The bag, in its best version, the 3 free bottles and one companion always come along, and don't count.
+- **How it's introduced:** a short scene before that first raid. With everything on, you clank at every step, and Moose has had enough. Wren makes you a belt with 3 loops.
+- A 4th spot can be a reward in a later town.
+
+**Bend, the fifth town: bring your own trick.** Designed with Matt on 2026-12-30, and not built yet. Until now each place had a trick of its own. Here you start bringing yours.
+- **The ride:** past the snowy mountain, and then the forest stops all at once and it's sagebrush and big sky. The needle drops the whole way. Moose has noticed, and nobody wants to say it.
+- **The camp** is by the river, because that's where the car stopped: it dies, and rolls the last stretch. Inner tubes lie on the bank, and Cumin sleeps in one. Wren's workbench goes up here.
+- **The street** is wide and bright, with snowy peaks behind. Someone has stuck googly eyes on every sculpture, as really happened there in 2024. At night it's all stars, and the eyes shine.
+- **The shopkeeper** has an outdoor store. He treats the apocalypse as a very long hike, and is having a wonderful time.
+- **What he sells:** trekking poles, gear that lasts, with which a shove sends a zombie two steps back instead of one. Each zombie still falls for it only once in 8 turns, and you only shove without a bat, or with a broken one. And a bear bell, the ready-made gadget: clip it on a zombie from behind, and the others follow him around.
+- **There's no town mechanic.** Wren does the work at camp.
+- **The free scavenging spot** is the river's lost and found: hundreds of flip-flops, no pairs.
+- **The milestones:** find the kettle, brew your own fuel, which is the main one, and pack 16 food and 12 scrap.
+- **Dad's calls:** the first, “Your dot stopped. It's in a river. Are you in a river?” The second, once the still is running: “You put WHAT in the car?”
+- **The road out:** Bend is full of roundabouts. In the last one, zombies have been going round for months, because none of them can find the exit. Wren sends a toy car round once and out the side, and they all follow it.
+
+**Brewing the fuel.** The copper kettle is in the brewery's back room. It takes no room in your bag, and if you lose the raid it's back there. Wren builds a still at camp from the kettle and 3 parts. It takes 6 food, and bubbles until the next half-day, which fills the car. The 6 food is Bend's own extra, and the brewery's sacks of grain are the way to earn it. After that, 2 food makes 2 jars of fuel for gadgets, at every camp. The still rides along on a little bike trailer behind the car, puffing away, and moves to every later vehicle. The road never asks for fuel again, unless a town makes that its gimmick.
+
+**The last video store: don't stand in front of the TV.** It goes by a made-up name. Turn on a TV, and every zombie who hears it comes to watch, and sees nothing but the screen until the tape runs out. A countdown shows when. Walk between them and the screen, and they notice you. At night the screens also light up the room. A clerk is still behind the counter, charging late fees.
+
+**The brewery: make your own hiding place.** Open a tap, and foam spreads across the floor, a bit more each turn, and you see where it's going. In the foam, zombies only notice you if they're right beside you, and you see them as moving lumps. After a while it sinks away. Cumin is in it up to his ears.
+
 ## Proposed, not yet agreed
 
-**Ideas from other games, the details** (Claude's, not agreed). 2 or 3 favors a town, tried in Portland first, and "the first raid" meaning the first in each town. All the postcards are on Dad's fridge in the finale. Packing starts in Bend, where crafting does, with room for 3 pieces of gear.
+**Crafting, packing and Bend, the details** (Claude's, not agreed).
+- Every number and price, to check with the bots before Matt plays. With only 3 things packed, raids get harder than before, so Bend's zombies may have to start gentler.
+- You can keep 2 of each gadget. Like bought bottles, those you didn't use come home, won or lost.
+- Prices: trekking poles about 8 scrap, a bear bell about 2.
+- Parts are in both raids, about 1 by day and 2 by night, and the brewery has more food than the video store.
+- The list of goals says “Get the car running”, so the still stays a surprise.
+- Snack tins fit Boise (7), where companion raids start, and chili fits the heat in Burns (6).
+
+**Still open in Bend.** All the words. The video store's name. Who's on the street at night. How many tapes and taps a raid has, and how long they last. Which town brings things for camp, the 4th spot, and each new material after fuel.
+
+**Ideas from other games, the details** (Claude's, not agreed). 2 or 3 favors a town, tried in Portland first, and "the first raid" meaning the first in each town. All the postcards are on Dad's fridge in the finale.
 
 **The cannery's numbers and words** (built, for Matt to try). 8 turns of drizzle, then 4 of downpour. A crate takes 2 turns to pry open, heard 6 steps off. 2 zombies by day and 3 by night, with more as you win. Parts are only in the crates, 1 by day and 2 by night, with now and then one more. Moose can slip into one crate, once, without a sound. If waiting for the rain gets dull, the drizzle gets shorter first.
 
