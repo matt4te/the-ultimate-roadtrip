@@ -4,6 +4,8 @@ import { GOODS, grain, paintHero, poly, sheet } from '../art.ts';
 import { paintBubble } from '../friends.ts';
 import { tripHead } from '../hud.ts';
 import { paintCumin } from '../cumin-art.ts';
+import { FISH_HEADS } from '../moose.ts';
+import { YOURS } from '../rules/cumin.ts';
 import { itemCard } from '../item-card.ts';
 import { pickMate } from '../mates.ts';
 import { openMilestones } from '../milestones.ts';
@@ -16,7 +18,7 @@ import { TOWNS } from '../rules/journey.ts';
 import { wantsTip } from '../rules/tips.ts';
 import { goalsDone, hasOpened, milestones, roadOpen } from '../rules/milestones.ts';
 import { scavenge, underTheSeats } from '../rules/scavenge.ts';
-import { buy, HEADS, inCrate, isGear, stockOf, SWAP_SCRAP, WARES, wareState, type Prize, type Ware } from '../rules/shop.ts';
+import { buy, HEADS, hearOf, inCrate, isGear, knows, newGoods, OWN, stockOf, SWAP_SCRAP, WARES, wareState, type Prize, type Ware } from '../rules/shop.ts';
 import { RAID_FOOD, setOut, type Trip } from '../rules/trip.ts';
 import { change, saveTrip, savingFails, theTrip } from '../save.ts';
 import { showTip } from '../tips.ts';
@@ -333,7 +335,8 @@ export class Town extends Phaser.Scene {
       ? night ? "It's dark, and more of them are up and about. The cans are harder to spot, but the stock room is better." : 'Most of them are asleep on their feet. Noise wakes them, so go quietly. Mostly food in here.'
       : night ? "It's dark. They're faster at night and there are more of them, but they can't see far, and there's better loot." : "They're slow by day, but they can spot you from far off.";
     const bait = site === 'docks' && trip.heads ? el('p', { text: `You're bringing ${trip.heads} fish ${trip.heads === 1 ? 'head' : 'heads'} for the sea lions.` }) : null;
-    const who = pickMate(site);
+    // Moose is always with you by now, and knows what sea lions like. Until you've heard about it in the shop
+    const who = pickMate(site, site === 'docks' && !knows(trip, 'heads') && trip.cumin < YOURS ? FISH_HEADS : null);
     const shut = panel({ gas: 'Gas station', grocery: 'Grocery', cannery: 'Cannery', sawmill: 'Sawmill', docks: 'The docks', museum: 'Film museum' }[site],
       el('p', { text: about }),
       site === 'grocery' && !trip.wins ? el('p', { text: 'New to this? The gas station is a better place to start.' }) : null,
@@ -417,7 +420,9 @@ export class Town extends Phaser.Scene {
     const { scrap, parts } = trip.stash;
     const s = lookOf(trip).shop;
     const hellos = s.hello[night ? 'night' : 'day'];
-    const hello = bought ? (found ?? s.sold[bought] ?? '') : hellos[this.calls++ % hellos.length];
+    const fresh = newGoods(trip);
+    const unheard = s.fresh && fresh.length === OWN[trip.town].length;
+    const hello = bought ? (found ?? s.sold[bought] ?? '') : unheard ? s.fresh![night ? 'night' : 'day'] : hellos[this.calls++ % hellos.length];
     const stock = stockOf(trip);
     const purse = [`${scrap} scrap`, `${parts} ${parts === 1 ? 'part' : 'parts'}`, ...(trip.bottles ? [`${trip.bottles} extra ${trip.bottles === 1 ? 'bottle' : 'bottles'}`] : []), ...(trip.heads ? [`${trip.heads} fish ${trip.heads === 1 ? 'head' : 'heads'}`] : [])];
     // With all four there's only room for the bare list, on one line
@@ -429,10 +434,12 @@ export class Town extends Phaser.Scene {
         name: pitch.name,
         tab: isGear(id) ? 'Gear' : 'Supplies',
         price: state === 'owned' ? 'Yours' : state === 'dark' ? 'After dark' : swap ? `for ${SWAP_SCRAP} scrap` : id === 'heads' ? `${HEADS} for ${WARES[id].scrap} scrap` : `${WARES[id].scrap} scrap`,
-        line: state === 'ready' ? (swap && parts <= partsToGo(trip) ? s.swapNeeded : pitch.line) : state === 'dark' ? (pitch.dark ?? pitch.line) : state === 'short' && swap ? s.notNow.noParts : state === 'full' ? (pitch.full ?? s.notNow.full) : s.notNow[state],
+        // What it does, even when you can't have it: the button says why not
+        line: state === 'dark' ? (pitch.dark ?? pitch.line) : state === 'full' ? (pitch.full ?? s.notNow.full) : !swap ? pitch.line : state === 'short' ? s.notNow.noParts : parts <= partsToGo(trip) ? s.swapNeeded : pitch.line,
         paint: GOODS[id],
-        action: { owned: 'Already yours', dark: 'Only after dark', full: "Can't carry more", short: swap ? 'No parts to swap' : 'Not enough scrap', ready: swap ? 'Swap it' : 'Buy it' }[state],
+        action: { owned: 'Already yours', dark: 'Only after dark', full: "Can't carry more", short: swap ? 'No parts to swap' : `You need ${WARES[id].scrap - scrap} more scrap`, ready: swap ? 'Swap it' : 'Buy it' }[state],
         buy: state === 'ready' ? () => this.purchase(id) : null,
+        fresh: fresh.includes(id) ? () => change({ looked: hearOf(theTrip()!, id) }) : undefined,
       };
     }), Math.max(0, bought ? stock.indexOf(bought) : 0), { hello, night });
   }

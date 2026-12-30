@@ -9,6 +9,7 @@ import { TOWNS } from './rules/journey.ts';
 import { HEROES, PARTS, readLook } from './rules/look.ts';
 import { WON_OVER } from './rules/moose.ts';
 import { isAct } from './rules/raid.ts';
+import { OWN } from './rules/shop.ts';
 import { SITES, type Site } from './rules/sites.ts';
 import { TIPS } from './rules/tips.ts';
 import { SCENE_EVERY } from './rules/together.ts';
@@ -42,6 +43,7 @@ function practiceTrip() {
   t.heads = Math.min(n('heads'), MAX_HEADS);
   t.gear = GEAR.filter((g) => q.get('gear')?.split(',').includes(g));
   t.crates = n('crates');
+  if (q.has('looked')) t.looked = OWN.flat(); // nothing in the shops is new to you
   t.rested = q.has('rested');
   t.bike = Math.min(n('bike'), REPAIRS.length);
   t.fitted = (Object.keys(FITTINGS) as Fitting[]).filter((f) => q.get('fitted')?.split(',').includes(f));

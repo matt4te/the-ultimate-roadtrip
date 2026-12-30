@@ -121,3 +121,6 @@ function moosePicture(g: Ctx) {
   g.scale(1.45, 1.45);
   paintMoose(g, true);
 }
+
+/** On the docks' card, until you've heard about fish heads in the shop. A first draft: Matt hasn't approved it yet. */
+export const FISH_HEADS = "“The shop sells fish heads. Toss them THOSE. Not my freaking lunch.”";

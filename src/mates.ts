@@ -44,8 +44,8 @@ function staying(who: Mate, trip: Trip, night: boolean) {
   return matesOf(trip).includes('cumin') ? `Cumin: ${STAYS.cumin[time]}` : '';
 }
 
-/** The row, or null while there's nobody to pick. A pick is kept at once. */
-export function pickMate(site: Site) {
+/** The row, or null while there's nobody to pick. A pick is kept at once. `tip`: something Moose has to say first, whoever comes. */
+export function pickMate(site: Site, tip: string | null = null) {
   const all = matesOf(theTrip()!);
   if (!all.length) return null;
   const about = el('p');
@@ -61,7 +61,7 @@ export function pickMate(site: Site) {
     const night = isNight(trip.half);
     for (const [who, b] of faces) b.setAttribute('aria-pressed', String(who === picked));
     about.textContent = goodFor(picked, site, night);
-    says.textContent = staying(picked, trip, night);
+    says.textContent = tip ? `Moose: ${tip}` : staying(picked, trip, night);
   };
   update();
   const row = el('div', { class: 'faces' }, ...faces.map(([, b]) => b));

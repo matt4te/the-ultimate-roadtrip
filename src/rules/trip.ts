@@ -9,6 +9,7 @@ import { readLook, type Look } from './look.ts';
 import { WON_OVER } from './moose.ts';
 import { isAct, RAID_RULES, replay, type Act, type Kit, type Loot, type Raid } from './raid.ts';
 import { CASTS } from './rod.ts';
+import { OWN, type Ware } from './shop.ts';
 import { SITES, type Site } from './sites.ts';
 import { readTips, type TipId } from './tips.ts';
 
@@ -36,6 +37,7 @@ export type Trip = {
   heads: number; // fish heads you own, from Astoria's shop
   gear: Gear[]; // upgrades that last
   crates: number; // how many unmarked crates you've opened, which decides what's in the next (src/rules/shop.ts)
+  looked: Ware[]; // the towns' own goods you've heard about in a shop, so they aren't marked as new any more (src/rules/shop.ts)
   rested: boolean; // you've slept since your last raid, which gives the next one an extra heart
   wins: number; // how many times you made it out of the gas station, which decides how hard it is
   won: Partial<Record<Site, number>>; // the same, for every other site
@@ -72,7 +74,7 @@ const whole = (n: unknown, below = Number.MAX_SAFE_INTEGER) => (Number.isInteger
 
 /** `look`: its parts, or the number of a ready-made one. */
 export function newTrip(look: Look | number, name: string, seed: number): Trip {
-  return { v: 2, look: readLook(look), name: cleanName(name), seed, half: 0, town: 0, reached: 0, at: makeCamp(seed).start, place: 'camp', stash: { food: 3, scrap: 0, parts: 0 }, bike: 0, car: 0, fitted: [], crank: false, packed: false, opened: false, bottles: 0, heads: 0, gear: [], crates: 0, rested: false, wins: 0, won: {}, raids: 0, raid: null, moose: 0, cumin: 0, mate: 'moose', calls: {}, tuned: 0, tips: [], foundFood: false, scenes: [], friends: { moose: newFriend(), cumin: newFriend() } };
+  return { v: 2, look: readLook(look), name: cleanName(name), seed, half: 0, town: 0, reached: 0, at: makeCamp(seed).start, place: 'camp', stash: { food: 3, scrap: 0, parts: 0 }, bike: 0, car: 0, fitted: [], crank: false, packed: false, opened: false, bottles: 0, heads: 0, gear: [], crates: 0, looked: [], rested: false, wins: 0, won: {}, raids: 0, raid: null, moose: 0, cumin: 0, mate: 'moose', calls: {}, tuned: 0, tips: [], foundFood: false, scenes: [], friends: { moose: newFriend(), cumin: newFriend() } };
 }
 
 /** The camp you're at, or that belongs to the town you're in. */
@@ -103,6 +105,7 @@ export function readTrip(raw: unknown): Trip | null {
   trip.heads = whole(t.heads, MAX_HEADS + 1); // missing from saves before Astoria's shop had goods of its own
   if (Array.isArray(t.gear)) trip.gear = GEAR.filter((g) => t.gear!.includes(g));
   trip.crates = whole(t.crates); // missing from saves before Aberdeen sold them
+  if (Array.isArray(t.looked)) trip.looked = OWN.flat().filter((id) => t.looked!.includes(id)); // missing from saves before goods were marked as new: they're pointed out once
   trip.rested = t.rested === true; // missing from saves before sleep gave a heart
   trip.raids = whole(t.raids);
   trip.wins = whole(t.wins);

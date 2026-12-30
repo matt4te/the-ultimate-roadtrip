@@ -166,15 +166,19 @@ export const ASTORIA: TownLook = {
         "“Yes, we're open late! He insisted. Well, he didn't leave, and I can't lock up around him.”",
       ],
     },
+    fresh: {
+      day: "“You're new! Fish heads, a fishing rod, and a lamp after dark. The manager picked them himself.”",
+      night: "“You're new! Fish heads, a fishing rod, and tonight, the lamp. The manager picked them himself.”",
+    },
     pitch: {
       food: { name: 'Food', line: '“Fish! Caught this morning. The manager had first pick, and second, and most of third.”' },
-      bottle: { name: 'Bottle', line: '“Washed up on Tuesday. No message in it. The manager checked, with his whole face.”' },
+      bottle: { name: 'Bottle', line: '“Washed up on Tuesday. Throw it, and they all go look. The manager did, with his whole face.”' },
       bat: { name: 'Tough bat', line: '“Good for 15 hits, not 10. The manager chewed on it for a week, and it won.”' },
       bag: { name: 'Big bag', line: '“It has 6 pockets, not 5. The manager slept on it all winter, so it\'s broken in.”' },
       coat: { name: 'Storm coat', line: "“One extra heart, every raid. It's the only coat here he hasn't slept on. Too slippery.”" },
-      heads: { name: 'Fish heads', line: '“For the sea lions at the docks. Toss them these, and keep your lunch. The manager gets a cut.”', full: "“They come in pairs, and four is the limit. After that, the sea lions follow you home.”" },
+      heads: { name: 'Fish heads', line: '“For the sea lions at the docks. Toss them these, and keep your lunch. The manager gets a cut.”', full: "“Four is the limit. Toss those to the sea lions first, or they'll follow you home.”" },
       rod: { name: 'Fishing rod', line: '“Hooks things from three steps away, three times a raid. The manager taught me. He was the fish.”' },
-      lamp: { name: 'Lighthouse lamp', line: "“You'll see two steps farther. A flashlight does one. Ships used to steer by this. Most of them.”", dark: '“By day I need that one for the shop. The manager likes to be well lit. Come back after dark.”' },
+      lamp: { name: 'Lighthouse lamp', line: "“You'll see two steps farther. A flashlight does one. Ships used to steer by this. Most of them.”", dark: "“You'll see two steps farther at night. By day it's lighting the manager. Come back after dark.”" },
       swap: { name: 'Swap a part', line: '“Two scrap for a part? Let me ask. ...He burped. That\'s a yes.”' },
     },
     swapNeeded: '“Two scrap for it. But the manager thinks you should keep that one. Look at his face.”',
@@ -186,9 +190,7 @@ export const ASTORIA: TownLook = {
     },
     notNow: {
       full: "“You have three spares already. The manager says you clink. He's right.”",
-      short: "“That's not enough scrap. I'd let it go, but I'm not the one in charge.”",
       noParts: '“No parts on you? Two scrap for each, when you have some. He\'s very firm. Well, he\'s very large.”',
-      owned: '“You have one already! The manager never forgets a customer. He has bitten a few.”',
     },
     about: {
       bat: { about: 'It was half of an oar. Nobody has asked about the other half.', note: 'Every raid: 15 hits instead of 10' },

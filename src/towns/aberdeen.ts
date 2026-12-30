@@ -145,14 +145,18 @@ export const ABERDEEN: TownLook = {
         "“You're watching the late show. Nobody else is. Look at these.”",
       ],
     },
+    fresh: {
+      day: '“Breaking news! My own storm coat, now for sale. And odd crates, moving in after dark.”',
+      night: '“Breaking news! My own storm coat, now for sale. And odd crates, fresh off the boat.”',
+    },
     pitch: {
       food: { name: 'Food', line: "“Canned fish! It's a harbor. Outlook: fish, then more fish by the weekend.”" },
       bottle: { name: 'Bottle', line: '“One empty bottle. Expect scattered glass, and strong interest from the east.”' },
       bat: { name: 'Tough bat', line: '“Good for 15 hits, not 10. A storm front you can hold in your hands.”' },
       bag: { name: 'Big bag', line: "“It has 6 pockets, not 5. And it's waterproof! That's a forecast, not a promise.”" },
-      light: { name: 'Flashlight', line: '“Good for one more step of visibility! That\'s the only part of the forecast I control.”', dark: "“Visibility is fine right now. Ask me again after sunset, when it isn't.”" },
+      light: { name: 'Flashlight', line: '“Good for one more step of visibility! That\'s the only part of the forecast I control.”', dark: "“One more step of visibility, at night! Right now it's fine. Ask me again after sunset.”" },
       coat: { name: 'Storm coat', line: "“My own storm coat! One extra heart, every raid. I wore it on air, every sunny day.”" },
-      crate: { name: 'Odd crate', line: "“Came off a boat with no lights on. No label, no refunds. Chance of anything: yes.”", dark: "“Crates? They come in after dark, on a boat with no lights on. I don't ask. I only do weather.”" },
+      crate: { name: 'Odd crate', line: "“Off a boat with no lights on. Could be parts, could be food, could be rain. No refunds.”", dark: "“Could be parts, could be rain. They come in after dark, on a boat with no lights on. Try then.”" },
       swap: { name: 'Swap a part', line: '“A part for two scrap? Lovely. My satellite dish needs cheering up.”' },
     },
     swapNeeded: "“Two scrap, gladly. But I predict you'll want that part for your car.”",
@@ -175,9 +179,7 @@ export const ABERDEEN: TownLook = {
     },
     notNow: {
       full: "“You've got three spares. I'm seeing a high chance of clinking.”",
-      short: '“Not enough scrap, I see. Conditions may improve later.”',
       noParts: "“No parts on you? I'll give two scrap for one, whenever they blow in.”",
-      owned: '“You already have one! And may I say, it goes with the rain.”',
     },
     about: {
       bat: { about: 'It was the pointer for his weather map. He made some changes.', note: 'Every raid: 15 hits instead of 10' },

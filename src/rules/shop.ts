@@ -38,6 +38,13 @@ export function stockOf(t: Trip): Ware[] {
   return ['food', 'bottle', ...[...skipped, ...(OWN[t.town] ?? [])].filter((id) => !outdone(id)), 'swap'];
 }
 
+/** You've heard about it in a shop, or have had some. */
+export const knows = (t: Trip, id: Ware) => t.looked.includes(id) || (isGear(id) && t.gear.includes(id)) || (id === 'heads' && t.heads > 0) || (id === 'crate' && t.crates > 0);
+/** The town's own goods that you haven't heard about yet. */
+export const newGoods = (t: Trip): Ware[] => (OWN[t.town] ?? []).filter((id) => !knows(t, id));
+/** `trip.looked` once you have. */
+export const hearOf = (t: Trip, id: Ware): Ware[] => OWN.flat().filter((o) => o === id || t.looked.includes(o));
+
 /** Where a thing stands: yours already, not out until dark, all you can carry, too dear, or ready to buy. */
 export function wareState(t: Trip, id: Ware): 'owned' | 'dark' | 'full' | 'short' | 'ready' {
   const w = WARES[id];
