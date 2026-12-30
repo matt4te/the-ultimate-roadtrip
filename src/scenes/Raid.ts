@@ -26,6 +26,7 @@ import { wantsTip } from '../rules/tips.ts';
 import { comeBack, LOOT, openRaid, winsAt, type RaidLog } from '../rules/trip.ts';
 import { showTip } from '../tips.ts';
 import { readouts, type Readouts } from '../readouts.ts';
+import { recapParts } from '../recap.ts';
 import { raidLoops, turnSounds } from '../raid-sounds.ts';
 import { ambience, goOn, music, play, playAll } from '../sound.ts';
 import { soundSwitch } from '../hud.ts';
@@ -1629,6 +1630,7 @@ export class Raid extends Phaser.Scene {
     panel(won ? 'You made it out' : 'They got you',
       el('p', { text: won ? (haul || this.r.gotCrank ? `Back in town with ${[this.r.gotCrank ? "the drawbridge's crank" : '', haul].filter(Boolean).join(', ')}.` : 'Back in town with nothing but your skin.') : `You wake up back at camp, sore${haul ? `. ${haul[0].toUpperCase()}${haul.slice(1)}: gone` : ''}. Everything at camp is safe.${this.r.gotCrank ? ' The crank is back in the office.' : ''}` }),
       won && left ? el('p', { text: SHELVES.LEFT.replace('{}', left) }) : null,
+      ...recapParts(this.log, this.r, theTrip()!),
       el('p', { text: night ? 'Night is falling.' : 'The sun is coming up.' }),
       button(whereYouAre() === 'town' ? 'Back to town' : 'Back to camp', () => this.scene.start(whereYouAre())));
   }

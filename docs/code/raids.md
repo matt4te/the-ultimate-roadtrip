@@ -134,6 +134,16 @@ At the gas station there's always one fuse in the front, and one food.
 
 **Parts in Forks** are only in the stock rooms: 1 by day and 2 by night, at either site. Matt found the first version gave far too many for a bike that takes 4. Bots bring home about 0.9 by day and 1.5 by night from the gas station. Aberdeen's rate is set on its own, for a car that takes 8: 1 by day and 2 by night, plus the odd one in the cannery's other crates.
 
+## The end of a raid
+`finish()` in `src/scenes/Raid.ts` shows the haul, then `recapParts()` (`src/recap.ts`): turns, bites and times spotted, and a word from whoever came along. Giving up from the menu skips the panel.
+- **Counting**: `recap()` in `src/rules/recap.ts` plays the raid's log again and counts. Nothing more is saved, and closing the game halfway changes nothing. It needs the whole log, and `comeBack()` clears `trip.raid`, so the scene hands over its own copy.
+- **Bites** come from the `bitten` events, never from hearts: the vending machine takes hearts too, and hiding gives them back.
+- **Times spotted** are turns on which at least one more came after you: two at once is one time. A figure that lunges at the museum counts, and so does one you hit that hadn't seen you, if it survives. One that loses you and sees you again counts again.
+- **The words** are in `src/talks/recap.ts`, by `Mood`. `moodOf()` picks what stands out, and never being spotted always comes first. `inTurn()` goes by `trip.raids`, so with two or more lines nobody says the same thing on two raids in a row. `check.ts` holds lines to 100 letters: at 320 by 568, the longest haul with the bookstore's high shelves then takes 526 of the 540 pixels there are.
+- On your own there are only lines for never being spotted.
+- **For a new companion**: their lines in `AFTER`, and who it is in `recapParts()`.
+- Practice links, all at `?at=raid`. Never spotted: `&seed=30&moose=3&with=moose&did=NWNWWWNNNNNEENENEEESESESSEESSSNNWNNWNNNENWWSWWWWEEEESSSESSSSSS`, then swipe down and leave. Two bites: `&seed=50&moose=3&with=moose&did=NNEWNNNNEENNEESWWWWWWWNNNENESSSSSEEEEESSSNNWNWSSSS`, then the same. Lost: `&seed=1&moose=3&with=moose&did=NNWWWWNNNNEENNWNNNSSSSSSSEEEWNNWESSEESEEEWENNNWNESSW....NNNNWNNENNWNWNSSSSWSSES.WNS`, then swipe right. Each also with `&with=cumin` or `nobody`.
+
 ## How hard it is
 `tier` comes from raids won at that site (`tierFor` in `trip.ts`): 0 until the first win, 1 until the third, then 2. At `tough` sites, from Aberdeen on, it's 1 until the first win, then 2. It adds zombies and arrivals, and at 2 a guard in the stock room. `&wins=3` on a practice link sets it, or `&tier=0` to `2` whatever the wins.
 

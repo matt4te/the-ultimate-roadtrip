@@ -13,7 +13,7 @@ import { HOME, LAST_OPEN, miles, placeAfter, TOWNS } from '../src/rules/journey.
 import { CHOICES, CLOTH, HEROES, PARTS, readLook, shuffled } from '../src/rules/look.ts';
 import { canFinish, canPack, endOfTheRoad, goalsDone, hasOpened, milestones, pack, roadOpen } from '../src/rules/milestones.ts';
 import { play } from './bot.ts';
-import { act, BAG, canReach, chokes, clearLine, COLS, DRIZZLE, fairRaid, flood, HEARTS, idx, isAct, lit, newRaid, POUR, pouring, PRY, rain, RAID_RULES, replay, same, stacks, steps, SAW_LOADS, SAW_TURNS, searchable, spot, tileAt, WARNING, watched, type Act, type Loot, type Raid, type Setup } from '../src/rules/raid.ts';
+import { act, BAG, canReach, chokes, clearLine, COLS, DRIZZLE, fairRaid, flood, HEARTS, idx, isAct, lit, newRaid, POUR, pouring, PRY, rain, RAID_RULES, replay, same, stacks, steps, SAW_LOADS, SAW_TURNS, searchable, spot, tileAt, WARNING, watched, wayTo, type Act, type Loot, type Raid, type Setup } from '../src/rules/raid.ts';
 import { BLINK, canGift, flees, groaner, inBasket, restsAt, seat, seesMoose, WON_OVER, type Cat } from '../src/rules/moose.ts';
 import { canCharge, canRun, FLAT, houndHere, lane, type Hound } from '../src/rules/hound.ts';
 import { BOLT, canFetch, FETCH, inPack, palHere, senses } from '../src/rules/pal.ts';
@@ -29,7 +29,9 @@ import { SITES, type Site } from '../src/rules/sites.ts';
 import { lying } from '../src/rules/street.ts';
 import { hasQueued, newLoot, sawTips, TIPS, wantsTip } from '../src/rules/tips.ts';
 import { canRide, canRideBack, partsFetch, partsKept, RACK_HOLDS, ride, waitsForTown } from '../src/rules/travel.ts';
-import { campOf, cleanName, comeBack, DEFAULT_NAME, GEAR, kitOf, makeCode, mateOf, matesOf, newTrip, openRaid, readCode, readTrip, MAX_HEADS, MAX_SPARE, setOut, sleep, SLEEP_FOOD, tierFor, winsAt, type Trip } from '../src/rules/trip.ts';
+import { campOf, cleanName, comeBack, DEFAULT_NAME, GEAR, kitOf, makeCode, mateOf, matesOf, newTrip, openRaid, readCode, readTrip, MAX_HEADS, MAX_SPARE, setOut, sleep, SLEEP_FOOD, tierFor, winsAt, type RaidLog, type Trip } from '../src/rules/trip.ts';
+import { inTurn, LONG, moodOf, recap, SHORT } from '../src/rules/recap.ts';
+import { AFTER, ALONE } from '../src/talks/recap.ts';
 import { callFor, GOALS, type Said } from '../src/talks/dad.ts';
 import { hasCard, POSTCARDS } from '../src/talks/postcards.ts';
 import { INTRO } from '../src/talks/intro.ts';
@@ -1025,6 +1027,59 @@ const rested = sleep(newTrip(0, 'A', 3))!;
 assert.deepEqual([rested.half, rested.stash.food], [1, 3 - SLEEP_FOOD], 'sleep takes half a day and some food');
 assert.equal(sleep({ ...rested, stash: { food: 0, scrap: 5, parts: 5 } }), null, 'no food, no sleep');
 assert(setOut({ ...t, stash: { food: 0, scrap: 0, parts: 0 } }).raid!.hungry, 'broke is never stuck');
+
+// ---- How a raid went, for the panel at its end ----
+{
+  const log = (seed: number, did: string, more: Partial<RaidLog> = {}): RaidLog => ({ ...setOut(newTrip(0, 'A', 3)).raid!, seed, moose: WON_OVER, acts: did.split('') as Act[], ...more });
+  const bitten = log(50, 'NNEWNNNNEENNEESWWWWWWWNNNENESSSSSEEEEESSSNNWNWSSSS');
+  const lost = log(1, 'NNWWWWNNNNEENNWNNNSSSSSSSEEEWNNWESSEESEEEWENNNWNESSW....NNNNWNNENNWNWNSSSSWSSES.WNSE');
+  const unseen = log(30, 'NWNWWWNNNNNEENENEEESESESSEESSSNNWNNWNNNENWWSWWWWEEEESSSESSSSSS');
+  assert.deepEqual(recap(bitten), { turns: 50, bites: 2, spotted: 2 });
+  assert.deepEqual([recap(lost), openRaid(lost).over], [{ turns: 84, bites: 3, spotted: 4 }, 'lost'], 'the bite that ends it counts too');
+  assert.deepEqual(recap(unseen), { turns: 62, bites: 0, spotted: 0 });
+  // Counted along the way, as the screen shows it, and after the game was closed halfway: the same
+  for (const l of [bitten, lost, unseen]) {
+    const half = l.acts.length >> 1;
+    const saved = readTrip(JSON.parse(JSON.stringify({ ...setOut(newTrip(0, 'A', 3)), raid: { ...l, acts: l.acts.slice(0, half) } })))!.raid!;
+    const live = openRaid(saved);
+    for (const a of l.acts.slice(half)) {
+      act(live, a);
+      saved.acts.push(a);
+    }
+    const before = JSON.stringify(l);
+    assert.deepEqual([recap(saved), live.turn], [recap(l), recap(l).turns], 'closing the game halfway changes nothing');
+    assert.equal(JSON.stringify(l), before, 'and counting changes nothing either');
+  }
+  assert.deepEqual(recap({ ...bitten, acts: [] }), { turns: 0, bites: 0, spotted: 0 });
+  // Hearts aren't bites: the vending machine takes one too
+  const glass = log(135, 'NNNNN');
+  assert.deepEqual([openRaid(glass).hp, recap(glass).bites], [HEARTS - 1, 0], 'an arm in the machine is not a bite');
+  // At the museum, one that lunges has seen you
+  let lunge: RaidLog | null = null;
+  for (let seed = 0; seed < 40 && !lunge; seed++) {
+    const l = log(seed, '', { site: 'museum', tier: 1 });
+    const m = openRaid(l);
+    const f = m.figures.find((f) => f.real);
+    for (let i = 0; f && i < 25; i++) {
+      const d = wayTo(m, m.at, f.at, () => false) ?? DIRS.find((d) => steps({ x: m.at.x + STEP[d].x, y: m.at.y + STEP[d].y }, f.at) < steps(m.at, f.at))!;
+      const ev = act(m, d);
+      l.acts.push(d);
+      if (ev.some((e) => e.t === 'spotted')) break;
+      if (ev.some((e) => e.t === 'lunged')) { lunge = l; break; }
+    }
+  }
+  assert(lunge, 'one lunges somewhere');
+  assert.equal(recap(lunge).spotted, 1, 'a figure that lunges has spotted you');
+
+  const mood = (turns: number, bites: number, spotted: number, won = true, carried = true) => moodOf({ turns, bites, spotted }, won, carried);
+  assert.deepEqual([mood(60, 0, 0), mood(5, 0, 0), mood(200, 0, 0), mood(60, 0, 0, true, false)], ['unseen', 'unseen', 'unseen', 'ghost'], 'never being spotted always gets its mention');
+  assert.deepEqual([mood(60, 0, 2, true, false), mood(60, 2, 5), mood(60, 1, 5), mood(LONG, 1, 2), mood(SHORT, 0, 1), mood(60, 1, 2), mood(60, 0, 2)], ['empty', 'chewed', 'chased', 'long', 'short', 'nipped', 'fine']);
+  assert.deepEqual([mood(60, 3, 3, false), mood(SHORT, 3, 3, false)], ['lost', 'lostSoon']);
+  for (const lines of [...Object.values(AFTER).flatMap((all) => Object.values(all)), ...Object.values(ALONE)]) {
+    assert(lines.length > 1 && new Set(lines).size === lines.length && inTurn(lines, 7) !== inTurn(lines, 8), 'never the same line on two raids in a row');
+    for (const line of lines) assert(line.length <= 100, `fits on a small phone: ${line}`);
+  }
+}
 
 // ---- What you bring along ----
 const plain = { seed: 5, night: true, hungry: false, tier: 1 };

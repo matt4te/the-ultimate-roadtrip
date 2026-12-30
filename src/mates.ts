@@ -12,7 +12,7 @@ import { el } from './ui.ts';
 
 const NAMES: Record<Mate, string> = { moose: 'Moose', cumin: 'Cumin', nobody: 'Nobody' };
 
-function face(who: Mate, trip: Trip) {
+export function face(who: Mate, trip: Trip) {
   const paint: Record<Mate, (g: Ctx) => void> = {
     moose: (g) => (g.translate(28, 41), g.scale(1.5, 1.5), paintMoose(g)),
     cumin: (g) => (g.translate(28, 30), g.scale(1.35, 1.35), cuminHead(g)),

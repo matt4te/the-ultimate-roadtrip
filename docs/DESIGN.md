@@ -231,7 +231,10 @@ Built, on a practice link, without Wren. Matt agreed to the plan the same day:
   - A town finished before the postcards has its card without the days and raids.
   - They're only a keepsake: they give nothing, and there's nothing to choose. Matt has approved Moose's lines, in `src/talks/postcards.ts`.
 - **A warning before another zombie arrives** on a raid. Built: Matt chose a marker on the very tile where it will come in, counting down from 5 turns ahead, in the dark too, with a groan. The spot stays put, so you can plan for it, and it never comes in right on top of you.
-- **A better end to a raid:** turns, bites, times spotted, and a word from whoever came along.
+- **A better end to a raid:** turns, bites, times spotted, and a word from whoever came along. Built. Matt agreed to this on 2026-12-30:
+  - Never being spotted gets a mention, and no loot. On your own, it's the only thing that gets a line.
+  - Each slip is one time spotted, even if two zombies see you at once. A figure that lunges in the film museum counts.
+  - Moose or Cumin picks what stands out: never spotted, nothing brought home, 2 bites or more, spotted 5 times or more, one bite, very long (130 turns) or short (25), or just fine. After a lost raid they're kind about it. The lines, in `src/talks/recap.ts`, are approved.
 - **Favors:** people in town ask you for something from a raid. The item can only be found once they've asked. After the first raid, a marker shows on the place of whoever has a favor to ask.
 - **Stopover towns:** short stops with one small challenge for the team you already have. See `docs/JOURNEY.md`.
 - **Packing for a raid:** you pick a few pieces of gear instead of bringing it all. In which town it starts, and how it's introduced, is open.
@@ -241,7 +244,7 @@ Built, on a practice link, without Wren. Matt agreed to the plan the same day:
 
 ## Proposed, not yet agreed
 
-**Ideas from other games, the details** (Claude's, not agreed). 2 or 3 favors a town, tried in Portland first, and "the first raid" meaning the first in each town. All the postcards are on Dad's fridge in the finale. Never being spotted on a raid gets you a mention, not loot. Packing starts in Bend, where crafting does, with room for 3 pieces of gear.
+**Ideas from other games, the details** (Claude's, not agreed). 2 or 3 favors a town, tried in Portland first, and "the first raid" meaning the first in each town. All the postcards are on Dad's fridge in the finale. Packing starts in Bend, where crafting does, with room for 3 pieces of gear.
 
 **The cannery's numbers and words** (built, for Matt to try). 8 turns of drizzle, then 4 of downpour. A crate takes 2 turns to pry open, heard 6 steps off. 2 zombies by day and 3 by night, with more as you win. Parts are only in the crates, 1 by day and 2 by night, with now and then one more. Moose can slip into one crate, once, without a sound. If waiting for the rain gets dull, the drizzle gets shorter first.
 
