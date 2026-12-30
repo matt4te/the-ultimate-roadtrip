@@ -20,6 +20,7 @@ import { hasQueued, wantsTip } from '../rules/tips.ts';
 import { goalsDone, hasOpened, milestones, roadOpen } from '../rules/milestones.ts';
 import { scavenge, underTheSeats } from '../rules/scavenge.ts';
 import { buy, HEADS, hearOf, inCrate, isGear, knows, newGoods, OWN, stockOf, SWAP_SCRAP, WARES, wareState, type Prize, type Ware } from '../rules/shop.ts';
+import { turns } from '../rules/street.ts';
 import { RAID_FOOD, setOut, type Trip } from '../rules/trip.ts';
 import { change, saveTrip, savingFails, theTrip } from '../save.ts';
 import { showTip } from '../tips.ts';
@@ -51,7 +52,7 @@ export class Town extends Phaser.Scene {
   private visits = 0; // to the mechanic, so he doesn't repeat himself
   private calls = 0; // and to the shop
   private digs = Math.floor(Math.random() * 12); // which line about the wreck is next
-  private barks = 0; // and which one about a sea lion, or from whoever else is about
+  private nextLine = turns(); // and from each person about. The sea lions share theirs
   private fading = false; // time is passing: taps wait
   private news = ''; // what to say once the street is back
   private ready = false; // all is done, and someone waits at the road to clear it
@@ -166,7 +167,7 @@ export class Town extends Phaser.Scene {
       this.tweens.add({ targets: lounger, scaleY: 1.07, duration: 1300 + ((i * 370) % 900), yoyo: true, repeat: -1, ease: 'Sine.inOut' }); // breathing
       // In the road there's room for a thumb. On a building only the animal itself counts, or you couldn't tap the building
       const [wide, tall] = [Math.max(50 * size, (l.on ? 26 : 44) * perPx), Math.max((high - 8) * size, (l.on ? 20 : 34) * perPx)];
-      const spot = tapSpot(l.person?.name ?? 'Sea lion', { x: (lounger.x - wide / 2) / perPx, y: (y - tall + 3 * size) / perPx, w: wide / perPx, h: tall / perPx }, () => (l.person ? this.chat(lounger, l.person.says) : this.bark(lounger, l, size)));
+      const spot = tapSpot(l.person?.name ?? 'Sea lion', { x: (lounger.x - wide / 2) / perPx, y: (y - tall + 3 * size) / perPx, w: wide / perPx, h: tall / perPx }, () => (l.person ? this.chat(lounger, l.person) : this.bark(lounger, l, size)));
       spot.classList.add('nameless');
       lions[l.on ? 'on' : 'road'].push(spot);
     }
@@ -201,10 +202,10 @@ export class Town extends Phaser.Scene {
   }
 
   /** You tapped somebody in the street, and they have something to say. */
-  private chat(who: Phaser.GameObjects.Image, says: string[]) {
+  private chat(who: Phaser.GameObjects.Image, { name, says }: { name: string; says: string[] }) {
     if (panelOpen() || this.fading) return;
     this.top.calm();
-    this.say(says[this.barks++ % says.length]);
+    this.say(this.nextLine(name, says));
     if (this.tweens.getTweensOf(who).length > 1) return; // hopping already
     this.tweens.add({ targets: who, y: who.y - 7 * this.size, duration: 110, yoyo: true, ease: 'Sine.out' });
   }
@@ -217,7 +218,7 @@ export class Town extends Phaser.Scene {
     const lines = lookOf(trip).barks?.[night ? 'night' : 'day'];
     if (!lines) return;
     this.top.calm();
-    this.say(lines[this.barks++ % lines.length]);
+    this.say(this.nextLine('Sea lion', lines));
     play('bark', { vol: 0.8 });
     const asleep = lounger.texture.key;
     const key = `${asleep}-up`;

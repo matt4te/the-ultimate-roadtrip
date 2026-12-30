@@ -113,6 +113,7 @@ function practiceTrip() {
   if (askedFor) delete t.calls[goalsCall(t.town + 1)];
   t.wins = n('wins');
   if (site !== 'gas') t.won = { [site]: n('wins') };
+  if (q.has('book')) t.won.bookstore = n('book') || 1; // the book is at camp. `&book=2`, and Moose isn't always on it
   if (askedFor === 'ride') return ride(t, t.town + 1, true) ?? t; // already there, as when it plays for real
   if (q.get('at') !== 'camp' && askedFor !== 'intro' && TOWNS[t.town].raids.length) t.place = 'town'; // even one that's closed, once it has raids, and so a street. Raids start from town
   if (q.get('at') !== 'raid') return t;

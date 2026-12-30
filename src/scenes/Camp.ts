@@ -1,6 +1,7 @@
 // The camp outside the town you're in: your home base, to walk around by day and by night. What it looks like is in src/towns/.
 import Phaser from 'phaser';
-import { grain, paintHero, paintMoose, paintMooseInBasket, paintTarp, sheet } from '../art.ts';
+import { grain, paintHero, paintMoose, paintMooseAsleep, paintMooseInBasket, paintTarp, sheet } from '../art.ts';
+import { ON_BOOK, paintBookFlat } from '../bookstore.ts';
 import { lightFire, paintFirePit } from '../campfire.ts';
 import { CUMIN, DOG_BY_DAY, DOG_BY_NIGHT } from '../cumin.ts';
 import { paintCumin, paintCuminSide } from '../cumin-art.ts';
@@ -13,6 +14,7 @@ import { paintPegged } from '../postcard-art.ts';
 import { openPostcards } from '../postcards.ts';
 import { addRain } from '../rain.ts';
 import { readouts, type Readouts } from '../readouts.ts';
+import { asleepOnBook, hasBook } from '../rules/book.ts';
 import { holds, nextCall, onRadio, signWaits, tuneIn } from '../rules/calls.ts';
 import { isNight, isUsable, STEP, step, type Camp as Place, type Dir, type Spot, type Thing, type Usable } from '../rules/camp.ts';
 import { dogSeat, YOURS } from '../rules/cumin.ts';
@@ -51,6 +53,8 @@ export class Camp extends Phaser.Scene {
   private moose: Spot | null = null; // where he is, if he's here: on a tile of his own, or on the bike's or the car's
   private cumin: Spot | null = null; // where Cumin is, once he's yours
   private rest: Rest = 'open';
+  private asleep = false; // he's on the book from Portland
+  private book: Spot | null = null; // where that lies: under him, or on its own while he's in the basket
   private radio!: Phaser.GameObjects.Image;
   private signal: Phaser.GameObjects.GameObject[] = []; // what shows there's something to hear
   private said = 0; // how many things he has said
@@ -171,20 +175,33 @@ export class Camp extends Phaser.Scene {
     });
     this.moose = this.cumin = null;
     this.rest = 'open';
+    this.book = null;
+    this.asleep = asleepOnBook(trip);
     if (trip.moose >= WON_OVER) {
       const { level } = trip.friends.moose;
       const on = (i: number) => ({ x: i % cols, y: Math.floor(i / cols) });
       // Nearer to Cumin as time goes on. Nobody may ever mention it
       const near = this.arriving ? 0 : nearness(trip);
-      this.rest = restsAt(trip, level, look.rain, c >= 0 && !!look.camp.car?.moose, near);
+      this.rest = restsAt(trip, level, look.rain, c >= 0 && !!look.camp.car?.moose, near || Number(this.asleep)); // he gives up the basket for the book too
       this.moose = this.rest === 'basket' ? on(this.place.cells.indexOf('bike')) : this.rest === 'car' ? on(c) : seat(this.place, this.at, level);
+      this.asleep &&= this.onOwnTile; // in a car, out of the rain, the book is packed away
+      if (hasBook(trip) && this.rest === 'basket') this.book = seat(this.place, this.at, level);
       let lean = 0;
       if (trip.cumin >= YOURS) {
-        this.cumin = dogSeat(this.place, this.at, this.onOwnTile ? this.moose : null);
+        this.cumin = dogSeat(this.place, this.at, this.onOwnTile ? this.moose : this.book);
         if (near && this.rest === 'open' && this.moose && this.cumin) {
           this.moose = sitBy(this.place, this.at, this.cumin, this.moose, near);
           if (near === 3 && this.moose.y === this.cumin.y) lean = Math.sign(this.cumin.x - this.moose.x) * t * 0.1;
         }
+      }
+      if (hasBook(trip) && this.onOwnTile) this.book = this.moose;
+      if (this.book) {
+        make('book', 64, 80, (g) => {
+          g.translate(32, 50);
+          paintBookFlat(g);
+        });
+        const { x, y } = this.middle(this.book);
+        keep('tent', this.add.image(x + lean, y, 'book').setOrigin(0.5, 50 / 80).setDepth(this.book.y + 0.05)); // it's unpacked with the tent
       }
       if (this.moose) {
         const m = this.middle(this.moose);
@@ -197,12 +214,18 @@ export class Camp extends Phaser.Scene {
           });
           keep('moose', this.add.image(m.x + t / 2, m.y, 'moose').setOrigin(68 / 140, 50 / 90).setDepth(this.moose.y + 0.1));
         } else {
-          make('moose', 64, 80, (g) => {
+          const paint = (key: string, asleep: boolean) => make(key, 64, 80, (g) => {
             g.translate(32, 50);
+            g.save();
+            if (this.book && this.onOwnTile) g.translate(0, asleep ? 0 : -5); // up on the book
             if (this.rest === 'basket') paintMooseInBasket(g, p);
+            else if (asleep) paintMooseAsleep(g);
             else paintMoose(g);
+            g.restore();
             if (this.rest === 'tarp') paintTarp(g, p);
           });
+          paint('moose', this.asleep);
+          if (this.asleep) paint('moose-up', false); // for a scene with Cumin
           keep('moose', this.add.image(m.x, m.y, 'moose').setOrigin(0.5, 50 / 80).setDepth(this.moose.y + 0.1));
         }
         // A bubble when he wants to talk, and a "!" when he has something to tell you
@@ -212,7 +235,7 @@ export class Camp extends Phaser.Scene {
             g.translate(20, 18);
             paintBubble(g, ready);
           });
-          const [bx, by] = { basket: [0.7, 1.2], car: [0.3, 1.25], tarp: [0.42, 1.2], open: [0.42, 0.86] }[this.rest];
+          const [bx, by] = { basket: [0.7, 1.2], car: [0.3, 1.25], tarp: [0.42, 1.2], open: this.asleep ? [0, 0.72] : [0.42, 0.86] }[this.rest];
           const b = keep('moose', this.add.image(m.x + t * bx, m.y - t * by, 'bubble').setDepth(102));
           this.tweens.add({ targets: b, y: b.y - t * 0.08, duration: 700, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
         }
@@ -292,7 +315,7 @@ export class Camp extends Phaser.Scene {
     this.settling = settle({
       scene: this, place: this.place, tile: t, p, things, hero: this.hero, dark: this.dark, words: look.camp.settle,
       companions: [...(trip.moose >= WON_OVER ? [{ key: 'walking', foot: 50 / 80 }] : []), ...(this.cumin ? [{ key: 'walking-dog', foot: 48 / 76 }] : [])],
-      keepOff: [this.onOwnTile ? this.moose : null, this.cumin].filter((s) => s !== null),
+      keepOff: [this.onOwnTile ? this.moose : this.book, this.cumin].filter((s) => s !== null),
       carries: trip.bike < 2, // it can't stand up yet
       middle: (s) => this.middle(s),
       say: (text) => this.top.say(text, { hint: 'Tap to go on' }),
@@ -369,6 +392,7 @@ export class Camp extends Phaser.Scene {
       this.swipes.release();
       this.ball = null;
       for (const o of over) o.setVisible(false);
+      if (this.asleep) moose.setTexture('moose-up');
       pic.setPosition(foot.x, foot.y);
       this.together = playTogether({
         scene: this, tile: t, beats, moose, cumin, ball: pic, looks: { sit: 'cumin', run: 'cumin-run', shut: 'cumin-shut' },
@@ -378,6 +402,7 @@ export class Camp extends Phaser.Scene {
           saveTrip(sawScene(theTrip()!));
           this.top.calm();
           for (const o of over) o.setVisible(true);
+          if (this.asleep) moose.setTexture('moose');
           this.tweens.add({ targets: pic, alpha: 0, duration: 400 });
         },
       });
@@ -408,11 +433,12 @@ export class Camp extends Phaser.Scene {
     const walked = step(this.place, from, d);
     const onMoose = !!this.moose && this.onOwnTile && walked.at.x === this.moose.x && walked.at.y === this.moose.y;
     const onCumin = !!this.cumin && walked.at.x === this.cumin.x && walked.at.y === this.cumin.y;
-    const at = onMoose || onCumin ? from : walked.at;
+    const onBook = !onMoose && !!this.book && walked.at.x === this.book.x && walked.at.y === this.book.y;
+    const at = onMoose || onCumin || onBook ? from : walked.at;
     const { hit } = walked;
     if (d === 'E' || d === 'W') this.hero.setFlipX(d === 'W');
     this.busy = true;
-    if (hit || onMoose || onCumin) {
+    if (hit || onMoose || onCumin || onBook) {
       this.swipes.release(); // one bump for each swipe
       const m = this.middle(from);
       const reach = this.tile * 0.16;
@@ -420,6 +446,7 @@ export class Camp extends Phaser.Scene {
       this.tweens.add({ targets: this.hero, x: m.x + dx, y: m.y + dy, duration: 70, yoyo: true, onComplete: () => this.arrive() });
       if (onMoose) this.mooseTalks();
       else if (onCumin) this.cuminTalks();
+      else if (onBook) this.say(ON_BOOK.alone);
       else if (isUsable(hit)) this.use(hit, { x: from.x + STEP[d].x, y: from.y + STEP[d].y });
       return;
     }
@@ -456,6 +483,7 @@ export class Camp extends Phaser.Scene {
     const up = this.rest === 'car' ? this.tile * 0.4 : 0; // he's in its window
     if (this.moose && Math.max(Math.abs(x - this.middle(this.moose).x), Math.abs(y + up - this.middle(this.moose).y)) < this.tile * 0.5) return this.mooseTalks();
     if (this.cumin && off(this.cumin) < this.tile * 0.5) return this.cuminTalks();
+    if (this.book && off(this.book) < this.tile * 0.5) return this.say(ON_BOOK.alone); // with him on it, he has answered already
     for (const thing of ['sign', 'tent', 'radio'] as const) {
       const i = cells.indexOf(thing);
       if (off({ x: i % w, y: Math.floor(i / w) }) < this.tile * 0.8) return this.use(thing);
@@ -477,7 +505,8 @@ export class Camp extends Phaser.Scene {
     if (holds(trip, 'moose')) return this.pointToRadio("Moose is staring at the radio. He won't look away until you answer it.");
     const { day, night, basket, car, tarp } = lookOf(trip).camp.moose ?? { day: BY_DAY, night: BY_NIGHT, basket: IN_BASKET };
     const doors = nextRepair(trip) ? 'open' : 'shut'; // the car's last job
-    const lines = this.rest === 'basket' ? basket : isNight(trip.half) ? [...(this.rest === 'tarp' ? (tarp ?? []) : []), ...night] : [...(this.rest === 'car' ? (car?.[doors] ?? []) : []), ...day];
+    const usual = this.rest === 'basket' ? basket : isNight(trip.half) ? [...(this.rest === 'tarp' ? (tarp ?? []) : []), ...night] : [...(this.rest === 'car' ? (car?.[doors] ?? []) : []), ...day];
+    const lines = this.asleep ? [...ON_BOOK[isNight(trip.half) ? 'night' : 'day'], ...usual] : usual;
     this.swipes.release();
     // Something may have changed: the food, where he sits, or whether he has more to say
     openFriend('moose', MOOSE, lines[this.said++ % lines.length], () => this.scene.restart({ news: `Moose: ${lines[this.said++ % lines.length]}` }));

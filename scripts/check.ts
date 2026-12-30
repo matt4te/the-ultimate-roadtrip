@@ -26,7 +26,8 @@ import { canCast, CASTS } from '../src/rules/rod.ts';
 import { HEAR_ROLL, OPPOSITE, pulling, pushing, rollerAt, wayRolling } from '../src/rules/rolling.ts';
 import { armed, guardOf, trapAt } from '../src/rules/traps.ts';
 import { SITES, type Site } from '../src/rules/sites.ts';
-import { lying } from '../src/rules/street.ts';
+import { asleepOnBook, hasBook } from '../src/rules/book.ts';
+import { lying, turns } from '../src/rules/street.ts';
 import { hasQueued, newLoot, sawTips, TIPS, wantsTip } from '../src/rules/tips.ts';
 import { canRide, canRideBack, partsFetch, partsKept, RACK_HOLDS, ride, waitsForTown } from '../src/rules/travel.ts';
 import { campOf, cleanName, comeBack, DEFAULT_NAME, GEAR, kitOf, makeCode, mateOf, matesOf, newTrip, openRaid, readCode, readTrip, MAX_HEADS, MAX_SPARE, setOut, sleep, SLEEP_FOOD, tierFor, winsAt, type RaidLog, type Trip } from '../src/rules/trip.ts';
@@ -2110,6 +2111,25 @@ for (const town of TOWNS.keys()) {
     assert.deepEqual(readCode(makeCode(before as Trip)), old, `${where}: from a backup code too`);
   }
   assert.deepEqual(readTrip({ ...fresh, tips: ['raid', 'moon', 'raid'] })!.tips, ['raid']);
+}
+
+// ---- The book from the bookstore, at camp ----
+{
+  const at = (wins: number, half: number, more: Partial<Trip> = {}): Trip => ({ ...newTrip(0, 'Riley', 5), town: 3, moose: WON_OVER, calls: { moose: HEARD }, won: { bookstore: wins }, half, ...more });
+  const halves = [0, 1, 2, 3, 4, 5];
+  const naps = (wins: number, more: Partial<Trip> = {}) => halves.map((half) => asleepOnBook(at(wins, half, more)));
+  assert.deepEqual([hasBook({ ...at(0, 0), won: {} }), hasBook(at(0, 0)), hasBook(at(1, 0)), hasBook(readCode(makeCode(at(1, 0)))!)], [false, false, true, true]);
+  assert(naps(0).every((n) => !n), 'no book, no nap');
+  assert(naps(1).every((n) => n), 'while it is new he never gets off it');
+  assert.deepEqual(naps(2), [true, true, false, true, true, false], 'later two in three, awake once by day and once by night');
+  assert(naps(1, { moose: 2 }).every((n) => !n) && naps(1, { calls: {} }).every((n) => !n), 'not before he is back, or while he stares at the radio');
+}
+
+// ---- Whose line is next in the street ----
+{
+  const next = turns();
+  const [a, b] = [['a1', 'a2'], ['b1', 'b2', 'b3']];
+  assert.deepEqual([next('a', a), next('b', b), next('a', a), next('b', b), next('b', b), next('a', a), next('b', b)], ['a1', 'b1', 'a2', 'b2', 'b3', 'a1', 'b1'], 'each in their own order, however you mix them');
 }
 
 // ---- Moose in the rain ----
