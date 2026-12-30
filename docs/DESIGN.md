@@ -210,7 +210,7 @@ By day he sleeps in the stock room, so you have to open it. By night he prowls t
 
 **Companion raids.** The odds are shown before you send a group. A group that fails comes back empty-handed and has to rest during your next raid. Nobody is ever lost for good.
 
-**The night look.** `docs/look/night.png`: the same poster style in dusk colors.
+**The night look.** `docs/look/night.png`: the same poster style in dusk colors. In Forks and Astoria a campfire burns by the tent at night, and by day its stones are cold. Aberdeen has none, because it always rains there. It's only scenery.
 
 **Dad's radio.** You can hear him from the first camp. The signal is clearer at night, as real AM radio is, and gets better the closer you are to home. Each town has messages of its own. A call you have to hear shows a red "!" and rings; something new at night, a bubble and a glow; by day, a faint flicker. The calls' lines, in `src/talks/dad.ts`, are agreed. His everyday lines, in `src/towns/`, are first drafts.
 

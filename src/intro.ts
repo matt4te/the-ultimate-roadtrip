@@ -5,6 +5,7 @@ import { box, dot, grain, line, NIGHT, paintBike, paintEyes, paintHero, paintMoo
 import { clipWindows, paintBiter, paintClerk, paintInside, paintLog, paintLuggage, paintMooseRunning, paintReaching, paintReader, paintRental, paintSnacks, paintSnackSign, paintStation, paintTruck } from './intro-art.ts';
 import { dice } from './rules/dice.ts';
 import { shuffled, type Look } from './rules/look.ts';
+import type { Loop, Sound } from './sounds.ts';
 import { paintSite } from './town-art.ts';
 
 export type Stage = {
@@ -17,11 +18,13 @@ export type Stage = {
   foot: number;
   /** Paints a texture that lasts as long as the shot, and gives its key. When the shot replays, it's the one from before: so always ask for the same ones, in the same order. */
   paint: (make: () => HTMLCanvasElement) => string;
+  /** Plays a sound `at` so many ms into the shot. It's cut off if you tap on. `once`: not again when the shot starts over. */
+  sound: (name: Sound, how?: { at?: number; vol?: number; once?: boolean }) => void;
   /** Without shaking, for whoever asked their phone for less motion. */
   still: boolean;
 };
-/** `again`: when it starts over, in ms, until you tap. Without it, it just keeps going. `fade`: it starts over somewhere else, so it blinks first. `play` returns what has to move by hand, if anything. */
-export type Shot = { night: boolean; again?: number; fade?: boolean; play: (s: Stage) => ((ms: number) => void) | void };
+/** `again`: when it starts over, in ms, until you tap. Without it, it just keeps going. `fade`: it starts over somewhere else, so it blinks first. `loops`: what goes on all through it. `play` returns what has to move by hand, if anything. */
+export type Shot = { night: boolean; again?: number; fade?: boolean; loops?: readonly Loop[]; play: (s: Stage) => ((ms: number) => void) | void };
 
 const FEET = 19; // where people's feet are, below their middle
 const W = 1440; // scenery that goes by repeats after this
@@ -149,7 +152,7 @@ function counter(s: Stage, now: 'fine' | 'turned' | 'smashed') {
 
 export const SHOTS: readonly Shot[] = [
   // The road to Forks
-  { night: false, play(s) {
+  { night: false, loops: ['engine'], play(s) {
     const p = DAY;
     const road = groundOf(s);
     vista(s, p, road);
@@ -169,8 +172,10 @@ export const SHOTS: readonly Shot[] = [
   } },
 
   // On vacation
-  { night: false, again: 4600, play(s) {
+  { night: false, again: 4600, loops: ['waves'], play(s) {
     const { scene, w } = s;
+    s.sound('gulls', { at: 350, vol: 0.5, once: true });
+    s.sound('shutter', { at: 1690 });
     const p = DAY;
     const ground = groundOf(s);
     scene.add.image(0, 0, s.paint(() => sheet(w, s.h, 1, (g) => {
@@ -224,6 +229,9 @@ export const SHOTS: readonly Shot[] = [
   { night: false, again: 4200, fade: true, play(s) {
     const { scene } = s;
     const { car, door } = station(s, true);
+    s.sound('parks', { vol: 0.8 });
+    s.sound('door', { at: 1400, vol: 0.7 });
+    s.sound('shopbell', { at: 2700, vol: 0.6 });
     const all = scene.add.container(-420, car.y);
     const full = rental(s, car.scale, true);
     const empty = rental(s, car.scale, false).setVisible(false);
@@ -253,6 +261,11 @@ export const SHOTS: readonly Shot[] = [
   // At the counter
   { night: false, again: 6200, play(s) {
     const { hero, cat, clerk } = counter(s, 'fine');
+    s.sound('beep', { at: 600 });
+    s.sound('beep', { at: 1250 });
+    // Outside, through the glass: people running, and then what they ran from
+    for (const at of [1500, 1720, 1950, 2160, 2370, 2600]) s.sound('floor', { at, vol: 0.55 });
+    s.sound('groan', { at: 3700, vol: 0.4 });
     s.scene.tweens.add({ targets: [hero, clerk], scaleY: 1.015, duration: 700, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
     s.scene.tweens.add({ targets: cat, scaleX: 1.03, duration: 600, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
   } },
@@ -260,6 +273,8 @@ export const SHOTS: readonly Shot[] = [
   // Have a nice d...
   { night: false, again: 4200, play(s) {
     const { hero, cat, clerk, reader, size, bar } = counter(s, 'turned');
+    s.sound('chomp');
+    s.sound('hiss', { at: 170, vol: 0.8 });
     const { scene } = s;
     reader.setPosition(clerk.x - size * 9, bar - size * 5).setAngle(-70).setDepth(1);
     scene.tweens.add({ targets: clerk, angle: -7, duration: 130, yoyo: true, repeat: -1 });
@@ -274,6 +289,10 @@ export const SHOTS: readonly Shot[] = [
   // They're in
   { night: false, again: 3600, play(s) {
     const { hero, cat, clerk, reader, size, bar, floor } = counter(s, 'smashed');
+    s.sound('bottle', { vol: 0.8 });
+    s.sound('snarl', { at: 450, vol: 0.7 });
+    s.sound('hiss', { at: 1300, vol: 0.6 });
+    s.sound('snarl', { at: 2200, vol: 0.55 });
     const { scene, w } = s;
     reader.setVisible(false);
     clerk.setVisible(false);
@@ -302,6 +321,9 @@ export const SHOTS: readonly Shot[] = [
     const { scene, w } = s;
     const { car, door } = station(s, false);
     const parked = scene.add.container(car.x, car.y);
+    s.sound('yowl', { at: 400, vol: 0.6 });
+    for (let at = 300; at < 2600; at += 130) s.sound('gravel', { at, vol: 0.5 * Math.min(1, (2700 - at) / 900) });
+    s.sound('groan', { at: 2300, vol: 0.6 });
     parked.add([rental(s, car.scale, false), luggage(s, car.scale).setPosition(ROOF.x * car.scale, ROOF.y * car.scale)]);
     // The crowd, with you on top of it
     const y = car.y + 30;
@@ -342,6 +364,11 @@ export const SHOTS: readonly Shot[] = [
   { night: false, again: 5600, fade: true, play(s) {
     const { scene, w } = s;
     const { car, ground } = station(s, false);
+    s.sound('horn', { at: 350, vol: 0.75 });
+    s.sound('truck', { at: 420, vol: 0.8 });
+    s.sound('crush', { at: 1430 });
+    for (const [i, vol] of [0.5, 0.7, 0.6, 0.5].entries()) s.sound('log', { at: 1410 + i * 150, vol });
+    s.sound('bump', { at: 2430 }); // your luggage
     const truck = pic(s, 290, 120, 5, 145, 112, (g) => paintTruck(g, DAY, true)).setPosition(-760, ground + 70);
     const auto = rental(s, car.scale, false).setPosition(car.x, car.y);
     const bag = luggage(s, car.scale).setPosition(car.x + ROOF.x * car.scale, car.y + ROOF.y * car.scale);
@@ -397,6 +424,10 @@ export const SHOTS: readonly Shot[] = [
     }))).setOrigin(0);
     const y = s.foot - 70;
     const size = 6.4;
+    for (const at of [120, 400, 680, 960]) s.sound('gravel', { at, vol: 0.7 });
+    s.sound('clank', { at: 1700 });
+    s.sound('groan', { at: 2150, vol: 0.55 });
+    for (const at of [2840, 3120, 3400, 3680]) s.sound('gravel', { at, vol: 0.6 - (at - 2840) / 2400 });
     pic(s, 80, 60, 5, 40, 56, (g) => {
       box(g, p.trunk, -3, -30, 6, 30, 1);
       box(g, p.cloth2, -34, -52, 68, 28, 2);
@@ -454,6 +485,11 @@ export const SHOTS: readonly Shot[] = [
     hop(s, you, 44, 150);
     scene.tweens.add({ targets: you, angle: { from: -3, to: 5 }, duration: 300, yoyo: true, repeat: -1 });
     scene.tweens.add({ targets: bag, angle: 14, duration: 150, yoyo: true, repeat: -1 });
+    // It has no end, so what you hear doesn't either: your feet, the bike on your back, and them
+    scene.time.addEvent({ delay: 300, loop: true, callback: () => s.sound('gravel', { vol: 0.45 }) });
+    scene.time.addEvent({ delay: 2400, loop: true, callback: () => s.sound('bump', { vol: 0.5 }) });
+    s.sound('groan', { at: 900, vol: 0.5 });
+    scene.time.addEvent({ delay: 6500, loop: true, callback: () => s.sound('groan', { vol: 0.4 }) });
     // Trees between you and us
     const front = strip(s, 1000, s.h, (g) => {
       for (const [x, high] of [[200, 430], [960, 520]]) pine(g, '#1b1836', x, 1000 - (s.h - s.foot) + 40, high);
@@ -465,7 +501,7 @@ export const SHOTS: readonly Shot[] = [
   } },
 
   // Two eyes
-  { night: true, again: 5600, fade: true, play(s) {
+  { night: true, again: 5600, fade: true, loops: ['crickets'], play(s) {
     const { scene, w } = s;
     const p = NIGHT;
     const ground = groundOf(s);

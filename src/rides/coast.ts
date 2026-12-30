@@ -3,6 +3,7 @@ import Phaser from 'phaser';
 import { box, dot, grain, line, paintBike, paintHero, paintMooseInBasket, palette, pine, poly, sheet, type Ctx } from '../art.ts';
 import { addRain } from '../rain.ts';
 import { REPAIRS } from '../rules/bike.ts';
+import { goOn, play } from '../sound.ts';
 import type { Way } from './index.ts';
 
 const BIKE = 6.2; // how big it's drawn
@@ -97,8 +98,13 @@ export const coast: Way = (scene, trip, night, road) => {
   scene.tweens.add({ targets: rider, y: by - 7, duration: 210, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
 
   const rain = addRain(scene, 50, night).setAlpha(0);
+  // Now and then a gull goes over, until it rains
+  const gulls = scene.time.addEvent({ delay: 11000, startAt: 9500, loop: true, callback: () => play('gulls', { vol: 0.4 }) });
   return {
+    loops: ['pedals', 'waves'],
     cue() {
+      gulls.remove();
+      goOn(['pedals', 'drizzle']);
       scene.tweens.add({ targets: rain, alpha: 1, duration: 1800 });
       scene.tweens.add({ targets: gray, alpha: 0.42, duration: 2400 });
     },

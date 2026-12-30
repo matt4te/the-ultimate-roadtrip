@@ -1,7 +1,7 @@
 // A trip: everything that's saved. Also how saves are read, and the backup code. No browser code here (src/save.ts has that).
 import { CAR_JOBS, FITTINGS, REPAIRS, type Fitting } from './bike.ts';
 import { goalsCall, readCalls, type Calls } from './calls.ts';
-import { makeCamp, thingAt, type Spot } from './camp.ts';
+import { makeCamp, thingAt, withFire, type Camp, type Spot } from './camp.ts';
 import { YOURS } from './cumin.ts';
 import { closer, COMPANIONS, joined, leftFor, newFriend, readFriend, type Companion, type Friend } from './friends.ts';
 import { LAST_OPEN, TOWNS } from './journey.ts';
@@ -78,7 +78,10 @@ export function newTrip(look: Look | number, name: string, seed: number): Trip {
 }
 
 /** The camp you're at, or that belongs to the town you're in. */
-export const campOf = (t: Pick<Trip, 'seed' | 'town'>) => makeCamp(t.seed, t.town);
+export const campOf = (t: Pick<Trip, 'seed' | 'town'>): Camp => {
+  const c = makeCamp(t.seed, t.town);
+  return TOWNS[t.town].fire ? withFire(c) : c;
+};
 
 /** Turns whatever was saved into a trip that's safe to play, or null if it isn't one.
  *  When the shape changes: raise `v`, and convert the older ones here. Old saves and codes must always keep working. */

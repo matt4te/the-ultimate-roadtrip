@@ -3,7 +3,7 @@
 ## Rules and visuals
 - `src/rules/` holds what happens. It can't import Phaser, the page or the save, so `scripts/check.ts` runs it in Node. Imports there need the `.ts` ending. Add a check with every new rule.
 - `src/rules/dice.ts`: anything random in the rules comes from `dice(seed, 'a name')`, never `Math.random`. Use a new name for each new use, so older places stay the same.
-- `src/rules/camp.ts`: each town's camp, its layout from a seed, steps, and time. `campOf(trip)` is the one you're at. Forks' layouts can never change, since saves stand in them: `check.ts` compares them with a sum. The bike stands by the tent: `parkBike()` puts it there after everything else in every later town, and for Forks `seedForTrip()` picks a new trip's seed until the bike is near already, so practice links with a `&seed=` there may still have it far off. If a layout changes under a save, `readTrip()` puts whoever would stand in something back at the start, and `fair()` keeps everywhere in reach from there. Time is counted in half days: even is day, odd is night. A raid takes a half, and `sleep()` in `trip.ts` skips one for food.
+- `src/rules/camp.ts`: each town's camp, its layout from a seed, steps, and time. `campOf(trip)` is the one you're at. Forks' layouts can never change, since saves stand in them: `check.ts` compares them with a sum. The bike stands by the tent: `parkBike()` puts it there after everything else in every later town, and for Forks `seedForTrip()` picks a new trip's seed until the bike is near already, so practice links with a `&seed=` there may still have it far off. If a layout changes under a save, `readTrip()` puts whoever would stand in something back at the start, and `fair()` keeps everywhere in reach from there. The campfire is laid on top by `campOf()`, not by `makeCamp()`, so Forks' sum stays the same (see "The campfire"). Time is counted in half days: even is day, odd is night. A raid takes a half, and `sleep()` in `trip.ts` skips one for food.
 
 ## Saves
 - `src/save.ts` is the only file that touches the browser's storage. `change({...})` updates the trip and saves it. A save that can't be read is kept under `rt.unreadable`.
@@ -48,7 +48,7 @@
 
 ## A new town
 Most of a town is data, in two places, both in the order of the journey:
-1. `TOWNS` in `src/rules/journey.ts`: where it is, its milestones, supplies, vehicle, raids, and whether its camp has a shore.
+1. `TOWNS` in `src/rules/journey.ts`: where it is, its milestones, supplies, vehicle, raids, and whether its camp has a shore and a campfire.
 2. A file in `src/towns/`, added to `LOOKS` in `index.ts`, whose `TownLook` type lists everything it needs: colors, the view, the street's buildings, the people and all their lines, the camp, Dad's everyday messages, and the ride there. Dad's call with the town's goals goes in `src/talks/dad.ts` (see "Dad's calls"). `forks.ts` and `aberdeen.ts` are the examples, and Aberdeen's drawing is in `aberdeen-art.ts` (Forks' buildings are in `src/town-art.ts`).
 
 What isn't data yet: a new vehicle needs its jobs in `src/rules/bike.ts`, its count in the trip and a line in `src/milestones.ts`. A town also needs its road in `ROADS` in `src/map-art.ts`, and its scenery in `src/rides/`. A place on the street with no `raid` says its `shut` line. `rain: true` makes it rain there (`src/rain.ts`).
@@ -78,6 +78,13 @@ Before even that, the next stop can be only a name and a place on the map: `AHEA
 A town whose `vehicle` isn't the bike has that car in its camp: `parkCar()` in `src/rules/camp.ts` puts it on two tiles by the tent, after everything else is laid out. How it looks and what's said about it is `camp.car` in the town's file.
 
 `camp.view` paints what you look out over from the top of the board, up behind the header. The board then moves down to make room. It goes over the dark at night, so it ends above the first row's trees.
+
+## The campfire
+Only to look at, by the tent where `fire` is true in `TOWNS`: lit at night, and cold stones by day. Aberdeen has none, since it always rains.
+- `withFire()` in `src/rules/camp.ts` gives it a tile, the same by day and by night, so nobody walks through it, and Moose and Cumin find seats around it. It prefers a corner of the tent, in front. Nothing about it is saved: `readTrip()` puts whoever stands there back at the start.
+- `src/campfire.ts` draws it. `paintFirePit()` is the stones, and `lightFire()` the flames, the embers and the glow, which go over the dark but under a `view`. They hold still for whoever asked their phone for less motion.
+- When you've just got to a town, it's lit once the tent is up (`setUp` in `src/settle.ts`), and the `fire` loop starts then too.
+- `?at=camp&time=night` and `?at=camp` show both, also with `&town=astoria`.
 
 ## Dad's calls
 - Rules: `src/rules/calls.ts`. Words: `src/talks/dad.ts`. Playing one: `playCall()` in `src/radio.ts`. What he says when there's no call is `radio` in each town's file.

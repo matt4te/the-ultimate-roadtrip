@@ -4,7 +4,7 @@ import { TOWNS } from './journey.ts';
 
 export type Dir = 'N' | 'E' | 'S' | 'W';
 export type Spot = { x: number; y: number };
-export type Thing = 'tree' | 'rock' | 'stump' | 'water' | 'tent' | 'bike' | 'radio' | 'sign' | 'car'; // a car takes two tiles, side by side
+export type Thing = 'tree' | 'rock' | 'stump' | 'water' | 'tent' | 'bike' | 'radio' | 'sign' | 'car' | 'fire'; // a car takes two tiles, side by side. The fire is only lit at night
 /** What you use by walking into it. */
 export type Usable = 'tent' | 'bike' | 'radio' | 'sign' | 'car';
 export type Camp = { w: number; h: number; cells: (Thing | null)[]; start: Spot };
@@ -131,6 +131,25 @@ const parkCar = (c: Camp) => byTent(c, 'car', 2);
 function parkBike(c: Camp) {
   c.cells[c.cells.indexOf('bike')] = null;
   byTent(c, 'bike', 1);
+}
+
+/** Adds the campfire: by the tent, rather in front of it, on an open tile that blocks nothing. It lies on top of the camp's layout, which stays as it was, so it has a tile by day and by night.
+ *  Someone may have a save standing there: readTrip() puts them back at the start, as with the bike. */
+export function withFire(c: Camp): Camp {
+  const tent = c.cells.indexOf('tent');
+  const [tx, ty] = [tent % c.w, Math.floor(tent / c.w)];
+  const spots = c.cells.flatMap((t, i) => {
+    const [x, y] = [i % c.w, Math.floor(i / c.w)];
+    if (t || (x === c.start.x && y === c.start.y)) return [];
+    const far = Math.hypot(x - tx, y - ty);
+    // At a corner of the tent is best: right beside it is where you walk up to it
+    return [{ i, off: Math.abs(far - 1.5) + (y < ty ? 0.8 : y === ty ? 0.3 : 0) }];
+  });
+  for (const { i } of spots.sort((a, b) => a.off - b.off)) {
+    const lit = { ...c, cells: c.cells.map((t, k) => (k === i ? 'fire' as const : t)) };
+    if (fair(lit)) return lit;
+  }
+  return c;
 }
 
 /** How far the bike is from the tent, in a straight line. */

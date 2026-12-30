@@ -2,7 +2,7 @@
 
 Everything is made in code with Web Audio, the music too: no files to download or license.
 
-- `src/sounds.ts`: what each sound is made of. `SOUNDS` play once, `LOOPS` go on (rain, the saw, the campfire, the radio).
+- `src/sounds.ts`: what each sound is made of. `SOUNDS` play once, `LOOPS` go on (rain, the saw, the campfire, the radio, an engine).
 - `src/sound.ts`: plays them, and deals with what phones allow.
 - `src/guitar.ts`: one plucked guitar string, as numbers. `src/tunes.ts`: the music, written down. `src/music.ts`: plays it.
 - `src/raid-sounds.ts`: which sounds a turn of a raid makes, from what the rules say happened.
@@ -18,6 +18,10 @@ Everything is made in code with Web Audio, the music too: no files to download o
 3. On a raid, don't call `play()`: add the event to `EVENTS` in `src/raid-sounds.ts`, or the noise to `NOISES`. Each is then heard once a turn however often it happens, quieter the farther off it is, and only one zombie speaks at a time.
 
 Something that goes on is a line in `LOOPS`. A scene names its own with `ambience(this, [...])` in `create()`, and they end with the scene. `goOn()` changes them, as each turn of a raid does. Its end has to join up with its start: `rings()` wraps round, and waves need a whole number of turns.
+
+**In the intro** a shot names its loops in `loops`, and plays the rest with `s.sound(name, { at, vol, once })`, `at` in ms. Never call `play()` there: `s.sound()` is cut off when you tap on (`cuttable()` in `src/sound.ts`), waits on the scene's clock, and gets quieter each time the shot replays, down to half. `once` leaves it out of the replays. A shot that never starts over repeats its sounds itself, so keep those low.
+
+**On the rides** a `Way` names the `loops` it starts with, and its cues change them with `goOn()`: the rain that comes to the coast, or stops on the way to Astoria, and the seams of the long bridge. `last()` comes with the last line, for the sea lions far ahead. The radio crackles whenever Dad speaks. Loops there stay under the music, at about -30 dB on average.
 
 Buttons made with `el()` or `button()`, and every `tapSpot()`, make the tap by themselves.
 
@@ -39,4 +43,4 @@ Steel strings, which Matt picked over nylon and an old electric. There are four 
 ## Checking one without hearing it
 Render it offline in the preview pane's page, then look at its length, peak and loudness: `import('/src/sounds.ts')`, an `OfflineAudioContext`, `desk(ctx)` for where to play. For the loudest 50 ms, footsteps are around -26 dB, groans -20, and a bottle or a bark -14. That says whether it can be heard, not whether it's any good: only Matt can.
 
-Practice links: `&at=raid&site=docks&seed=1&did=EEN` has sea lions near. `&site=cannery&seed=0&bring=0`: Wait until the rain comes. `&site=grocery` has cans, `&site=sawmill` the saw. Cumin: `&site=docks&seed=57&did=NE`, then up, for his woof, `&site=docks&time=night&seed=18&cumin=1&did=NNNNNWW&tier=0` for his whimper, and `?at=camp&town=astoria&cumin=3`. `?at=camp&time=night` has the campfire, and `&call=hello` the radio.
+Practice links: `&at=raid&site=docks&seed=1&did=EEN` has sea lions near. `&site=cannery&seed=0&bring=0`: Wait until the rain comes. `&site=grocery` has cans, `&site=sawmill` the saw. Cumin: `&site=docks&seed=57&did=NE`, then up, for his woof, `&site=docks&time=night&seed=18&cumin=1&did=NNNNNWW&tier=0` for his whimper, and `?at=camp&town=astoria&cumin=3`. `?at=intro` and `?at=ride` (also with `&town=astoria`) have theirs from the first touch. `?at=camp&time=night` has the campfire, and `&call=hello` the radio.
