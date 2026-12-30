@@ -35,6 +35,8 @@ Only what Matt has said or approved is under "Decided". The rest is Claude's pro
 
 **Sound.** On from the start, with a switch in the menu, and the game is just as playable on mute: sound never tells you something the screen doesn't. Quiet, with loud moments: footsteps and groans sit low, and what carries is loud, such as a bottle, a bark, the saw or a downpour. Made in code first, with nothing downloaded. Matt found the first five fine for now.
 
+**Music.** Agreed on 2026-12-30: warm, dusty road-trip guitar, for camp, town, raids and rides, by day and by night. On raids it's sparse and tense. It has a switch of its own.
+
 **Shape.** One linear journey that always moves forward. The only loops are the raids within a town. It's long and slow to progress, a game to kill time with, so there are 30 towns, listed in `docs/JOURNEY.md`.
 
 **The hero.** You start from one of six ready-made heroes, boys and girls, or a shuffled one, then change any part: hair and its color, hat, glasses, skin, shirt and backpack. And you pick a name.
@@ -87,6 +89,11 @@ By day he sleeps in the stock room, so you have to open it. By night he prowls t
 - Bottles and the bat start fresh each raid. Bottles you buy come along on top until you throw them, and upgrades last. A bad raid never makes the next one harder.
 - Food and scrap stack in the bag, two to a slot. Parts take a slot each. Dropping takes out one thing at a time.
 - One poor scavenging spot is always free, so you can't get stuck broke.
+- Harder raids, agreed on 2026-12-30, after Matt found all three towns too easy and hearts worth nothing. The numbers are still open:
+  - You can spend hearts for loot: reaching through broken glass costs a heart, and gets you something good. That also makes sleeping and the storm coat worth it.
+  - A bite knocks loot out of your bag. It stays on the ground, so you can go back for it.
+  - Zombies get tougher sooner, from the second town on.
+  - Wounds don't last between raids: a bad raid still never makes the next one harder.
 
 **Companions.** Friends and pets you find and unlock, each good at finding certain things. There's lots of dialogue and relationship building as the clan grows.
 - One comes with you on your raid and brings an ability.

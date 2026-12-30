@@ -98,7 +98,13 @@ Astoria, where Cumin the dog is. Designed with Matt on 2026-12-28 (details in `d
 - [ ] The first camp after making your hero showed up off the top of the screen. Fixed for the phone's keyboard, waiting for Matt to confirm on his phone
 
 ## Second playtest
-- [ ] Play all three towns start to finish and tune the pace. This is the first complete slice of the game
+- [x] Matt plays all three towns start to finish. This is the first complete slice of the game
+- [ ] Music: warm, dusty road-trip guitar for camp, town, raids and rides, by day and by night, with a switch of its own
+- [ ] In the early animations, the text box covered what's going on, and the picture sat too high. It looks right in the preview, so it may be the keyboard bug under Fixes. Matt looks again in his next playtest
+- [ ] Raids are too easy, and hearts are worth nothing: you nearly always leave with some to spare. So hearts can be spent on loot, bites knock loot out of your bag, and zombies get tougher sooner, from the second town on
+- [ ] Aberdeen's balance: the car's parts come quickly, and then it's a grind for food and scrap
+- [ ] The bike stands close to the tent at every camp. Now it's about 6 steps away, and up to 10. Forks' camps can't change for trips already under way
+- [ ] Cumin's last step at the docks: make it clear that you lead Moose to the road with Cumin close behind, and when it has worked. Matt thinks he did it by accident
 - [ ] Make barking matter at the docks: bots that ignore it still bring home the most food. Matt plays it first, now that there are fish heads, then decides how much harsher
 - [ ] Decide whether "Rethink how raids play" should come sooner
 
