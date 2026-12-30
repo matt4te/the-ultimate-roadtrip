@@ -14,7 +14,7 @@ Every town has a new idea of its own, so the raids don't blur together. Moving o
 | | **Rusty hatchback** (3) | | |
 | 3 | Astoria, OR | Sea lions, which bark at anyone close and draw zombies. Companion: **Cumin the dog** | Win Cumin over |
 | 4 | Portland, OR | Moving things around. Companion: **Wren, the teen mechanic**. A small night market | Rescue Wren |
-| 5 | Bend, OR | Crafting | Brew your own fuel |
+| 5 | Bend, OR | Crafting: put any two things together. Packing: you bring 3 things on a raid | Brew your own fuel |
 | 6 | Burns, OR | Desert heat: water runs down in day raids | Build the sedan |
 | | **Old sedan** (4) | | |
 | 7 | Boise, ID | Companion: **the raccoon**. Companion raids | Catch the raccoon |
@@ -49,21 +49,21 @@ Every town has a new idea of its own, so the raids don't blur together. Moving o
 | 30 | St. Augustine, FL | Home, and Dad | The finale |
 
 ## Regions and wildcards
-From Matt on 2026-12-29, and settled with him on 2026-12-30. What each stretch's focus plays like is still to be designed.
+From Matt on 2026-12-29, and settled with him on 2026-12-30. Crafting is designed (see `docs/DESIGN.md`). What the later stretches play like is still open.
 
 **What each stretch is about.** Each region of the country has a focus, and the game builds on it from town to town:
 
 | Towns | Focus |
 |---|---|
 | 1 to 4 | Raiding and looting |
-| 5 to 10 | Crafting (to be designed) |
+| 5 to 10 | Crafting: each town adds a material, new gadgets and upgrades |
 | 10 to 15 | Fighting (to be designed) |
 | 15 to 20 | Farming (to be designed) |
 | After 20 | Open |
 
 Where a town or a companion doesn't fit its stretch, it can move or change.
 - **Portland (4)** stays a raiding town. Wren, the teen mechanic you rescue there, leads into crafting.
-- **Bend (5)** starts crafting: you brew your own fuel, instead of taking it back from raiders.
+- **Bend (5)** starts crafting: you brew your own fuel, instead of taking it back from raiders. The still comes along from then on, on a trailer behind whatever you drive. Packing for a raid starts here too.
 - **Raiders and the weapon store** come at town 10 or later, where fighting starts. Which towns isn't decided.
 - **The farm** is planter boxes on the Sprinter's roof, from Tulsa (15), so it travels with you.
 
