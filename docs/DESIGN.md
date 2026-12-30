@@ -170,12 +170,13 @@ By day he sleeps in the stock room, so you have to open it. By night he prowls t
 
 **Cumin's friendship.** It works as Moose's does, but he loves you from the first second, so his five levels are how brave he is: Scared of the tent, Scared of the dark, Scared, but goes anyway, Mostly brave, Good boy. Astoria opens the second, and later towns the rest. His story at the second: when everyone left in a hurry he hid from the noise, and came out to find nobody. The sea lions were big and loud and didn't mind him, so he stayed. He doesn't tell it as a sad story. Moose goes quiet, then moves over a few inches. At camp the two get short scenes together: Cumin wants to play, Moose sets rules that Cumin forgets, and over time Moose's spot gets closer to Cumin's, which nobody may mention.
 
-**Portland, the fourth town.** Designed with Matt on 2026-12-30. Its ride, its camp and Dad's first call are built, on practice links only. It's still a raiding town. The teen mechanic you rescue there leads into crafting, which starts in Bend.
+**Portland, the fourth town.** Designed with Matt on 2026-12-30. Its ride, its camp, Dad's first call, its street and its first raid are built, and real trips can go there. It can't be finished until Wren is in. It's still a raiding town. The teen mechanic you rescue there leads into crafting, which starts in Bend.
 - **The camp** is a rose garden gone wild, with hedges so tall they wall you in. Astoria's camp was all view, and this one is hidden and cozy, with a campfire.
 - **The street** is leafy and green, with bikes parked on everything and food carts under the trees. By day it's half asleep. By night the string lights come on and there are more traders. It stays small, so that New Orleans can be the town that wakes at night.
-- **The shopkeeper** runs a food cart with a roped-off line. You have to queue, though nobody else is there. He's sure the wait is why it's good.
+- **The shopkeeper** runs a food cart with a roped-off line. You have to queue, though nobody else is there. He's sure the wait is why it's good. The first time you shuffle forward a bend at a time, about 5 taps, and he says something at each. If you duck under the rope, he kindly walks you back to the start. After that it's one tap.
 - **The battery seller**, at night only, tests every battery on her tongue and describes it like wine.
 - **The free scavenging spot** is a box on the curb marked “FREE”.
+- **First drafts on the street:** all the words, somebody asleep in a hammock by day, and by night a trader with one mitten and one who sings his records. They sell nothing.
 - **There's no mechanic** until you've found Wren. The garage is closed, which is the reason to look for her.
 - **The milestones:** rescue Wren, fit the sidecar, and pack food and scrap.
 - **The road out** is a bridge buried in abandoned bikes. Wren has never been happier. She finds the one to pull, and the whole heap slides apart.

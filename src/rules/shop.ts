@@ -22,8 +22,8 @@ export const WARES: Record<Ware, { scrap: number; night?: true }> = {
 export const SWAP_SCRAP = 2; // for one bike part
 export const HEADS = 2; // fish heads are sold by the pair
 
-/** What each town has that the ones before it didn't, in the order of TOWNS. Every shop has food, bottles and the swap besides. */
-export const OWN: readonly (readonly Ware[])[] = [['bat', 'bag', 'light'], ['coat', 'crate'], ['heads', 'rod', 'lamp']];
+/** What each town has that the ones before it didn't, in the order of TOWNS. Every shop has food, bottles and the swap besides, and Portland's nothing else so far. */
+export const OWN: readonly (readonly Ware[])[] = [['bat', 'bag', 'light'], ['coat', 'crate'], ['heads', 'rod', 'lamp'], []];
 /** An upgrade that makes an older one pointless: where it's sold, or once you have it, the older one isn't for sale. */
 const BETTER: Partial<Record<Ware, Gear>> = { light: 'lamp' };
 

@@ -98,6 +98,7 @@ function practiceTrip() {
   // The same for the tutorial cards: `&tip=raid,spotted`. From finding the first camp on, you get them all
   const tips = q.get('tip')?.split(',') ?? [];
   if (!(askedToSettle && !t.town)) t.tips = TIPS.filter((id) => !tips.includes(id));
+  if (q.has('queued')) t.tips = [...t.tips, 'queue']; // you've stood in line at Portland's food cart
   for (const l of LOOT) if (tips.includes(l)) t.stash[l] ||= 1;
   t.foundFood = tips.includes('food');
   if (call === 'goals' && !t.town) t.raids = 1;

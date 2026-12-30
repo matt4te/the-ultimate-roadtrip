@@ -10,12 +10,13 @@ import { itemCard } from '../item-card.ts';
 import { pickMate } from '../mates.ts';
 import { openMilestones } from '../milestones.ts';
 import { pickMenu } from '../pick-menu.ts';
+import { standInLine } from '../queue.ts';
 import { addRain } from '../rain.ts';
 import { knowsGoals, nextCall, townWaits } from '../rules/calls.ts';
 import { isNight } from '../rules/camp.ts';
 import { fit, FITTINGS, fittingsOf, fittingState, jobsDone, jobsOf, mechanicIn, nextRepair, partsToGo, repair, repairState, type Fitting } from '../rules/bike.ts';
 import { TOWNS } from '../rules/journey.ts';
-import { wantsTip } from '../rules/tips.ts';
+import { hasQueued, wantsTip } from '../rules/tips.ts';
 import { goalsDone, hasOpened, milestones, roadOpen } from '../rules/milestones.ts';
 import { scavenge, underTheSeats } from '../rules/scavenge.ts';
 import { buy, HEADS, hearOf, inCrate, isGear, knows, newGoods, OWN, stockOf, SWAP_SCRAP, WARES, wareState, type Prize, type Ware } from '../rules/shop.ts';
@@ -23,7 +24,7 @@ import { RAID_FOOD, setOut, type Trip } from '../rules/trip.ts';
 import { change, saveTrip, savingFails, theTrip } from '../save.ts';
 import { showTip } from '../tips.ts';
 import { readouts, type Readouts } from '../readouts.ts';
-import { lookOf, type Fitter, type Lounger, type Slot } from '../towns/index.ts';
+import { lookOf, type Fitter, type Lounger, type ShutGarage, type Slot, type TownLook } from '../towns/index.ts';
 import { ambience, music, play } from '../sound.ts';
 import { button, el, panel, panelOpen, screenSize, setNight, show, tapSpot } from '../ui.ts';
 
@@ -44,13 +45,13 @@ export class Town extends Phaser.Scene {
   private top!: Readouts;
   private head!: HTMLElement;
   private hero!: Phaser.GameObjects.Image;
-  private parked!: Phaser.GameObjects.Image; // what the mechanic is working on
+  private parked: Phaser.GameObjects.Image | null = null; // what the mechanic is working on, if there is one
   private road!: HTMLElement; // its name, with how many milestones are done
   private size = 1; // of the buildings, and what's parked with them
   private visits = 0; // to the mechanic, so he doesn't repeat himself
   private calls = 0; // and to the shop
   private digs = Math.floor(Math.random() * 12); // which line about the wreck is next
-  private barks = 0; // and which one about a sea lion
+  private barks = 0; // and which one about a sea lion, or from whoever else is about
   private fading = false; // time is passing: taps wait
   private news = ''; // what to say once the street is back
   private ready = false; // all is done, and someone waits at the road to clear it
@@ -78,7 +79,7 @@ export class Town extends Phaser.Scene {
     const held = roadOpen(trip) && !hasOpened(trip) && look.road.ready ? townWaits(trip, 'road') : null;
     this.ready = !!look.road.ready && roadOpen(trip) && !hasOpened(trip) && !held;
     this.say(news ? news : savingFails() ? "This browser isn't letting the game save. A private window can cause that."
-      : !knowsGoals(trip) ? WAITS[townWaits(trip, 'road')!] : held ? WAITS[held] : this.ready ? look.road.ready! : look.hello[hasOpened(trip) ? (night ? 'openNight' : 'open') : night ? 'night' : 'day']);
+      : !knowsGoals(trip) ? WAITS[townWaits(trip, 'road')!] : held ? WAITS[held] : this.ready ? look.road.ready! : (hasOpened(trip) && look.hello[night ? 'openNight' : 'open']) || look.hello[night ? 'night' : 'day']);
 
     // ---- Where everything goes: the street fits below what's said, and its sky goes on behind that ----
     const { width: w, height: h } = this.scale;
@@ -126,13 +127,17 @@ export class Town extends Phaser.Scene {
         g.restore();
       };
       for (const slot of Object.keys(spots) as Slot[]) place(spots[slot].x, spots[slot].y, k, () => look.street[slot].paint(g, p, night, hasOpened(trip)));
+      look.over?.(g, p, w, at);
       grain(g, w, h);
     }));
     this.add.image(0, 0, 'street').setOrigin(0);
 
     this.size = k;
-    const { x: px, y: py, foot, h: ph } = look.mechanic.parked;
-    this.parked = this.add.image(spots.garage.x + px * k, spots.garage.y + py * k, this.parkedAt(jobsDone(trip))).setOrigin(0.5, foot / ph);
+    this.parked = null;
+    if (!('nobody' in look.mechanic)) {
+      const { x: px, y: py, foot, h: ph } = look.mechanic.parked;
+      this.parked = this.add.image(spots.garage.x + px * k, spots.garage.y + py * k, this.parkedAt(jobsDone(trip))).setOrigin(0.5, foot / ph);
+    }
 
     if (night) {
       const glow = this.add.circle(spots.shop.x, spots.shop.y - 48 * k, 100 * k, 0xffcf73, 0.1);
@@ -151,16 +156,17 @@ export class Town extends Phaser.Scene {
       const y = l.on ? spots[l.on].y + l.y * k : at(l.y);
       const size = l.on ? k : k * (0.65 + l.y * 0.75);
       const key = `lounger${i}`;
+      const high = l.person?.tall ?? 34;
       if (this.textures.exists(key)) this.textures.remove(key);
-      this.textures.addCanvas(key, sheet(64, 38, size, (g) => {
-        g.translate(32, 34);
+      this.textures.addCanvas(key, sheet(64, high + 4, size, (g) => {
+        g.translate(32, high);
         l.paint(g);
       }));
-      const lounger = this.add.image(l.on ? spots[l.on].x + l.x * k : w / 2 + l.x * half(y), y, key).setOrigin(0.5, 34 / 38).setDepth(l.on ? 0.01 : y / h);
+      const lounger = this.add.image(l.on ? spots[l.on].x + l.x * k : w / 2 + l.x * half(y), y, key).setOrigin(0.5, high / (high + 4)).setDepth(l.on ? 0.01 : y / h);
       this.tweens.add({ targets: lounger, scaleY: 1.07, duration: 1300 + ((i * 370) % 900), yoyo: true, repeat: -1, ease: 'Sine.inOut' }); // breathing
       // In the road there's room for a thumb. On a building only the animal itself counts, or you couldn't tap the building
-      const [wide, tall] = [Math.max(50 * size, (l.on ? 26 : 44) * perPx), Math.max(26 * size, (l.on ? 20 : 34) * perPx)];
-      const spot = tapSpot('Sea lion', { x: (lounger.x - wide / 2) / perPx, y: (y - tall + 3 * size) / perPx, w: wide / perPx, h: tall / perPx }, () => this.bark(lounger, l, size));
+      const [wide, tall] = [Math.max(50 * size, (l.on ? 26 : 44) * perPx), Math.max((high - 8) * size, (l.on ? 20 : 34) * perPx)];
+      const spot = tapSpot(l.person?.name ?? 'Sea lion', { x: (lounger.x - wide / 2) / perPx, y: (y - tall + 3 * size) / perPx, w: wide / perPx, h: tall / perPx }, () => (l.person ? this.chat(lounger, l.person.says) : this.bark(lounger, l, size)));
       spot.classList.add('nameless');
       lions[l.on ? 'on' : 'road'].push(spot);
     }
@@ -192,6 +198,15 @@ export class Town extends Phaser.Scene {
     }), ...lions.on, this.top.all);
     if (!look.road.ready) this.openRoad(); // if Moose was the last milestone, that happened on a raid
     if (wantsTip(trip, 'town')) showTip('town');
+  }
+
+  /** You tapped somebody in the street, and they have something to say. */
+  private chat(who: Phaser.GameObjects.Image, says: string[]) {
+    if (panelOpen() || this.fading) return;
+    this.top.calm();
+    this.say(says[this.barks++ % says.length]);
+    if (this.tweens.getTweensOf(who).length > 1) return; // hopping already
+    this.tweens.add({ targets: who, y: who.y - 7 * this.size, duration: 110, yoyo: true, ease: 'Sine.out' });
   }
 
   /** You tapped a sea lion: up goes its head, and it barks at you. */
@@ -265,7 +280,8 @@ export class Town extends Phaser.Scene {
       else if (!this.ready) this.scene.restart(); // with whoever clears it at the road
       return;
     }
-    itemCard(lookOf(trip).road.opened, isNight(trip.half), () => {
+    const { opened } = lookOf(trip).road;
+    if (opened) itemCard(opened, isNight(trip.half), () => {
       change({ opened: true });
       this.scene.restart();
     });
@@ -275,7 +291,7 @@ export class Town extends Phaser.Scene {
   private parkedAt(done: number) {
     const trip = theTrip()!;
     const look = lookOf(trip);
-    const { w, h, scale, paint } = look.mechanic.parked;
+    const { w, h, scale, paint } = (look.mechanic as Exclude<TownLook['mechanic'], ShutGarage>).parked;
     const key = `parked${trip.town}-${done}${trip.fitted.join('')}`;
     if (this.textures.exists(key)) this.textures.remove(key);
     this.textures.addCanvas(key, sheet(w, h, scale * this.size, (g) => paint(g, look.palette(isNight(trip.half)), done, trip.fitted)));
@@ -305,7 +321,7 @@ export class Town extends Phaser.Scene {
     const waits = townWaits(trip, slot === 'road' ? slot : (lookOf(trip).street[slot].raid ?? 'other'));
     if (waits) return this.say(WAITS[waits]);
     if (slot === 'garage') return this.mechanic();
-    if (slot === 'shop') return this.shop();
+    if (slot === 'shop') return lookOf(trip).shop.queue && !hasQueued(trip) ? standInLine(() => this.shop()) : this.shop();
     if (slot === 'wreck') return this.wreck();
     if (slot === 'road') {
       if (this.ready) return void this.scene.start('clear');
@@ -323,7 +339,9 @@ export class Town extends Phaser.Scene {
     if (!site) return this.say(closed);
     const paid = trip.stash.food >= RAID_FOOD;
     const extra = trip.bottles ? el('p', { text: `You're bringing ${trip.bottles} extra ${trip.bottles === 1 ? 'bottle' : 'bottles'}.` }) : null;
-    const about = site === 'museum'
+    const about = site === 'bookstore'
+      ? night ? "It's dark, and more of them are browsing. The shelves on wheels still roll. There's more to find by night, and some of it is up on the high shelves." : 'Miles of books, and some of the shelves are on wheels. Push one to block their view, or pull one to see what it was hiding.'
+      : site === 'museum'
       ? night ? "It's dark, and the zombie movie exhibit is still up. More of the wax figures aren't wax by night, but there's more in the cells, too." : "It was a jail, then a museum, with a zombie movie exhibit on when the real thing hit. Most of the figures are wax. The car parts are in the cells, and the key is at the front desk."
       : site === 'docks'
       ? night ? "It's dark, and the sea lions sleep like the dead. They'll hardly bark, but it takes food right under their noses to move one." : "Boats full of loot, and sea lions all over the planks. They bark at anyone who comes close, and zombies go to the noise. Food moves them."
@@ -355,6 +373,10 @@ export class Town extends Phaser.Scene {
   private mechanic() {
     const trip = theTrip()!;
     const m = lookOf(trip).mechanic;
+    if ('nobody' in m) {
+      const lines = m.nobody[isNight(trip.half) ? 'night' : 'day'];
+      return this.say(lines[this.visits++ % lines.length]);
+    }
     if (!mechanicIn(trip.half)) return this.say(nextRepair(trip) || 'fits' in m ? m.shut : m.shutDone);
     const { parts } = trip.stash;
     const count = (n: number) => `${n} ${n === 1 ? 'part' : 'parts'}`;
@@ -474,7 +496,7 @@ export class Town extends Phaser.Scene {
     this.recount();
     this.say(done.said);
     itemCard({ name: FITTINGS[id].name, about: done.about, note: done.note, paint }, isNight(got.half), () => {
-      this.parked.setTexture(this.parkedAt(jobsDone(got)));
+      this.parked?.setTexture(this.parkedAt(jobsDone(got)));
       this.tweens.add({ targets: this.parked, scale: 1.25, duration: 160, yoyo: true, ease: 'Sine.inOut' });
       this.progress();
     });
@@ -484,14 +506,14 @@ export class Town extends Phaser.Scene {
     const trip = theTrip()!;
     const m = lookOf(trip).mechanic;
     const fixed = repair(trip);
-    if (!fixed || 'fits' in m) return;
+    if (!fixed || 'fits' in m || 'nobody' in m) return;
     saveTrip(fixed);
     this.visits = 0;
     this.recount();
     const i = jobsDone(trip);
     this.say(m.fixed[i]);
     itemCard({ name: jobsOf(trip)[i].name, about: m.about[i], note: `${m.vehicle}: ${i + 1} of ${jobsOf(trip).length} repairs done`, paint: m.cards[i] }, isNight(fixed.half), () => {
-      this.parked.setTexture(this.parkedAt(i + 1));
+      this.parked?.setTexture(this.parkedAt(i + 1));
       this.tweens.add({ targets: this.parked, scale: 1.25, duration: 160, yoyo: true, ease: 'Sine.inOut' });
       this.progress();
     });

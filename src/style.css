@@ -152,6 +152,11 @@ button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px
 .pick.off canvas { opacity: .5; }
 .pick[aria-pressed='true'] { border-color: var(--gold); }
 @media (max-height: 639px) { .sheet:has(.picks) { gap: 7px; padding: 14px 20px 8px; } .picks { gap: 6px; } .pick { min-height: 52px; } .pick canvas { width: 40px; height: 40px; } }
+/* The line at the food cart */
+.queue { position: relative; overflow: hidden; border-radius: 14px; }
+.queue canvas { display: block; width: 100%; }
+.queue canvas + canvas { position: absolute; width: auto; transform: translateX(-50%); }
+@media (max-height: 639px) { .sheet:has(.queue) { gap: 7px; padding: 14px 20px 6px; } }
 /* Postcards: src/postcards.ts */
 .postcard { padding: 7px 7px 9px; border-radius: 4px; background: #fff3d2; color: #3a2838; text-align: left; display: grid; gap: 7px; box-shadow: 0 3px 10px rgba(20, 10, 25, .4); }
 .sheet .postcard canvas { display: block; width: 100%; border-radius: 2px; }

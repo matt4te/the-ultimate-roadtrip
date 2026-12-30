@@ -23,8 +23,15 @@ export type Building = {
   raid?: Site; shut?: string;
 };
 
-/** Someone lying in the street. `x`: 0 is the middle of the road and 1 its edge. `y`: how far down the street. Or `on` a building: from its foot, in its own units. */
-export type Lounger = { on?: Slot; x: number; y: number; /** Lying on (0, 0), up to 64 wide and 34 tall. `up`: its head is, to bark at you. */ paint: (g: Ctx, up?: boolean) => void };
+/** Someone in the street. `x`: 0 is the middle of the road and 1 its edge. `y`: how far down the street. Or `on` a building: from its foot, in its own units.
+ *  Without `person` it's a sea lion. */
+export type Lounger = {
+  on?: Slot; x: number; y: number;
+  /** Who it is, how tall, and what's said when you tap them, in turn. */
+  person?: { name: string; tall: number; says: string[] };
+  /** On (0, 0), up to 64 wide and 34 tall, or `tall`. `up`: a sea lion's head is, to bark at you. */
+  paint: (g: Ctx, up?: boolean) => void;
+};
 
 /** What changes on a ride: it starts raining, it stops, you come to the long bridge, into the city, or to the tall hedges. */
 export type Cue = 'rain' | 'dry' | 'bridge' | 'city' | 'hedges';
@@ -62,6 +69,9 @@ export type Fitter = Garage & {
 };
 type Fit = { offer: string; paint: (g: Ctx, p: Palette) => void; done: { said: string; about: string; note: string } };
 
+/** Nobody works here. Its lines are taken in turn. */
+export type ShutGarage = { nobody: { day: string[]; night: string[] } };
+
 export type TownLook = {
   state: string;
   palette: (night: boolean) => Palette;
@@ -71,8 +81,10 @@ export type TownLook = {
   vista: (g: Ctx, w: number, h: number, horizon: number, p: Palette, night: boolean) => void;
   /** Behind the houses. `at`: how far down a part of the street is. */
   around: (g: Ctx, p: Palette, w: number, at: (part: number) => number, span: number) => void;
-  /** What's said when you walk in. */
-  hello: { day: string; night: string; open: string; openNight: string };
+  /** Over the street and its houses, but behind whoever is in it. */
+  over?: (g: Ctx, p: Palette, w: number, at: (part: number) => number) => void;
+  /** What's said when you walk in. The last two are for once the road out is open, if it can be. */
+  hello: { day: string; night: string; open?: string; openNight?: string };
   street: Record<Slot, Building>;
   /** Who lies about there right now. */
   loungers?: (t: Trip) => Lounger[];
@@ -102,9 +114,11 @@ export type TownLook = {
     /** The same for Cumin (src/cumin.ts). */
     cumin?: { day: string[]; night: string[] };
   };
-  mechanic: Mechanic | Fitter;
+  mechanic: Mechanic | Fitter | ShutGarage;
   shop: {
     who: Person;
+    /** A line you have to stand in, the first time only (src/queue.ts). `waits`: said at the start and after each bend, and the last one at the front. `duck`: when you go under the rope, in turn. */
+    queue?: { title: string; waits: string[]; duck: string[]; paint: (g: Ctx, w: number, h: number, night: boolean, half: number, lanes: readonly number[]) => void };
     hello: { day: string[]; night: string[] };
     /** Said instead, until you've asked about any of the goods that only this town has. */
     fresh?: { day: string; night: string };
@@ -119,7 +133,7 @@ export type TownLook = {
   };
   wreck: { title: string; about: string; finds: Record<Scrounged, string[]> };
   /** `ready`: once all is done, where someone still has to clear the road. Tapping it plays that (src/scenes/Clear.ts), and `opened` comes up after it, not by itself. */
-  road: { blocked: string; packed: string; ready?: string; opened: Item };
+  road: { blocked: string; packed: string; ready?: string; /** Missing while nothing can open it. */ opened?: Item };
   /** On the map, before you've been. */
   pitch?: string;
   /** What's said on the way here, the first time. A `cue` changes the scenery from that line on: src/rides/ has what each one does. */
@@ -128,9 +142,8 @@ export type TownLook = {
   arrive: string;
 };
 
-/** All a town needs at first, while it's `closed` (src/rules/journey.ts): the way there and its camp. */
+/** All a town needs at first, while it's `closed` (src/rules/journey.ts): the way there and its camp. Cast it in LOOKS: nobody gets to a street while it has no raids. */
 export type CampLook = Pick<TownLook, 'state' | 'palette' | 'rain' | 'camp' | 'pitch' | 'ride' | 'arrive'>;
-// Portland has no street yet, and nobody gets to one while it has no raids
-export const LOOKS: readonly TownLook[] = [FORKS, ABERDEEN, ASTORIA, PORTLAND as TownLook];
+export const LOOKS: readonly TownLook[] = [FORKS, ABERDEEN, ASTORIA, PORTLAND];
 /** The town you're in. */
 export const lookOf = (t: Trip) => LOOKS[t.town];

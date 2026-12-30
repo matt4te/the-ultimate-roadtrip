@@ -1,15 +1,53 @@
 // Portland: green, overgrown, and with a garage that's shut. How it's drawn is in portland-art.ts, and its rules are in src/rules/journey.ts.
-// Only the way there and its camp so far. First drafts: Matt hasn't approved these lines yet. Words in the strip have to fit at 375 wide.
+// It can't be finished yet: nobody can be found to fix the car, and the school is shut. First drafts: Matt hasn't approved these lines yet. Words in the strip have to fit at 375 wide.
 // Dad only says to find a mechanic. Nothing here may give away who that turns out to be.
 import { inTurn, isNight } from '../rules/camp.ts';
+import { CART_COOK } from '../people.ts';
+import type { Trip } from '../rules/trip.ts';
 import { paintCar } from './aberdeen-art.ts';
-import type { CampLook } from './index.ts';
-import { greenPalette, HEDGES, paintBeyond, paintGarden, paintGardenThing, PETALS } from './portland-art.ts';
+import type { Lounger, TownLook } from './index.ts';
+import {
+  greenPalette, HEDGES, paintBeyond, paintBikeHeap, paintBookstore, paintFoodCart, paintFreeBox, paintGarden, paintGardenGate, paintGardenThing, paintGreenCity, paintLeafyStreet, paintMittenTrader, paintNapper, paintQueue, paintRecordTrader, paintSchool, paintShutGarage, paintStringLights, PETALS,
+} from './portland-art.ts';
 
-export const PORTLAND: CampLook = {
+/** Half asleep by day, and by night a few traders. */
+const about = (t: Trip): Lounger[] => isNight(t.half) ? [
+  { x: -0.72, y: 0.615, paint: paintMittenTrader, person: { name: 'Mitten trader', tall: 46, says: [
+    '“One mitten. Left. I trade it for a right one, and then I am DONE with this business.”',
+    '“Somebody out there has the other one. They are thinking about me too. I can feel it. In one hand.”',
+  ] } },
+  { x: 0.7, y: 0.86, paint: paintRecordTrader, person: { name: 'Record trader', tall: 46, says: [
+    '“Records! No power, so I sing them to you. Side B costs extra. I have to do the drums.”',
+    '“This one skips. ...This one skips. ...This one skips. Sorry. That is how it goes.”',
+  ] } },
+] : [
+  { x: 0.62, y: 0.62, paint: paintNapper, person: { name: 'Somebody asleep', tall: 32, says: [
+    'Asleep in a hammock, with a sign: “BACK AT NIGHT”. You believe it.',
+    '“Mmf. Five more hours,” says the hat.',
+  ] } },
+];
+
+export const PORTLAND: TownLook = {
   state: 'Oregon',
   palette: greenPalette,
   rain: false,
+  vista: paintGreenCity,
+  around: paintLeafyStreet,
+  over: paintStringLights,
+  hello: {
+    day: 'Portland, Oregon. Half asleep, and greener than a city should be. Tap a place to go there.',
+    night: 'Portland after dark. The string lights are on, and a few more people are up. Tap a place to go there.',
+  },
+  street: {
+    road: { name: 'Road out', tall: 58, wide: 130, paint: paintBikeHeap },
+    raid1: { name: 'Bookstore', tall: 150, wide: 196, paint: paintBookstore, raid: 'bookstore' },
+    raid2: { name: 'School', tall: 132, wide: 200, paint: paintSchool, shut: 'The school is shut for the summer. The banner says to come back in September. It does not say which one.' },
+    garage: { name: 'Garage', tall: 128, wide: 190, paint: paintShutGarage },
+    shop: { name: 'Shop', tall: 158, wide: 196, paint: paintFoodCart },
+    camp: { name: 'Camp', tall: 100, wide: 184, paint: paintGardenGate },
+    wreck: { name: 'Free box', tall: 92, wide: 180, paint: paintFreeBox },
+  },
+  loungers: about,
   camp: {
     title: 'Camp in the roses',
     thing: paintGardenThing,
@@ -69,6 +107,98 @@ export const PORTLAND: CampLook = {
         "“If I shut my eyes, nobody can see me. Is it working? Where did I go?”",
       ],
     },
+  },
+  mechanic: {
+    nobody: {
+      day: [
+        "Shut. “Back in 5 minutes”, says the note, and the brambles have grown over it. You'll have to find a mechanic somewhere else.",
+        'You look in. On the wall are the outlines of every good tool there ever was. Just the outlines.',
+        'You knock. A blackberry falls off the door. You eat it. That is all the garage can do for you.',
+      ],
+      night: [
+        'Shut, and dark. The note still says “Back in 5 minutes”. It has said that for a lot of minutes.',
+        "Nobody. Just brambles, and a board with no tools on it. You'll have to find a mechanic somewhere else.",
+      ],
+    },
+  },
+  shop: {
+    who: CART_COOK,
+    queue: {
+      title: 'The line',
+      paint: paintQueue,
+      waits: [
+        '“Welcome! The line starts back there. It is moving fast today.”',
+        '“There you go! Feel that? That is you getting hungrier. I put that in.”',
+        '“A man once got his food right away. He said it was ‘fine’. FINE.”',
+        '“Over halfway! Do not rush now. People who rush can taste it.”',
+        '“You are next. I can see that you are next. Let us both enjoy it.”',
+        '“NEXT! ...You! And just in time. It was about to get busy.”',
+      ],
+      duck: [
+        "“Oh, no, no. It goes around. Everybody gets lost in there. Come, I'll walk you to the back.”",
+        '“Under? But then you miss the middle! The middle is the best part. Back we go.”',
+        '“You must really love the start of the line. I do too. Here it is again.”',
+      ],
+    },
+    hello: {
+      day: [
+        '“My regular! You did your waiting. It is in the food for good now.”',
+        '“No line for you. You stood in it once, and you stood beautifully.”',
+        '“Somebody walked past today and slowed down. I think the word is getting out.”',
+      ],
+      night: [
+        '“Busy tonight! None of them are in the line. But look at them, near it.”',
+        '“With the lights on, the wait feels shorter. I may have to take them down.”',
+      ],
+    },
+    pitch: {
+      food: { name: 'Food', line: '“One hour on the stove, one hour in the line. You can taste which hour was yours.”' },
+      bottle: { name: 'Bottle', line: '“Throw it, and they all go and look. They even form a sort of line. It moves me.”' },
+      bat: { name: 'Tough bat', line: '“Good for 15 hits, not 10. I waited two years for that branch to fall.”' },
+      bag: { name: 'Big bag', line: '“It has 6 pockets, not 5. The sixth took the longest. It is my favorite.”' },
+      coat: { name: 'Storm coat', line: '“One extra heart, every raid. People bought them for the rain, and wore them for the line.”' },
+      rod: { name: 'Fishing rod', line: '“Hooks things from three steps away, three times a raid. Fishing is a line with a fish in it.”' },
+      lamp: { name: 'Lighthouse lamp', line: '“You see two steps farther at night. A flashlight does one. It warms up slowly. I respect that.”', dark: '“You see two steps farther at night. It comes out after dark. You can wait. I have seen you.”' },
+      swap: { name: 'Swap a part', line: '“Two scrap for it. A mechanic would want it more, if you ever find one. Think it over.”' },
+    },
+    swapNeeded: '“Two scrap for it. But you still need that one. Some things are worth hanging on to.”',
+    sold: {
+      food: '“Eat it slowly! ...Slower. ...There. Now it is as good as I say it is.”',
+      bottle: '“One bottle! Was it worth it? Say it was worth it.”',
+      swap: '“Done! That was quick. I am sorry it was so quick.”',
+    },
+    notNow: {
+      full: '“You have three spares already. You clink. People will think the line is moving.”',
+      noParts: '“No parts on you? Two scrap for each, when you have one. I can wait. I am very good at it.”',
+    },
+    about: {
+      bat: { about: 'It fell off the tree over the cart, after two years of being looked at. It was ready.', note: 'Every raid: 15 hits instead of 10' },
+      bag: { about: 'He sewed the pockets himself, and numbered them, so that none of them would push in.', note: 'Every raid: 6 slots in your bag instead of 5' },
+      coat: { about: 'It has stood in line in every kind of weather, and never once asked how much longer.', note: 'Every raid: one extra heart, the yellow one' },
+      rod: { about: 'He kept it for getting things down from high up. He never did. He was sure they would come down on their own.', note: 'Every raid: 3 casts, up to 3 steps away. High shelves and vending machines too, for no heart' },
+      lamp: { about: 'It lit the end of the line, back when you could not see the end of the line.', note: 'Night raids: you see 2 steps farther' },
+    },
+  },
+  wreck: {
+    title: 'The free box',
+    about: 'A box on the curb, marked “FREE”. People take something, and leave something. It has never once been empty, and never once been good.',
+    finds: {
+      scrap: [
+        'A toaster, with a note: “Works!” It does not.',
+        'Eleven forks, and a spoon who thinks it is better than them.',
+        'A bike bell. You ring it. All down the street, nothing happens.',
+        'A smaller box, marked “ALSO FREE”. There is a hinge in it.',
+      ],
+      food: [
+        'A zucchini. Everybody here grows zucchini. That is why it was in the box.',
+        'A jar marked “Try it!” You try it. You are glad there was only one.',
+        'Homemade granola bars, as hard as a step. Cumin carries one off like a stick.',
+      ],
+    },
+  },
+  road: {
+    blocked: 'There is a bridge under all those bikes. You pulled at one, and four others got comfortable.',
+    packed: 'Packed, for the day the bikes move. Up on the heap, one of them rings its bell.',
   },
   pitch: 'Inland at last: away from the river, and into the green. They say nobody there has cut a hedge since it all started.',
   ride: [
