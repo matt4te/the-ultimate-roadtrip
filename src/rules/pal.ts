@@ -68,7 +68,7 @@ export function nearYou(r: Raid): Spot {
 }
 /** Where whoever follows you goes, from `at`: a step behind you, or wherever there's room if that's taken. `was`: where you stood before this turn. */
 export function heel(r: Raid, at: Spot, was: Spot): Spot {
-  const taken = (s: Spot) => same(s, r.at) || r.zombies.some((z) => same(z.at, s)) || standing(r, s);
+  const taken = (s: Spot) => same(s, r.at) || !open(tileAt(r, s)) || /* a shelf rolled there */ r.zombies.some((z) => same(z.at, s)) || standing(r, s);
   if (!same(was, r.at) && !taken(was)) return was;
   return taken(at) || steps(at, r.at) > 2 ? nearYou(r) : at;
 }
@@ -104,7 +104,7 @@ export function handOver(r: Raid, ev: Event[]) {
 export function palTurn(r: Raid, was: Spot, ev: Event[]) {
   const { pal } = r;
   if (!pal || pal.busy) return; // cuminTurn() lets him go
-  const noisy = ev.some((e) => e.t === 'noise' && e.from !== 'saw' && e.from !== 'bark'); // the saw is far off, and only drones. Sea lions he ignores, on principle
+  const noisy = ev.some((e) => e.t === 'noise' && e.from !== 'saw' && e.from !== 'bark' && e.from !== 'roll'); // the saw is far off, and only drones. A shelf he sees coming. Sea lions he ignores, on principle
   if (pal.away) {
     if (noisy) {
       pal.away += BOLT;

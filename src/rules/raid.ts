@@ -10,6 +10,7 @@ import { addLions, bump, lionAt, lionsFair, lionsTurn, toss, type Lion } from '.
 import { addMoose, gift, mooseTurn, type Cat } from './moose.ts';
 import { addPal, fetch, handOver, palTurn, type Pal } from './pal.ts';
 import { cast } from './rod.ts';
+import { pulling, pushing, roll, wayRolling, type Roller, type Stuck } from './rolling.ts';
 import { SITES, type Site } from './sites.ts';
 
 export const RAID_RULES = 9;
@@ -40,8 +41,8 @@ const BREATHER = 3; // turns in a hiding place that give a heart back, once for 
 
 export type Loot = 'food' | 'scrap' | 'parts';
 type Find = Loot | 'bottle' | 'bandage' | 'fuse' | 'key' | 'crank';
-/** wall, floor (inside), ground (outside), shelf and crate and trunk (to search), pump, wreck and locker (to hide in), tires (low), generator, door (needs power), exit, spilled cans (noisy), door (needs the key), checkout (low), sealed crate (to pry open, loudly), conveyor belt (low), lever (starts the saw), the big saw (low), stack of logs; and at the docks: water, moored boat (low, to search), crab pots (to search), boat adrift (low, only Moose can get to it); and at the film museum: glass case (to search), front desk (low, to search); and anywhere: a smashed vending machine in a wall (to reach into, for a heart) */
-export type Tile = '#' | '.' | ',' | 's' | 'b' | 't' | 'p' | 'c' | 'H' | 'o' | 'G' | 'D' | 'E' | 'x' | 'K' | 'R' | 'B' | 'V' | 'L' | 'S' | 'W' | '~' | 'M' | 'N' | 'A' | 'C' | 'F' | 'J';
+/** wall, floor (inside), ground (outside), shelf and crate and trunk (to search), pump, wreck and locker (to hide in), tires (low), generator, door (needs power), exit, spilled cans (noisy), door (needs the key), checkout (low), sealed crate (to pry open, loudly), conveyor belt (low), lever (starts the saw), the big saw (low), stack of logs; and at the docks: water, moored boat (low, to search), crab pots (to search), boat adrift (low, only Moose can get to it); and at the film museum: glass case (to search), front desk (low, to search); and anywhere: a smashed vending machine in a wall (to reach into, for a heart); and at the bookstore: a shelf on wheels (to push and pull), high shelf in a wall (only for the fishing rod) */
+export type Tile = '#' | '.' | ',' | 's' | 'b' | 't' | 'p' | 'c' | 'H' | 'o' | 'G' | 'D' | 'E' | 'x' | 'K' | 'R' | 'B' | 'V' | 'L' | 'S' | 'W' | '~' | 'M' | 'N' | 'A' | 'C' | 'F' | 'J' | 'U' | 'T';
 export type Mood = 'asleep' | 'calm' | 'curious' | 'chase' | 'search';
 export type Zombie = {
   id: number; at: Spot; face: Dir; hp: number; mood: Mood; pace: boolean;
@@ -83,8 +84,9 @@ export type Raid = Setup & {
   pal: Pal | null; // Moose, when he came along with you
   dog: Dog | null; // Cumin, at the docks, until he's yours
   hound: Hound | null; // and once he is, when he came along with you
+  rollers: Roller[]; // the shelves on wheels, at the bookstore
 };
-type Noise = 'bottle' | 'fight' | 'power' | 'cans' | 'pry' | 'saw' | 'bark' | 'whistle' | 'topple' | 'charge';
+type Noise = 'bottle' | 'fight' | 'power' | 'cans' | 'pry' | 'saw' | 'bark' | 'whistle' | 'topple' | 'charge' | 'roll';
 /** What happened, for the screen to show. */
 export type Event =
   | { t: 'spotted' | 'killed' | 'bashed' | 'shoved' | 'bitten' | 'arrived' | 'woke'; id: number; at: Spot }
@@ -112,10 +114,14 @@ export type Event =
   | { t: 'lunged'; id: number; at: Spot } // a figure that wasn't wax
   | { t: 'toppled'; at: Spot } // one that was
   | { t: 'told'; at: Spot; by: 'noise' | 'moose' | 'cumin'; real: Spot[]; wax: Spot[] } // figures you now know about
+  | { t: 'rolled'; id: number; at: Spot; from: Spot } // a shelf on wheels, and where it was
+  | { t: 'nudged'; id: number; at: Spot } // the zombie it pushed back, and to where
+  | { t: 'stuck'; at: Spot; why: Stuck } // it won't go that way
+  | { t: 'high'; what: Loot; n: number; at: Spot } // out of your reach, but not of the fishing rod's
   | { t: 'drowned'; at: Spot; from: Noise } // a noise nobody heard, for the rain
   | { t: 'noise'; at: Spot; size: number; from: Noise; heard: number[] };
-/** A step, a wait, leaving, a food for Moose, sending him into the stock room, a bottle thrown at a tile, food tossed to one, the rod cast at one, a whistle, sending Cumin charging one way, or dropping one thing from a slot of the bag. */
-export type Act = Dir | '.' | 'leave' | 'gift' | 'fetch' | 'whistle' | `t${number}` | `f${number}` | `r${number}` | `d${number}` | `c${Dir}`;
+/** A step, a wait, leaving, a food for Moose, sending him into the stock room, a bottle thrown at a tile, food tossed to one, the rod cast at one, a whistle, sending Cumin charging one way, stepping one way and pulling along the shelf behind you, or dropping one thing from a slot of the bag. */
+export type Act = Dir | '.' | 'leave' | 'gift' | 'fetch' | 'whistle' | `t${number}` | `f${number}` | `r${number}` | `d${number}` | `c${Dir}` | `p${Dir}`;
 
 // ---- The site ----
 // The plans are in src/rules/sites.ts. The road runs along the bottom: you can leave from anywhere on it.
@@ -237,7 +243,16 @@ function museumFinds(d: Dice, night: boolean, where: Where) {
   d.shuffle(where('b')).forEach((i, k) => (finds[i] = [k < (night ? 3 : 2) ? 'parts' : d.pick(['food', 'scrap'] as const)]));
   return finds;
 }
-const FINDS: Record<Site, typeof gasFinds> = { gas: gasFinds, grocery: groceryFinds, cannery: canneryFinds, sawmill: sawmillFinds, docks: docksFinds, museum: museumFinds };
+/** A bit of everything on the shelves you can reach, and a part in one of the crates behind a shelf on wheels. What's up high is added by highShelves(). */
+function bookstoreFinds(d: Dice, night: boolean, where: Where) {
+  const finds: Raid['finds'] = {};
+  const common: Find[] = ['food', 'scrap', 'scrap', 'bottle', 'bandage'];
+  d.shuffle(where('s')).forEach((i, k) => (finds[i] = k < (night ? 2 : 1) ? ['food'] : k < (night ? 4 : 2) ? ['scrap'] : d.next() < 0.2 ? [] : [d.pick(common)]));
+  const more = d.pick(['food', 'scrap'] as const);
+  d.shuffle(where('b')).forEach((i, k) => (finds[i] = k < 1 ? ['parts'] : [more, more]));
+  return finds;
+}
+const FINDS: Record<Site, typeof gasFinds> = { gas: gasFinds, grocery: groceryFinds, cannery: canneryFinds, sawmill: sawmillFinds, docks: docksFinds, museum: museumFinds, bookstore: bookstoreFinds };
 
 function build(setup: Setup, n: number): Raid {
   const name = setup.site ?? 'gas';
@@ -273,11 +288,11 @@ function build(setup: Setup, n: number): Raid {
   if (setup.crank && name === 'sawmill') finds[dice(setup.seed, 'crank').pick(where('b'))].unshift('crank');
   const { kit } = setup;
   const hearts = HEARTS + (kit?.hearts ?? 0) + (kit?.coat ?? 0);
-  const r: Raid = { ...setup, tiles, finds, bare: [], zombies: [], nextId: 1, at: start, hp: hearts - (setup.hungry ? 1 : 0), hearts, bag: [], room: BAG + (kit?.room ?? 0), bottles: FREE_BOTTLES + (kit?.bottles ?? 0), heads: kit?.heads ?? 0, casts: kit?.rod ?? 0, bat: BAT_HITS + (kit?.hits ?? 0), fuse: false, key: false, power: false, rest: 0, rested: [], turn: 0, over: null, loose: [], saw: 0, loads: SAW_LOADS, drops: [], gotCrank: false, cat: null, lions: [], figures: [], pal: null, dog: null, hound: null };
+  const r: Raid = { ...setup, tiles, finds, bare: [], zombies: [], nextId: 1, at: start, hp: hearts - (setup.hungry ? 1 : 0), hearts, bag: [], room: BAG + (kit?.room ?? 0), bottles: FREE_BOTTLES + (kit?.bottles ?? 0), heads: kit?.heads ?? 0, casts: kit?.rod ?? 0, bat: BAT_HITS + (kit?.hits ?? 0), fuse: false, key: false, power: false, rest: 0, rested: [], turn: 0, over: null, loose: [], saw: 0, loads: SAW_LOADS, drops: [], gotCrank: false, cat: null, lions: [], figures: [], pal: null, dog: null, hound: null, rollers: [] };
   // Who's there. The stock room is only guarded once you know your way around
   const inStock = new Set(where('.').filter((i) => !toward(r, spot(i), start)));
   // Once everyone else is in place
-  const withMoose = () => (hardHat(r), addMoose(r, den, inStock), addPal(r), addHound(r), r);
+  const withMoose = () => (hardHat(r), r.site !== 'bookstore' && addMoose(r, den, inStock), addPal(r), addHound(r), r); // by Portland he's yours
   const add = (from: number[], more: Partial<Zombie> = {}) => {
     const s = spot(d.pick(from));
     r.zombies.push({ id: r.nextId++, at: s, face: d.pick(DIRS), hp: 2, mood: 'calm', pace: d.next() < 0.6, goal: null, timer: 0, stun: 0, lured: false, braced: 0, knows: false, ...more });
@@ -326,6 +341,13 @@ function build(setup: Setup, n: number): Raid {
     for (let i = 0; i < (setup.night || setup.tier > 1 ? 2 : 1); i++) add(halls); // with a third at night, clumsy bots only got home 63% of the time
     return withMoose();
   }
+  if (name === 'bookstore') {
+    highShelves(r, n);
+    addRollers(r, n);
+    const aisles = store.filter((i) => spot(i).y < 8 && r.tiles[i] === '.');
+    for (let i = 0; i < 2 + (setup.night ? 1 : 0) + (setup.tier > 1 ? 1 : 0); i++) add(aisles);
+    return withMoose();
+  }
   const rounds = plan.rounds!.map((s) => (flip ? { x: COLS - 1 - s.x, y: s.y } : s));
   const beat = d.below(rounds.length);
   add([idx(rounds[beat])], { rounds, beat });
@@ -350,6 +372,39 @@ function build(setup: Setup, n: number): Raid {
     else if (!--cans) break;
   }
   return withMoose();
+}
+
+/** Three high shelves along the walls, each with a pair of something, or a part. As with the vending machine, that changes no layout. */
+function highShelves(r: Raid, n: number) {
+  const d = dice(r.seed, `high${n}`);
+  const near = flood(r.tiles, [idx(r.at)], () => false);
+  const all = d.shuffle(r.tiles.flatMap((t, i) => (t === '#' && spot(i).y < 8 && near.has(i + COLS) ? [i] : [])));
+  const what: Loot[][] = [['food', 'food'], ['scrap', 'scrap'], r.night ? ['parts'] : d.pick([['food', 'food'], ['scrap', 'scrap']] as Loot[][])];
+  for (const i of all) {
+    if (!what.length) return;
+    if (r.tiles[i - 1] === 'T' || r.tiles[i + 1] === 'T') continue;
+    r.tiles[i] = 'T';
+    r.finds[i] = what.pop()!;
+  }
+}
+/** The shelves on wheels: those in the plan, and two more wherever they leave a way round. */
+function addRollers(r: Raid, n: number) {
+  const d = dice(r.seed, `rollers${n}`);
+  let more = 2;
+  for (const i of d.shuffle(r.tiles.flatMap((t, i) => (t === '.' && spot(i).y < 9 ? [i] : [])))) {
+    if (!more) break;
+    // Not beside another, where they'd only be in each other's way, nor right below the vending machine or a high shelf
+    if (DIRS.some((w) => tileAt(r, go(spot(i), w)) === 'U') || ['J', 'T'].includes(tileAt(r, go(spot(i), 'N')))) continue;
+    r.tiles[i] = 'U';
+    if (chokes(r.tiles).length || !canReach({ tiles: r.tiles.map((t) => (t === 'b' ? '#' : t)), at: r.at })) r.tiles[i] = '.';
+    else more--;
+  }
+  r.rollers = r.tiles.flatMap((t, i) => (t === 'U' ? [{ id: i, at: spot(i), on: '.' as const }] : []));
+}
+/** The crates are out of reach until you move the shelf in front, and moving a single one will do. With them all rolled away, there's still nowhere to be cut off. */
+function shelvesFair(r: Raid) {
+  const beside = (i: number) => (at: Spot) => steps(at, spot(i)) === 1;
+  return !chokes(r.tiles.map((t) => (t === 'U' ? '.' : t))).length && r.tiles.every((t, i) => t !== 'b' || !!wayRolling(r, beside(i)));
 }
 
 /** From the second town on, one of those walking about wears one. */
@@ -430,12 +485,13 @@ function quietWay(r: Raid) {
 
 export function fairRaid(r: Raid) {
   const beside = (i: number, rr: Pick<Raid, 'tiles'>) => DIRS.some((d) => { const s = go(spot(i), d); return onBoard(s) && open(tileAt(rr, s)) && (same(s, r.at) || toward(rr, r.at, s) !== null); });
-  const powered = { tiles: r.tiles.map((t) => (shutDoor(t) ? '.' : t)) };
+  const powered = { tiles: r.tiles.map((t) => (shutDoor(t) || t === 'U' ? '.' : t)) };
   if (new Set(r.zombies.map((z) => idx(z.at))).size < r.zombies.length) return false;
   if (r.zombies.some((z) => sees(r, z, r.at))) return false;
   if (r.site === 'grocery' && !quietWay(r)) return false;
   if (r.site === 'docks' && (r.lions.length < 3 || !lionsFair(r))) return false;
   if (r.site === 'museum' && (r.figures.length < 6 || !roomy(r) || !figuresFair(r))) return false;
+  if (r.site === 'bookstore' && !shelvesFair(r)) return false;
   if (chokes(powered.tiles).length || chokes(r.tiles).length) return false; // last, being the slowest
   return r.tiles.every((t, i) => (!searchable(t) && t !== 'G' && t !== 'B' && t !== 'L' && !shutDoor(t)) || beside(i, t === 'b' ? powered : r)) && r.tiles.every((t, i) => t !== 'b' || !beside(i, r));
 }
@@ -599,6 +655,8 @@ export function search(r: Raid, i: number, ev: Event[]): boolean {
 
 /** What's behind the broken glass of a vending machine, if it's still there. */
 export const behindGlass = (r: Raid, s: Spot) => (tileAt(r, s) === 'J' && r.finds[idx(s)]?.length ? (r.finds[idx(s)] as Loot[]) : null);
+/** What's on a high shelf, if it's still there. You can see it from below. */
+export const upHigh = (r: Raid, s: Spot) => (tileAt(r, s) === 'T' && r.finds[idx(s)]?.length ? (r.finds[idx(s)] as Loot[]) : null);
 /** All of it, for a heart. Never for your last one, nor without room for it. */
 function reachIn(r: Raid, s: Spot, ev: Event[]) {
   const all = behindGlass(r, s);
@@ -647,6 +705,29 @@ function pickUp(r: Raid, ev: Event[]) {
   ev.push(n ? { t: 'picked', what: d.what, n, at: r.at } : { t: 'full', what: d.what, at: r.at });
 }
 
+/** You step onto a tile that's open, and whatever comes of that. */
+export function stepOnto(r: Raid, to: Spot, ev: Event[]) {
+  const t = tileAt(r, to);
+  for (const c of r.zombies) c.knows = false;
+  if (hideout(t)) {
+    ev.push({ t: 'hid', at: to });
+    for (const c of r.zombies) {
+      if (c.mood !== 'chase') continue;
+      // Only one right on your heels sees you get in. The others lose you, and wander off somewhere else
+      if (!c.stun && steps(c.at, to) === 1) c.knows = true;
+      else {
+        const away = r.tiles.flatMap((o, i) => (open(o) && !hideout(o) && steps(spot(i), to) >= 5 && toward(r, c.at, spot(i)) ? [spot(i)] : []));
+        Object.assign(c, { mood: 'curious', goal: away.length ? dice(r.seed, `away${r.turn}-${c.id}`).pick(away) : c.at, timer: 1, lured: false });
+        ev.push({ t: 'lost', at: c.at });
+      }
+    }
+  }
+  r.rest = 0;
+  r.at = to;
+  pickUp(r, ev);
+  if (t === 'x') noise(r, to, HEAR_CANS, 'cans', ev);
+}
+
 /** Does it, and says whether that took a turn. */
 function yours(r: Raid, a: Act, ev: Event[]): boolean {
   if (a === '.') {
@@ -677,6 +758,11 @@ function yours(r: Raid, a: Act, ev: Event[]): boolean {
   if (a[0] === 'f') return toss(r, spot(Number(a.slice(1))), ev);
   if (a[0] === 'r') return cast(r, spot(Number(a.slice(1))), ev);
   if (a[0] === 'c') return charge(r, a[1] as Dir, ev);
+  if (a[0] === 'p') {
+    const m = pulling(r, a[1] as Dir);
+    if (!m || typeof m === 'string') return m && ev.push({ t: 'stuck', at: r.at, why: m }), false;
+    return roll(r, m, ev), true;
+  }
   if (a[0] === 'd') {
     const slot = stacks(r.bag)[Number(a.slice(1))];
     if (slot) takeOut(r, slot.what);
@@ -692,26 +778,15 @@ function yours(r: Raid, a: Act, ev: Event[]): boolean {
   const figure = figureAt(r, to);
   if (figure) return hitFigure(r, figure, ev), true;
   const t = tileAt(r, to);
-  if (open(t)) {
-    for (const c of r.zombies) c.knows = false;
-    if (hideout(t)) {
-      ev.push({ t: 'hid', at: to });
-      for (const c of r.zombies) {
-        if (c.mood !== 'chase') continue;
-        // Only one right on your heels sees you get in. The others lose you, and wander off somewhere else
-        if (!c.stun && steps(c.at, to) === 1) c.knows = true;
-        else {
-          const away = r.tiles.flatMap((o, i) => (open(o) && !hideout(o) && steps(spot(i), to) >= 5 && toward(r, c.at, spot(i)) ? [spot(i)] : []));
-          Object.assign(c, { mood: 'curious', goal: away.length ? dice(r.seed, `away${r.turn}-${c.id}`).pick(away) : c.at, timer: 1, lured: false });
-          ev.push({ t: 'lost', at: c.at });
-        }
-      }
-    }
-    r.rest = 0;
-    r.at = to;
-    pickUp(r, ev);
-    if (t === 'x') noise(r, to, HEAR_CANS, 'cans', ev);
-    return true;
+  if (open(t)) return stepOnto(r, to, ev), true;
+  if (t === 'U') {
+    const m = pushing(r, d);
+    if (!m || typeof m === 'string') return ev.push({ t: 'stuck', at: to, why: m ?? 'wall' }), false;
+    return roll(r, m, ev), true;
+  }
+  if (t === 'T') {
+    const all = upHigh(r, to);
+    return ev.push(all ? { t: 'high', what: all[0], n: all.length, at: to } : { t: 'empty', at: to }), false;
   }
   if (searchable(t)) return search(r, idx(to), ev);
   if (t === 'J') return reachIn(r, to, ev);
@@ -856,7 +931,7 @@ export function act(r: Raid, a: Act): Event[] {
   return ev;
 }
 
-const ACT = /^([NESW.]|leave|gift|fetch|whistle|[tfr]\d{1,3}|d\d|c[NESW])$/;
+const ACT = /^([NESW.]|leave|gift|fetch|whistle|[tfr]\d{1,3}|d\d|[cp][NESW])$/;
 export const isAct = (a: unknown): a is Act => typeof a === 'string' && ACT.test(a);
 export function replay(setup: Setup, acts: Act[]): Raid {
   const r = newRaid(setup);

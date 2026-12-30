@@ -30,6 +30,7 @@ Zombies end the first two visits, but only on screen: `mooseScared()` in `src/sc
 - At the docks he jumps to the boat adrift, from the planks beside it.
 - At the film museum, by night, he knows which figures near you are real (`figuresTurn()` in `src/rules/figures.ts`).
 - Any noise but the saw and barking makes him hide for 4 turns, or adds 4 if he's in the stock room.
+- In the bookstore he doesn't bolt at the wheels of a shelf, or he'd never be there. There's nothing for him to fetch.
 - Balance on 2026-12-28, with `MOOSE=1 npm run sim 150`: full raids bring home the same as without him. `MOOSE=grab`, where bots only send him in and leave: 1 part at the gas station in about half the turns (a full raid by day gets 2.2).
 
 ## The friendship

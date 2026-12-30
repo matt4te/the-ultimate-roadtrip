@@ -332,6 +332,14 @@ function crush(o: Out) {
 }
 
 /** A bike nobody wants, as you pick it up: a rattle, and its bell. */
+/** A shelf on wheels: a low rumble over floorboards, and one wheel that squeaks. */
+function trundle(o: Out) {
+  for (let i = 0; i < 7; i++) puff(o, { f: 520 * rnd(0.85, 1.15), to: 330, q: 0.8, at: i * 0.036, len: 0.045, vol: 0.55 * (1 - i * 0.08) });
+  const f = 1500 * rnd(0.94, 1.06);
+  tone(o, { f, to: f * 1.28, type: 'triangle', at: 0.05, len: 0.11, vol: 0.07, attack: 0.02 });
+  tone(o, { f: 240, to: 150, type: 'triangle', at: 0.23, len: 0.06, vol: 0.2 });
+}
+
 function clank(o: Out) {
   for (const [at, f] of [[0, 940], [0.07, 1270], [0.17, 820]]) {
     tone(o, { f: f * rnd(0.96, 1.04), at, len: 0.12, vol: 0.13, attack: 0.001 });
@@ -377,7 +385,7 @@ export const SOUNDS = {
   bottle: (o: Out) => bottle(o, { shards: 26, spread: 0.55, low: 0.9 }),
   bark: (o: Out) => bark(o, { times: 4, gap: 0.27, pitch: 330, breath: 0.25 }),
   cans, creak, power, whistle, topple, crackle, woof, whine, pant,
-  gulls, shutter, parks, door, shopbell, beep, chomp, hiss: catHiss, yowl, horn, truck, log, crush, clank,
+  gulls, shutter, parks, door, shopbell, beep, chomp, hiss: catHiss, yowl, horn, truck, log, crush, clank, trundle,
 };
 export type Sound = keyof typeof SOUNDS;
 

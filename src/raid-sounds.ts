@@ -8,7 +8,7 @@ type Cue = { sound: Sound; vol: number; at: number; gap?: number };
 
 /** What each noise in the rules sounds like. Barks have an event of their own, and the saw goes on. */
 const NOISES: Partial<Record<Extract<Event, { t: 'noise' }>['from'], Sound>> = {
-  bottle: 'bottle', fight: 'hit', power: 'power', cans: 'cans', pry: 'creak', whistle: 'whistle', topple: 'topple',
+  bottle: 'bottle', fight: 'hit', power: 'power', cans: 'cans', pry: 'creak', whistle: 'whistle', topple: 'topple', roll: 'trundle',
 };
 /** Events with a sound of their own, and how loud. */
 const EVENTS: Partial<Record<Event['t'], [Sound, number]>> = {

@@ -183,7 +183,12 @@ By day he sleeps in the stock room, so you have to open it. By night he prowls t
 
 **Moving things around, Portland's new idea.** Until now you've worked with each place as it is. Here you change it.
 
-**The bookstore: build your own way.** It's giant, with rolling shelves. Push them to block a zombie's view, shut one in, or open a shortcut. You can pull them too, so you can't wall yourself in, and moving one makes a little noise. The best loot is on the high shelves, for the fishing rod.
+**The bookstore: build your own way.** It's giant, with rolling shelves. Push them to block a zombie's view, shut one in, or open a shortcut. You can pull them too, so you can't wall yourself in, and moving one makes a little noise. The best loot is on the high shelves, for the fishing rod. Built, for Matt to try. He chose these on 2026-12-30:
+- Walking into a shelf pushes it. To pull, tap it to grab it, or use the Grab button, then swipe away. An arrow and a ghost show where it would go.
+- One step for each swipe, and zombies within 3 steps hear it.
+- A zombie in the way is pushed back a step, unhurt. With a wall behind it, it's pinned and the shelf stops. Moose and Cumin hop out of the way.
+- Only the fishing rod gets what's on the high shelves, and the game says so when you walk into one, tap one, or leave without what's up there.
+- First drafts: all the words, and the book, “How to Sit Still, Volume Two”, which comes home with your first win. There's 1 part behind a shelf, and by night another up high.
 
 **The school's bike workshop: let the traps do the work.** The class was building bikes. It's summer, so the school is empty and no zombie was a student. Wren has rigged the place with bike parts: chains, wheels, bells on tripwires. You can see every trap. Step around them, lure zombies in, or push something onto one to set it off.
 
@@ -295,4 +300,4 @@ By day he sleeps in the stock room, so you have to open it. By night he prowls t
 
 **Portland's numbers** (not built). The tall bike takes 2 parts and then 2 more, the sidecar 3, Cumin's helmet 2 and the roof rack 3, so 7 are needed and 12 do everything. If that's a grind, the bike goes to 1 and 2 first. The workshop has about 2 parts by day and 3 by night, and the bookstore a few. Batteries cost about 2 scrap. Check it all with the bots before Matt plays.
 
-**Still open in Portland.** What becomes of the sidecar once you build the sedan. How many traps, how far a shelf rolls, and how loud it is. Wren's friendship, her levels and her stories. All the words.
+**Still open in Portland.** What becomes of the sidecar once you build the sedan. How many traps. Whether the fishing rod is sold there too, for anyone who left Astoria without it. Wren's friendship, her levels and her stories. All the words.

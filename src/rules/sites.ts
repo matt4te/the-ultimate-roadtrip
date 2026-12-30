@@ -1,7 +1,7 @@
 // The places you can raid: their plans, and what sets each apart. How a raid plays is in src/rules/raid.ts, the same for all of them.
 import type { Spot } from './camp.ts';
 
-export type Site = 'gas' | 'grocery' | 'cannery' | 'sawmill' | 'docks' | 'museum';
+export type Site = 'gas' | 'grocery' | 'cannery' | 'sawmill' | 'docks' | 'museum' | 'bookstore';
 export type Plan = {
   rows: string[]; // 9 wide and 12 tall, the last row being the road (what the letters mean is Tile, in raid.ts)
   den: Spot; // where Moose sleeps by day, until he's won over: in the stock room, if there is one, with a wall above it for his gap
@@ -122,6 +122,25 @@ export const SITES: Record<Site, {
       { // the cells on either side of a passage
         den: { x: 4, y: 1 },
         rows: ['#########', '#C.....C#', '#bK...Kb#', '###...###', '#bK...Kb#', '###...###', '#.......#', '#.C..C..#', '#.......#', '#F.....H#', '##..#..##', 'EEEEEEEEE'],
+      },
+    ],
+  },
+  // Build your own way. Shelves on wheels to push and pull (src/rules/rolling.ts), with a few crates behind them, and high shelves along the walls for the fishing rod.
+  // A crate is right behind its shelf, so whoever gets it is never in deep. Two more shelves on wheels, the high ones and the vending machine turn up anywhere.
+  bookstore: {
+    inside: 11, arrive: 'E', late: 0, echo: 0, tough: true,
+    plans: [
+      { // two floors, one behind the other, and a short way through the wall
+        den: { x: 1, y: 1 },
+        rows: ['#########', '#s.#b#.s#', '#..#U#..#', '#.......#', '#..s.s..#', '#.......#', '##.#U#.##', '##......#', '#bU..s.H#', '##......#', '##..#..##', 'EEEEEEEEE'],
+      },
+      { // a crate in either corner, and a wall of books down the middle
+        den: { x: 4, y: 1 },
+        rows: ['#########', '#b#...#b#', '#U#.s.#U#', '#.......#', '#.s.U.s.#', '#.......#', '##.#U#.##', '#.......#', '#s..s..s#', '#H......#', '##..#..##', 'EEEEEEEEE'],
+      },
+      { // a narrow middle, with a crate on either side of it
+        den: { x: 1, y: 1 },
+        rows: ['#########', '#.......#', '#.s.s.s.#', '#...U...#', '###...###', '#bU...Ub#', '###.s.###', '#.......#', '#.s.U.s.#', '#H..s...#', '##..#..##', 'EEEEEEEEE'],
       },
     ],
   },

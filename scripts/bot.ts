@@ -4,12 +4,13 @@ import { availableParallelism } from 'node:os';
 import { promisify } from 'node:util';
 import { DIRS, STEP, type Dir, type Spot } from '../src/rules/camp.ts';
 import { dice } from '../src/rules/dice.ts';
-import { act, behindGlass, COLS, fits, fitsAll, HEARTS, idx, newRaid, pouring, rain, SAW_TURNS, same, searchable, spot, tileAt, watched, wayTo, type Act, type Loot, type Raid, type Setup } from '../src/rules/raid.ts';
+import { act, behindGlass, COLS, fits, fitsAll, flood, HEARTS, idx, newRaid, pouring, rain, SAW_TURNS, same, searchable, spot, tileAt, watched, wayTo, type Act, type Loot, type Raid, type Setup } from '../src/rules/raid.ts';
 import { baits, canToss, lionAt, touchy } from '../src/rules/lions.ts';
 import { figureAt, grabs, WHISTLE_TESTS } from '../src/rules/figures.ts';
 import { canCharge, canRun, lane } from '../src/rules/hound.ts';
 import { canFetch } from '../src/rules/pal.ts';
 import { canCast, CASTS } from '../src/rules/rod.ts';
+import { pushing, wayRolling } from '../src/rules/rolling.ts';
 import { LOOT, MAX_HEADS } from '../src/rules/trip.ts';
 import { SITES, type Site } from '../src/rules/sites.ts';
 
@@ -18,7 +19,7 @@ const MOOSE = process.env.MOOSE;
 // CUMIN=0, 1 or 2 as well: he's at the docks, that far along. CUMIN=along, without MOOSE: he comes along, and charges at whatever is after them.
 const CUMIN = process.env.CUMIN;
 
-// GEAR=rod,heads,lamp: what they bring. They cast at the boat adrift, at the vending machine even on their last heart, and at what they can't safely walk up to (reckless ones at whatever they see).
+// GEAR=rod,heads,lamp: what they bring. They cast at the boat adrift, at high shelves, at the vending machine even on their last heart, and at what they can't safely walk up to (reckless ones at whatever they see).
 const GEAR = (process.env.GEAR ?? '').split(',');
 const kit = { bottles: 0, hits: 0, room: 0, hearts: 0, ...(GEAR.includes('lamp') ? { light: 2 } : GEAR.includes('light') ? { light: 1 } : {}), ...(GEAR.includes('rod') ? { rod: CASTS } : {}), ...(GEAR.includes('heads') ? { heads: MAX_HEADS } : {}) };
 
@@ -48,8 +49,8 @@ function choose(r: Raid, careful: boolean): Act {
     r.tiles.forEach((_, i) => { const all = behindGlass(r, spot(i)); if (all && fitsAll(r, all) && r.hp > (careful ? 2 : 1)) goals.add(i); });
   }
   // What the rod could get from here, that they want and would have room for
-  const hooks = done || grab ? [] : r.tiles.flatMap((_, i) => (canCast(r, spot(i)) && r.finds[i]?.length && ((r.tiles[i] === 'J' ? fitsAll(r, r.finds[i] as Loot[]) : goals.has(i)) || (r.tiles[i] === 'A' && fits(r, r.finds[i][0] as Loot))) ? [i] : []));
-  const hook = hooks.find((i) => !careful || r.tiles[i] === 'A' || r.tiles[i] === 'J');
+  const hooks = done || grab ? [] : r.tiles.flatMap((_, i) => (canCast(r, spot(i)) && r.finds[i]?.length && ((r.tiles[i] === 'J' || r.tiles[i] === 'T' ? fitsAll(r, r.finds[i] as Loot[]) : goals.has(i)) || (r.tiles[i] === 'A' && fits(r, r.finds[i][0] as Loot))) ? [i] : []));
+  const hook = hooks.find((i) => !careful || r.tiles[i] === 'A' || r.tiles[i] === 'J' || r.tiles[i] === 'T');
   if (hook !== undefined) return `r${hook}`;
   // The saw, once it can be heard for most of its run. Whoever is careful waits for that at the lever
   if (careful && !done && !grab && r.loads && !r.saw && r.tiles.includes('L') && r.zombies.length > 1 && goals.size) {
@@ -59,6 +60,23 @@ function choose(r: Raid, careful: boolean): Act {
   // Then the manager, for his key: careful ones come at him from behind, since they keep out of his sight
   const boss = r.zombies.find((z) => z.rounds);
   if (!done && !grab && !goals.size && boss && r.bat > 1) goals.add(idx(boss.at));
+  // Once there's nothing left that they can walk to, they roll a shelf out of the way: of a crate, or of the road if they've shut themselves in
+  if (r.rollers.length) {
+    const walk = flood(r.tiles, [idx(r.at)], () => false);
+    const by = (at: Spot, i: number) => DIRS.some((d) => same(step(at, d), spot(i)));
+    const near = [...goals].filter((i) => walk.has(i) || [...walk].some((w) => by(spot(w), i)));
+    const want = [...goals].filter((i) => !near.includes(i));
+    const out = ![...walk].some((i) => r.tiles[i] === 'E');
+    const way = out && (done || !near.length) ? wayRolling(r, (at) => tileAt(r, at) === 'E') : !near.length && want.length ? wayRolling(r, (at) => want.some((i) => by(at, i))) : null;
+    if (way?.length) {
+      const [a] = way;
+      const to = idx(step(r.at, a.at(-1) as Dir));
+      if (a.length === 1 && pushing(r, a as Dir) === 'zombie') return '.'; // it won't go until they've moved on, and trying takes no turn
+      if (!zAt.has(to) && !(bad.has(to) && dice(r.seed, `w${r.turn}`).next() < 0.75)) return a;
+      if (!zAt.has(to)) return '.';
+    }
+    for (const i of want) goals.delete(i);
+  }
   for (const [avoid, through] of careful ? [[true, false], [false, false], [false, true]] : [[false, false], [false, true]]) {
     const seen = new Set([idx(r.at)]);
     let line: { s: Spot; first: Dir | null }[] = [{ s: r.at, first: null }];

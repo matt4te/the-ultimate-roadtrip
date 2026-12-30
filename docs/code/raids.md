@@ -16,7 +16,7 @@ Every raid starts with 3 free bottles, a fresh 10-hit bat and a bag for 5. `kit`
 - The free bottles go first. Bought ones you didn't throw come home with you, won or lost. Found ones stay behind.
 - **The fishing rod**: rules in `src/rules/rod.ts`. The act `r75` casts at tile 75, `CASTS` times a raid (`r.casts`). It takes the first thing from anywhere you could search, 2 or 3 steps off (`REACH`), or from the boat adrift, with nothing tall in between. It's silent, takes a turn, and goes over water, zombies and sea lions. With nothing there, or no room in the bag, it costs neither a turn nor a cast. Not into sealed crates or cells. Out of a vending machine it takes the whole pair, from 1 to 3 steps off, for one cast and no heart, even on your last one (`pulled`). It needs room for both. **Changing its rules now raises `RAID_RULES`.**
 - **Fish heads**: `r.heads`. What you don't toss comes home, won or lost, like bought bottles.
-- Practice links: `&bottles=2&heads=4&gear=bat,bag,light,coat,rod,lamp`. `&did=NNE.` starts a raid with those steps taken, so it needs a `&seed`, and only holds for the current rules. In it, `f81` is food tossed to tile 81, `t81` a bottle, and `r81` the rod.
+- Practice links: `&bottles=2&heads=4&gear=bat,bag,light,coat,rod,lamp`. `&did=NNE.` starts a raid with those steps taken, so it needs a `&seed`, and only holds for the current rules. In it, `f81` is food tossed to tile 81, `t81` a bottle, `r81` the rod, and `pS` pulls a shelf down.
 
 ## A turn
 1. You act. A step, a wait, a throw, a hit, or finding something takes a turn. Dropping things, bumping into walls, and searching something empty don't.
@@ -69,6 +69,19 @@ Agreed with Matt on 2026-12-30, after he found raids too easy and hearts worth n
 - `figuresFair()`: there's a way to everything round every real one, but none to the cells without crossing gold. `roomy()`: nobody can cut you off with all of them standing there. If a plan makes `newRaid()` slow, not enough layouts pass: aim for 20 ms.
 - `costume` goes by a figure's number and says nothing about what it is. Never let anything on screen depend on `real` before it's `known`.
 - Practice links: `&at=raid&site=museum`, `&time=night`, `&wins=3`. In `&did=`, `w` is a whistle. `&seed=1&did=ENN`, then Whistle: a head turns. `&seed=2&did=ENNN&tier=0`, then up: a lunge. `&seed=1&did=ENNN`, then right: wax topples. `&seed=1&did=ENNNN`, then left: a quiet hit from behind. `&seed=3&time=night&did=W`, then up: Moose tells.
+
+**The bookstore**, in Portland, has shelves on wheels (`U`): rules in `src/rules/rolling.ts`, art, words and the book in `src/bookstore.ts`. Portland has no street yet, so it's in no town's `raids`, and only a practice link gets there. Until one has it, the link puts you in the last town.
+- **Moving one.** `r.rollers` are the shelves, each with the tile it stands `on`, and `r.tiles` says `U` there, so sight, light, throwing and walking all work by themselves. Walking into one pushes it (`pushing()`), and the act `pS` steps down and pulls along the one above you (`pulling()`). Both say what would happen, and `roll()` does it. The screen draws its arrows from the same two.
+- One step at a time, onto plain floor or ground only (`rollsOnto()`), heard 3 steps off (`HEAR_ROLL`). What won't go costs no turn and makes no noise.
+- **You can't be trapped**, because every push can be undone by a pull and the other way round. Keep that true. `check.ts` moves shelves at random and then undoes it all, back to the road.
+- **A zombie in the way** slides back a step. With something solid behind it, it's pinned and the shelf stops. Only when you have no other way to the road does it squeeze out to the nearest free tile (`backOff()`): otherwise it could keep you in for good.
+- Loot under a shelf ends up at your feet. Moose and Cumin step aside (`heel()`), and Moose doesn't bolt at the wheels. A charge stops at a shelf.
+- **Crates** (`b`) are each right behind a shelf in the plan. `shelvesFair()` makes sure they're out of reach at first, and that moving a single shelf will do (`wayRolling()`, which the bots use too). Two more shelves land at random. 1 part by day and by night.
+- **High shelves** (`T`, `upHigh()`): 3 in place of a wall, as the vending machine is. Only the rod gets what's up there, all of it in one cast. A pair of food or scrap, and by night one has a part.
+- **The book** needs nothing in the save: it's yours once `winsAt(trip, 'bookstore')` is over 0. `finish()` shows its card after that first win.
+- **For the workshop**: anything can be a roller. To push one onto a trap, let `rollsOnto()` allow the trap's tile and look for the `rolled` event. What it covers is in `on`.
+- On screen, tapping a shelf beside you or the Grab button holds it (`holding`, which isn't saved). Then a swipe away pulls, and one sideways lets go, as does being spotted or bitten.
+- Practice links: `&at=raid&site=bookstore`, `&time=night`, `&tier=2`. `&seed=5&did=WNNN`, then right: a push. Tap it and swipe left: a pull. `&seed=5&did=ENNNNE`, then up: too high, and with `&gear=rod` the rod gets it. `&seed=61&with=nobody&did=ENNNWNNWNWNNNENEEESWSSWWSNSSSWNNNNNEEpSSWWNNE`, then right: a zombie is shoved back. `&seed=38&did=ENNNWNNEESWWWWWNNNEWNN`, then grab the one above and go down: a crate. `&seed=5&with=nobody&did=ENNNENNWNNNENWSSWWSWSSWSENNNNNNWNESSpENWSWWEEESSSSSS`, then down and leave: the book. In `&did=`, `pS` is backing down with the shelf above you.
 
 **Cumin**, until he's yours, is at the docks: rules in `src/rules/cumin.ts`, words and cards in `src/cumin.ts`, art in `src/cumin-art.ts`. `trip.cumin` is how far you've got: 0 to 3, 3 being yours. `setOut()` puts it in the raid as `cumin`, and he's `r.dog`. Without it he isn't there, so adding him didn't raise `RAID_RULES`. **Changing his rules now does.**
 - He's added last, needs no dice, and is in nobody's way: `slipAside()` moves him off a tile someone steps on. He isn't in `standing()`. `r.cumin` goes up when a step is done (`closer()`), once a raid, and `comeBack()` keeps it, won or lost. Without `withMoose` nothing moves on.
@@ -222,5 +235,15 @@ Astoria's shop goods, on 29 December 2026, with `GEAR=heads npm run sim 100 dock
 So the heads save about 2 food by day, and nobody gets home more often. Reckless ones, who let them bark, still bring home more (4.6 food). Away from the docks the rod hardly shows (`GEAR=rod npm run sim 60`): bots only cast where they can't walk safely. The lamp is worth nothing to them, since they see every zombie. With it, 38% of the zombies are in view at night, against 32% with the flashlight and 25% with neither.
 
 The rod at vending machines, on 30 December 2026, with `GEAR=rod npm run sim 100` before and after, over all six sites. Bots now cast at the machine instead of reaching in: clumsy ones come home with 3.3 hearts instead of 2.6, about as often as before (96%), with 0.1 more food and 0.2 more scrap. Without the rod nothing changed.
+
+The bookstore, on 30 December 2026, with `npm run sim 60 bookstore`, and with `GEAR=rod`:
+
+| | Clumsy gets home | Reckless gets home | Clumsy, with the rod |
+|---|---|---|---|
+| Tier 0, day / night | 98% / 98% | 100% / 93% | 100% / 100% |
+| Tier 1, day / night | 100% / 100% | 100% / 92% | 100% / 100% |
+| Tier 2, day / night | 98% / 93% | 95% / 67% | 100% / 97% |
+
+They bring home about 0.6 parts, 3.5 food and 3.7 scrap, in about 105 turns, or 70 with the rod. They only roll a shelf aside once there's nothing left they can walk to, so their bag is often full before they get to the crates. The rod's pairs fill it sooner still. People who want the part should go for the crates first. Every other raid came out exactly as before.
 
 **Bots do far better than people.** They know every rule and see every zombie. When they got home about half the time, Matt never did. Trust what he says over these numbers, and use them to compare one version with another.

@@ -54,8 +54,8 @@ function practiceTrip() {
   t.mate = MATES.find((m) => m === q.get('with')) ?? (q.get('bring') === '0' ? 'nobody' : 'moose');
   if (t.mate === 'cumin') Object.assign(t, { moose: WON_OVER, cumin: YOURS });
   const site = (Object.keys(SITES) as Site[]).find((s) => s === q.get('site')) ?? 'gas';
-  // A raid is in the town that has it
-  const town = q.get('at') === 'raid' ? TOWNS.findIndex((p) => p.raids.includes(site)) : TOWNS.findIndex((p) => p.name.toLowerCase() === q.get('town')?.toLowerCase());
+  // A raid is in the town that has it, or in the last one while none does
+  const town = q.get('at') === 'raid' ? (TOWNS.findIndex((p) => p.raids.includes(site)) + 1 || TOWNS.length) - 1 : TOWNS.findIndex((p) => p.name.toLowerCase() === q.get('town')?.toLowerCase());
   // A ride is to the town that's named, so it starts in the one before
   const from = askedFor === 'intro' ? 0 : askedFor === 'ride' ? Math.max(town, 1) - 1 : Math.max(town, 0);
   if (from > 0) {
@@ -110,7 +110,7 @@ function practiceTrip() {
   const out = setOut(t, site);
   if (q.has('seed')) out.raid!.seed = n('seed'); // the very raid asked for
   if (q.has('tier')) out.raid!.tier = Math.min(n('tier'), 2);
-  out.raid!.acts = (q.get('did')?.match(/[ftr]\d+|c[NESW]|./g) ?? []).map((a) => (a === 'w' ? 'whistle' : a)).filter(isAct); // steps already taken, such as `NNE.`, with `w` for a whistle `f15` for food tossed to tile 15, `r15` for the rod cast there and `cN` for sending Cumin up
+  out.raid!.acts = (q.get('did')?.match(/[ftr]\d+|[cp][NESW]|./g) ?? []).map((a) => (a === 'w' ? 'whistle' : a)).filter(isAct); // steps already taken, such as `NNE.`, with `w` for a whistle `f15` for food tossed to tile 15, `r15` for the rod cast there `cN` for sending Cumin up, and `pS` for backing down with the shelf above you
   return out;
 }
 
@@ -156,7 +156,7 @@ export const [musicOn, setMusic] = onOff('rt.music');
 
 export const theTrip = () => trip;
 /** The scene you're in, by what's saved. */
-export const whereYouAre = () => (trip?.raid ? 'raid' : (trip?.place ?? 'camp'));
+export const whereYouAre = () => (trip?.raid ? 'raid' : trip?.place === 'town' && TOWNS[trip.town].raids.length ? 'town' : 'camp'); // no raids, no street: only a practice raid leads back from one to camp
 export const savingFails = () => failed;
 
 export function saveTrip(t: Trip) {

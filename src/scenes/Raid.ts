@@ -3,6 +3,7 @@ import Phaser from 'phaser';
 import { GOODS, grain, paintArm, paintEyes, paintGap, paintHero, paintBlade, paintCrank, paintJagged, paintLoot, paintMoose, paintMooseInPack, paintShape, paintTile, paintZombie, sheet, type Palette } from '../art.ts';
 import { openBackup } from '../backup.ts';
 import { itemCard } from '../item-card.ts';
+import { BOOK, paintHigh, paintRolling, SHELVES } from '../bookstore.ts';
 import { ALONG, AT_DOCKS, CUMIN_STEPS, HELLO } from '../cumin.ts';
 import { paintAfter, paintCumin, paintCuminSide, paintPost, paintWedged } from '../cumin-art.ts';
 import { ON_RAID, SCARED, STARTLED, STEPS } from '../moose.ts';
@@ -12,14 +13,15 @@ import { BLINK, canGift, flees, groaner, NEAR, seesEyes, seesMoose } from '../ru
 import { addRain } from '../rain.ts';
 import { canFetch, FETCH, hasGap, inPack, palHere, senses } from '../rules/pal.ts';
 import { dayNumber, DIRS, STEP, type Dir, type Spot } from '../rules/camp.ts';
-import { act, BAG, behindGlass, canThrow, fitsAll, clearLine, COLS, DRIZZLE, HEAR_ASLEEP, hiding, idx, lit, POUR, pouring, rain, ROWS, same, searchable, spot, STACK, stacks, tileAt, watched, type Act, type Event, type Loot, type Raid as State, type Tile, type Zombie } from '../rules/raid.ts';
+import { act, BAG, behindGlass, canThrow, fitsAll, clearLine, COLS, DRIZZLE, HEAR_ASLEEP, hiding, idx, lit, POUR, pouring, rain, ROWS, same, searchable, spot, STACK, stacks, tileAt, upHigh, watched, type Act, type Event, type Loot, type Raid as State, type Tile, type Zombie } from '../rules/raid.ts';
 import { canCharge, canRun, houndHere, lane } from '../rules/hound.ts';
 import { grabs, standing, WHISTLE_TESTS, type Figure } from '../rules/figures.ts';
 import { baits, canToss, MEAL, touchy } from '../rules/lions.ts';
 import { canCast, REACH } from '../rules/rod.ts';
+import { OPPOSITE, pulling, pushing, rollerAt } from '../rules/rolling.ts';
 import { SITES, type Site } from '../rules/sites.ts';
 import { wantsTip } from '../rules/tips.ts';
-import { comeBack, LOOT, openRaid, type RaidLog } from '../rules/trip.ts';
+import { comeBack, LOOT, openRaid, winsAt, type RaidLog } from '../rules/trip.ts';
 import { showTip } from '../tips.ts';
 import { readouts, type Readouts } from '../readouts.ts';
 import { raidLoops, turnSounds } from '../raid-sounds.ts';
@@ -34,7 +36,7 @@ import { button, el, panel, panelOpen, setNight, show } from '../ui.ts';
 const STEP_MS = 130;
 const PAUSE = 60; // after each turn, so a held swipe can be stopped
 const NAMES = { food: 'food', scrap: 'scrap', parts: 'bike parts', bottle: 'a bottle', bandage: 'a bandage', fuse: 'a fuse', key: 'the key', crank: 'the crank' };
-const TITLES: Record<Site, string> = { gas: 'Gas station', grocery: 'Grocery', cannery: 'Cannery', sawmill: 'Sawmill', docks: 'The docks', museum: 'Film museum' };
+const TITLES: Record<Site, string> = { gas: 'Gas station', grocery: 'Grocery', cannery: 'Cannery', sawmill: 'Sawmill', docks: 'The docks', museum: 'Film museum', bookstore: 'Bookstore' };
 /** What the lever starts, and the prize in the office. First drafts, like the rest of the words here. */
 const CRANK = {
   name: "The bridge's crank",
@@ -49,6 +51,7 @@ const HINTS: Record<Site, string> = {
   sawmill: 'Too many to sneak past. Pull the red lever in the yard: the saw draws them all, unless rain drowns it out.',
   docks: 'On a gold tile, a sea lion barks at you, and zombies hear it. Food moves them.',
   museum: 'Some of these figures are real, and grab you on the gold tiles. Whistle, and the real ones turn their heads.',
+  bookstore: SHELVES.HINT,
 };
 const RED = 0xd9573f;
 const GOLD = 0xffc93c;
@@ -104,6 +107,9 @@ export class Raid extends Phaser.Scene {
   private pour: Phaser.GameObjects.GameObject[] = []; // what only shows in a downpour
   private blade: Phaser.GameObjects.Image | null = null;
   private loose: Phaser.GameObjects.GameObject[] = []; // what bites knocked out of your bag
+  private rolling = new Map<number, Phaser.GameObjects.Image>(); // the shelves on wheels
+  private holding: number | null = null; // the one you've grabbed
+  private guides: Phaser.GameObjects.GameObject[] = []; // where those beside you would go
   private rainBar: HTMLElement | null = null;
   private hearts!: HTMLElement;
   private row!: HTMLElement;
@@ -123,6 +129,9 @@ export class Raid extends Phaser.Scene {
     this.aiming = null;
     this.lionBodies.clear();
     this.figures.clear();
+    this.rolling.clear();
+    this.holding = null;
+    this.guides = [];
     this.wary = [];
     this.dog = null;
     this.tugging = null;
@@ -157,7 +166,7 @@ export class Raid extends Phaser.Scene {
     this.row = el('div', { class: 'row' });
     this.rainBar = rain(r) && el('div', { class: 'rain' });
     this.top = readouts(head, this.rainBar);
-    this.acts = this.site === 'docks' || this.site === 'museum' || r.hound || r.kit?.rod ? el('div', { class: 'row acts' }) : null;
+    this.acts = this.site === 'docks' || this.site === 'museum' || this.site === 'bookstore' || r.hound || r.kit?.rod ? el('div', { class: 'row acts' }) : null;
     const dock = el('div', { class: 'dock' }, this.row, this.acts);
     show(this.top.all, dock);
     this.dock();
@@ -250,11 +259,13 @@ export class Raid extends Phaser.Scene {
     const { x, y } = this.corner;
     this.add.image(x, y, 'r-floor').setOrigin(0);
     for (const kind of new Set<Tile>([...r.tiles, ...(this.site === 'cannery' ? (['B', 'b'] as const) : [])])) // sealed crates get opened
-      for (const bare of searchable(kind) || kind === 'A' || kind === 'J' ? [false, true] : [false])
+      for (const bare of searchable(kind) || kind === 'A' || kind === 'J' || kind === 'T' ? [false, true] : [false])
         if (kind !== '.' && kind !== ',' && kind !== '~')
           make(`r-${kind}${bare ? '-bare' : ''}`, 66, 66, (g) => {
             g.translate(33, 36);
-            if (kind === 'K' && this.site === 'museum') paintBars(g, p);
+            if (kind === 'U') paintRolling(g, p);
+            else if (kind === 'T') paintHigh(g, p, null);
+            else if (kind === 'K' && this.site === 'museum') paintBars(g, p);
             else paintTile(g, kind, p, bare);
             const prize = kind === 'J' && !bare && behindGlass(r, spot(r.tiles.indexOf('J')));
             if (prize) {
@@ -262,6 +273,12 @@ export class Raid extends Phaser.Scene {
               paintJagged(g);
             }
           });
+    if (r.tiles.includes('T'))
+      for (const what of LOOT)
+        make(`r-T-${what}`, 66, 66, (g) => {
+          g.translate(33, 36);
+          paintHigh(g, p, what, STACK[what]);
+        });
     for (const what of LOOT)
       make(`r-loose-${what}`, 32, 36, (g) => {
         g.translate(16, 18);
@@ -384,11 +401,11 @@ export class Raid extends Phaser.Scene {
       this.add.image(m.x, m.y, 'r-gap').setOrigin(0.5, 36 / 66).setDepth(r.cat.den.y + 0.1);
     }
     r.tiles.forEach((kind, i) => {
-      if (kind === '.' || kind === ',' || kind === '~') return;
+      if (kind === '.' || kind === ',' || kind === '~' || kind === 'U') return;
       const m = this.middle(spot(i));
       const flat = kind === 'E' || kind === 'x';
       // Only a wall with nothing walled below it shows its front
-      const key = kind === '#' && (i + COLS >= r.tiles.length || r.tiles[i + COLS] === '#') ? 'r-wall-top' : `r-${kind}`;
+      const key = kind === '#' && (i + COLS >= r.tiles.length || r.tiles[i + COLS] === '#') ? 'r-wall-top' : kind === 'T' && r.finds[i].length ? `r-T-${r.finds[i][0]}` : `r-${kind}`;
       this.things.set(i, this.add.image(m.x, m.y, key).setOrigin(0.5, 36 / 66).setDepth(flat ? 0.1 : 1 + spot(i).y));
       if (r.pal && kind !== 'A' && this.site !== 'museum' && hasGap(r, spot(i))) this.gaps.push(this.add.image(m.x, m.y, 'r-gap').setOrigin(0.5, 36 / 66).setDepth(1.05 + spot(i).y).setData('at', i));
     });
@@ -443,6 +460,88 @@ export class Raid extends Phaser.Scene {
       img.setTexture(`${this.figureKey(f)}${f.real && f.known ? '-awake' : ''}`).setFlipX(f.face === 'W').setAlpha(f.known && !f.real ? 0.5 : 1).setAngle(f.stun ? 10 : 0).setDepth(1.4 + f.at.y);
       if (f.known && f.real && !lit(r, f.at)) img.setDepth(51).setAlpha(0.6); // a dead thing in the dark, like any zombie Moose sees
     }
+  }
+
+  /** The shelves on wheels, and where those beside you would go: an arrow for a push, and for the one you're holding a ghost at either end. */
+  private showRolling(ms: number) {
+    const { r } = this;
+    if (!r.rollers.length) return;
+    for (const { id, at } of r.rollers) {
+      const m = this.middle(at);
+      let img = this.rolling.get(id);
+      if (!img) this.rolling.set(id, (img = this.add.image(m.x, m.y, 'r-U').setOrigin(0.5, 36 / 66)));
+      img.setDepth(1 + at.y);
+      if (ms) this.tweens.add({ targets: img, x: m.x, y: m.y, duration: ms });
+      else img.setPosition(m.x, m.y);
+    }
+    if (this.holding !== null && !this.heldWay()) this.holding = null;
+    this.showGuides();
+  }
+  private showGuides() {
+    const { r, tile: t } = this;
+    for (const o of this.guides) o.destroy();
+    this.guides = [];
+    if (r.over) return;
+    // Pointing the way it goes, at the edge it crosses
+    const arrow = (from: Spot, d: Dir, big: boolean) => {
+      const m = this.middle(from);
+      const size = big ? 1 : 0.72;
+      this.guides.push(this.add.triangle(m.x + STEP[d].x * t * 0.5, m.y + STEP[d].y * t * 0.5, 0, t * 0.34, t * 0.23, 0, t * 0.46, t * 0.34, big ? GOLD : 0xfff6dc).setStrokeStyle(4, 0x2f2635).setAngle(DIRS.indexOf(d) * 90).setScale(size).setDepth(56));
+    };
+    const ghost = (at: Spot) => {
+      const m = this.middle(at);
+      this.guides.push(this.add.rectangle(m.x, m.y, t - 6, t - 6, GOLD, 0.16).setStrokeStyle(4, GOLD, 0.9).setDepth(0.3), this.add.image(m.x, m.y, 'r-U').setOrigin(0.5, 36 / 66).setAlpha(0.35).setDepth(0.95 + at.y));
+    };
+    const held = this.heldWay();
+    for (const d of held ? [held] : DIRS) {
+      const push = pushing(r, d);
+      if (!push) continue;
+      const shelf = { x: r.at.x + STEP[d].x, y: r.at.y + STEP[d].y };
+      if (typeof push !== 'string') {
+        if (held) ghost(push.to);
+        arrow(shelf, d, !!held);
+      }
+      if (!held) continue;
+      const m = this.middle(shelf);
+      this.guides.push(this.add.rectangle(m.x, m.y - t * 0.1, t * 1.02, t * 1.1).setStrokeStyle(6, GOLD, 1).setDepth(55));
+      const pull = pulling(r, OPPOSITE[d]);
+      if (pull && typeof pull !== 'string') arrow(r.at, OPPOSITE[d], true);
+    }
+  }
+  /** Which way the shelf is that you're holding. Null if you hold none, or it's no longer beside you. */
+  private heldWay(): Dir | null {
+    if (this.holding === null) return null;
+    return DIRS.find((d) => rollerAt(this.r, { x: this.r.at.x + STEP[d].x, y: this.r.at.y + STEP[d].y })?.id === this.holding) ?? null;
+  }
+  /** Takes hold of the shelf that way, or of whichever is beside you, rather one that can be pulled. Or lets go. */
+  private grab(way?: Dir) {
+    if (this.busy || panelOpen()) return;
+    if (this.aiming) this.aim(null);
+    const beside = DIRS.filter((d) => rollerAt(this.r, { x: this.r.at.x + STEP[d].x, y: this.r.at.y + STEP[d].y }));
+    const d = way ?? beside.find((d) => typeof pulling(this.r, OPPOSITE[d]) !== 'string') ?? beside[0];
+    const letGo = this.holding !== null && (!way || way === this.heldWay());
+    this.holding = letGo || !d ? null : rollerAt(this.r, { x: this.r.at.x + STEP[d].x, y: this.r.at.y + STEP[d].y })!.id;
+    this.say(letGo ? SHELVES.FREE : d ? SHELVES.GRABBED : SHELVES.NONE);
+    this.showGuides();
+    this.dock();
+  }
+  /** A tap on the board, with nothing being aimed: a shelf on wheels to grab, or a high one to ask about. */
+  private touch(x: number, y: number) {
+    if (this.busy || panelOpen()) return;
+    const { r } = this;
+    const off = (s: Spot) => Math.hypot(this.middle(s).x - x, this.middle(s).y - y);
+    const s = r.tiles.flatMap((k, i) => (k === 'U' || k === 'T' ? [spot(i)] : [])).sort((a, b) => off(a) - off(b))[0];
+    if (!s || off(s) > this.tile * 0.8) return;
+    if (tileAt(r, s) === 'T') return this.say(this.highUp(s));
+    const d = DIRS.find((d) => same(s, { x: r.at.x + STEP[d].x, y: r.at.y + STEP[d].y }));
+    if (d) this.grab(d);
+    else this.say(SHELVES.FAR);
+  }
+  private highUp(s: Spot) {
+    const all = upHigh(this.r, s);
+    if (!all) return SHELVES.EMPTY;
+    const what = `${all.length > 1 ? `${all.length} ` : ''}${this.names[all[0]]}`;
+    return SHELVES.HIGH[this.r.casts ? 'rod' : this.r.kit?.rod ? 'done' : 'none'].replace('{}', what[0].toUpperCase() + what.slice(1));
   }
 
   /** The sea lions, the food they're after, and the tiles where they'd bark. */
@@ -669,6 +768,7 @@ export class Raid extends Phaser.Scene {
     this.showDog(ms);
     this.showHound(ms);
     this.showFigures();
+    this.showRolling(ms);
     if (this.blade && !!r.saw !== this.blade.visible) {
       const { blade } = this;
       blade.setVisible(!!r.saw);
@@ -771,6 +871,15 @@ export class Raid extends Phaser.Scene {
       this.row.replaceChildren(...bag);
       return this.acts.replaceChildren(wait, toss, el('button', { class: 'do toss', text: 'Whistle', label: 'Whistle: real figures nearby turn their heads, and zombies walking about come to you', click: () => this.play('whistle') }), ...more);
     }
+    if (this.site === 'bookstore') {
+      const near = DIRS.some((d) => rollerAt(r, { x: r.at.x + STEP[d].x, y: r.at.y + STEP[d].y }));
+      const held = this.holding !== null;
+      const grab = el('button', { class: `do toss${near ? '' : ' dim'}`, text: held ? 'Let go' : 'Grab', label: held ? 'Let go of the shelf' : 'Grab the shelf beside you, to pull it', click: () => this.grab() });
+      grab.setAttribute('aria-pressed', String(held));
+      this.acts.classList.toggle('five', more.length > 1);
+      this.row.replaceChildren(...bag);
+      return this.acts.replaceChildren(wait, toss, grab, ...more);
+    }
     if (this.site !== 'docks') {
       this.row.replaceChildren(...bag);
       return this.acts.replaceChildren(wait, toss, ...more);
@@ -807,6 +916,11 @@ export class Raid extends Phaser.Scene {
       this.swipes.release();
       return this.askToLeave();
     }
+    const held = this.heldWay();
+    if (held && d === OPPOSITE[held]) {
+      // Backing up, unless there's a zombie to hit first
+      if (pulling(r, d) !== 'zombie') return this.play(`p${d}`);
+    } else if (held && d !== held) this.holding = null;
     if (d === 'E' || d === 'W') for (const o of [this.hero, this.pack]) o.setFlipX(d === 'W');
     const c = r.cat?.at;
     if (canGift(r) && c && c.x === r.at.x + STEP[d].x && c.y === r.at.y + STEP[d].y) return this.offer(d);
@@ -927,7 +1041,8 @@ export class Raid extends Phaser.Scene {
       if (this.aiming === 'rod') {
         const machine = this.r.tiles.some((_, i) => behindGlass(this.r, spot(i)) && this.lands(spot(i)));
         const dots = this.r.tiles.some((_, i) => !behindGlass(this.r, spot(i)) && this.lands(spot(i)));
-        this.say(!machine ? 'Tap a dot to cast there. You reel in one thing, without a sound.' : dots ? 'Tap a dot to reel in one thing, or the vending machine for both of its.' : 'Tap the vending machine to reel in both things, without a sound.');
+        const high = this.r.tiles.some((_, i) => upHigh(this.r, spot(i)) && this.lands(spot(i)));
+        this.say(high ? `Tap a dot to reel something in. Off a high shelf${machine ? ', or out of the vending machine,' : ''} you get all of it.` : !machine ? 'Tap a dot to cast there. You reel in one thing, without a sound.' : dots ? 'Tap a dot to reel in one thing, or the vending machine for both of its.' : 'Tap the vending machine to reel in both things, without a sound.');
       }
       else if (this.aiming === 'food') this.say(this.r.night ? 'Tap a dot. The nearest sea lion goes to the food, slowly, and leaves its spot free.' : 'Tap a dot. The nearest sea lions go to the food, and are quiet until they get back.');
       else this.say(pouring(this.r) ? "Tap a dot. Nobody will hear it break in this rain, but a direct hit still stuns." : this.site === 'museum' ? 'Tap a dot. Zombies hurry to the crash, and real figures turn to it. A direct hit dazes one.' : this.site !== 'grocery' ? 'Tap a dot. Zombies hurry to the crash and barely look around. A direct hit stuns.' : `Tap a dot. Zombies hurry to the crash. It also wakes sleepers up to ${HEAR_ASLEEP} steps from it.`);
@@ -936,7 +1051,8 @@ export class Raid extends Phaser.Scene {
   }
 
   private tap(x: number, y: number) {
-    if (!this.aiming || this.busy || panelOpen()) return;
+    if (!this.aiming) return this.touch(x, y);
+    if (this.busy || panelOpen()) return;
     // The nearest dot, so a tap doesn't have to be exact
     const off = (s: Spot) => Math.hypot(this.middle(s).x - x, this.middle(s).y - y);
     const s = this.r.tiles.map((_, i) => spot(i)).filter((o) => this.lands(o)).sort((a, b) => off(a) - off(b))[0];
@@ -1009,6 +1125,7 @@ export class Raid extends Phaser.Scene {
 
     const quiet = ev.every((e) => e.t === 'arrived' || (e.t === 'bark' && !e.you) || (e.t === 'noise' && e.from === 'bark' && !ev.some((o) => o.t === 'bark' && o.you)) || e.t === 'munch' || e.t === 'fed' || e.t === 'woof' || e.t === 'follows' || (e.t === 'told' && !e.real.length) || ((e.t === 'noise' || e.t === 'drowned') && e.from === 'saw')) && r.at !== from;
     if (!quiet) this.swipes.release();
+    if (ev.some((e) => e.t === 'spotted' || e.t === 'bitten')) this.holding = null; // you need to run, not drag it along
     this.busy = true;
     if (r.at === from && a.length === 1 && a !== '.') this.bump(a as Dir);
     const ride = this.runDown(ev);
@@ -1135,7 +1252,7 @@ export class Raid extends Phaser.Scene {
     if (standing(r, spot(i)) || (touchy(r).includes(i) && !touchy(r).includes(idx(r.at)))) return false;
     const { might, will } = grabs(r);
     if (will.has(i) || (might.has(i) && !might.has(idx(r.at)))) return false;
-    return r.tiles[i] !== 'x' && !(seesMoose(r) && idx(r.cat!.at) === i) && !r.zombies.some((z) => senses(r, z.at) && (z.mood === 'chase' || watched(r, z).includes(i)));
+    return r.tiles[i] !== 'x' && r.tiles[i] !== 'U' && !(seesMoose(r) && idx(r.cat!.at) === i) && !r.zombies.some((z) => senses(r, z.at) && (z.mood === 'chase' || watched(r, z).includes(i)));
   }
 
   private bump(d: Dir) {
@@ -1167,6 +1284,7 @@ export class Raid extends Phaser.Scene {
         this.tweens.add({ targets: ring, scale: (Math.min(e.size, 9) + 0.5) / 0.3, alpha: 0, duration: 520, onComplete: () => ring.destroy() });
         const near = r.zombies.filter((z) => e.heard.includes(z.id) && senses(r, z.at));
         if (e.from === 'cans') lines.push(woke ? `Crunch! That woke ${woke === 1 ? 'one' : woke}.` : e.heard.length ? 'Crunch! Something heard that.' : 'Crunch! Nothing stirred, this time.');
+        else if (e.from === 'roll') e.heard.length && !ev.some((o) => o.t === 'nudged') && lines.push(SHELVES.HEARD);
         else if (e.from === 'whistle') {
           for (const z of near) this.float(z.at, 'Huh?');
           lines.push(`${this.heads(ev)}${e.heard.length ? ` ${e.heard.length === 1 ? 'Something is' : `${e.heard.length} are`} coming to look.` : ''}`);
@@ -1207,7 +1325,10 @@ export class Raid extends Phaser.Scene {
       } else if (e.t === 'nervous') {
         this.float(e.at, e.n === 2 ? 'Hnnnn!' : 'Hnn?', '#ffd98a');
         if (!ev.some((o) => o.t === 'spotted' || o.t === 'bitten')) lines.push(ALONG.NERVOUS[e.n][this.whined++ % 2]); // by then you know
-      } else if (e.t === 'eased') lines.push(ALONG.EASED[this.whined % 2]);
+      } else if (e.t === 'nudged') this.float(e.at, 'Hrmf!'), lines.push(SHELVES.NUDGED[r.turn % 2]);
+      else if (e.t === 'stuck') lines.push(e.why === 'zombie' ? SHELVES.PINNED : same(e.at, r.at) ? SHELVES.BACK : SHELVES.WALL[this.holding === null ? 'walk' : 'held']);
+      else if (e.t === 'high') this.float(e.at, 'Too high!', '#ffd98a'), lines.push(this.highUp(e.at));
+      else if (e.t === 'eased') lines.push(ALONG.EASED[this.whined % 2]);
       else if (e.t === 'toppled') !ev.some((o) => o.t === 'charge') && this.float(e.at, 'Thud!');
       else if (e.t === 'tossed') lines.push(e.n === 1 ? 'A sea lion smells that. Here it comes.' : `${e.n} sea lions smell that. Here they come.`);
       else if (e.t === 'munch') {
@@ -1272,7 +1393,7 @@ export class Raid extends Phaser.Scene {
         lines.splice(1, 0, `It knocked ${e.n > 1 ? `${e.n} ` : ''}${this.names[e.what]} out of your bag. Walk over it to get it back.`);
       } else if (e.t === 'picked') this.float(e.at, `+ ${e.n > 1 ? `${e.n} ` : ''}${this.names[e.what]}`, '#ffd98a'), lines.push(`You get your ${this.names[e.what]} back.`);
       else if (e.t === 'reached') this.float(r.at, '-1 heart', '#ff8a6b'), this.float(e.at, `+ ${e.n} ${this.names[e.what]}`, '#ffd98a'), lines.push(`Ow. Ow. Ow. But you got ${e.n} ${this.names[e.what]}. Exact change only, it says.`);
-      else if (e.t === 'pulled') this.float(e.at, `+ ${e.n} ${this.names[e.what]}`, '#ffd98a'), lines.push(`You reel in ${e.n} ${this.names[e.what]}, around all that glass. The machine still wants exact change.${r.casts ? '' : ' That was the last cast.'}`);
+      else if (e.t === 'pulled') this.float(e.at, `+ ${e.n} ${this.names[e.what]}`, '#ffd98a'), lines.push(`${tileAt(r, e.at) === 'T' ? `You reel in ${e.n > 1 ? `${e.n} ` : ''}${this.names[e.what]}, off the top shelf.` : `You reel in ${e.n} ${this.names[e.what]}, around all that glass. The machine still wants exact change.`}${r.casts ? '' : ' That was the last cast.'}`);
       else if (e.t === 'glass') lines.push(`${e.n} ${this.names[e.what]}, behind broken glass. Not with your last heart.`);
       else if (e.t === 'hat') this.float(e.at, 'Clonk!', '#ffd98a'), lines.push(`Clonk! You only knocked its hard hat off. ${r.zombies.find((z) => z.id === e.id)?.hp === 1 ? 'One more should do it.' : 'Safety first.'}`);
       else if (e.t === 'spotted') lines.push(alarms.spotted);
@@ -1347,14 +1468,19 @@ export class Raid extends Phaser.Scene {
       }), button('Stay', () => close(), 'plain'));
   }
 
-  private finish() {
+  private finish(shown = false) {
     const won = this.r.over === 'left';
+    // The first time you make it out of the bookstore with something
+    if (won && !shown && this.site === 'bookstore' && this.r.bag.length && winsAt(theTrip()!, 'bookstore') === 1) return itemCard(BOOK, this.r.night, () => this.finish(true));
+    const high = this.r.kit?.rod ? [] : this.r.tiles.flatMap((_, i) => upHigh(this.r, spot(i)) ?? []);
+    const left = LOOT.flatMap((l) => { const n = high.filter((o) => o === l).length; return n ? [`${n > 1 ? `${n} ` : ''}${this.names[l]}`] : []; }).join(' and ');
     const haul = this.haul();
     const night = theTrip()!.half % 2 === 1;
     panel(won ? 'You made it out' : 'They got you',
       el('p', { text: won ? (haul || this.r.gotCrank ? `Back in town with ${[this.r.gotCrank ? "the drawbridge's crank" : '', haul].filter(Boolean).join(', ')}.` : 'Back in town with nothing but your skin.') : `You wake up back at camp, sore${haul ? `. ${haul[0].toUpperCase()}${haul.slice(1)}: gone` : ''}. Everything at camp is safe.${this.r.gotCrank ? ' The crank is back in the office.' : ''}` }),
+      won && left ? el('p', { text: SHELVES.LEFT.replace('{}', left) }) : null,
       el('p', { text: night ? 'Night is falling.' : 'The sun is coming up.' }),
-      button(won ? 'Back to town' : 'Back to camp', () => this.scene.start(whereYouAre())));
+      button(whereYouAre() === 'town' ? 'Back to town' : 'Back to camp', () => this.scene.start(whereYouAre())));
   }
 
   private menu() {

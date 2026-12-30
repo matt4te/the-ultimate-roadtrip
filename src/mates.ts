@@ -29,6 +29,7 @@ function goodFor(who: Mate, site: Site, night: boolean) {
     const eyes = night ? ' And he sees farther than your flashlight.' : '';
     if (site === 'docks') return `One boat has drifted out of reach. Moose can jump it.${eyes}`;
     if (site === 'cannery') return `Moose can slip into one sealed crate, without a sound.${eyes}`;
+    if (site === 'bookstore') return `Nothing to slip into here. Moose has opinions about the cat section, though.${eyes}`;
     return `Moose can slip into the ${site === 'sawmill' ? 'office' : 'stock room'} for one thing.${eyes}`;
   }
   const nose = site === 'museum' ? ' He whines at figures that are real.' : '';
