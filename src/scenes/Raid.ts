@@ -23,7 +23,7 @@ import { comeBack, LOOT, openRaid, type RaidLog } from '../rules/trip.ts';
 import { showTip } from '../tips.ts';
 import { readouts, type Readouts } from '../readouts.ts';
 import { raidLoops, turnSounds } from '../raid-sounds.ts';
-import { ambience, goOn, play, playAll } from '../sound.ts';
+import { ambience, goOn, music, play, playAll } from '../sound.ts';
 import { soundSwitch } from '../hud.ts';
 import { COSTUMES, paintBars, paintFigure, paintSeaLion } from '../towns/astoria-art.ts';
 import { lookOf } from '../towns/index.ts';
@@ -143,6 +143,7 @@ export class Raid extends Phaser.Scene {
     this.warnedAt = -99;
     setNight(r.night);
     ambience(this, raidLoops(r));
+    music('raid', r.night);
 
     // ---- The page parts, then the board between them ----
     this.hearts = el('div', { class: 'hearts' });

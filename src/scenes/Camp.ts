@@ -21,7 +21,7 @@ import { nearness, sawScene, sceneDue, sitBy } from '../rules/together.ts';
 import { campOf, sleep, SLEEP_FOOD, type Trip } from '../rules/trip.ts';
 import { askedToSettle, change, practising, saveTrip, savingFails, theTrip } from '../save.ts';
 import { settle, type Settling } from '../settle.ts';
-import { ambience, play } from '../sound.ts';
+import { ambience, music, play } from '../sound.ts';
 import { Swipes } from '../swipe.ts';
 import { showLoot, showTip } from '../tips.ts';
 import { lookOf } from '../towns/index.ts';
@@ -252,6 +252,7 @@ export class Camp extends Phaser.Scene {
     if (!this.arriving) this.showSignal(make);
     if (look.rain) addRain(this, 50, night);
     ambience(this, [...(look.rain ? ['drizzle' as const] : night ? ['fire' as const] : []), ...(!this.arriving && nextCall(trip) ? ['radio' as const] : [])]);
+    music('camp', night);
 
     this.swipes = new Swipes(document.querySelector<HTMLElement>('#game')!, (d) => (this.busy ? (this.next = d) : this.move(d)), (x, y) => this.tap(x * perPx, y * perPx));
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.swipes.destroy());

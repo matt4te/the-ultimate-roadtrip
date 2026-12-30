@@ -26,6 +26,7 @@ import { canRide, canRideBack, partsFetch, partsKept, RACK_HOLDS, ride, waitsFor
 import { campOf, cleanName, comeBack, DEFAULT_NAME, GEAR, kitOf, makeCode, mateOf, matesOf, newTrip, openRaid, readCode, readTrip, MAX_HEADS, MAX_SPARE, setOut, sleep, SLEEP_FOOD, winsAt, type Trip } from '../src/rules/trip.ts';
 import { callFor, GOALS, type Said } from '../src/talks/dad.ts';
 import { INTRO } from '../src/talks/intro.ts';
+import { perform, TUNES, type Tune } from '../src/tunes.ts';
 import * as dogTalk from '../src/talks/cumin.ts';
 import { LEFT, LEVELS, STORIES, TALKS } from '../src/talks/moose.ts';
 import { SCENES } from '../src/talks/together.ts';
@@ -1610,5 +1611,28 @@ for (let seed = 0; seed < 50; seed++)
     assert(new Set(now).size === 8 && now.every((i) => i >= 0 && i < 18), 'each has a place of its own');
     assert.deepEqual(now, lying(seed, half, 18, 8), 'and stays there until the time changes');
     assert(!lying(seed, half + 1, 18, 8).some((i) => now.includes(i)), 'when they all move');
+  }
+
+// ---- The music ----
+for (const [mood, { day, night }] of Object.entries(TUNES))
+  for (const [when, tune] of Object.entries<Tune>({ day, night })) {
+    const which = `${mood} ${when}`;
+    for (const bar of Object.values(tune.parts).flat(2)) {
+      const picks = bar.split(' ');
+      assert(picks.length === 8, `eight picks to a bar in ${which}: ${bar}`);
+      for (const one of picks.filter((x) => x !== '-')) {
+        const notes = one.split('+');
+        assert(notes.every((n) => /^[1-6]\.\d+[h/~,]*$/.test(n)), `can be read, in ${which}: ${bar}`);
+        assert(new Set(notes.map((n) => n[0])).size === notes.length, `one note to a string in ${which}: ${bar}`);
+      }
+    }
+    assert(tune.ways.length > 1 && tune.ways.every((w) => w.split(' ').every((part) => tune.parts[part])), `every part is written in ${which}`);
+    let last = '';
+    for (let i = 0; i < 20; i++) {
+      const { way, notes, parts, len } = perform(tune, last);
+      assert(way !== last, 'never the same way twice running');
+      assert(parts[0] === 0 && notes.every((n) => n.at >= -0.05 && n.at < len), 'and every note is inside it');
+      last = way;
+    }
   }
 console.log('Rules: all good');
