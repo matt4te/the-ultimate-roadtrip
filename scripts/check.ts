@@ -5,7 +5,7 @@ import { ALL_CALLS, FREE, goalsCall, hear, HEARD, holds, knowsGoals, nextCall, o
 import { CAR_JOBS, fit, FITTINGS, fittingsOf, fittingState, jobsOf, mechanicIn, nextRepair, partsToGo, repair, REPAIRS, repairState } from '../src/rules/bike.ts';
 import { dice } from '../src/rules/dice.ts';
 import { canFeed, canGrow, canTalk, closer, feed, headStart, HEATER_PUSH, isReady, leftFor, levelUp, LIKED, needed, newFriend, nextTalk, readFriend, talked, TOP, type Friend } from '../src/rules/friends.ts';
-import { AHEAD, HOME, LAST_OPEN, miles, placeAfter, TOWNS } from '../src/rules/journey.ts';
+import { HOME, LAST_OPEN, miles, placeAfter, TOWNS } from '../src/rules/journey.ts';
 import { CHOICES, CLOTH, HEROES, PARTS, readLook, shuffled } from '../src/rules/look.ts';
 import { canPack, endOfTheRoad, goalsDone, hasOpened, milestones, pack, roadOpen } from '../src/rules/milestones.ts';
 import { play } from './bot.ts';
@@ -938,6 +938,7 @@ assert.equal(readTrip({ ...later, crates: -1 })!.crates, 0);
 (globalThis as { document?: unknown }).document ??= { querySelector: () => null };
 const { LOOKS } = await import('../src/towns/index.ts');
 for (const [town, { shop: words }] of LOOKS.entries()) {
+  if (!TOWNS[town].raids.length) continue; // no street yet, so no shop
   for (const id of stockOf({ ...rich, town })) {
     assert(words.pitch[id], `${TOWNS[town].name}: the ${id} has a name and a line`);
     assert(!WARES[id].night || words.pitch[id].dark, `${TOWNS[town].name}: why the ${id} isn't out by day`);
@@ -1270,13 +1271,14 @@ assert.equal(sum, 298278294, 'camps in Forks never change');
     const tent = c.cells.indexOf('tent');
     if (Math.hypot(at.x - (tent % c.w), at.y - Math.floor(tent / c.w)) <= 2.3) near++;
     // A save from before it, standing right there
-    if (seed < 40) assert.deepEqual(readTrip({ ...newTrip(4, 'A', seed), town, reached: town, at })!.at, c.start, 'nobody stands in the flames');
+    if (seed < 40 && town <= LAST_OPEN) assert.deepEqual(readTrip({ ...newTrip(4, 'A', seed), town, reached: town, at })!.at, c.start, 'nobody stands in the flames');
     if (seed < 60) for (const level of [1, 2, 3]) {
       const cat = seat(c, c.start, level);
       assert(cat && !same(cat, at) && !same(dogSeat(c, c.start, cat)!, at), 'or sits in them');
     }
   }
-  assert(near > 1950, `it's by the tent, not ${near} times in 2000`);
+  const lit = TOWNS.filter((t) => t.fire).length * 1000;
+  assert(near > lit * 0.975, `it's by the tent, not ${near} times in ${lit}`);
 }
 // Exactly as the game saved it before Aberdeen: with the road open, and standing in town
 const beforeAberdeen = { v: 2, look: HEROES[3].look, name: 'Riley', seed: 5, half: 40, at: { x: 4, y: 6 }, place: 'town', stash: { food: 4, scrap: 9, parts: 3 }, bike: 3, packed: true, opened: true, bottles: 2, gear: ['bat', 'bag'], rested: true, wins: 4, won: { grocery: 2 }, raids: 9, raid: null, moose: 3 };
@@ -1361,11 +1363,18 @@ assert(TOWNS.every((t, i) => !t.closed || i > LAST_OPEN), 'closed towns come las
   assert(early.calls.dog === undefined && nextCall(early) === 'dog' && !signWaits(early) && townWaits(early, 'road') === null);
   // The road leads to the map, and no further
   const done = { ...ready, opened: true };
-  assert(waitsForTown(done, 3) && !canRide(done, 3) && !canRide(done, 3, true) && ride(done, 3, true) === null && !canRideBack(done), 'nobody can go on to Portland');
+  assert(waitsForTown(done, 3) && !canRide(done, 3) && ride(done, 3) === null && !canRideBack(done), 'nobody can go on to Portland');
   assert.deepEqual(readCode(makeCode(done)), done, 'the trip waits here, whole');
   assert(setOut({ ...done, half: 0 }, 'docks').raid, 'and you can go on raiding');
-  assert.deepEqual([placeAfter(0), placeAfter(1), placeAfter(2)?.name, placeAfter(3)], [TOWNS[1], TOWNS[2], 'Portland', null]);
-  assert(miles(AHEAD!, HOME) < miles(TOWNS[2], HOME), 'which is closer to home');
+  assert.deepEqual([placeAfter(0), placeAfter(1), placeAfter(2), placeAfter(3)], [TOWNS[1], TOWNS[2], TOWNS[3], null]);
+  // Except on a practice link: there are its camp and its call, and what it asks can't be done yet
+  const guest = ride({ ...done, stash: { food: 20, scrap: 20, parts: 5 } }, 3, true)!;
+  assert.deepEqual([TOWNS[guest.town].name, guest.reached, guest.place, guest.packed, guest.stash.parts], ['Portland', 3, 'camp', false, 0]);
+  assert(signWaits(guest) && nextCall(guest) === 'town3');
+  assert.deepEqual(milestones(pack(hear(guest, 'town3'))!).map((m) => [m.id, m.done]), [['mechanic', false], ['sidecar', false], ['supplies', true]]);
+  // A backup code from there puts you back in Astoria, with its road done and nothing of Portland's heard
+  const code = readCode(makeCode(hear(guest, 'town3')))!;
+  assert(code.town === 2 && code.reached === 2 && roadOpen(code) && hasOpened(code) && code.calls.town3 === undefined);
   assert(!endOfTheRoad(doneHere), 'and nowhere before');
   // With nothing at all, there's always the docks, hungry, and the bus
   const broke = { ...heard, stash: { food: 0, scrap: 0, parts: 0 } };
@@ -1671,7 +1680,7 @@ for (const town of TOWNS.keys()) {
   for (const id of ALL_CALLS) for (const l of callFor(id).lines) {
     fits(typeof l === 'string' ? l : 'moose' in l ? l.moose : l.line);
     if (typeof l === 'string' || !('replies' in l)) continue;
-    assert(id === 'town2' || id === 'dog', 'nobody answers him before Astoria');
+    assert(id === 'town2' || id === 'town3' || id === 'dog', 'nobody answers him before Astoria');
     assert.equal(l.replies.length, 3);
     for (const { say, back } of l.replies) {
       assert(say.length <= 34 && back.length > 0, say);

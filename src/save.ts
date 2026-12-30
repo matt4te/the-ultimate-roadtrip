@@ -61,6 +61,7 @@ function practiceTrip() {
   if (from > 0) {
     // Whatever it took to get there is done
     Object.assign(t, { town: from, reached: from, bike: REPAIRS.length, moose: WON_OVER, car: from > 1 ? CAR_JOBS.length : Math.min(n('car'), CAR_JOBS.length), crank: t.crank || from > 1 });
+    if (from > 2) Object.assign(t, { cumin: YOURS, fitted: [...new Set<Fitting>([...t.fitted, 'seat'])] });
     t.at = campOf(t).start;
   }
   if (askedFor && askedFor !== 'intro') Object.assign(t, { bike: REPAIRS.length, moose: WON_OVER, packed: true, opened: true, ...(from > 0 ? { car: CAR_JOBS.length, crank: true } : {}), ...(from > 1 ? { cumin: YOURS, fitted: [...new Set<Fitting>([...t.fitted, 'seat'])] } : {}) });
@@ -104,7 +105,7 @@ function practiceTrip() {
   t.wins = n('wins');
   if (site !== 'gas') t.won = { [site]: n('wins') };
   if (askedFor === 'ride') return ride(t, t.town + 1, true) ?? t; // already there, as when it plays for real
-  if (q.get('at') !== 'camp' && askedFor !== 'intro') t.place = 'town'; // even one that's closed. Raids start from town
+  if (q.get('at') !== 'camp' && askedFor !== 'intro' && TOWNS[t.town].raids.length) t.place = 'town'; // even one that's closed, once it has raids, and so a street. Raids start from town
   if (q.get('at') !== 'raid') return t;
   const out = setOut(t, site);
   if (q.has('seed')) out.raid!.seed = n('seed'); // the very raid asked for

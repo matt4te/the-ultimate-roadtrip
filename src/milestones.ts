@@ -9,7 +9,7 @@ import { saveTrip, theTrip } from './save.ts';
 import { lookOf } from './towns/index.ts';
 import { button, el, panel } from './ui.ts';
 
-const NAMES: Record<Goal, string> = { moose: 'Find Moose', bike: 'Fix the bike', car: 'Build the hatchback', crank: "Find the bridge's crank", dog: 'Find someone loud', room: 'Make room in the car', supplies: 'Pack supplies' };
+const NAMES: Record<Goal, string> = { moose: 'Find Moose', bike: 'Fix the bike', car: 'Build the hatchback', crank: "Find the bridge's crank", dog: 'Find someone loud', room: 'Make room in the car', mechanic: 'Find a mechanic', sidecar: 'Get work done on the car', supplies: 'Pack supplies' };
 const need = (t: Trip) => `${suppliesFor(t).food} food and ${suppliesFor(t).scrap} scrap`;
 const HINTS: Record<Goal, (t: Trip) => string> = {
   moose: (t) => ["He's in Forks somewhere. Look where you raid.", 'You saw his eyes. Bring him some food.', 'He took your food. Now wait near him, quietly.', 'Back with you, and happy about it.'][t.moose],
@@ -19,6 +19,9 @@ const HINTS: Record<Goal, (t: Trip) => string> = {
   dog: (t) => ['Louder than you. Try the docks by day, and bring Moose.', "There's a dog at the docks. Go by night, with Moose.", 'Go by day, with Moose, and lead him to the road.', 'Cumin. Loud, and yours.'][t.cumin],
   room: (t) => t.fitted.includes('seat') ? (t.cumin >= YOURS ? 'A mattress, for Cumin. He has lent Moose a corner of it.' : 'A mattress, for whoever it turns out to be.')
     : `${t.cumin >= YOURS ? 'For Cumin' : 'For whoever it turns out to be'}. The mechanic can put in a bed, for 4 parts.`,
+  // Who the mechanic is, and what the work is, stay a surprise until then
+  mechanic: () => 'The garage in town is shut. Whoever ran it took the good tools.',
+  sidecar: () => 'It got you this far, noisily. First, find someone who can fix things.',
   supplies: (t) => (isPacked(t) ? 'Packed, and mostly not eaten.' : `${need(t)}, for the road.`),
 };
 
@@ -33,8 +36,8 @@ function list(t: Trip) {
 
 /** Where the road stands. In a town where someone has to clear it (`road.ready`), having done it all isn't enough. */
 function state(t: Trip, atRoad: boolean) {
-  const { blocked, ready } = lookOf(t).road;
-  if (!roadOpen(t)) return atRoad ? blocked : 'Blocked, until you have all of these.';
+  const { blocked, ready } = lookOf(t).road ?? {}; // a town without a street has no road out yet
+  if (!roadOpen(t)) return atRoad && blocked ? blocked : 'Blocked, until you have all of these.';
   if (hasOpened(t) || !ready) return `Clear, all the way out of ${TOWNS[t.town].name}.`;
   return townWaits(t, 'road') ? "That's everything. Now go and hear what Dad has to say: the radio at camp is going wild." : ready;
 }

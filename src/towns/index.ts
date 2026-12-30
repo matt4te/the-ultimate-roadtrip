@@ -11,6 +11,7 @@ import type { Gear, Trip } from '../rules/trip.ts';
 import { ABERDEEN } from './aberdeen.ts';
 import { ASTORIA } from './astoria.ts';
 import { FORKS } from './forks.ts';
+import { PORTLAND } from './portland.ts';
 
 /** Every street has these places, in the same spots: two to raid at the far end, the garage and the shop, then the camp and the free scavenging spot. */
 export type Slot = 'road' | 'raid1' | 'raid2' | 'garage' | 'shop' | 'camp' | 'wreck';
@@ -25,8 +26,8 @@ export type Building = {
 /** Someone lying in the street. `x`: 0 is the middle of the road and 1 its edge. `y`: how far down the street. Or `on` a building: from its foot, in its own units. */
 export type Lounger = { on?: Slot; x: number; y: number; /** Lying on (0, 0), up to 64 wide and 34 tall. `up`: its head is, to bark at you. */ paint: (g: Ctx, up?: boolean) => void };
 
-/** What changes on a ride: it starts raining, it stops, or you come to the long bridge. */
-export type Cue = 'rain' | 'dry' | 'bridge';
+/** What changes on a ride: it starts raining, it stops, you come to the long bridge, into the city, or to the tall hedges. */
+export type Cue = 'rain' | 'dry' | 'bridge' | 'city' | 'hedges';
 
 type Garage = {
   who: Person;
@@ -79,7 +80,12 @@ export type TownLook = {
   barks?: { day: string[]; night: string[] };
   camp: {
     title: string;
-    thing: (g: Ctx, thing: Thing, p: Palette, night: boolean, bike: number) => void;
+    /** `kind`: which of its `trees` it is, for a tree. */
+    thing: (g: Ctx, thing: Thing, p: Palette, night: boolean, bike: number, kind: number) => void;
+    /** How many different trees there are, if more than one. */
+    trees?: number;
+    /** What's all around the board, over the whole screen, in tiles of 50. The header covers it down to `clear`. Without it that's one plain color. */
+    beyond?: (g: Ctx, w: number, h: number, p: Palette, clear: number, board: { x: number; y: number; w: number; h: number }) => void;
     /** What you look out over from the top of the board, which goes up behind the header. Painted from (0, 0) down to where the ground starts at `h`, in tiles of 50. The header covers it down to `clear`. Only for a camp with a `shore`. */
     view?: (g: Ctx, w: number, h: number, p: Palette, night: boolean, clear: number) => void;
     /** Painted over the plain floor, in tiles of 50. */
@@ -87,12 +93,14 @@ export type TownLook = {
     bike: (t: Trip) => string;
     /** The car you find here, on two tiles of its own: painted as `parked` is, by how many of its jobs are done. */
     car?: { paint: (g: Ctx, p: Palette, done: number, fitted: readonly Fitting[]) => void; /** Moose in it, painted over that, where he stays dry if it rains here: on the first of its tiles. */ moose?: (g: Ctx, p: Palette, done: number) => void; about: (t: Trip) => string };
-    /** The scene of finding where to camp (src/settle.ts): two lines in the strip at most, so there's room to say how to go on. `hidden` and `found` are for a car you find. If you come in one, there are `look`, as you walk up to the view, and `seen`, for what's there. */
-    settle: { enter: string; hidden?: string; found?: string; look?: string; seen?: string; camp: string };
+    /** The scene of finding where to camp (src/settle.ts): two lines in the strip at most, so there's room to say how to go on. `hidden` and `found` are for a car you find. If you come in one, there are `look`, as you walk up to the view, and `seen`, for what's there up close: with `shouts` all over it, or petals coming down in the colors of `petals`. */
+    settle: { enter: string; hidden?: string; found?: string; look?: string; seen?: string; shouts?: string[]; petals?: number[]; camp: string };
     /** Dad, when there's no call you have to hear (those are in src/talks/dad.ts). He can't hear you, so he never answers you. */
     radio: (t: Trip) => string;
     /** What Moose says here, instead of his usual lines (src/moose.ts). */
     moose?: { day: string[]; night: string[]; basket: string[]; /** Also said by day in the car, before and after it has doors. */ car?: { open: string[]; shut: string[] }; /** Also said under the tarp, at night. */ tarp?: string[] };
+    /** The same for Cumin (src/cumin.ts). */
+    cumin?: { day: string[]; night: string[] };
   };
   mechanic: Mechanic | Fitter;
   shop: {
@@ -115,13 +123,14 @@ export type TownLook = {
   /** On the map, before you've been. */
   pitch?: string;
   /** What's said on the way here, the first time. A `cue` changes the scenery from that line on: src/rides/ has what each one does. */
-  ride?: { who: 'Moose' | 'Dad' | 'You'; text: (name: string) => string; cue?: Cue }[];
+  ride?: { who: 'Moose' | 'Cumin' | 'Dad' | 'You'; text: (name: string) => string; cue?: Cue }[];
   /** The first thing said at camp when you get here. */
   arrive: string;
 };
 
 /** All a town needs at first, while it's `closed` (src/rules/journey.ts): the way there and its camp. */
 export type CampLook = Pick<TownLook, 'state' | 'palette' | 'rain' | 'camp' | 'pitch' | 'ride' | 'arrive'>;
-export const LOOKS: readonly TownLook[] = [FORKS, ABERDEEN, ASTORIA];
+// Portland has no street yet, and nobody gets to one while it has no raids
+export const LOOKS: readonly TownLook[] = [FORKS, ABERDEEN, ASTORIA, PORTLAND as TownLook];
 /** The town you're in. */
 export const lookOf = (t: Trip) => LOOKS[t.town];

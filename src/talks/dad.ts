@@ -120,6 +120,32 @@ export const GOALS: readonly Call[] = [
     ],
     tip: 'Dad can hear you from now on',
   },
+  // Only a mechanic to look for. Who it turns out to be stays a surprise
+  {
+    lines: [
+      {
+        line: "“You've all stopped moving. Is everybody all right? My map says you're in a... rose garden?”",
+        replies: [
+          { say: "“It's lovely, actually.”", back: ["“Oh, good. You were due a lovely. I'm writing that on the map. ‘Lovely.’”"] },
+          { say: '“We can\'t see out.”', back: ["“Then nothing can see in! I couldn't have picked better. I'd have picked the same one, only slower.”"] },
+          { say: '“It bit the dog.”', back: ["“The GARDEN did? ...Oh, thorns. Tell him I'm sorry. Tell him it wasn't personal.”"] },
+        ],
+      },
+      {
+        line: "“And how's the car? Don't say ‘fine’. I heard it when you pulled in. I heard it from FLORIDA.”",
+        replies: [
+          { say: '“...Fine.”', back: ["“{name}. That is my own ‘fine’. I invented that ‘fine’.”"] },
+          { say: '“It goes clunk.”', back: ['“Do the clunk for me. ...Oh no. Oh, I knew a car that did that. I used to have a car that did that.”'] },
+          { say: '“Moose, tell him.”', back: [{ moose: '“It goes clunk. EVERY freaking corner. I\'ve started leaning.”' }, '“Thank you, buddy. That\'s very clear.”'] },
+        ],
+      },
+      "“It's mountains after this, and clunk is no good on a mountain. You need a mechanic. A real one.”",
+      "“There's a garage in Portland, but folks on here say it's shut. So ask around. Somebody always knows a somebody.”",
+      '“And pack more than last time. It goes up, and then it goes on being up.”',
+      "“I'd fix it myself if I were there. You'd hold the flashlight. I'd say you're holding it wrong. ...I'd love that.”",
+    ],
+    tip: 'Dad wants you to find a mechanic. This list is in the menu, too',
+  },
 ];
 
 export const callFor = (id: CallId): Call => (id === 'hello' ? HELLO : id === 'moose' ? MOOSE_BACK : id === 'dog' ? DOG : GOALS[Number(id.slice(4))]);

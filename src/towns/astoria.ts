@@ -64,6 +64,7 @@ export const ASTORIA: TownLook = {
       enter: "There's a strange noise down by the water. So you drive the other way: up, until the road runs out.",
       look: 'A tower on top of the hill, painted all the way round. You could see anything coming from here. You look down.',
       seen: 'Sea lions. Hundreds of them. On the docks, in the street, on a parked car. Moose: “No. Freaking no.”',
+      shouts: ['ARK!', 'ORK!', 'ARK ARK!'],
       camp: "You set up at the foot of the tower. It hasn't rained in an hour. Neither of you trusts it.",
     },
     radio: (t) => inTurn(t, isNight(t.half) ? [

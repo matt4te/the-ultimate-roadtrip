@@ -13,6 +13,7 @@ const N = Number(process.argv[2]) || 100;
 const MOST = 40;
 
 TOWNS.forEach(({ name, raids, supplies }, town) => {
+  if (!raids.length) return console.log(`${name.padEnd(9)} has no raids yet`);
   const at = { parts: [] as number[], food: [] as number[], scrap: [] as number[], shop: [] as number[], left: [] as number[] };
   const per = { parts: 0, food: 0, scrap: 0, home: 0, n: 0 };
   for (let k = 0; k < N; k++) {
@@ -20,7 +21,7 @@ TOWNS.forEach(({ name, raids, supplies }, town) => {
     const won: Partial<Record<Site, number>> = {};
     const when: Partial<Record<keyof typeof at, number>> = {};
     for (let n = 1; n <= MOST && Object.keys(when).length < 4; n++) {
-      const site = raids[n % 2];
+      const site = raids[n % raids.length];
       const { r } = play(k * 1000 + n, ((n + (n >> 1)) & 1) === 1, 'clumsy', tierFor(won[site] ?? 0, site), site);
       have.food = Math.max(0, have.food - RAID_FOOD);
       per.n++;

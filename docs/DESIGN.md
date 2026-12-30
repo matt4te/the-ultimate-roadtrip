@@ -170,7 +170,7 @@ By day he sleeps in the stock room, so you have to open it. By night he prowls t
 
 **Cumin's friendship.** It works as Moose's does, but he loves you from the first second, so his five levels are how brave he is: Scared of the tent, Scared of the dark, Scared, but goes anyway, Mostly brave, Good boy. Astoria opens the second, and later towns the rest. His story at the second: when everyone left in a hurry he hid from the noise, and came out to find nobody. The sea lions were big and loud and didn't mind him, so he stayed. He doesn't tell it as a sad story. Moose goes quiet, then moves over a few inches. At camp the two get short scenes together: Cumin wants to play, Moose sets rules that Cumin forgets, and over time Moose's spot gets closer to Cumin's, which nobody may mention.
 
-**Portland, the fourth town.** Designed with Matt on 2026-12-30, and not built yet. It's still a raiding town. The teen mechanic you rescue there leads into crafting, which starts in Bend.
+**Portland, the fourth town.** Designed with Matt on 2026-12-30. Its ride, its camp and Dad's first call are built, on practice links only. It's still a raiding town. The teen mechanic you rescue there leads into crafting, which starts in Bend.
 - **The camp** is a rose garden gone wild, with hedges so tall they wall you in. Astoria's camp was all view, and this one is hidden and cozy, with a campfire.
 - **The street** is leafy and green, with bikes parked on everything and food carts under the trees. By day it's half asleep. By night the string lights come on and there are more traders. It stays small, so that New Orleans can be the town that wakes at night.
 - **The shopkeeper** runs a food cart with a roped-off line. You have to queue, though nobody else is there. He's sure the wait is why it's good.
@@ -286,6 +286,12 @@ By day he sleeps in the stock room, so you have to open it. By night he prowls t
 - After their first scene Moose gives up his basket and sits nearer to Cumin, and in the end right beside him. Nobody mentions it.
 
 **Still open in Astoria.** Every number and price, and how much the road takes. Cumin's exact words, without borrowing any catchphrases from Scooby-Doo.
+
+**Portland's ride, camp and first call** (built, for Matt to try). All the words are first drafts.
+- The ride: off the long green bridge, inland through the trees with a snowy mountain behind them, past houses with bikes on everything, one of them up a tree, and along a tall hedge full of roses. You drive, Moose has the passenger seat, and Cumin has his head out of the back window.
+- Finding camp: Cumin puts his head through the hedge, and that's the way in. The camp has a brick path, sundials and rose bushes, and there's hedge to the edges of the screen.
+- The call: you answer twice. The next stretch is mountains, the car goes clunk, and the garage in Portland is shut, so find a mechanic.
+- The list says “Find a mechanic” and “Get work done on the car”, so neither Wren nor the sidecar is given away. Supplies are 16 food and 12 scrap, one step up from Astoria.
 
 **Portland's numbers** (not built). The tall bike takes 2 parts and then 2 more, the sidecar 3, Cumin's helmet 2 and the roof rack 3, so 7 are needed and 12 do everything. If that's a grind, the bike goes to 1 and 2 first. The workshop has about 2 parts by day and 3 by night, and the bookstore a few. Batteries cost about 2 scrap. Check it all with the bots before Matt plays.
 
