@@ -280,10 +280,11 @@ export function paintYardFloor(g: Ctx, c: Camp, p: Palette, seed: number) {
 }
 
 // ---- The hatchback ----
-/** By how many of its jobs are done: 1 the tires, 2 the battery, 3 the engine, 4 the doors and seats. Stands on y = 0, about 100 across, facing right. `fitted`: what's been added since, up to 74 tall. `inside` paints who's in it, behind the doors. With the sidecar it's 97 tall, and 118 with Wren up there (`riding`). */
+/** By how many of its jobs are done: 1 the tires, 2 the battery, 3 the engine, 4 the doors and seats. Stands on y = 0, about 100 across, facing right. `fitted`: what's been added since, up to 74 tall. `inside` paints who's in it, behind the doors. With the sidecar it's 90 tall, and 114 with Wren up there (`riding`). */
 export function paintCar(g: Ctx, p: Palette, done: number, fitted: readonly Fitting[] = [], inside?: () => void, riding = false) {
   const [body, rust] = ['#d08a3e', '#8d4a35'];
   oval(g, p.shade, 0, 0, 52, 6);
+  if (fitted.includes('sidecar')) paintSidecar(g, p, riding); // on the far side
   if (fitted.includes('heater')) {
     // Its stovepipe goes out at the back, and up
     line(g, p.ink, 5, () => { g.moveTo(-40, -36); g.lineTo(-47, -38); g.lineTo(-47, -64); });
@@ -356,7 +357,6 @@ export function paintCar(g: Ctx, p: Palette, done: number, fitted: readonly Fitt
       dot(g, p.metal, x, -9.5, 2);
     }
   }
-  if (fitted.includes('sidecar')) paintSidecar(g, p, riding);
 }
 
 /** Moose looking out of its back window, painted over paintCar(). Once it has doors, there's glass in front of him. */

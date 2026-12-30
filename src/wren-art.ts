@@ -123,21 +123,15 @@ export function paintWrenRiding(g: Ctx, p: Palette, done: 0 | 1 | 2 = 2, down = 
   paintWren(g, false);
   g.restore();
 }
-/** Her bike as the sidecar, over a car painted by paintCar() on y = 0: held just off the ground, and bolted to its roof and its door. About 97 tall, or 118 with her on it (`riding`). */
+/** Her bike as the sidecar, on the far side of the car, which paintCar() paints over it: only what's above the roof shows, and she rides higher than that (`riding`). About 90 tall, or 114 with her on it. */
 export function paintSidecar(g: Ctx, p: Palette, riding = false) {
-  const x = SIDECAR_X;
-  for (const [bx, y] of [[x - 13, -57], [x + 13, -57], [x - 8, -24], [x + 11, -24]]) { box(g, '#8d97a5', bx - 5, y - 2.5, 10, 5, 1.5); for (const dx of [-3, 3]) dot(g, INK, bx + dx, y, 1.1); }
   g.save();
-  g.translate(x, -8);
-  // A pale edge, or its wheels are lost in the car's, and its frame in the door
-  line(g, '#fff6dc', 8, () => { for (const wx of [-19, 20]) { g.moveTo(wx + 12, -13); g.arc(wx, -13, 12, 0, TAU); } });
-  line(g, '#fff6dc', 7, () => { g.moveTo(-19, -13); g.lineTo(-6, -37); g.lineTo(13, -37); g.lineTo(1, -13); g.closePath(); g.moveTo(20, -13); g.lineTo(12, -58); });
+  g.translate(8, -7);
+  g.scale(0.94, 0.94);
   if (riding) paintWrenRiding(g, p, 2, false);
   else paintTallBike(g, p, 2, false);
   g.restore();
 }
-/** Where it stands along the car: by the front window, which is Moose's. */
-const SIDECAR_X = 3;
 /** At camp, on a tile of 50 around (0, 0): on her feet, with her toolbox beside her, and by night a lamp. */
 export function paintWrenAtCamp(g: Ctx, night: boolean) {
   oval(g, 'rgba(40,25,50,.28)', 17, 20, 15, 3.5);
@@ -171,9 +165,9 @@ export const WREN_CARDS: Record<'sidecar' | 'helmet', (g: Ctx, p: Palette) => vo
     g.clip();
     g.translate(-3, 37);
     g.scale(0.78, 0.78);
+    paintSidecar(g, p);
     shape(g, '#d08a3e', () => { g.moveTo(-60, -12); g.lineTo(-60, -56); g.lineTo(4, -56); g.quadraticCurveTo(9, -56, 12, -52); g.lineTo(26, -34); g.lineTo(60, -28); g.lineTo(60, -12); });
     poly(g, p.cream, -13, -34, -13, -51, 5, -51, 19, -34);
-    paintSidecar(g, p);
     g.restore();
   },
   helmet(g) {

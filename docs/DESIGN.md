@@ -230,10 +230,10 @@ Built. Matt decided the details on 2026-12-30:
 - Afterwards she's at camp, with all her tools, and the workshop is empty but for her traps.
 - First drafts: all the words, and the numbers for how far she's heard.
 
-**The sidecar** (Matt's idea). Her tall bike is bolted to the passenger side of the hatchback, and she rides up there, higher than the roof, next to Moose's window. Moose keeps the passenger seat, and Cumin his bed in the back. When you build the sedan in Burns, the sidecar moves over to it (Matt, 2026-12-30): it's her bike, and she wouldn't leave it.
+**The sidecar** (Matt's idea). Her tall bike is bolted to the driver's side of the hatchback, the far side as we see it, so only its top shows, and she rides up there, higher than the roof. Matt chose that on 2026-12-30, because on the near side it hid the whole car. Moose keeps the passenger seat, and Cumin his bed in the back. When you build the sedan in Burns, the sidecar moves over to it (Matt, 2026-12-30): it's her bike, and she wouldn't leave it.
 
 **Wren at camp** (built, for Matt to try). All the words are first drafts.
-- She stands by the car with her toolbox, day and night. Until the sidecar is on, her tall bike leans behind the car. A "!" shows when you have the parts for the sidecar, or when the bike still needs its grade. Portland's garage stays shut.
+- She stands by the car with her toolbox, day and night. Until the sidecar is on, her tall bike leans on the hood. A "!" shows when you have the parts for the sidecar, or when the bike still needs its grade. Portland's garage stays shut.
 - Tap her for what she builds: the sidecar, Cumin's helmet, and the roof rack if you skipped it. Each shows on the car or on Cumin right away, wherever they're drawn.
 - She has a few everyday lines, by day, by night, one about the grade you gave, and one about eating sitting down once Dad has called. Her friendship, with levels and stories, comes in a later round (Matt, 2026-12-30).
 - If the game closed before you graded her bike, she asks at camp.

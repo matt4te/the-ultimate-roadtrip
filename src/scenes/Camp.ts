@@ -171,9 +171,10 @@ export class Camp extends Phaser.Scene {
       make('car', 140, 124, (g) => {
         g.translate(68, 102);
         if (trip.wren === RIDDEN && !trip.fitted.includes('sidecar')) {
-          // Her bike leans on the far side of it, for now
+          // Her bike leans on the hood, for now
           g.save();
-          g.translate(-6, -4);
+          g.translate(32, -2);
+          g.rotate(-0.2);
           paintTallBike(g, p);
           g.restore();
         }

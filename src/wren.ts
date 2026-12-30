@@ -141,7 +141,7 @@ export const AT_CAMP = {
       offer: "“We bolt my bike to your car, and I ride up top. So really, your car is the SIDECAR. Think about it.”",
       already: "“It's on. You can check the bolts. I did, four times. Look, don't touch.”",
       said: "“Done. That's never coming off. I used ALL the bolts. Don't ask where I got the last three.”",
-      about: "Her tall bike, bolted to Moose's side of the car. She rides up there, higher than the roof. He looked up, she looked down, and they nodded.",
+      about: "Her tall bike, bolted to your side of the car. She rides up there, higher than the roof. Moose looked up, she looked down, and they nodded.",
       note: 'Wren rides along from now on. That was the work the car needed for the road out',
       paint: WREN_CARDS.sidecar,
     },

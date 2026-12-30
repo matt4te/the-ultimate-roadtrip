@@ -201,7 +201,7 @@ export const TALKS: readonly Talk[] = [
   {
     id: 'sidecar',
     fitted: 'sidecar',
-    line: "“There's a girl outside my window. Way up. On a bike. I looked at her, she looked at me. We nodded.”",
+    line: "“There's a girl up there. Higher than the roof. On a bike. I looked up, she looked down. We nodded.”",
     replies: [
       { say: 'What did you talk about?', back: '“NOTHING. A whole hour of freaking nothing. She GETS it.”', liked: true },
       { say: 'She has a better view.', back: "“She has WEATHER. I have a dashboard, and it's warm. I'm not freaking even looking up.”" },
