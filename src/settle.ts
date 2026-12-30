@@ -149,8 +149,8 @@ export function settle({ scene, place, tile, p, things, hero, dark, words, compa
       await tapped();
       barks.remove();
       if (over) return;
-      camera.pan(scene.scale.width / 2, scene.scale.height / 2, 500, 'Sine.easeInOut');
-      camera.zoomTo(1, 500, 'Sine.easeInOut');
+      camera.pan(scene.scale.width / 2, scene.scale.height / 2, 500, 'Sine.easeInOut', true); // even if you tapped before it got there
+      camera.zoomTo(1, 500, 'Sine.easeInOut', true);
     }
     if (tarp && car) {
       say(words.hidden ?? '');

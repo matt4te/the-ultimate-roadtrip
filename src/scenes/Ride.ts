@@ -7,6 +7,7 @@ import { WAYS, type Way } from '../rides/index.ts';
 import { isNight } from '../rules/camp.ts';
 import { TOWNS } from '../rules/journey.ts';
 import { theTrip } from '../save.ts';
+import { music } from '../sound.ts';
 import { Swipes } from '../swipe.ts';
 import { lookOf } from '../towns/index.ts';
 import { el, setNight, show } from '../ui.ts';
@@ -28,6 +29,7 @@ export class Ride extends Phaser.Scene {
     const lines = look.ride ?? [];
     const night = !isNight(trip.half); // it was the other half of the day when you left
     setNight(night);
+    music('ride', night);
 
     // ---- The page parts ----
     const go = el('button', { class: 'do', click: () => this.next() });

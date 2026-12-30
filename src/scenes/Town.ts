@@ -22,7 +22,7 @@ import { change, saveTrip, savingFails, theTrip } from '../save.ts';
 import { showTip } from '../tips.ts';
 import { readouts, type Readouts } from '../readouts.ts';
 import { lookOf, type Fitter, type Lounger, type Slot } from '../towns/index.ts';
-import { ambience, play } from '../sound.ts';
+import { ambience, music, play } from '../sound.ts';
 import { button, el, panel, panelOpen, screenSize, setNight, show, tapSpot } from '../ui.ts';
 
 /** What's said about a place that waits for one of Dad's calls. */
@@ -65,6 +65,7 @@ export class Town extends Phaser.Scene {
     const p = look.palette(night);
     setNight(night);
     ambience(this, look.rain ? ['drizzle'] : []);
+    music('town', night);
 
     const head = (this.head = this.header());
     this.top = readouts(head);

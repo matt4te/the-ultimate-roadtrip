@@ -4,9 +4,9 @@ import { GOODS, grain, paintArm, paintEyes, paintGap, paintHero, paintBlade, pai
 import { openBackup } from '../backup.ts';
 import { itemCard } from '../item-card.ts';
 import { ALONG, AT_DOCKS, CUMIN_STEPS, HELLO } from '../cumin.ts';
-import { paintCumin, paintCuminSide, paintPost, paintWedged } from '../cumin-art.ts';
+import { paintAfter, paintCumin, paintCuminSide, paintPost, paintWedged } from '../cumin-art.ts';
 import { ON_RAID, SCARED, STARTLED, STEPS } from '../moose.ts';
-import { CALM, ring, ringSafe } from '../rules/cumin.ts';
+import { CALM, keeper, ring, ringSafe, tug } from '../rules/cumin.ts';
 import { vehicleOf } from '../rules/bike.ts';
 import { BLINK, canGift, flees, groaner, NEAR, seesEyes, seesMoose } from '../rules/moose.ts';
 import { addRain } from '../rain.ts';
@@ -23,7 +23,7 @@ import { comeBack, LOOT, openRaid, type RaidLog } from '../rules/trip.ts';
 import { showTip } from '../tips.ts';
 import { readouts, type Readouts } from '../readouts.ts';
 import { raidLoops, turnSounds } from '../raid-sounds.ts';
-import { ambience, goOn, play, playAll } from '../sound.ts';
+import { ambience, goOn, music, play, playAll } from '../sound.ts';
 import { soundSwitch } from '../hud.ts';
 import { COSTUMES, paintBars, paintFigure, paintSeaLion } from '../towns/astoria-art.ts';
 import { lookOf } from '../towns/index.ts';
@@ -83,6 +83,7 @@ export class Raid extends Phaser.Scene {
   private figures = new Map<number, Phaser.GameObjects.Image>();
   private told = 0; // how often Moose has pointed out a real figure
   private dog: { img: Phaser.GameObjects.Image; mark: Phaser.GameObjects.Text } | null = null;
+  private tugging: { sign: Phaser.GameObjects.Image; held: Phaser.GameObjects.Arc; road: Phaser.GameObjects.GameObject[] } | null = null; // his last step: whom he's after, and where to
   private hound: Phaser.GameObjects.Image | null = null; // Cumin, along with you
   private trembling: Phaser.Tweens.Tween | null = null;
   private lanes: Phaser.GameObjects.Rectangle[] = []; // where he could charge
@@ -124,6 +125,7 @@ export class Raid extends Phaser.Scene {
     this.figures.clear();
     this.wary = [];
     this.dog = null;
+    this.tugging = null;
     this.hound = null;
     this.trembling = null;
     this.lanes = [];
@@ -145,6 +147,7 @@ export class Raid extends Phaser.Scene {
     this.warnedAt = -99;
     setNight(r.night);
     ambience(this, raidLoops(r));
+    music('raid', r.night);
 
     // ---- The page parts, then the board between them ----
     this.hearts = el('div', { class: 'hearts' });
@@ -160,7 +163,7 @@ export class Raid extends Phaser.Scene {
     this.dock();
     const first = !this.log.acts.length && wantsTip(trip, 'raid'); // a card says the rest
     this.say(first ? `You have a bat and ${r.bottles} bottles. Throw a bottle, and they go to look at the crash.${r.hungry ? " You're hungry: one heart less." : ''}` : !this.log.acts.length
-      ? `${r.night && this.site === 'docks' ? r.pal && r.dog?.mood === 'shaking' ? "Something's shaking behind those crates. Get beside it with Moose, with no zombies in the ring of planks." : 'Sea lions only bark at night if you walk into one. Food has to land close.' : HINTS[this.site]} ${r.hungry ? "You're hungry: one heart less." : this.site === 'gas' && !r.pal ? 'Search shelves by walking into them. To leave, swipe down from the road.' : ''}`.trim()
+      ? `${r.night && this.site === 'docks' ? r.pal && r.dog?.mood === 'shaking' ? "Something's shaking behind those crates. Get beside it with Moose, with no zombies in the ring of planks." : 'Sea lions only bark at night if you walk into one. Food has to land close.' : tug(r) ? AT_DOCKS.GOAL : HINTS[this.site]} ${r.hungry ? "You're hungry: one heart less." : this.site === 'gas' && !r.pal ? 'Search shelves by walking into them. To leave, swipe down from the road.' : ''}`.trim()
       : 'Back where you left off.');
     const greet = r.hound ? ALONG.OUT : r.dog ? HELLO[r.cumin as 0 | 1 | 2] : ON_RAID[rain(r) ? 'RAIN' : 'OUT'];
     this.hello = (r.pal || r.hound) && !this.log.acts.length ? greet[r.night ? 'night' : 'day'] : '';
@@ -338,6 +341,11 @@ export class Raid extends Phaser.Scene {
           g.translate(40, 44);
           paintWedged(g, true, mood);
         });
+      for (const who of ['moose', 'lion', null] as const)
+        make(`r-after-${who}`, 40, 48, (g) => {
+          g.translate(20, 20);
+          paintAfter(g, who);
+        });
       make('r-post', 40, 70, (g) => {
         g.translate(20, 42);
         paintPost(g);
@@ -486,8 +494,8 @@ export class Raid extends Phaser.Scene {
     const up = t * (wedged ? 0.62 : how === 'flat' ? 0.4 : 0.72);
     if (ms) this.tweens.add({ targets: img, x: m.x, y: m.y, duration: ms }), this.tweens.add({ targets: mark, x: m.x, y: m.y - up, duration: ms });
     else img.setPosition(m.x, m.y), mark.setPosition(m.x, m.y - up);
-    const torn = dog.mood === 'torn' && !dog.done;
-    mark.setText(dog.done ? '' : dog.mood === 'barking' ? String(dog.n) : dog.mood === 'shaking' ? (r.pal?.busy ? `${dog.n}/${CALM}` : '') : torn ? (dog.after === 'moose' ? '♥' : dog.after === 'lion' ? 'Arf' : '?') : 'z').setVisible(wedged || lit(r, dog.at));
+    mark.setText(dog.done ? '' : dog.mood === 'barking' ? String(dog.n) : dog.mood === 'shaking' ? (r.pal?.busy ? `${dog.n}/${CALM}` : '') : dog.mood === 'torn' ? '' : 'z').setVisible(wedged || lit(r, dog.at));
+    this.showTug(ms);
     const near = new Set(ring(r));
     const safe = near.size > 0 && ringSafe(r);
     this.rings.forEach((o, i) => o.setVisible(near.has(i)).setFillStyle(BLUE, safe ? 0.12 : 0).setStrokeStyle(5, safe ? BLUE : RED, safe ? 0.75 : 0.95));
@@ -499,6 +507,40 @@ export class Raid extends Phaser.Scene {
       this.shaking = null;
       img.setAngle(0);
     }
+  }
+
+  /** The last step before he's yours: the road as the goal, a sign over him for whom he's after, and a ring round the sea lion that has him. */
+  private showTug(ms: number) {
+    const { r, tile: t } = this;
+    const how = tug(r);
+    if (!how) {
+      if (this.tugging) for (const o of [this.tugging.sign, this.tugging.held, ...this.tugging.road]) this.tweens.killTweensOf(o), o.destroy();
+      this.tugging = null;
+      return;
+    }
+    if (!this.tugging) {
+      const y = r.tiles.indexOf('E') / COLS;
+      const [a, b] = [this.middle({ x: 0, y }), this.middle({ x: COLS - 1, y })];
+      const x = (a.x + b.x) / 2;
+      const strip = this.add.rectangle(x, a.y, t * COLS - 10, t - 10, 0xfff6dc, 0.14).setStrokeStyle(5, 0xfff6dc, 0.95).setDepth(0.25);
+      const text = this.add.text(a.x - t * 0.3, a.y, AT_DOCKS.ROAD, { fontFamily: 'Jost', fontStyle: '800', fontSize: `${t * 0.42}px`, color: '#fff6dc', stroke: '#2f2635', strokeThickness: t * 0.09 }).setOrigin(0, 0.5).setDepth(0.3); // clear of where you start
+      this.tugging = {
+        sign: this.add.image(0, 0, 'r-after-null').setOrigin(0.5, 1).setDepth(61),
+        held: this.add.circle(0, 0, t * 0.62).setStrokeStyle(7, GOLD, 1).setDepth(59),
+        road: [strip, text],
+      };
+      this.tweens.add({ targets: [strip, text], alpha: 0.55, duration: 800, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
+      this.tweens.add({ targets: this.tugging.held, scale: 1.15, duration: 500, yoyo: true, repeat: -1 });
+    }
+    const { sign, held } = this.tugging;
+    const m = this.middle(r.dog!.at);
+    const to = { x: m.x, y: m.y - t * 0.62 };
+    sign.setTexture(`r-after-${how === 'moose' || how === 'lion' ? how : null}`);
+    if (ms && sign.x) this.tweens.add({ targets: sign, ...to, duration: ms });
+    else sign.setPosition(to.x, to.y);
+    const lion = keeper(r);
+    held.setVisible(!!lion);
+    if (lion) held.setPosition(this.middle(lion.at).x, this.middle(lion.at).y);
   }
 
   /** Cumin, along with you: a step behind, or against your leg when he's scared. */
@@ -1180,7 +1222,7 @@ export class Raid extends Phaser.Scene {
       else if (e.t === 'soothed') lines.unshift('The shaking stops. Nobody says anything about it.');
       else if (e.t === 'follows') lines.push(AT_DOCKS.FOLLOWS);
       else if (e.t === 'strays') lines.push(AT_DOCKS.STRAYS);
-      else if (e.t === 'joined') this.float(e.at, '♥', '#ffd98a'), lines.unshift('He sits down on the road, between you and Moose.');
+      else if (e.t === 'joined') this.float(e.at, '♥', '#ffd98a'), lines.unshift(AT_DOCKS.HERE);
       else if (e.t === 'sawing') {
         const sky = rain(r)!;
         lines.push(ev.some((o) => o.t === 'drowned') ? 'The saw starts, but nobody can hear it in this rain.' : `The saw screams to life! They all go to look, for ${Math.min(r.saw, sky.pours ? 0 : sky.left)} turns. ${r.loads ? 'One more tank of fuel after this.' : 'That was the last of the fuel.'}`);
@@ -1256,9 +1298,12 @@ export class Raid extends Phaser.Scene {
       this.warnedAt = r.turn;
       for (const z of fresh) this.warned.add(z.id);
     }
+    // On the road without Cumin, once you've found him: what's missing
+    const how = tileAt(r, r.at) === 'E' && (r.dog?.met || r.dog?.after === 'moose') ? tug(r) : null;
+    if (how && !lines.length) lines.push(AT_DOCKS.NOT_HERE[how === 'lion' && !baits(r) ? 'hungry' : how]);
     if (this.hello && !lines.length && (palHere(r) || houndHere(r))) lines.push(this.hello);
     if (r.turn >= 3 || lines.includes(this.hello)) this.hello = ''; // too late to be setting out
-    const said = lines.slice(0, 2);
+    const said = lines.filter((l) => !lines.includes(AT_DOCKS.HERE) || !l.startsWith("It's busy eating")).slice(0, 2); // that's no news once he's yours
     if (said.length) this.say(said.join(' '), said.some((l) => Object.values(alarms).includes(l)));
   }
 
@@ -1281,6 +1326,7 @@ export class Raid extends Phaser.Scene {
     const close = panel('Head back to town?', el('p', { text: `${haul ? `You're carrying ${haul}.` : 'Your bag is empty.'}${this.r.gotCrank ? ' And you have the crank.' : ''}` }),
       this.r.drops.length ? el('p', { text: `There's still ${this.r.drops.map((o) => `${o.n > 1 ? `${o.n} ` : ''}${this.names[o.what]}`).join(' and ')} of yours on the ground back there.` }) : null,
       this.r.pal?.has ? el('p', { text: this.r.pal.away ? "Moose isn't back yet. He'll catch up, but with nothing." : `Moose still has ${this.names[this.r.pal.has]} for you, but it won't fit in your bag.` }) : null,
+      tug(this.r) ? el('p', { text: AT_DOCKS.WITHOUT }) : null,
       this.r.pal?.busy === 'post' ? el('p', { text: AT_DOCKS.UP }) : null,
       button('Leave', () => {
         close();

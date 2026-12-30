@@ -1,6 +1,7 @@
 // Cumin the dog: 100 lb, mostly ridgeback with a bit of lab. Tan, with a dark muzzle, soft ears, the ridge down his back,
 // and a loop of dock rope with a float on it for a collar. Each is painted in units where a tile is 50 wide, his feet on y = 18.
-import { box, dot, line, oval, poly, shape, type Ctx } from './art.ts';
+import { box, dot, line, mooseHead, oval, poly, shape, type Ctx } from './art.ts';
+import { paintSeaLion } from './towns/astoria-art.ts';
 
 const COAT = { tan: '#d9954f', light: '#efbf7f', deep: '#b06f38', ridge: '#7a4526', mask: '#4a3033', ear: '#a5622f', white: '#fff3dc', tongue: '#e5766e', float: '#e8603c', rope: '#f3e0b4', ink: '#2f2635' };
 export type Mood = 'happy' | 'scared' | 'asleep' | 'loud';
@@ -125,4 +126,21 @@ export function paintPost(g: Ctx) {
   box(g, '#946747', -7, -27, 5, 44, 3);
   oval(g, '#b98a62', 0, -27, 7, 3);
   for (const y of [-12, -8.5]) box(g, '#f3e0b4', -8, y, 16, 2.6, 1.3);
+}
+
+/** The sign over him in the tug of war: whom he's after. `null`: nobody, just now. */
+export function paintAfter(g: Ctx, who: 'moose' | 'lion' | null) {
+  const back = who === 'moose' ? '#fff3d2' : who === 'lion' ? '#ffc93c' : '#cfc6cf';
+  poly(g, '#2f2635', -7, 13, 7, 13, 0, 24);
+  dot(g, '#2f2635', 0, 0, 18);
+  poly(g, back, -5, 12, 5, 12, 0, 20);
+  dot(g, back, 0, 0, 15.5);
+  g.save();
+  if (who === 'moose') {
+    g.translate(0, 4);
+    g.scale(0.78, 0.78);
+    mooseHead(g, false);
+  } else if (who === 'lion') paintSeaLion(g, false, -1.5, 7, 0.68, 1, true);
+  else for (const x of [-6, 0, 6]) dot(g, '#2f2635', x, 0, 2.2);
+  g.restore();
 }

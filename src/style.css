@@ -73,6 +73,8 @@ button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px
 .hearts i.gone { background: var(--cream); opacity: .25; }
 .dock { position: absolute; left: 10px; right: 10px; bottom: var(--bottom); display: grid; gap: 8px; }
 #ui > .dock { pointer-events: none; }
+.switches { display: flex; gap: 8px; }
+.switches button { flex: 1 1 0; min-width: 0; }
 .row { display: flex; gap: 5px; min-width: 0; pointer-events: auto; }
 .slot { flex: 1 1 36px; min-width: 0; max-width: 48px; height: 48px; padding: 0; border-radius: 10px; background: var(--deep); display: grid; place-items: center; position: relative; }
 /* How many are in it */

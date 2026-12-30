@@ -180,6 +180,18 @@ export function cuminTurn(r: Raid, ev: Event[]) {
   if (tileAt(r, r.at) === 'E' && palHere(r) && dog.after === 'moose' && steps(dog.at, r.at) <= CLOSE) closer(r, dog, 'joined', ev);
 }
 
+// ---- For the screen: how the tug of war stands ----
+/** The sea lion that has him now, which food would get him away from. */
+export const keeper = (r: Raid) => (r.dog?.mood === 'torn' && !r.dog.done ? (r.lions.find((l) => l.id === r.dog!.called && l.mood === 'asleep') ?? calls(r, r.dog.at) ?? null) : null);
+/** What he's up to: with a sea lion, after Moose, or neither, because Moose is hiding or too far off. Null when it isn't on. */
+export function tug(r: Raid): 'lion' | 'moose' | 'hiding' | 'far' | null {
+  const { dog, pal } = r;
+  if (dog?.mood !== 'torn' || dog.done || !pal) return null;
+  if (keeper(r)) return 'lion';
+  if (!palHere(r)) return 'hiding';
+  return steps(pal.at, dog.at) <= KEEN ? 'moose' : 'far';
+}
+
 // ---- At camp ----
 /** Where he sits, once he's yours: near the tent, on a tile that blocks nothing, and not on Moose's or yours. */
 export function dogSeat(c: Camp, you: Spot, moose: Spot | null): Spot | null {
