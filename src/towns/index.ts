@@ -69,8 +69,8 @@ export type Fitter = Garage & {
 };
 type Fit = { offer: string; paint: (g: Ctx, p: Palette) => void; done: { said: string; about: string; note: string } };
 
-/** Nobody works here. Its lines are taken in turn. */
-export type ShutGarage = { nobody: { day: string[]; night: string[] } };
+/** Nobody works here. Its lines are taken in turn. `found`: once you've found a mechanic somewhere else. */
+export type ShutGarage = { nobody: { day: string[]; night: string[] }; found: string[] };
 
 export type TownLook = {
   state: string;

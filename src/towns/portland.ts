@@ -1,5 +1,5 @@
 // Portland: green, overgrown, and with a garage that's shut. How it's drawn is in portland-art.ts, and its rules are in src/rules/journey.ts.
-// It can't be finished yet: nobody can be found to fix the car, and the school is shut. First drafts: Matt hasn't approved these lines yet. Words in the strip have to fit at 375 wide.
+// It can't be finished yet: Wren can be won over at the school (src/wren.ts), but she doesn't work on the car so far. First drafts: Matt hasn't approved these lines yet. Words in the strip have to fit at 375 wide.
 // Dad only says to find a mechanic. Nothing here may give away who that turns out to be.
 import { inTurn, isNight } from '../rules/camp.ts';
 import { CART_COOK } from '../people.ts';
@@ -41,7 +41,7 @@ export const PORTLAND: TownLook = {
   street: {
     road: { name: 'Road out', tall: 58, wide: 130, paint: paintBikeHeap },
     raid1: { name: 'Bookstore', tall: 150, wide: 196, paint: paintBookstore, raid: 'bookstore' },
-    raid2: { name: 'School', tall: 132, wide: 200, paint: paintSchool, shut: 'The school is shut for the summer. The banner says to come back in September. It does not say which one.' },
+    raid2: { name: 'School', tall: 132, wide: 200, paint: paintSchool, raid: 'workshop' },
     garage: { name: 'Garage', tall: 128, wide: 190, paint: paintShutGarage },
     shop: { name: 'Shop', tall: 158, wide: 196, paint: paintFoodCart },
     camp: { name: 'Camp', tall: 100, wide: 184, paint: paintGardenGate },
@@ -120,6 +120,10 @@ export const PORTLAND: TownLook = {
         "Nobody. Just brambles, and a board with no tools on it. You'll have to find a mechanic somewhere else.",
       ],
     },
+    found: [
+      'Still shut. You tell the note that you have found a mechanic. It says “Back in 5 minutes”.',
+      'You look in at the outlines on the wall. Wren has asked about the big wrench. The outline fits hers exactly.',
+    ],
   },
   shop: {
     who: CART_COOK,
@@ -159,7 +163,7 @@ export const PORTLAND: TownLook = {
       coat: { name: 'Storm coat', line: '“One extra heart, every raid. People bought them for the rain, and wore them for the line.”' },
       rod: { name: 'Fishing rod', line: '“Hooks things from three steps away, three times a raid. Fishing is a line with a fish in it.”' },
       lamp: { name: 'Lighthouse lamp', line: '“You see two steps farther at night. A flashlight does one. It warms up slowly. I respect that.”', dark: '“You see two steps farther at night. It comes out after dark. You can wait. I have seen you.”' },
-      swap: { name: 'Swap a part', line: '“Two scrap for it. A mechanic would want it more, if you ever find one. Think it over.”' },
+      swap: { name: 'Swap a part', line: '“Two scrap for it. A mechanic would want it more. Mechanics are worth waiting for. Think it over.”' },
     },
     swapNeeded: '“Two scrap for it. But you still need that one. Some things are worth hanging on to.”',
     sold: {

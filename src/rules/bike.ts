@@ -1,4 +1,5 @@
 // The bike, and the cars after it: what the mechanic in each town does to them, in what order, and what it costs.
+import { LIST, RIDDEN } from './wren.ts';
 import { isNight } from './camp.ts';
 import { headStart, HEATER_PUSH } from './friends.ts';
 import { TOWNS } from './journey.ts';
@@ -38,8 +39,8 @@ export const jobsOf = (t: Trip) => JOBS[vehicleOf(t)];
 export const jobsDone = (t: Trip) => t[vehicleOf(t)];
 export const nextRepair = (t: Trip) => jobsOf(t).at(jobsDone(t)) ?? null;
 export const fittingsOf = (t: Trip) => FITS[t.town] ?? [];
-/** The parts it takes to finish it from here, with everything that can be added to it, even later on. */
-export const partsToGo = (t: Trip) => [...jobsOf(t).slice(jobsDone(t)), ...fittingsOf(t).filter((id) => !t.fitted.includes(id)).map((id) => FITTINGS[id])].reduce((sum, r) => sum + r.parts, 0);
+/** The parts it takes to finish it from here, with everything that can be added to it, even later on. In Wren's town, her tall bike counts too: LIST on each of two visits. */
+export const partsToGo = (t: Trip) => (TOWNS[t.town].goals.includes('mechanic') ? LIST * (Math.max(0, RIDDEN - Math.max(1, t.wren)) - (t.handed ? 1 : 0)) : 0) + [...jobsOf(t).slice(jobsDone(t)), ...fittingsOf(t).filter((id) => !t.fitted.includes(id)).map((id) => FITTINGS[id])].reduce((sum, r) => sum + r.parts, 0);
 export const mechanicIn = (half: number) => !isNight(half);
 
 /** Where a repair stands: done, ready to buy, short of parts, or waiting for the ones before it. */

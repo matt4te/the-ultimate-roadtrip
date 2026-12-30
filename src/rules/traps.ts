@@ -8,8 +8,8 @@ import { canReach, flatten, idx, noise, open, pickUp, same, spot, steps, tileAt,
 import { rollerAt, wayRolling } from './rolling.ts';
 
 export type TrapKind = 'bell' | 'chain' | 'wheel';
-/** `face`: which way a wheel goes. The tile underneath is plain floor, so everything else on a raid works as if it weren't there. */
-export type Trap = { id: number; at: Spot; kind: TrapKind; face: Dir; sprung: boolean };
+/** `face`: which way a wheel goes. The tile underneath is plain floor, so everything else on a raid works as if it weren't there. `by`: who set it off, which Wren wants to know. */
+export type Trap = { id: number; at: Spot; kind: TrapKind; face: Dir; sprung: boolean; by?: Springer };
 export type Springer = 'you' | 'zombie' | 'roller' | 'cumin' | 'wheel';
 
 export const HEAR_BELL = 6; // steps
@@ -37,6 +37,7 @@ export const wouldHear = (r: Raid, t: Trap) => r.zombies.filter((z) => z.mood !=
 export function spring(r: Raid, t: Trap, by: Springer, ev: Event[], z?: Zombie, was?: Spot) {
   if (t.sprung) return;
   t.sprung = true;
+  t.by = by;
   ev.push({ t: 'sprung', at: t.at, kind: t.kind, by, ...(z ? { id: z.id } : {}) });
   if (t.kind === 'bell') return noise(r, t.at, HEAR_BELL, 'bell', ev);
   if (t.kind === 'chain') {

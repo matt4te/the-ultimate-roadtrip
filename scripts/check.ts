@@ -12,7 +12,7 @@ import { postcard, postcards } from '../src/rules/postcards.ts';
 import { HOME, LAST_OPEN, miles, placeAfter, TOWNS } from '../src/rules/journey.ts';
 import { CHOICES, CLOTH, HEROES, PARTS, readLook, shuffled } from '../src/rules/look.ts';
 import { canFinish, canPack, endOfTheRoad, goalsDone, hasOpened, milestones, pack, roadOpen } from '../src/rules/milestones.ts';
-import { play } from './bot.ts';
+import { play, withWren } from './bot.ts';
 import { act, BAG, canReach, chokes, clearLine, COLS, DRIZZLE, fairRaid, flood, HEARTS, idx, isAct, lit, newRaid, POUR, pouring, PRY, rain, RAID_RULES, replay, same, stacks, steps, SAW_LOADS, SAW_TURNS, searchable, spot, tileAt, WARNING, watched, type Act, type Loot, type Raid, type Setup } from '../src/rules/raid.ts';
 import { BLINK, canGift, flees, groaner, inBasket, restsAt, seat, seesMoose, WON_OVER, type Cat } from '../src/rules/moose.ts';
 import { canCharge, canRun, FLAT, houndHere, lane, type Hound } from '../src/rules/hound.ts';
@@ -37,6 +37,7 @@ import { perform, TUNES, type Tune } from '../src/tunes.ts';
 import * as dogTalk from '../src/talks/cumin.ts';
 import { LEFT, LEVELS, STORIES, TALKS } from '../src/talks/moose.ts';
 import { SCENES } from '../src/talks/together.ts';
+import { blame, canHand, elbowRoom, GRADES, inHerWay, KEEP_OFF, lineLeft, LIST, OVERTIME_TIER, owed, RIDDEN, WORK } from '../src/rules/wren.ts';
 import { nearness, sawScene, SCENE_EVERY, sceneDue, sitBy } from '../src/rules/together.ts';
 
 const roll = (seed: number, name: string) => Array.from({ length: 5 }, ((d) => () => d.next())(dice(seed, name)));
@@ -112,15 +113,15 @@ assert.deepEqual(readTrip({ v: 1, look: 1, name: 'Old', seed: 5, half: 2, at: { 
 // Exactly as the game saved it before Forks had a street: nothing may be lost
 const beforeTown = { v: 1, look: 3, name: 'Riley', seed: 5, half: 7, at: { x: 4, y: 6 }, stash: { food: 4, scrap: 9, parts: 3 }, wins: 2, raids: 5, raid: null };
 const now = { v: 2, look: HEROES[3].look }; // looks were a number before they came in parts
-assert.deepEqual(readTrip(beforeTown), { ...beforeTown, ...now, place: 'camp', bike: 0, town: 0, reached: 0, stops: [], car: 0, fitted: [], cumin: 0, crank: false, packed: false, opened: false, bottles: 0, gear: [], crates: 0, looked: [], rested: false, won: {}, moose: 0, mate: 'moose', calls: { hello: FREE, town0: FREE }, tuned: 0, tips: [...TIPS], foundFood: false, heads: 0, scenes: [], friends: { moose: newFriend(), cumin: newFriend() } }, 'a save from before the town carries over whole');
+assert.deepEqual(readTrip(beforeTown), { ...beforeTown, ...now, place: 'camp', bike: 0, town: 0, reached: 0, stops: [], car: 0, fitted: [], cumin: 0, wren: 0, handed: false, grade: null, crank: false, packed: false, opened: false, bottles: 0, gear: [], crates: 0, looked: [], rested: false, won: {}, moose: 0, mate: 'moose', calls: { hello: FREE, town0: FREE }, tuned: 0, tips: [...TIPS], foundFood: false, heads: 0, scenes: [], friends: { moose: newFriend(), cumin: newFriend() } }, 'a save from before the town carries over whole');
 const midRaid = { ...beforeTown, raid: { rules: RAID_RULES, seed: 77, night: true, hungry: false, tier: 1, paid: 1, acts: ['N', '.'] } };
-assert.deepEqual(readTrip(midRaid), { ...midRaid, ...now, raid: { ...midRaid.raid, site: 'gas' }, place: 'camp', bike: 0, town: 0, reached: 0, stops: [], car: 0, fitted: [], cumin: 0, crank: false, packed: false, opened: false, bottles: 0, gear: [], crates: 0, looked: [], rested: false, won: {}, moose: 0, mate: 'moose', calls: { hello: FREE, town0: FREE }, tuned: 0, tips: [...TIPS], foundFood: false, heads: 0, scenes: [], friends: { moose: newFriend(), cumin: newFriend() } }, 'even in the middle of a raid');
+assert.deepEqual(readTrip(midRaid), { ...midRaid, ...now, raid: { ...midRaid.raid, site: 'gas' }, place: 'camp', bike: 0, town: 0, reached: 0, stops: [], car: 0, fitted: [], cumin: 0, wren: 0, handed: false, grade: null, crank: false, packed: false, opened: false, bottles: 0, gear: [], crates: 0, looked: [], rested: false, won: {}, moose: 0, mate: 'moose', calls: { hello: FREE, town0: FREE }, tuned: 0, tips: [...TIPS], foundFood: false, heads: 0, scenes: [], friends: { moose: newFriend(), cumin: newFriend() } }, 'even in the middle of a raid');
 assert.equal(readTrip({ ...beforeTown, place: 'town' })!.place, 'town');
 assert.equal(readTrip({ ...beforeTown, place: 'moon' })!.place, 'camp');
 // Exactly as it was saved before the mechanic: the parts you'd found still count
 const beforeMechanic = { ...beforeTown, place: 'town' };
 const carried = readTrip(beforeMechanic)!;
-assert.deepEqual(carried, { ...beforeMechanic, ...now, bike: 0, town: 0, reached: 0, stops: [], car: 0, fitted: [], cumin: 0, crank: false, packed: false, opened: false, bottles: 0, gear: [], crates: 0, looked: [], rested: false, won: {}, moose: 0, mate: 'moose', calls: { hello: FREE, town0: FREE }, tuned: 0, tips: [...TIPS], foundFood: false, heads: 0, scenes: [], friends: { moose: newFriend(), cumin: newFriend() } }, 'a save from before the mechanic carries over whole');
+assert.deepEqual(carried, { ...beforeMechanic, ...now, bike: 0, town: 0, reached: 0, stops: [], car: 0, fitted: [], cumin: 0, wren: 0, handed: false, grade: null, crank: false, packed: false, opened: false, bottles: 0, gear: [], crates: 0, looked: [], rested: false, won: {}, moose: 0, mate: 'moose', calls: { hello: FREE, town0: FREE }, tuned: 0, tips: [...TIPS], foundFood: false, heads: 0, scenes: [], friends: { moose: newFriend(), cumin: newFriend() } }, 'a save from before the mechanic carries over whole');
 assert.equal(repair({ ...carried, half: 8 })!.stash.parts, 2, 'and its parts pay for repairs');
 assert.deepEqual(readCode(makeCode({ ...carried, bike: 2 })), { ...carried, bike: 2 }, 'repairs are in the save and the code');
 for (const bike of [-1, 1.5, REPAIRS.length + 1, 'x']) assert.equal(readTrip({ ...beforeTown, bike })!.bike, 0);
@@ -673,6 +674,21 @@ assert(act(r, '.').some((e) => e.t === 'bark' && e.dog && !e.you), 'it barks for
   const q = late(false, { coming: { at: { x: 0, y: 8 }, left: 1 }, zombies: [zombie(0, 8, { stun: 2 })] });
   act(q, '.');
   assert(q.coming && q.zombies.length === 1);
+  // Standing in the middle of the road, as in the entrance of the bookstore and the workshop, keeps nobody away
+  for (const site of ['bookstore', 'workshop'] as const)
+    for (const night of [false, true]) {
+      const r = newRaid({ seed: 5, night, hungry: false, tier: 2, site });
+      const every = night ? 40 : 50;
+      Object.assign(r, { zombies: [], turn: every - WARNING - 1 });
+      assert(same(r.at, { x: 4, y: 11 }) && act(r, '.').some((e) => e.t === 'coming') && steps(r.coming!.at, r.at) === 4, `${site}: it's on its way, from as far off as it can`);
+      for (let i = 0; i < WARNING; i++) act(r, '.');
+      assert.equal(r.zombies.length, 1, `${site}: and it comes`);
+    }
+  // With both ends taken, it waits for one of them
+  const full = newRaid({ seed: 5, night: false, hungry: false, tier: 2, site: 'bookstore' });
+  Object.assign(full, { zombies: [zombie(0, 11, { stun: 99 }), zombie(8, 11, { id: 2, stun: 99 })], turn: 50 - WARNING - 1 });
+  act(full, '.');
+  assert(full.coming);
 }
 
 // ---- The bike workshop: traps ----
@@ -792,6 +808,145 @@ assert(act(r, '.').some((e) => e.t === 'bark' && e.dog && !e.you), 'it barks for
     const alone = { ...structuredClone(r), zombies: [], held: 0 };
     assert([...flood(alone.tiles, [idx(alone.at)], () => false)].some((i) => alone.tiles[i] === 'E') || wayRolling(alone, (s) => tileAt(alone, s) === 'E'), 'and there is a way out');
   }
+}
+
+// ---- Wren, at the workshop: three visits, and a grade ----
+{
+  const setup = (wren: number, night: boolean, seed: number, more: Partial<Setup> = {}): Setup => ({ seed, night, hungry: false, tier: 1, site: 'workshop', ...withWren(wren, night), ...more });
+  const front = (r: Raid) => ({ x: r.maker!.bench.x, y: r.maker!.bench.y + 1 });
+  /** Straight to the bench, with nobody about. */
+  const there = (r: Raid) => (r.zombies = [], r.at = { x: front(r).x, y: front(r).y + 1 }, r);
+  const kinds = (ev: ReturnType<typeof act>) => ev.map((e) => e.t);
+
+  // She changes nothing about the place, so a raid without her plays out the same
+  for (let seed = 0; seed < 40; seed++)
+    for (const [wren, night] of [[0, false], [0, true], [2, true], [3, false]] as const) {
+      const [a, b] = [newRaid(setup(wren, night, seed)), newRaid({ ...setup(wren, night, seed), wren: undefined })];
+      assert.deepEqual([a.tiles, a.finds, a.zombies, a.traps], [b.tiles, b.finds, b.zombies, b.traps]);
+      assert(a.maker && !b.maker);
+    }
+
+  // 1. By day, up to her bench
+  let r = there(newRaid(setup(0, false, 5)));
+  for (const t of r.traps) t.sprung = true;
+  assert.equal(r.maker!.mood, 'hidden');
+  r.at = { ...r.at, y: r.at.y + 4 };
+  while (steps(r.at, r.maker!.bench) > 5) r.at.y--;
+  r.at = { x: front(r).x, y: r.maker!.bench.y + 3 };
+  r.tiles[idx(r.at)] = '.';
+  assert(kinds(act(r, '.')).includes('clink') && r.wren === 0, 'you hear her first');
+  r.at = { ...front(r), y: front(r).y + 1 };
+  r.tiles[idx(front(r))] = r.tiles[idx(r.at)] = '.';
+  assert(kinds(act(r, 'N')).includes('met') && r.wren === 1 && r.maker!.mood === 'bench');
+  assert.equal(blame(r), 'none', 'these went off by themselves, for this test');
+  for (const [by, whose] of [['you', 'you'], ['roller', 'you'], ['cumin', 'cumin'], ['zombie', 'zombie']] as const) assert.equal(blame({ ...r, traps: [{ ...r.traps[0], sprung: true, by }] }), whose);
+  assert(!canHand(r) && act(r, 'hand').length === 0, 'one step a raid');
+  // Not by night, when she's asleep
+  r = there(newRaid(setup(0, true, 5)));
+  r.tiles[idx(front(r))] = r.tiles[idx(r.at)] = '.';
+  assert(kinds(act(r, 'N')).includes('warm') && r.wren === 0);
+
+  // 2. By night: the parts, then twelve turns without a zombie near her
+  r = newRaid(setup(1, true, 7));
+  assert.deepEqual(r.traps.map((t) => t.sprung), [true, true, true, false, false, false], 'most of the traps have gone off');
+  there(r).at = front(r);
+  assert(canHand(r) && owed(r) === 0 && r.maker!.parcel === LIST);
+  const before = r.turn;
+  assert(kinds(act(r, 'hand')).includes('handed') && r.turn === before + 1 && r.maker!.handed && r.maker!.parcel === 0 && r.wren === 1);
+  assert(r.coming, 'and one is on its way');
+  r.coming = null;
+  let n = r.maker!.n;
+  r.zombies = [zombie(r.maker!.bench.x, r.maker!.bench.y + KEEP_OFF, { stun: 99, hp: 9 })];
+  r.tiles[idx(r.zombies[0].at)] = '.';
+  assert(elbowRoom(r).includes(idx(r.zombies[0].at)));
+  assert(kinds(act(r, '.')).includes('paused'));
+  for (let i = 0; i < 5; i++) assert(!kinds(act(r, '.')).includes('paused') && r.maker!.n === n, 'she waits, and forgets nothing');
+  r.zombies = [];
+  let clangs = 0;
+  for (; r.wren === 1; n++) clangs += act(r, '.').filter((e) => e.t === 'noise' && e.from === 'clang').length;
+  assert.deepEqual([n, clangs, r.wren, r.maker!.handed, r.maker!.mood], [WORK, 2, 2, false, 'bench'], 'twelve turns in all, hammering now and then');
+  // Without parts from camp, those in your bag will do. By day, she won't have them
+  r = there(newRaid(setup(1, true, 7, { parcel: 1 })));
+  r.at = front(r);
+  assert(!canHand(r) && owed(r) === 1);
+  r.bag = ['food', 'parts', 'parts'];
+  act(r, 'hand');
+  assert.deepEqual(r.bag, ['food', 'parts'], 'and only as many as it takes');
+  r = there(newRaid(setup(1, false, 7)));
+  Object.assign(r, { at: front(r), bag: ['parts', 'parts'] });
+  assert(!canHand(r) && act(r, '.').some((e) => e.t === 'chat' && e.why === 'tonight'));
+
+  // 3. By day: her line, with a cart and a trap in it at least
+  for (let seed = 0; seed < 120; seed++) {
+    const r = newRaid(setup(2, false, seed));
+    const { way, bench } = r.maker!;
+    assert(same(way[0], front(r)) && tileAt(r, way.at(-1)!) === 'E' && way.slice(0, -1).every((s) => tileAt(r, s) !== 'E') && new Set(way.map(idx)).size === way.length && steps(bench, way[0]) === 1);
+    assert(way.every((s, i) => !i || steps(s, way[i - 1]) === 1) && way.every((s) => ['.', 'U', 'E'].includes(tileAt(r, s))));
+    assert(way.some((s) => inHerWay(r, s) === 'cart') && way.some((s) => inHerWay(r, s) === 'trap'));
+  }
+  r = there(newRaid(setup(2, false, 3)));
+  r.at = front(r);
+  act(r, 'hand');
+  assert(r.maker!.mood === 'riding' && lineLeft(r).length);
+  for (let i = 0; i < 30 && !r.maker!.waits; i++) act(r, '.');
+  const [at, why] = [r.maker!.at, r.maker!.waits];
+  assert(why && inHerWay(r, lineLeft(r)[0]) === why);
+  let rings = 0;
+  for (let i = 0; i < 8; i++) rings += act(r, '.').filter((e) => e.t === 'noise' && e.from === 'ring').length;
+  assert(same(r.maker!.at, at) && rings === 2 && r.wren === 2, 'she waits there, and rings');
+  // A zombie doesn't stop her
+  for (const t of r.traps) t.sprung = true;
+  for (const o of r.rollers) r.tiles[idx(o.at)] = '.';
+  r.rollers = [];
+  r.zombies = [zombie(lineLeft(r)[0].x, lineLeft(r)[0].y, { stun: 99 })];
+  assert(kinds(act(r, '.')).includes('ducked'));
+  let ridden = false;
+  for (let i = 0; i < 20 && !ridden; i++) ridden = kinds(act(r, '.')).includes('ridden');
+  assert(ridden && r.wren === RIDDEN && r.maker!.mood === 'gone' && r.over === null);
+
+  // Clumsy bots get through all three, and so can people
+  for (const wren of [0, 1, 2]) {
+    let through = 0;
+    for (let seed = 0; seed < 12; seed++) through += +((play(seed, wren === 1, 'clumsy', 1, 'workshop', withWren(wren, wren === 1)).r.wren ?? 0) > wren);
+    assert(through >= 9, `visit ${wren + 1}: ${through} of 12`);
+  }
+
+  // What's kept: every step, won or lost, and your parts
+  const t: Trip = { ...newTrip(0, 'A', 3), moose: WON_OVER, cumin: YOURS, town: 3, reached: 3, stops: [null, null, null], place: 'town', half: 1, wren: 1, stash: { food: 3, scrap: 0, parts: 3 }, won: { workshop: 5 } };
+  const out = setOut(t, 'workshop');
+  assert.deepEqual([out.raid!.wren, out.raid!.parcel, out.stash.parts, out.raid!.tier], [1, LIST, 1, OVERTIME_TIER]);
+  assert.deepEqual(readCode(makeCode(out)), out);
+  assert.equal(setOut({ ...t, half: 0 }, 'workshop').raid!.parcel, undefined, 'nothing to bring by day');
+  assert.equal(setOut(t, 'bookstore').raid!.wren, undefined);
+  const open_ = () => openRaid(out.raid!);
+  assert.deepEqual([comeBack(out, { ...open_(), over: 'lost' })].map((o) => [o.wren, o.handed, o.stash.parts]), [[1, false, 3]], 'not handed over yet: they come home');
+  const given = open_();
+  Object.assign(given, { zombies: [], at: front(given) });
+  act(given, 'hand');
+  const lost = comeBack(out, { ...given, over: 'lost' });
+  assert.deepEqual([lost.wren, lost.handed, lost.stash.parts], [1, true, 1], 'handed over: she keeps them');
+  const again = setOut({ ...lost, half: 3 }, 'workshop');
+  assert(again.raid!.handed && !again.raid!.parcel && again.stash.parts === 1);
+  const back = openRaid(again.raid!);
+  Object.assign(back, { zombies: [], at: front(back) });
+  assert(canHand(back) && owed(back) === 0, 'and next time she only has to finish');
+  const calledOff = readTrip({ ...out, raid: { ...out.raid!, rules: RAID_RULES - 1 } })!;
+  assert.deepEqual([calledOff.raid, calledOff.stash], [null, t.stash], "a raid from older rules is called off, and gives back food and parts");
+  // The grade
+  const rode = { ...t, wren: RIDDEN };
+  for (const grade of GRADES) assert.equal(readCode(makeCode({ ...rode, grade }))!.grade, grade);
+  for (const grade of ['B', 1, undefined]) assert.equal(readTrip({ ...rode, grade })!.grade, null);
+  for (const wren of [-1, 4, 'x']) assert.equal(readTrip({ ...t, wren })!.wren, 0);
+  // From before her: in Portland already, and in the middle of a raid there
+  const { wren: _w, handed: _h, grade: _g, ...older } = { ...t, wren: 0 };
+  assert.deepEqual(readTrip(older), { ...t, wren: 0 });
+  const inShop = setOut({ ...t, wren: 0 }, 'bookstore');
+  const { wren: _a, handed: _b, grade: _c, ...olderRaid } = inShop;
+  assert.deepEqual(readTrip({ ...olderRaid, raid: { ...inShop.raid!, rules: 10 } }), { ...t, wren: 0, raids: inShop.raids, place: 'town' });
+  // The milestone, and what it leaves
+  assert.deepEqual([0, 2, RIDDEN].map((wren) => milestones({ ...t, wren })[0]).map((m) => [m.id, m.n, m.of, m.done]), [['mechanic', 0, 3, false], ['mechanic', 2, 3, false], ['mechanic', 3, 3, true]]);
+  assert(!canFinish(rode) && !roadOpen({ ...rode, packed: true }), 'the car still has to wait');
+  assert.deepEqual([[0, false], [1, false], [1, true], [2, false], [2, true], [3, false]].map(([wren, handed]) => partsToGo({ ...t, car: CAR_JOBS.length, wren: wren as number, handed: handed as boolean })), [4, 4, 2, 2, 0, 0], 'the shop knows which parts are spoken for');
 }
 
 // ---- The bookstore: shelves on wheels ----
@@ -1569,7 +1724,7 @@ assert.equal(sum, 298278294, 'camps in Forks never change');
 // Exactly as the game saved it before Aberdeen: with the road open, and standing in town
 const beforeAberdeen = { v: 2, look: HEROES[3].look, name: 'Riley', seed: 5, half: 40, at: { x: 4, y: 6 }, place: 'town', stash: { food: 4, scrap: 9, parts: 3 }, bike: 3, packed: true, opened: true, bottles: 2, gear: ['bat', 'bag'], rested: true, wins: 4, won: { grocery: 2 }, raids: 9, raid: null, moose: 3 };
 const old = readTrip(beforeAberdeen)!;
-assert.deepEqual(old, { ...beforeAberdeen, town: 0, reached: 0, stops: [], car: 0, fitted: [], cumin: 0, crank: false, crates: 0, looked: [], mate: 'moose', calls: { hello: FREE, town0: FREE, moose: HEARD }, tuned: 0, tips: [...TIPS], foundFood: false, heads: 0, scenes: [], friends: { moose: newFriend(), cumin: newFriend() } }, 'a save from before Aberdeen carries over whole, in Forks');
+assert.deepEqual(old, { ...beforeAberdeen, town: 0, reached: 0, stops: [], car: 0, fitted: [], cumin: 0, wren: 0, handed: false, grade: null, crank: false, crates: 0, looked: [], mate: 'moose', calls: { hello: FREE, town0: FREE, moose: HEARD }, tuned: 0, tips: [...TIPS], foundFood: false, heads: 0, scenes: [], friends: { moose: newFriend(), cumin: newFriend() } }, 'a save from before Aberdeen carries over whole, in Forks');
 assert.deepEqual(readCode(makeCode(beforeAberdeen as unknown as typeof old)), old, 'and so does its backup code');
 assert(roadOpen(old) && canRide(old, 1));
 assert(!canRide(old, 0) && !canRide(old, 2) && !canRide(old, -1), 'only to the next town');

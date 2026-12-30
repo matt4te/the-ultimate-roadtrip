@@ -26,6 +26,8 @@ import { showTip } from '../tips.ts';
 import { readouts, type Readouts } from '../readouts.ts';
 import { lookOf, type Fitter, type Lounger, type ShutGarage, type Slot, type TownLook } from '../towns/index.ts';
 import { ambience, music, play } from '../sound.ts';
+import { onCard } from '../wren.ts';
+import { RIDDEN } from '../rules/wren.ts';
 import { button, el, panel, panelOpen, screenSize, setNight, show, tapSpot } from '../ui.ts';
 
 /** What's said about a place that waits for one of Dad's calls. */
@@ -339,7 +341,9 @@ export class Town extends Phaser.Scene {
     if (!site) return this.say(closed);
     const paid = trip.stash.food >= RAID_FOOD;
     const extra = trip.bottles ? el('p', { text: `You're bringing ${trip.bottles} extra ${trip.bottles === 1 ? 'bottle' : 'bottles'}.` }) : null;
-    const about = site === 'bookstore'
+    const about = site === 'workshop'
+      ? night ? "It's dark, and more of them are about. Somebody's traps are all over the floor, but their reflectors shine." : "Lockers full of bike parts, and somebody's traps all over the floor. They work on you, and on zombies."
+      : site === 'bookstore'
       ? night ? "It's dark, and more of them are browsing. The shelves on wheels still roll. There's more to find by night, and some of it is up on the high shelves." : 'Miles of books, and some of the shelves are on wheels. Push one to block their view, or pull one to see what it was hiding.'
       : site === 'museum'
       ? night ? "It's dark, and the zombie movie exhibit is still up. More of the wax figures aren't wax by night, but there's more in the cells, too." : "It was a jail, then a museum, with a zombie movie exhibit on when the real thing hit. Most of the figures are wax. The car parts are in the cells, and the key is at the front desk."
@@ -353,6 +357,7 @@ export class Town extends Phaser.Scene {
       ? night ? "It's dark, and more of them are up and about. The cans are harder to spot, but the stock room is better." : 'Most of them are asleep on their feet. Noise wakes them, so go quietly. Mostly food in here.'
       : night ? "It's dark. They're faster at night and there are more of them, but they can't see far, and there's better loot." : "They're slow by day, but they can spot you from far off.";
     const bait = site === 'docks' && trip.heads ? el('p', { text: `You're bringing ${trip.heads} fish ${trip.heads === 1 ? 'head' : 'heads'} for the sea lions.` }) : null;
+    const wrens = site === 'workshop' ? onCard(trip, night) : null;
     // Moose is always with you by now, and knows what sea lions like. Until you've heard about it in the shop
     const who = pickMate(site, site === 'docks' && !knows(trip, 'heads') && trip.cumin < YOURS ? FISH_HEADS : null);
     const shut = panel({ gas: 'Gas station', grocery: 'Grocery', cannery: 'Cannery', sawmill: 'Sawmill', docks: 'The docks', museum: 'Film museum', bookstore: 'Bookstore', workshop: 'Bike workshop' }[site],
@@ -360,6 +365,7 @@ export class Town extends Phaser.Scene {
       site === 'grocery' && !trip.wins ? el('p', { text: 'New to this? The gas station is a better place to start.' }) : null,
       el('p', { text: paid ? `Going takes ${RAID_FOOD} food and half a day.` : "You have no food, so you'd go hungry: one heart less. It takes half a day." }),
       site === 'sawmill' && !trip.crank ? el('p', { text: "The drawbridge's crank is locked in the office." }) : null,
+      wrens ? el('p', { text: wrens }) : null,
       trip.rested ? el('p', { text: "You're rested: one extra heart." }) : null,
       extra,
       bait,
@@ -374,7 +380,7 @@ export class Town extends Phaser.Scene {
     const trip = theTrip()!;
     const m = lookOf(trip).mechanic;
     if ('nobody' in m) {
-      const lines = m.nobody[isNight(trip.half) ? 'night' : 'day'];
+      const lines = trip.wren === RIDDEN ? m.found : m.nobody[isNight(trip.half) ? 'night' : 'day'];
       return this.say(lines[this.visits++ % lines.length]);
     }
     if (!mechanicIn(trip.half)) return this.say(nextRepair(trip) || 'fits' in m ? m.shut : m.shutDone);

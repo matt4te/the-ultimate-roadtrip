@@ -13,8 +13,9 @@ import { cast } from './rod.ts';
 import { pulling, pushing, roll, wayRolling, type Roller, type Stuck } from './rolling.ts';
 import { SITES, type Site } from './sites.ts';
 import { addTraps, armed, spring, trapAt, trapsFair, trapsTurn, treads, type Springer, type Trap, type TrapKind } from './traps.ts';
+import { addWren, chat, hand, wrenTurn, type Chat, type Maker } from './wren.ts';
 
-export const RAID_RULES = 10;
+export const RAID_RULES = 11;
 export const COLS = 9;
 export const ROWS = 12;
 export const HEARTS = 4;
@@ -70,8 +71,9 @@ export type Kit = { bottles: number; hits: number; room: number; hearts: number;
  *  `crank`: the drawbridge's crank is still here to find, in the sawmill's office.
  *  `withMoose`: he's yours, and came along (src/rules/pal.ts).
  *  `withCumin`: he's yours, and came along (src/rules/hound.ts). Never both of them.
- *  `cumin`: how far you've got with him, at the docks (src/rules/cumin.ts). Without it he isn't there. */
-export type Setup = { seed: number; night: boolean; hungry: boolean; tier: number; site?: Site; kit?: Kit; moose?: number; crank?: boolean; withMoose?: boolean; withCumin?: boolean; cumin?: number };
+ *  `cumin`: how far you've got with him, at the docks (src/rules/cumin.ts). Without it he isn't there.
+ *  `wren`: the same with her, at the workshop (src/rules/wren.ts). `parcel`: parts you're bringing her. `handed`: she has them already. */
+export type Setup = { seed: number; night: boolean; hungry: boolean; tier: number; site?: Site; kit?: Kit; moose?: number; crank?: boolean; withMoose?: boolean; withCumin?: boolean; cumin?: number; wren?: number; parcel?: number; handed?: boolean };
 export type Raid = Setup & {
   tiles: Tile[]; finds: Record<number, Find[]>; bare: number[]; zombies: Zombie[]; nextId: number;
   at: Spot; hp: number; hearts: number; bag: Loot[]; /* in the order you found it: stacks() has the slots */ room: number; bottles: number; heads: number; casts: number; bat: number; fuse: boolean; key: boolean; power: boolean;
@@ -90,9 +92,10 @@ export type Raid = Setup & {
   rollers: Roller[]; // the shelves on wheels at the bookstore, and the tool carts at the workshop
   traps: Trap[]; // at the workshop
   held: number; // turns you're stuck in a chain
+  maker: Maker | null; // Wren, at the workshop
   coming: { at: Spot; left: number } | null; // another one is on its way: where it comes in, and in how many turns
 };
-type Noise = 'bottle' | 'fight' | 'power' | 'cans' | 'pry' | 'saw' | 'bark' | 'whistle' | 'topple' | 'charge' | 'roll' | 'bell' | 'crash';
+type Noise = 'bottle' | 'fight' | 'power' | 'cans' | 'pry' | 'saw' | 'bark' | 'whistle' | 'topple' | 'charge' | 'roll' | 'bell' | 'crash' | 'clang' | 'ring';
 /** What happened, for the screen to show. */
 export type Event =
   | { t: 'spotted' | 'killed' | 'bashed' | 'shoved' | 'bitten' | 'arrived' | 'woke'; id: number; at: Spot }
@@ -131,10 +134,14 @@ export type Event =
   | { t: 'knocked'; at: Spot } // you, and where it hit you
   | { t: 'side'; at: Spot } // a locker only opens from the front
   | { t: 'tangled'; at: Spot; n: number } // you pull at the chain, and how many more turns it holds
+  | { t: 'clink' | 'warm' | 'met' | 'handed' | 'paused' | 'overtime' | 'ducked' | 'ridden'; at: Spot } // Wren: you hear her, or miss her, and then her three steps. A zombie has to duck
+  | { t: 'worked'; at: Spot; n: number }
+  | { t: 'blocked'; at: Spot; why: 'cart' | 'trap' } // in the way of her test ride
+  | { t: 'chat'; at: Spot; why: Chat }
   | { t: 'drowned'; at: Spot; from: Noise } // a noise nobody heard, for the rain
   | { t: 'noise'; at: Spot; size: number; from: Noise; heard: number[] };
-/** A step, a wait, leaving, a food for Moose, sending him into the stock room, a bottle thrown at a tile, food tossed to one, the rod cast at one, a whistle, sending Cumin charging one way, stepping one way and pulling along the shelf behind you, or dropping one thing from a slot of the bag. */
-export type Act = Dir | '.' | 'leave' | 'gift' | 'fetch' | 'whistle' | `t${number}` | `f${number}` | `r${number}` | `d${number}` | `c${Dir}` | `p${Dir}`;
+/** A step, a wait, leaving, a food for Moose, sending him into the stock room, giving Wren her parts, a bottle thrown at a tile, food tossed to one, the rod cast at one, a whistle, sending Cumin charging one way, stepping one way and pulling along the shelf behind you, or dropping one thing from a slot of the bag. */
+export type Act = Dir | '.' | 'leave' | 'gift' | 'fetch' | 'hand' | 'whistle' | `t${number}` | `f${number}` | `r${number}` | `d${number}` | `c${Dir}` | `p${Dir}`;
 
 // ---- The site ----
 // The plans are in src/rules/sites.ts. The road runs along the bottom: you can leave from anywhere on it.
@@ -309,7 +316,7 @@ function build(setup: Setup, n: number): Raid {
   if (setup.crank && name === 'sawmill') finds[dice(setup.seed, 'crank').pick(where('b'))].unshift('crank');
   const { kit } = setup;
   const hearts = HEARTS + (kit?.hearts ?? 0) + (kit?.coat ?? 0);
-  const r: Raid = { ...setup, tiles, finds, bare: [], zombies: [], nextId: 1, at: start, hp: hearts - (setup.hungry ? 1 : 0), hearts, bag: [], room: BAG + (kit?.room ?? 0), bottles: FREE_BOTTLES + (kit?.bottles ?? 0), heads: kit?.heads ?? 0, casts: kit?.rod ?? 0, bat: BAT_HITS + (kit?.hits ?? 0), fuse: false, key: false, power: false, rest: 0, rested: [], turn: 0, over: null, loose: [], saw: 0, loads: SAW_LOADS, drops: [], gotCrank: false, cat: null, lions: [], figures: [], pal: null, dog: null, hound: null, rollers: [], traps: [], held: 0, coming: null };
+  const r: Raid = { ...setup, tiles, finds, bare: [], zombies: [], nextId: 1, at: start, hp: hearts - (setup.hungry ? 1 : 0), hearts, bag: [], room: BAG + (kit?.room ?? 0), bottles: FREE_BOTTLES + (kit?.bottles ?? 0), heads: kit?.heads ?? 0, casts: kit?.rod ?? 0, bat: BAT_HITS + (kit?.hits ?? 0), fuse: false, key: false, power: false, rest: 0, rested: [], turn: 0, over: null, loose: [], saw: 0, loads: SAW_LOADS, drops: [], gotCrank: false, cat: null, lions: [], figures: [], pal: null, dog: null, hound: null, rollers: [], traps: [], held: 0, maker: null, coming: null };
   // Who's there. The stock room is only guarded once you know your way around
   const inStock = new Set(where('.').filter((i) => !toward(r, spot(i), start)));
   // Once everyone else is in place
@@ -532,7 +539,7 @@ export function fairRaid(r: Raid) {
 export function newRaid(setup: Setup): Raid {
   for (let n = 0; ; n++) {
     const r = build(setup, n);
-    if (fairRaid(r)) return r;
+    if (fairRaid(r) && addWren(r)) return r;
   }
 }
 
@@ -783,6 +790,7 @@ function yours(r: Raid, a: Act, ev: Event[]): boolean {
   }
   if (a === 'gift') return gift(r, ev);
   if (a === 'fetch') return fetch(r, ev);
+  if (a === 'hand') return hand(r, ev);
   if (a === 'whistle') return whistle(r, ev);
   if (a[0] === 't') {
     const s = spot(Number(a.slice(1)));
@@ -830,6 +838,7 @@ function yours(r: Raid, a: Act, ev: Event[]): boolean {
     return ev.push(all ? { t: 'high', what: all[0], n: all.length, at: to } : { t: 'empty', at: to }), false;
   }
   if (t === 'P' && d !== 'N') return ev.push({ t: 'side', at: to }), false; // or you'd get round the trap in front
+  if (t === 'Z' && r.maker && !r.finds[idx(to)]?.length) return chat(r, ev), false;
   if (searchable(t)) return search(r, idx(to), ev);
   if (t === 'J') return reachIn(r, to, ev);
   if (t === 'A') return ev.push({ t: r.bare.includes(idx(to)) ? 'empty' : 'adrift', at: to }), false;
@@ -955,11 +964,17 @@ function arrivals(r: Raid, ev: Event[]) {
   }
   const every = r.night ? 40 : 50;
   const due = r.turn + WARNING;
-  const { arrive, late } = SITES[r.site ?? 'gas'];
-  if (due % every || due > every * (r.tier + late)) return;
-  const sides = r.tiles.flatMap((t, i) => (t === arrive && (i % COLS === 0 || i % COLS === COLS - 1) ? [spot(i)] : [])).filter((s) => !at(r, s) && !standing(r, s) && steps(s, r.at) >= 5);
-  if (!sides.length) return;
-  r.coming = { at: dice(r.seed, `arrival${due}`).pick(sides), left: WARNING };
+  if (due % every || due > every * (r.tier + SITES[r.site ?? 'gas'].late)) return;
+  summon(r, `arrival${due}`, ev);
+}
+/** Sends for one. It comes in at least 5 steps from you if it can, and otherwise as far off as there is: standing in the middle of the road never keeps it away. */
+export function summon(r: Raid, name: string, ev: Event[]) {
+  const { arrive } = SITES[r.site ?? 'gas'];
+  const sides = r.tiles.flatMap((t, i) => (t === arrive && (i % COLS === 0 || i % COLS === COLS - 1) ? [spot(i)] : []));
+  const free = sides.filter((s) => !at(r, s) && !standing(r, s));
+  const from = free.length ? free : sides; // it waits for whoever is standing there
+  const far = Math.min(5, Math.max(...from.map((s) => steps(s, r.at))));
+  r.coming = { at: dice(r.seed, name).pick(from.filter((s) => steps(s, r.at) >= far)), left: WARNING };
   ev.push({ t: 'coming', at: r.coming.at });
 }
 
@@ -989,11 +1004,12 @@ export function act(r: Raid, a: Act): Event[] {
   houndTurn(r, was, ev);
   cuminTurn(r, ev);
   figuresTurn(r, ev);
+  wrenTurn(r, ev);
   trapsTurn(r);
   return ev;
 }
 
-const ACT = /^([NESW.]|leave|gift|fetch|whistle|[tfr]\d{1,3}|d\d|[cp][NESW])$/;
+const ACT = /^([NESW.]|leave|gift|fetch|hand|whistle|[tfr]\d{1,3}|d\d|[cp][NESW])$/;
 export const isAct = (a: unknown): a is Act => typeof a === 'string' && ACT.test(a);
 export function replay(setup: Setup, acts: Act[]): Raid {
   const r = newRaid(setup);

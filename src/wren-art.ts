@@ -1,0 +1,199 @@
+// How Wren looks, and her tall bike. The rules are in src/rules/wren.ts, and her words in src/wren.ts. Matt picked the red bandana.
+import { box, dot, line, oval, poly, shape, type Ctx, type Palette } from './art.ts';
+
+const TAU = Math.PI * 2;
+const INK = '#2f2635';
+const [SKIN, SHADE, HAIR, SUIT, SUIT2, SHIRT, RED, STEEL] = ['#d99a6a', '#bd7f52', '#2f2230', '#7d5a86', '#64476b', '#f4ead6', '#d9573f', '#dfe4ea'];
+
+/** A wrench, with the end at (0, 0) and the jaws `long` above it. */
+function wrench(g: Ctx, long: number, w: number, c: string) {
+  line(g, c, w, () => { g.moveTo(0, 0); g.lineTo(0, -long); });
+  line(g, c, w, () => g.arc(0, -long - w * 1.3, w * 1.4, -0.75, Math.PI + 0.75));
+}
+
+/** On her feet, about as tall as you. Without `legs`, to sit on something. */
+export function paintWren(g: Ctx, legs = true) {
+  if (legs) oval(g, 'rgba(40,25,50,.28)', 0, 19, 14, 4.5);
+  poly(g, HAIR, -10, -20, 10, -20, 13, -3.5, -13, -3.5);
+  if (legs) for (const x of [-7, 1]) box(g, SUIT2, x, 8, 6, 9, 2), box(g, '#8a5a3c', x - 0.5, 15.5, 7.5, 4, 2);
+  for (const x of [-12, 7]) box(g, SHIRT, x, -4, 5, 11, 2.5);
+  box(g, SUIT, -8.5, -6, 17, 17, 4.5);
+  box(g, SUIT2, -8.5, 6, 17, 2.4);
+  box(g, '#fff6dc', 0.5, -2.5, 6.5, 3.6, 1);
+  line(g, RED, 1, () => { g.moveTo(1.8, -0.8); g.lineTo(5.8, -0.8); });
+  dot(g, SKIN, -9.5, 8, 2.6);
+  g.save();
+  g.translate(10, 9);
+  g.rotate(0.42);
+  wrench(g, 13, 2.6, INK);
+  wrench(g, 13, 1.5, STEEL);
+  g.restore();
+  dot(g, SKIN, 9.5, 8, 2.6);
+  dot(g, SKIN, 0, -13, 9.5);
+  poly(g, HAIR, -10, -17, 1, -18.5, -6, -14.5, -9.6, -10);
+  shape(g, RED, () => { g.arc(0, -14, 10.4, Math.PI * 0.98, TAU + 0.06); g.quadraticCurveTo(0, -19, -10.4, -13); });
+  poly(g, RED, -9, -16, -17, -20, -16, -12);
+  for (const [x, y] of [[-4, -20], [2, -22], [6, -18.5]]) dot(g, '#fff6dc', x, y, 1);
+  dot(g, INK, -1, -12, 1.5);
+  dot(g, INK, 5, -12, 1.5);
+  line(g, INK, 1.1, () => { g.moveTo(-3.2, -14.6); g.lineTo(0.4, -14.2); g.moveTo(3.6, -14.8); g.lineTo(7, -16); }); // one brow up
+  oval(g, 'rgba(47,38,53,.5)', -4, -8.2, 2.4, 1.1, -0.4); // grease
+}
+
+/** From the chest up, in front of tools with her name on them. She ran out of paint at the last. */
+export function paintWrenUp(g: Ctx, p: Palette) {
+  box(g, '#a9bba6', -52, -62, 104, 124);
+  box(g, '#8da28b', -52, 12, 104, 50);
+  box(g, '#c98f5a', -49, -57, 98, 46, 3);
+  g.font = '800 6px Jost, sans-serif';
+  g.textBaseline = 'middle';
+  for (const [x, name] of [[-41, 'WREN'], [41, 'WR']] as const) {
+    g.save();
+    g.translate(x, -18);
+    line(g, SHIRT, 9, () => { g.moveTo(0, 0); g.lineTo(0, -24); });
+    wrench(g, 24, 5, '#8d97a5');
+    g.rotate(-Math.PI / 2);
+    g.fillStyle = RED;
+    g.fillText(name, 1.5, 0.4);
+    g.restore();
+  }
+  poly(g, HAIR, -28, -30, 28, -30, 34, 24, -34, 24);
+  // Shirt, coveralls, and a name tag, in case you missed the tools
+  box(g, SHIRT, -42, 28, 84, 50, 21);
+  box(g, SUIT, -28, 40, 56, 40, 5);
+  for (const s of [-1, 1]) { line(g, SUIT, 9, () => { g.moveTo(21 * s, 46); g.lineTo(15 * s, 27); }); dot(g, p.gold, 20 * s, 42, 3); }
+  box(g, '#fff6dc', -13, 47, 26, 12, 2);
+  g.fillStyle = RED;
+  g.font = '800 7.6px Jost, sans-serif';
+  g.textAlign = 'center';
+  g.fillText('WREN', 0, 53.4);
+  g.textAlign = 'left';
+  box(g, SHADE, -8, 13, 16, 19, 6);
+  for (const x of [-23, 23]) dot(g, SHADE, x, -4, 5.4);
+  box(g, SKIN, -23, -34, 46, 55, 21);
+  shape(g, RED, () => { g.moveTo(-26, -17); g.bezierCurveTo(-28, -50, 28, -50, 26, -17); g.quadraticCurveTo(0, -30, -26, -17); });
+  poly(g, RED, -23, -22, -41, -32, -38, -14);
+  for (const [x, y] of [[-15, -30], [-4, -36], [8, -31], [18, -25]]) dot(g, '#fff6dc', x, y, 2);
+  shape(g, HAIR, () => { g.moveTo(-25, -18); g.quadraticCurveTo(-10, -29, 4, -26); g.quadraticCurveTo(-8, -18, -17, -8); g.closePath(); });
+  oval(g, SHADE, 0, 1, 4.2, 3.6);
+  // Not impressed: one brow up, and half a smile she'd deny
+  for (const s of [-1, 1]) {
+    oval(g, '#fff6dc', 10.5 * s, -7, 5.2, 4.4);
+    dot(g, INK, 10.5 * s + 1, -6.6, 2.8);
+    dot(g, '#fff6dc', 10.5 * s + 2, -7.6, 0.9);
+    line(g, SHADE, 2.4, () => { g.moveTo(10.5 * s - 5.4, -9.4); g.lineTo(10.5 * s + 5.4, -9.4); });
+  }
+  line(g, HAIR, 3, () => { g.moveTo(-16.5, -13.6); g.lineTo(-5.5, -12.6); g.moveTo(5.5, -15.5); g.quadraticCurveTo(12, -20.5, 17, -17); });
+  line(g, '#5b2f2a', 2.4, () => { g.moveTo(-6, 11.6); g.quadraticCurveTo(2, 13, 8, 9); });
+  g.save();
+  g.globalAlpha = 0.5;
+  oval(g, INK, -14, 5, 5, 2, -0.4);
+  oval(g, INK, -11, 8.4, 3, 1.3, -0.4);
+  g.restore();
+}
+
+/** The tall bike, from the side: two frames, one on top of the other. (0, 0) is on the floor between the wheels, and the saddle is 78 up. `done`: one wheel, two of them, or finished. */
+export function paintTallBike(g: Ctx, p: Palette, done: 0 | 1 | 2 = 2) {
+  const wheel = (x: number) => {
+    line(g, INK, 4.4, () => g.arc(x, -13, 12, 0, TAU));
+    line(g, STEEL, 1.2, () => { for (let i = 0; i < 4; i++) { const [a, b] = [Math.cos(i * 0.785) * 10.5, Math.sin(i * 0.785) * 10.5]; g.moveTo(x - a, -13 - b); g.lineTo(x + a, -13 + b); } });
+    dot(g, '#ff9d3c', x + 5, -18, 2.2);
+  };
+  oval(g, p.shade, 2, 0, 32, 4.5);
+  wheel(-19);
+  if (done) wheel(20);
+  else box(g, p.trunk, 9, -12, 22, 12, 2); // a crate, for now
+  const frame = (c: string, y: number) => line(g, c, 3.8, () => { g.moveTo(-19, y); g.lineTo(-6, y - 24); g.lineTo(13, y - 24); g.lineTo(1, y); g.closePath(); g.moveTo(1, y); g.lineTo(-7, y - 27); });
+  frame('#3f8a86', -13);
+  line(g, '#8d97a5', 3.4, () => { g.moveTo(20, -13); g.lineTo(11, -66); });
+  frame(RED, -40);
+  if (done > 1) line(g, '#8d97a5', 1.6, () => { g.moveTo(1, -13); g.lineTo(1, -40); g.moveTo(-3, -13); g.lineTo(-3, -40); }); // a very long chain
+  box(g, INK, -15, -72, 16, 5, 2.5);
+  if (done) line(g, INK, 3, () => { g.moveTo(11, -66); g.lineTo(9, -75); g.lineTo(17, -78); });
+  if (done > 1) { dot(g, p.gold, 14, -73, 3); line(g, INK, 1.6, () => { g.moveTo(-13, -69); g.lineTo(-20, -86); }); poly(g, p.gold, -20, -87, -34, -86, -29, -81, -33, -75, -17, -77); }
+}
+/** Up on it, over everybody's heads. The same (0, 0). */
+export function paintWrenRiding(g: Ctx, p: Palette, done: 0 | 1 | 2 = 2) {
+  paintTallBike(g, p, done);
+  line(g, SUIT2, 5, () => { g.moveTo(-6, -73); g.lineTo(5, -58); g.lineTo(0, -45); });
+  box(g, '#8a5a3c', -3, -46, 9, 4, 2);
+  g.save();
+  g.translate(-4, -83);
+  g.rotate(0.1);
+  paintWren(g, false);
+  g.restore();
+}
+/** Behind her bench, with the finished bike, a toolbox, and a great many tools that aren't in it yet. (0, 0) is the floor in front of the bench. */
+export function paintWrenPacking(g: Ctx, p: Palette) {
+  g.save();
+  g.translate(17, -6);
+  paintTallBike(g, p);
+  g.restore();
+  g.save();
+  g.translate(-13, -54);
+  paintWren(g);
+  g.restore();
+}
+/** What's on the bench then, over it. */
+export function paintToolbox(g: Ctx) {
+  for (const [x, a] of [[-16, -0.5], [-10, -0.2], [-4, 0.15], [2, 0.5]]) { g.save(); g.translate(x, -12); g.rotate(a); wrench(g, 9, 2.2, '#8d97a5'); g.restore(); }
+  box(g, RED, -21, -20, 28, 12, 2);
+  box(g, '#fff6dc', -15, -17, 16, 5, 1);
+}
+
+// ---- For the cards, around (0, 0) ----
+/** Her shopping list, which is short. */
+export function paintList(g: Ctx) {
+  g.save();
+  g.rotate(-0.06);
+  box(g, 'rgba(40,25,50,.2)', -19, -28, 42, 60, 2);
+  box(g, '#fffbee', -21, -31, 42, 60, 2);
+  for (const y of [-14, -6, 2, 10, 18]) box(g, '#c9dcdc', -17, y, 34, 1);
+  g.fillStyle = RED;
+  g.textAlign = 'center';
+  g.textBaseline = 'middle';
+  g.font = '800 9px Jost, sans-serif';
+  g.fillText('WREN', 0, -22);
+  g.fillStyle = INK;
+  g.font = '800 9.5px Jost, sans-serif';
+  g.fillText('2 PARTS', 0, -4);
+  line(g, INK, 1.6, () => { g.moveTo(-17, 4); g.lineTo(17, 3); g.moveTo(-14, 7); g.lineTo(15, 6); });
+  g.fillStyle = '#4f6f9c';
+  g.font = '600 7px Jost, sans-serif';
+  g.fillText('(please)', 0, 20);
+  g.restore();
+}
+/** The bike with both its wheels, in the light of one lamp. */
+export function paintOvertime(g: Ctx, p: Palette) {
+  dot(g, '#33324f', 0, 0, 40);
+  g.save();
+  g.beginPath();
+  g.arc(0, 0, 40, 0, TAU);
+  g.clip();
+  poly(g, 'rgba(255,212,94,.35)', -4, -40, 6, -40, 34, 40, -32, 40);
+  g.translate(0, 34);
+  g.scale(0.78, 0.78);
+  paintTallBike(g, p, 1);
+  g.restore();
+}
+/** Her on the finished bike, and the grade, in red pen. */
+export function paintGraded(g: Ctx, p: Palette, mark: string) {
+  g.save();
+  g.translate(-14, 41);
+  g.scale(0.7, 0.7);
+  paintWrenRiding(g, p);
+  g.restore();
+  g.save();
+  g.translate(34, 4);
+  g.rotate(0.14);
+  box(g, 'rgba(40,25,50,.2)', -15, -17, 34, 38, 2);
+  box(g, '#fffbee', -17, -19, 34, 38, 2);
+  g.fillStyle = RED;
+  g.textAlign = 'center';
+  g.textBaseline = 'middle';
+  g.font = `800 ${mark.length > 2 ? 10 : 20}px Jost, sans-serif`;
+  const words = mark.split(' ');
+  words.forEach((w, i) => g.fillText(w, 0, (i - (words.length - 1) / 2) * 11 - 1));
+  line(g, RED, 1.6, () => g.ellipse(0, -1, 14, 13, 0.2, 0.3, TAU + 0.1));
+  g.restore();
+}

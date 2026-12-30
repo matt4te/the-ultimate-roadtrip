@@ -25,7 +25,7 @@ export const TOWNS: readonly Town[] = [
   { name: 'Forks', lat: 47.95, lon: -124.385, goals: ['moose', 'bike', 'supplies'], supplies: { food: 10, scrap: 6 }, vehicle: 'bike', raids: ['gas', 'grocery'], shore: false, fire: true },
   { name: 'Aberdeen', lat: 46.975, lon: -123.815, goals: ['car', 'crank', 'supplies'], supplies: { food: 12, scrap: 8 }, vehicle: 'car', raids: ['cannery', 'sawmill'], shore: true, fire: false },
   { name: 'Astoria', lat: 46.188, lon: -123.831, goals: ['dog', 'room', 'supplies'], supplies: { food: 14, scrap: 10 }, vehicle: 'car', raids: ['docks', 'museum'], shore: true, fire: true },
-  { name: 'Portland', lat: 45.52, lon: -122.68, goals: ['mechanic', 'sidecar', 'supplies'], supplies: { food: 16, scrap: 12 }, vehicle: 'car', raids: ['bookstore'], shore: false, fire: true },
+  { name: 'Portland', lat: 45.52, lon: -122.68, goals: ['mechanic', 'sidecar', 'supplies'], supplies: { food: 16, scrap: 12 }, vehicle: 'car', raids: ['bookstore', 'workshop'], shore: false, fire: true },
 ];
 /** The stop after the last town, while it's only a place on the map. Once it has a camp, it moves into TOWNS, and this is null or the one after it. */
 export const AHEAD: Place | null = null;

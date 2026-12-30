@@ -13,6 +13,7 @@ import { CASTS } from './rod.ts';
 import { OWN, type Ware } from './shop.ts';
 import { SITES, type Site } from './sites.ts';
 import { readTips, type TipId } from './tips.ts';
+import { GRADES, isDue, LIST, OVERTIME_TIER, RIDDEN, type Grade } from './wren.ts';
 
 export const NAME_MAX = 12;
 export const DEFAULT_NAME = 'Kiddo';
@@ -47,6 +48,9 @@ export type Trip = {
   raid: RaidLog | null; // the one you're on
   moose: number; // how far you've got with him: 0 not met, 1 glimpsed, 2 took your gift, 3 won over (src/rules/moose.ts)
   cumin: number; // the same with the dog: 0 to 3, and 3 is won over
+  wren: number; // and with Wren: 0 not met, 1 she wants parts, 2 she wants more, 3 the tall bike is done (src/rules/wren.ts)
+  handed: boolean; // she has the parts for the visit you're on, and hasn't got to the end of it
+  grade: Grade | null; // what you gave her for it
   mate: Mate; // your last pick of who comes along on raids. mateOf() says who really can
   calls: Calls; // Dad's calls you've heard, or that hold nothing back (src/rules/calls.ts)
   tuned: number; // the half-day you last listened to the radio, plus one. 0: never
@@ -60,7 +64,7 @@ export type Place = 'camp' | 'town';
 export type Gear = 'bat' | 'bag' | 'light' | 'coat' | 'rod' | 'lamp';
 export type Stash = Record<Loot, number>;
 /** A raid as it's saved: how it began and everything you did (src/rules/raid.ts). `paid` is the food it cost. */
-export type RaidLog = { rules: number; seed: number; night: boolean; hungry: boolean; tier: number; site: Site; paid: number; kit?: Kit; moose?: number; crank?: boolean; withMoose?: boolean; withCumin?: boolean; cumin?: number; acts: Act[] };
+export type RaidLog = { rules: number; seed: number; night: boolean; hungry: boolean; tier: number; site: Site; paid: number; kit?: Kit; moose?: number; crank?: boolean; withMoose?: boolean; withCumin?: boolean; cumin?: number; wren?: number; parcel?: number; handed?: boolean; acts: Act[] };
 
 export const MATES: Mate[] = ['moose', 'cumin', 'nobody'];
 export const LOOT: Loot[] = ['food', 'scrap', 'parts'];
@@ -76,7 +80,7 @@ const whole = (n: unknown, below = Number.MAX_SAFE_INTEGER) => (Number.isInteger
 
 /** `look`: its parts, or the number of a ready-made one. */
 export function newTrip(look: Look | number, name: string, seed: number): Trip {
-  return { v: 2, look: readLook(look), name: cleanName(name), seed, half: 0, town: 0, reached: 0, stops: [], at: makeCamp(seed).start, place: 'camp', stash: { food: 3, scrap: 0, parts: 0 }, bike: 0, car: 0, fitted: [], crank: false, packed: false, opened: false, bottles: 0, heads: 0, gear: [], crates: 0, looked: [], rested: false, wins: 0, won: {}, raids: 0, raid: null, moose: 0, cumin: 0, mate: 'moose', calls: {}, tuned: 0, tips: [], foundFood: false, scenes: [], friends: { moose: newFriend(), cumin: newFriend() } };
+  return { v: 2, look: readLook(look), name: cleanName(name), seed, half: 0, town: 0, reached: 0, stops: [], at: makeCamp(seed).start, place: 'camp', stash: { food: 3, scrap: 0, parts: 0 }, bike: 0, car: 0, fitted: [], crank: false, packed: false, opened: false, bottles: 0, heads: 0, gear: [], crates: 0, looked: [], rested: false, wins: 0, won: {}, raids: 0, raid: null, moose: 0, cumin: 0, wren: 0, handed: false, grade: null, mate: 'moose', calls: {}, tuned: 0, tips: [], foundFood: false, scenes: [], friends: { moose: newFriend(), cumin: newFriend() } };
 }
 
 /** The camp you're at, or that belongs to the town you're in. */
@@ -122,6 +126,9 @@ export function readTrip(raw: unknown): Trip | null {
   trip.opened = t.opened === true; // missing from the first saves with milestones: they see the card once
   trip.moose = whole(t.moose, WON_OVER + 1); // missing from saves before he turned up
   trip.cumin = whole(t.cumin, 4); // missing from saves before the dog
+  trip.wren = whole(t.wren, RIDDEN + 1); // missing from saves before Wren, like the next two
+  trip.handed = t.handed === true && (trip.wren === 1 || trip.wren === 2);
+  trip.grade = trip.wren === RIDDEN || t.raid ? (GRADES.find((g) => g === t.grade) ?? null) : null;
   // Missing from saves before Cumin came along: those have `bring`, whether Moose did, or are older still
   trip.mate = MATES.find((m) => m === t.mate) ?? ((t as { bring?: unknown }).bring === false ? 'nobody' : 'moose');
   trip.calls = readCalls(t.calls, trip); // missing from saves before the calls: nothing's held back then
@@ -139,6 +146,7 @@ export function readTrip(raw: unknown): Trip | null {
     // A raid begun under older rules would play out differently, so it's called off and its food given back
     if (log.rules !== RAID_RULES || !log.acts.every(isAct)) {
       trip.stash.food += whole(log.paid);
+      trip.stash.parts += whole(log.parcel, LIST + 1); // and what you were bringing Wren
       trip.rested ||= whole(log.kit?.hearts) > 0; // and the night's rest
     }
     else {
@@ -155,6 +163,9 @@ export function readTrip(raw: unknown): Trip | null {
       if (log.withMoose === true) trip.raid.withMoose = true;
       else if (log.withCumin === true) trip.raid.withCumin = true;
       if (log.cumin !== undefined) trip.raid.cumin = whole(log.cumin, YOURS + 1); // the same for Cumin
+      if (log.wren !== undefined) trip.raid.wren = whole(log.wren, RIDDEN + 1); // and for Wren
+      if (whole(log.parcel, LIST + 1)) trip.raid.parcel = whole(log.parcel, LIST + 1);
+      if (log.handed === true) trip.raid.handed = true;
     }
   }
   return trip;
@@ -186,27 +197,32 @@ export const matesOf = (t: Trip): Mate[] => (t.moose < WON_OVER ? [] : MATES.fil
 /** Who does: your last pick, if they can. */
 export const mateOf = (t: Trip): Mate => matesOf(t).find((m) => m === t.mate) ?? (t.moose < WON_OVER ? 'nobody' : 'moose');
 
+/** The parts you take along for Wren, when it's the right time of day for them. Not in your bag, so nothing knocks them out of it. */
+export const parcelFor = (t: Trip, site: Site) => (site === 'workshop' && isDue(t.wren, t.half % 2 === 1) && !t.handed ? Math.min(LIST, t.stash.parts) : 0);
+
 /** Sets out: pays the food, or goes hungry with one heart less if there's none, so you can never be stuck. */
 export function setOut(t: Trip, site: Site = 'gas'): Trip {
   const paid = Math.min(RAID_FOOD, t.stash.food);
   const raids = t.raids + 1;
   const mate = mateOf(t);
-  const raid: RaidLog = { rules: RAID_RULES, seed: (t.seed + Math.imul(raids, 7919)) >>> 0, night: t.half % 2 === 1, hungry: paid < RAID_FOOD, tier: tierFor(winsAt(t, site), site), site, paid, kit: kitOf(t), ...(site === 'sawmill' && !t.crank ? { crank: true } : {}), ...(t.moose < WON_OVER ? { moose: t.moose } : mate === 'moose' ? { withMoose: true } : mate === 'cumin' ? { withCumin: true } : {}), ...(site === 'docks' && t.cumin < YOURS ? { cumin: t.cumin } : {}), acts: [] };
-  return { ...t, raids, raid, rested: false, stash: { ...t.stash, food: t.stash.food - paid } };
+  const parcel = parcelFor(t, site);
+  const raid: RaidLog = { rules: RAID_RULES, seed: (t.seed + Math.imul(raids, 7919)) >>> 0, night: t.half % 2 === 1, hungry: paid < RAID_FOOD, tier: site === 'workshop' && t.wren === 1 && isDue(t.wren, t.half % 2 === 1) ? OVERTIME_TIER : tierFor(winsAt(t, site), site), site, paid, kit: kitOf(t), ...(site === 'sawmill' && !t.crank ? { crank: true } : {}), ...(t.moose < WON_OVER ? { moose: t.moose } : mate === 'moose' ? { withMoose: true } : mate === 'cumin' ? { withCumin: true } : {}), ...(site === 'docks' && t.cumin < YOURS ? { cumin: t.cumin } : {}), ...(site === 'workshop' ? { wren: t.wren, ...(parcel ? { parcel } : {}), ...(t.handed ? { handed: true } : {}) } : {}), acts: [] };
+  return { ...t, raids, raid, rested: false, stash: { ...t.stash, food: t.stash.food - paid, parts: t.stash.parts - parcel } };
 }
 export const openRaid = (log: RaidLog) => replay(log, log.acts);
 
 /** Half a day later. If you left on your feet you're in town with the haul. If not, you wake up at camp without it.
  *  Either way you keep the bought bottles you didn't throw, and the fish heads you didn't toss. The free bottles go first.
- *  And however it went, Moose and Cumin remember, and going together brings you closer. */
+ *  And however it went, Moose, Cumin and Wren remember, and going together brings you closer. Parts you didn't get to give her come home, and she keeps those you did. */
 export function comeBack(t: Trip, r: Raid): Trip {
   const stash = { ...t.stash };
   if (r.over === 'left') for (const l of r.bag) stash[l]++;
+  stash.parts += r.maker?.parcel ?? 0;
   const site = r.site ?? 'gas';
   const wins = winsAt(t, site) + (r.over === 'left' && r.bag.length ? 1 : 0);
   const mate = t.raid?.withMoose ? 'moose' : t.raid?.withCumin ? 'cumin' : null;
   const together = mate && joined(t, mate) ? closer(t, mate, 1) : t;
-  return { ...together, ...(site === 'gas' ? { wins } : wins ? { won: { ...t.won, [site]: wins } } : {}), stash, foundFood: t.foundFood || stash.food > t.stash.food, crank: t.crank || (r.over === 'left' && !!r.gotCrank), bottles: Math.min(t.bottles, r.bottles), heads: Math.min(t.heads, r.heads), moose: Math.max(t.moose, r.moose ?? 0), cumin: Math.max(t.cumin, r.cumin ?? 0), raid: null, place: r.over === 'left' ? 'town' : 'camp', half: t.half + 1 };
+  return { ...together, ...(site === 'gas' ? { wins } : wins ? { won: { ...t.won, [site]: wins } } : {}), stash, foundFood: t.foundFood || stash.food > t.stash.food, crank: t.crank || (r.over === 'left' && !!r.gotCrank), bottles: Math.min(t.bottles, r.bottles), heads: Math.min(t.heads, r.heads), moose: Math.max(t.moose, r.moose ?? 0), cumin: Math.max(t.cumin, r.cumin ?? 0), wren: Math.max(t.wren, r.wren ?? 0), handed: r.maker?.handed ?? t.handed, raid: null, place: r.over === 'left' ? 'town' : 'camp', half: t.half + 1 };
 }
 
 // ---- The backup code: the trip as text, with a checksum so half a code is refused ----

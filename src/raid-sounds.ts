@@ -8,10 +8,12 @@ type Cue = { sound: Sound; vol: number; at: number; gap?: number };
 
 /** What each noise in the rules sounds like. Barks have an event of their own, and the saw goes on. */
 const NOISES: Partial<Record<Extract<Event, { t: 'noise' }>['from'], Sound>> = {
-  bottle: 'bottle', fight: 'hit', power: 'power', cans: 'cans', pry: 'creak', whistle: 'whistle', topple: 'topple', roll: 'trundle', bell: 'bikeBell', crash: 'topple',
+  bottle: 'bottle', fight: 'hit', power: 'power', cans: 'cans', pry: 'creak', whistle: 'whistle', topple: 'topple', roll: 'trundle', bell: 'bikeBell', crash: 'topple', clang: 'clank', ring: 'bikeBell',
 };
 /** Events with a sound of their own, and how loud. */
 const EVENTS: Partial<Record<Event['t'], [Sound, number]>> = {
+  // Wren, before you've met: only what the strip says you hear
+  clink: ['clank', 0.35],
   bark: ['bark', 1], killed: ['hit', 0.6], bashed: ['hit', 0.8], shoved: ['hit', 0.6], bitten: ['bite', 1], hat: ['bump', 1], reached: ['bottle', 0.3], spotted: ['snarl', 0.8], coming: ['groan', 0.6], lunged: ['snarl', 1], hooked: ['reel', 0.8],
   // Cumin. He only barks when zombies can hear it, so spotting Moose is all breath
   charge: ['woof', 1], flattened: ['hit', 0.8], nervous: ['whine', 0.8],

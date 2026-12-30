@@ -6,9 +6,10 @@ import { SWAP_SCRAP, WARES } from '../src/rules/shop.ts';
 import { RAID_FOOD, tierFor } from '../src/rules/trip.ts';
 import type { Site } from '../src/rules/sites.ts';
 import { play } from './bot.ts';
+import { LIST } from '../src/rules/wren.ts';
 
 const sum = (l: readonly { parts: number }[]) => l.reduce((n, o) => n + o.parts, 0);
-const PARTS = [sum(REPAIRS), sum(CAR_JOBS), FITTINGS.seat.parts, 0]; // what has to be built in each town. In Portland nothing can be yet
+const PARTS = [sum(REPAIRS), sum(CAR_JOBS), FITTINGS.seat.parts, LIST * 2]; // what has to be built in each town. In Portland it's Wren's bike, over two visits
 const N = Number(process.argv[2]) || 100;
 const MOST = 40;
 

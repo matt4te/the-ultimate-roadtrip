@@ -114,10 +114,12 @@ export function paintRack(g: Ctx, p: Palette, bare: boolean) {
 }
 
 /** The bench at the back: tidy, with something tall under a sheet. */
-export function paintBench(g: Ctx, p: Palette, bare: boolean) {
+export function paintBench(g: Ctx, p: Palette, bare: boolean, covered = true) {
   oval(g, p.shade, 3, 21, 26, 6);
-  box(g, p.cream, -5, -44, 20, 40, 7);
-  line(g, p.gold, 1.6, () => { g.moveTo(1, -38); g.lineTo(-1, -8); g.moveTo(9, -40); g.lineTo(11, -8); });
+  if (covered) {
+    box(g, p.cream, -5, -44, 20, 40, 7);
+    line(g, p.gold, 1.6, () => { g.moveTo(1, -38); g.lineTo(-1, -8); g.moveTo(9, -40); g.lineTo(11, -8); });
+  }
   for (const x of [-20, 15]) box(g, p.trunk, x, 0, 5, 21, 1);
   box(g, p.trunk, -25, -8, 50, 9, 2);
   box(g, p.gold, -25, -8, 50, 3, 1.5);

@@ -13,20 +13,51 @@ import { canCast, CASTS } from '../src/rules/rod.ts';
 import { pushing, wayRolling } from '../src/rules/rolling.ts';
 import { armed, guardOf, rollOnto, trapAt, type Springer } from '../src/rules/traps.ts';
 import { LOOT, MAX_HEADS } from '../src/rules/trip.ts';
+import { canHand, inHerWay, isDue, KEEP_OFF, lineLeft, LIST } from '../src/rules/wren.ts';
 import { SITES, type Site } from '../src/rules/sites.ts';
 
 // MOOSE=1 npm run sim: he comes along, and is sent into the stock room. MOOSE=grab: they only do that, then leave.
 const MOOSE = process.env.MOOSE;
 // CUMIN=0, 1 or 2 as well: he's at the docks, that far along. CUMIN=along, without MOOSE: he comes along, and charges at whatever is after them.
 const CUMIN = process.env.CUMIN;
+// WREN=0, 1 or 2: she's at the workshop, that far along, and they bring her parts and see her step through before they loot.
+const WREN = process.env.WREN;
 
 // GEAR=rod,heads,lamp: what they bring. They cast at the boat adrift, at high shelves, at the vending machine even on their last heart, and at what they can't safely walk up to (reckless ones at whatever they see).
 const GEAR = (process.env.GEAR ?? '').split(',');
 const kit = { bottles: 0, hits: 0, room: 0, hearts: 0, ...(GEAR.includes('lamp') ? { light: 2 } : GEAR.includes('light') ? { light: 1 } : {}), ...(GEAR.includes('rod') ? { rod: CASTS } : {}), ...(GEAR.includes('heads') ? { heads: MAX_HEADS } : {}) };
 
-const setupOf = (seed: number, night: boolean, tier: number, site: Site): Setup => ({ seed, night, hungry: false, tier, site, ...(process.env.GEAR ? { kit } : {}), ...(MOOSE ? { withMoose: true } : {}), ...(CUMIN === 'along' ? { withCumin: true } : CUMIN && site === 'docks' ? { cumin: Number(CUMIN) } : {}) });
+const setupOf = (seed: number, night: boolean, tier: number, site: Site): Setup => ({ seed, night, hungry: false, tier, site, ...(process.env.GEAR ? { kit } : {}), ...(MOOSE ? { withMoose: true } : {}), ...(CUMIN === 'along' ? { withCumin: true } : CUMIN && site === 'docks' ? { cumin: Number(CUMIN) } : {}), ...(WREN && site === 'workshop' ? withWren(Number(WREN), night) : {}) });
+export const withWren = (wren: number, night: boolean) => ({ wren, ...(isDue(wren, night) ? { parcel: LIST } : {}) });
 
 const step = (s: Spot, d: Dir) => ({ x: s.x + STEP[d].x, y: s.y + STEP[d].y });
+
+const apart = (a: Spot, b: Spot) => Math.abs(a.x - b.x) + Math.abs(a.y - b.y);
+/** Towards somewhere: round what's watched if there's a way, then through it. */
+function towards(r: Raid, to: Spot, careful: boolean, shut: (s: Spot) => boolean = () => false): Act | null {
+  const bad = new Set(r.zombies.flatMap((z) => watched(r, z)));
+  const taken = (s: Spot) => shut(s) || r.zombies.some((z) => same(z.at, s));
+  const live = armed(r);
+  return (careful ? wayTo(r, r.at, to, (s) => taken(s) || bad.has(idx(s)) || live.has(idx(s))) : null) ?? wayTo(r, r.at, to, (s) => taken(s) || live.has(idx(s))) ?? wayTo(r, r.at, to, taken) ?? wayTo(r, r.at, to);
+}
+/** Wren's visits: to her bench with the parts, then keeping zombies off it by hand, or clearing her line one thing at a time. Null once she needs nothing. */
+function forWren(r: Raid, careful: boolean): Act | null {
+  const m = r.maker;
+  if (!m) return null;
+  if (canHand(r)) return 'hand';
+  if (m.mood === 'hidden' || (m.mood === 'bench' && isDue(r.wren!, r.night))) return towards(r, m.bench, careful);
+  if (m.mood === 'working') {
+    const near = r.zombies.filter((z) => apart(z.at, m.bench) <= KEEP_OFF).sort((a, b) => apart(a.at, r.at) - apart(b.at, r.at))[0];
+    return near ? (r.bat ? towards(r, near.at, false) : '.') : '.';
+  }
+  if (m.mood !== 'riding') return null;
+  const left = lineLeft(r);
+  const next = left.find((s) => inHerWay(r, s));
+  if (!next) return '.';
+  if (inHerWay(r, next) === 'trap') return towards(r, next, careful) ?? '.';
+  const way = wayRolling({ ...r, rollers: r.rollers.filter((o) => same(o.at, next)) }, (_, it) => !left.some((s) => same(s, it)));
+  return way?.[0] ? (way[0].length === 1 && pushing(r, way[0] as Dir) === 'zombie' ? '.' : way[0]) : '.';
+}
 
 function choose(r: Raid, careful: boolean): Act {
   if (canFetch(r)) return 'fetch';
@@ -39,6 +70,8 @@ function choose(r: Raid, careful: boolean): Act {
   const zAt = new Map(r.zombies.map((z) => [idx(z.at), z]));
   const foe = DIRS.map((d) => [d, r.zombies.find((z) => same(z.at, step(r.at, d)))] as const).find(([, z]) => z && z.mood !== 'asleep');
   if (foe && r.bat && (foe[1]!.mood === 'chase' || careful)) return foe[0];
+  const hers = forWren(r, careful);
+  if (hers) return hers;
   const bad = new Set(careful ? [...r.zombies.flatMap((z) => watched(r, z)), ...r.tiles.flatMap((t, i) => (t === 'x' ? [i] : [])), ...touchy(r), ...grabs(r).might, ...grabs(r).will, ...armed(r), ...(r.coming && r.coming.left <= 2 ? [idx(r.coming.at), ...watched(r, comer(r)!)] : [])] : []);
   const done = r.turn > 160 || (grab && r.pal!.sent && !r.pal!.has) || !LOOT.some((l) => fits(r, l)) || (careful && r.hp === 1);
   const goals = new Set<number>();
@@ -139,8 +172,8 @@ function choose(r: Raid, careful: boolean): Act {
 
 export type Bot = 'careful' | 'reckless' | 'clumsy';
 /** Clumsy is the one to go by: careful, but it slips up on one turn in five, as a person might. None of them hide or throw. */
-export function play(seed: number, night: boolean, bot: Bot, tier = 1, site: Site = 'gas') {
-  const r = newRaid(setupOf(seed, night, tier, site));
+export function play(seed: number, night: boolean, bot: Bot, tier = 1, site: Site = 'gas', more: Partial<Setup> = {}) {
+  const r = newRaid({ ...setupOf(seed, night, tier, site), ...more });
   const acts: Act[] = [];
   const sprung: Springer[] = [];
   while (!r.over && acts.length < 400) {
@@ -179,7 +212,7 @@ function measure({ site, tier, night }: Case, N: number) {
     const won = all.filter((r) => r.over === 'left');
     const mean = (f: (r: Raid) => number, l = won) => (l.reduce((s, r) => s + f(r), 0) / (l.length || 1)).toFixed(1);
     const share = (n: number) => String(Math.round((100 * n) / N)).padStart(3);
-    console.log(`${site.padEnd(7)} tier ${tier} ${night ? 'night' : 'day  '} ${bot.padEnd(8)} home ${share(won.length)}%  ever trapped ${share(shut)}%  stock room ${share(all.filter((r) => r.power || (r.key && !r.tiles.includes('K'))).length)}%  stuck ${all.filter((r) => !r.over).length}  turns ${mean((r) => r.turn, all)}  hearts ${mean((r) => r.hp)}  parts ${mean((r) => r.bag.filter((b) => b === 'parts').length)}  food ${mean((r) => r.bag.filter((b) => b === 'food').length)}  scrap ${mean((r) => r.bag.filter((b) => b === 'scrap').length)}  left behind ${share(all.filter(leftBehind).length)}%${by.length ? `  traps by ${(['you', 'zombie', 'roller', 'wheel', 'cumin'] as const).map((w) => `${w} ${(by.filter((o) => o === w).length / N).toFixed(1)}`).join(', ')}` : ''}`);
+    console.log(`${site.padEnd(7)} tier ${tier} ${night ? 'night' : 'day  '} ${bot.padEnd(8)} home ${share(won.length)}%  ever trapped ${share(shut)}%  stock room ${share(all.filter((r) => r.power || (r.key && !r.tiles.includes('K'))).length)}%  stuck ${all.filter((r) => !r.over).length}  turns ${mean((r) => r.turn, all)}  hearts ${mean((r) => r.hp)}  parts ${mean((r) => r.bag.filter((b) => b === 'parts').length)}  food ${mean((r) => r.bag.filter((b) => b === 'food').length)}  scrap ${mean((r) => r.bag.filter((b) => b === 'scrap').length)}${WREN ? `  her step ${share(all.filter((r) => (r.wren ?? 0) > Number(WREN)).length)}%` : ''}  left behind ${share(all.filter(leftBehind).length)}%${by.length ? `  traps by ${(['you', 'zombie', 'roller', 'wheel', 'cumin'] as const).map((w) => `${w} ${(by.filter((o) => o === w).length / N).toFixed(1)}`).join(', ')}` : ''}`);
   }
 }
 

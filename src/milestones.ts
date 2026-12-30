@@ -8,6 +8,8 @@ import type { Trip } from './rules/trip.ts';
 import { saveTrip, theTrip } from './save.ts';
 import { lookOf } from './towns/index.ts';
 import { button, el, panel } from './ui.ts';
+import { RIDDEN } from './rules/wren.ts';
+import { wrenHint } from './wren.ts';
 
 const NAMES: Record<Goal, string> = { moose: 'Find Moose', bike: 'Fix the bike', car: 'Build the hatchback', crank: "Find the bridge's crank", dog: 'Find someone loud', room: 'Make room in the car', mechanic: 'Find a mechanic', sidecar: 'Get work done on the car', supplies: 'Pack supplies' };
 const need = (t: Trip) => `${suppliesFor(t).food} food and ${suppliesFor(t).scrap} scrap`;
@@ -20,8 +22,8 @@ const HINTS: Record<Goal, (t: Trip) => string> = {
   room: (t) => t.fitted.includes('seat') ? (t.cumin >= YOURS ? 'A mattress, for Cumin. He has lent Moose a corner of it.' : 'A mattress, for whoever it turns out to be.')
     : `${t.cumin >= YOURS ? 'For Cumin' : 'For whoever it turns out to be'}. The mechanic can put in a bed, for 4 parts.`,
   // Who the mechanic is, and what the work is, stay a surprise until then
-  mechanic: () => 'The garage in town is shut. Whoever ran it took the good tools.',
-  sidecar: () => 'It got you this far, noisily. First, find someone who can fix things.',
+  mechanic: (t) => (t.wren ? wrenHint(t) : 'The garage in town is shut. Whoever ran it took the good tools.'),
+  sidecar: (t) => (t.wren === RIDDEN ? "Wren will, once her tools are packed. She isn't there yet, and neither is the game." : 'It got you this far, noisily. First, find someone who can fix things.'),
   supplies: (t) => (isPacked(t) ? 'Packed, and mostly not eaten.' : `${need(t)}, for the road.`),
 };
 

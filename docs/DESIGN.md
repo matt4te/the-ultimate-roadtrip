@@ -170,7 +170,7 @@ By day he sleeps in the stock room, so you have to open it. By night he prowls t
 
 **Cumin's friendship.** It works as Moose's does, but he loves you from the first second, so his five levels are how brave he is: Scared of the tent, Scared of the dark, Scared, but goes anyway, Mostly brave, Good boy. Astoria opens the second, and later towns the rest. His story at the second: when everyone left in a hurry he hid from the noise, and came out to find nobody. The sea lions were big and loud and didn't mind him, so he stayed. He doesn't tell it as a sad story. Moose goes quiet, then moves over a few inches. At camp the two get short scenes together: Cumin wants to play, Moose sets rules that Cumin forgets, and over time Moose's spot gets closer to Cumin's, which nobody may mention.
 
-**Portland, the fourth town.** Designed with Matt on 2026-12-30. Its ride, its camp, Dad's first call, its street and its first raid are built, and real trips can go there. It can't be finished until Wren is in. It's still a raiding town. The teen mechanic you rescue there leads into crafting, which starts in Bend.
+**Portland, the fourth town.** Designed with Matt on 2026-12-30. Its ride, its camp, Dad's first call, its street and both raids are built, and real trips can go there. Wren can be won over, but it can't be finished until she works on the car. It's still a raiding town. The teen mechanic you rescue there leads into crafting, which starts in Bend.
 - **The camp** is a rose garden gone wild, with hedges so tall they wall you in. Astoria's camp was all view, and this one is hidden and cozy, with a campfire.
 - **The street** is leafy and green, with bikes parked on everything and food carts under the trees. By day it's half asleep. By night the string lights come on and there are more traders. It stays small, so that New Orleans can be the town that wakes at night.
 - **The shopkeeper** runs a food cart with a roped-off line. You have to queue, though nobody else is there. He's sure the wait is why it's good. The first time you shuffle forward a bend at a time, about 5 taps, and he says something at each. If you duck under the rope, he kindly walks you back to the start. After that it's one tap.
@@ -199,7 +199,7 @@ By day he sleeps in the stock room, so you have to open it. By night he prowls t
 | Chain | Held for 5 turns | Held for 2 turns |
 | Wheel | Knocks down a whole line of them | Knocks you back a step, loudly |
 
-Built, on a practice link, without Wren. Matt agreed to the plan the same day:
+Built. It's the school on Portland's street. Matt agreed to the plan the same day:
 - Three traps each stand in front of a locker, and the parts are in the lockers: 2 by day, 3 by night. The other three are out on the floor. There's always a way round to everything else.
 - Tool carts roll like the bookstore's shelves. Rolling one onto a trap sets it off.
 - Zombies that are after something step right in. Calm ones walk round. A bottle is too light to set a trap off, but the first one to come looking steps in.
@@ -208,7 +208,7 @@ Built, on a practice link, without Wren. Matt agreed to the plan the same day:
 - A line of chalk shows where a wheel goes, and a tap shows how far a bell is heard. Reflectors show the traps in the dark.
 - Your first swipe towards a trap only shows what it would do. A second one steps in.
 - The fishing rod can't open lockers.
-- First drafts: all the words. Her bench is there, tidy, with something tall under a sheet, and nobody says whose it is.
+- First drafts: all the words. Her bench is there, tidy, with something tall under a sheet, and nobody says whose it is until you've met her.
 
 **Wren, the teen mechanic.** The third companion and the first person, 16, and a she. She isn't based on anyone. She doesn't think she needs rescuing: you wandered into her workshop, and you're touching things. She's still finishing the class project, a ridiculously tall bike due in September, because nobody said it wasn't due. Underneath, it's the last normal thing she has, and finishing it means admitting that nobody is coming to grade it. Her name is painted on every tool, so Cumin thinks all wrenches are called Wren and somebody ran out of paint. Moose respects her, because she doesn't fuss. Cumin sets off every trap. On raids she gets dead machines running. She's a kid you look out for, and good enough at the job to be a bit insufferable about it.
 
@@ -216,6 +216,17 @@ Built, on a practice link, without Wren. Matt agreed to the plan the same day:
 1. Don't touch anything, by day: you get through her traps to the bench. She's annoyed that you set one off, and gives you a shopping list of 2 parts.
 2. Overtime, by night: you bring the parts, but zombies are coming in and most of the traps are sprung. You lead them into the last ones while she keeps working. She says she had it handled.
 3. The test ride, by day: you bring 2 more parts, and the tall bike is finished. She rides it out over the zombies' heads while you clear the way. Then you grade it: A, A minus, or “See me.” She argues with all three.
+
+Built. Matt decided the details on 2026-12-30:
+- She wears a red bandana over a black bob, and purple coveralls.
+- **The surprise is kept.** The street and the list of goals say nothing about her. By day, a few steps from the bench, you hear somebody hum. By night, before you've met, the lamp on her bench is still warm.
+- **If no trap went off,** she's offended: what's wrong with them? You get the same list.
+- **Overtime takes 12 turns of work.** The count stops while a zombie is within 2 steps of her bench, and never goes back. The three traps in front of the lockers have gone off, and the other three still work.
+- **The test ride** follows a gold line to the road, a step a turn. She stops at every cart and trap on it, and rings her bell until it's out of the way. Zombies hear that. The line shows before you hand over the parts, so you can clear it first.
+- **Parts are never lost.** If you don't get to hand them over, they come home, even from a lost raid. Once she has them she keeps them, and next time you only see the job through. Parts found on the raid count too.
+- **The grade is remembered.** She brings it up later, and it changes nothing else.
+- Afterwards she's at the workshop, packing her tools, all of them. Coming to camp is the next step.
+- First drafts: all the words, and the numbers for how far she's heard.
 
 **The sidecar** (Matt's idea). Her tall bike is bolted to the passenger side of the hatchback, and she rides up there, higher than the roof, next to Moose's window. Moose keeps the passenger seat, and Cumin his bed in the back.
 
@@ -334,6 +345,6 @@ Built, on a practice link, without Wren. Matt agreed to the plan the same day:
 - The call: you answer twice. The next stretch is mountains, the car goes clunk, and the garage in Portland is shut, so find a mechanic.
 - The list says “Find a mechanic” and “Get work done on the car”, so neither Wren nor the sidecar is given away. Supplies are 16 food and 12 scrap, one step up from Astoria.
 
-**Portland's numbers** (not built). The tall bike takes 2 parts and then 2 more, the sidecar 3, Cumin's helmet 2 and the roof rack 3, so 7 are needed and 12 do everything. If that's a grind, the bike goes to 1 and 2 first. The workshop has about 2 parts by day and 3 by night, and the bookstore a few. Batteries cost about 2 scrap. Check it all with the bots before Matt plays.
+**Portland's numbers.** The tall bike takes 2 parts and then 2 more (built: the bots have those after 4 raids, and the food after 8). Not built: the sidecar 3, Cumin's helmet 2 and the roof rack 3, so 7 are needed and 12 do everything. If that's a grind, the bike goes to 1 and 2 first. The workshop has about 2 parts by day and 3 by night, and the bookstore a few. Batteries cost about 2 scrap. Check it all with the bots before Matt plays.
 
 **Still open in Portland.** What becomes of the sidecar once you build the sedan. How many traps. Wren's friendship, her levels and her stories. All the words.

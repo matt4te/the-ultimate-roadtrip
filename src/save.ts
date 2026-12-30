@@ -8,6 +8,7 @@ import { needed, TOP } from './rules/friends.ts';
 import { TOWNS } from './rules/journey.ts';
 import { HEROES, PARTS, readLook } from './rules/look.ts';
 import { WON_OVER } from './rules/moose.ts';
+import { GRADES, LIST, RIDDEN } from './rules/wren.ts';
 import { isAct } from './rules/raid.ts';
 import { OWN } from './rules/shop.ts';
 import { SITES, type Site } from './rules/sites.ts';
@@ -35,7 +36,12 @@ function practiceTrip() {
   const n = (name: string) => Math.max(0, Math.floor(Number(q.get(name))) || 0);
   const t = newTrip(n('look') % HEROES.length, q.get('name') ?? '', q.has('seed') ? n('seed') : newSeed());
   for (const p of PARTS) if (q.has(p)) t.look = readLook({ ...t.look, [p]: n(p) });
-  t.half = q.get('time') === 'night' ? 1 : 0;
+  // How far you've got with Wren. Without `&time` or `&parts`, it's the right time for her next visit, and you have what it takes
+  t.grade = GRADES.find((g) => g === q.get('grade')) ?? null;
+  t.wren = t.grade ? RIDDEN : Math.min(n('wren'), RIDDEN);
+  t.handed = q.has('handed') && (t.wren === 1 || t.wren === 2);
+  if (t.wren && t.wren < RIDDEN && !t.handed) t.stash.parts = LIST;
+  t.half = (q.get('time') ?? (t.wren === 1 ? 'night' : '')) === 'night' ? 1 : 0;
   if (q.has('food')) t.stash.food = n('food');
   if (q.has('parts')) t.stash.parts = n('parts');
   if (q.has('scrap')) t.stash.scrap = n('scrap');
@@ -119,7 +125,7 @@ function practiceTrip() {
   const out = setOut(t, site);
   if (q.has('seed')) out.raid!.seed = n('seed'); // the very raid asked for
   if (q.has('tier')) out.raid!.tier = Math.min(n('tier'), 2);
-  out.raid!.acts = (q.get('did')?.match(/[ftr]\d+|[cp][NESW]|./g) ?? []).map((a) => (a === 'w' ? 'whistle' : a)).filter(isAct); // steps already taken, such as `NNE.`, with `w` for a whistle `f15` for food tossed to tile 15, `r15` for the rod cast there `cN` for sending Cumin up, and `pS` for backing down with the shelf above you
+  out.raid!.acts = (q.get('did')?.match(/[ftr]\d+|[cp][NESW]|./g) ?? []).map((a) => (a === 'w' ? 'whistle' : a === 'h' ? 'hand' : a)).filter(isAct); // steps already taken, such as `NNE.`, with `w` for a whistle, `h` for giving Wren her parts, `f15` for food tossed to tile 15, `r15` for the rod cast there `cN` for sending Cumin up, and `pS` for backing down with the shelf above you
   return out;
 }
 

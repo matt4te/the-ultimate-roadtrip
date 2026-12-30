@@ -4,13 +4,14 @@ import { YOURS } from './cumin.ts';
 import { LAST_OPEN, TOWNS } from './journey.ts';
 import { WON_OVER } from './moose.ts';
 import type { Trip } from './trip.ts';
+import { RIDDEN } from './wren.ts';
 
 export type Goal = 'moose' | 'bike' | 'car' | 'crank' | 'dog' | 'room' | 'mechanic' | 'sidecar' | 'supplies';
 
 /** The game ends here for now: the next town can't be reached. */
 export const endOfTheRoad = (t: Trip) => t.town === LAST_OPEN;
-/** Nothing in the game can do these yet, so nothing in the trip counts them. The road stays blocked in a town that asks for them. */
-const LATER: readonly Goal[] = ['mechanic', 'sidecar'];
+/** Nothing in the game can do this yet, so nothing in the trip counts it. The road stays blocked in a town that asks for it. */
+const LATER: readonly Goal[] = ['sidecar'];
 export const canFinish = (t: Trip) => !TOWNS[t.town].goals.some((id) => LATER.includes(id));
 
 export const suppliesFor = (t: Trip) => TOWNS[t.town].supplies;
@@ -24,7 +25,7 @@ export const hasOpened = (t: Trip) => movedOn(t) || t.opened;
 export function milestones(t: Trip): { id: Goal; n: number; of: number; done: boolean }[] {
   const along: Record<Goal, [number, number]> = {
     moose: [t.moose, WON_OVER], bike: [t.bike, JOBS.bike.length], car: [t.car, JOBS.car.length], crank: [t.crank ? 1 : 0, 1], dog: [t.cumin, YOURS], room: [t.fitted.includes('seat') ? 1 : 0, 1],
-    mechanic: [0, 1], sidecar: [0, 1], // Portland's (LATER)
+    mechanic: [t.wren, RIDDEN], sidecar: [0, 1], // the second is still to come (LATER)
     supplies: [isPacked(t) ? 1 : 0, 1],
   };
   return TOWNS[t.town].goals.map((id) => {
