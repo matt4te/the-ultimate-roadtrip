@@ -166,8 +166,8 @@ export function sleep(t: Trip): Trip | null {
 // ---- Raids ----
 /** How often you've made it out of there with something. */
 export const winsAt = (t: Trip, site: Site) => (site === 'gas' ? t.wins : (t.won[site] ?? 0));
-/** Each site stays gentle until you've made it out of it. */
-export const tierFor = (wins: number) => (wins < 1 ? 0 : wins < 3 ? 1 : 2);
+/** Forks' sites stay gentle until you've made it out of them. Later towns' start a step harder, and are at their hardest after one win. */
+export const tierFor = (wins: number, site: Site = 'gas') => (SITES[site].tough ? (wins < 1 ? 1 : 2) : wins < 1 ? 0 : wins < 3 ? 1 : 2);
 
 /** What your things add to a raid. The bat is as good as new every time. The lamp replaces the flashlight: they don't add up. */
 export const kitOf = (t: Trip): Kit => ({ bottles: t.bottles, hits: t.gear.includes('bat') ? 5 : 0, room: t.gear.includes('bag') ? 1 : 0, hearts: t.rested ? 1 : 0, ...(t.gear.includes('lamp') ? { light: 2 } : t.gear.includes('light') ? { light: 1 } : {}), ...(t.gear.includes('coat') ? { coat: 1 } : {}), ...(t.gear.includes('rod') ? { rod: CASTS } : {}), ...(t.heads ? { heads: t.heads } : {}) });
@@ -182,7 +182,7 @@ export function setOut(t: Trip, site: Site = 'gas'): Trip {
   const paid = Math.min(RAID_FOOD, t.stash.food);
   const raids = t.raids + 1;
   const mate = mateOf(t);
-  const raid: RaidLog = { rules: RAID_RULES, seed: (t.seed + Math.imul(raids, 7919)) >>> 0, night: t.half % 2 === 1, hungry: paid < RAID_FOOD, tier: tierFor(winsAt(t, site)), site, paid, kit: kitOf(t), ...(site === 'sawmill' && !t.crank ? { crank: true } : {}), ...(t.moose < WON_OVER ? { moose: t.moose } : mate === 'moose' ? { withMoose: true } : mate === 'cumin' ? { withCumin: true } : {}), ...(site === 'docks' && t.cumin < YOURS ? { cumin: t.cumin } : {}), acts: [] };
+  const raid: RaidLog = { rules: RAID_RULES, seed: (t.seed + Math.imul(raids, 7919)) >>> 0, night: t.half % 2 === 1, hungry: paid < RAID_FOOD, tier: tierFor(winsAt(t, site), site), site, paid, kit: kitOf(t), ...(site === 'sawmill' && !t.crank ? { crank: true } : {}), ...(t.moose < WON_OVER ? { moose: t.moose } : mate === 'moose' ? { withMoose: true } : mate === 'cumin' ? { withCumin: true } : {}), ...(site === 'docks' && t.cumin < YOURS ? { cumin: t.cumin } : {}), acts: [] };
   return { ...t, raids, raid, rested: false, stash: { ...t.stash, food: t.stash.food - paid } };
 }
 export const openRaid = (log: RaidLog) => replay(log, log.acts);

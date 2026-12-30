@@ -15,6 +15,7 @@ export const SITES: Record<Site, {
   arrive: ',' | 'E'; // late arrivals turn up at the sides, on this
   late: number; // how many can arrive, on top of the raid's tier
   echo: number; // how far even a clean hit with the bat is heard
+  tough?: true; // from the second town on: it starts a step harder, and gets there sooner (tierFor(), in trip.ts), and one zombie wears a hard hat
   rain?: true; // it comes down in bursts, and nothing is heard while it pours (pouring(), in raid.ts)
 }> = {
   // Don't be seen. The fuse is in one of the shelves or the trunk, and the stock room stays shut until the generator runs.
@@ -51,7 +52,7 @@ export const SITES: Record<Site, {
   // Be loud while it pours. The good things are in crates nailed shut, and prying one open is heard a long way off.
   // Crates come in pairs, so one downpour is enough for two if you're in place when it starts.
   cannery: {
-    inside: 9, arrive: ',', late: 1, echo: 0, rain: true,
+    inside: 9, arrive: ',', late: 1, echo: 0, rain: true, tough: true,
     plans: [
       { // two short belts, side by side
         den: { x: 4, y: 1 },
@@ -70,7 +71,7 @@ export const SITES: Record<Site, {
   // Be loud while it's quiet. There are a lot of them, but the big saw draws every one that can get to it, if they can hear it.
   // The office key is on one of the shelves indoors. The lever is out in the yard, well away from the saw.
   sawmill: {
-    inside: 8, arrive: ',', late: 1, echo: 0, rain: true,
+    inside: 8, arrive: ',', late: 1, echo: 0, rain: true, tough: true,
     plans: [
       { // the office in a corner, the saw across from it
         den: { x: 6, y: 1 },
@@ -89,7 +90,7 @@ export const SITES: Record<Site, {
   // Let someone else be loud. Planks over water, all in loops, with sea lions lying across the short ways (src/rules/lions.ts).
   // Each loop needs a second way round that stays open with them in it.
   docks: {
-    inside: 0, arrive: 'E', late: 0, echo: 0,
+    inside: 0, arrive: 'E', late: 0, echo: 0, tough: true,
     plans: [
       { // two basins, and a bait shed on the quay
         den: { x: 6, y: 6 }, post: { x: 2, y: 2 }, nook: { x: 7, y: 3 },
@@ -108,7 +109,7 @@ export const SITES: Record<Site, {
   // Don't trust your eyes. Wax figures all over, some of them not wax (src/rules/figures.ts), and the cells along the back.
   // The key is at the front desk. A cell is only its door and what's behind it, so nobody can be shut in far.
   museum: {
-    inside: 11, arrive: 'E', late: 0, echo: 0,
+    inside: 11, arrive: 'E', late: 0, echo: 0, tough: true,
     plans: [
       { // one big hall
         den: { x: 4, y: 3 },

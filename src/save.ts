@@ -106,6 +106,7 @@ function practiceTrip() {
   if (q.get('at') !== 'raid') return t;
   const out = setOut(t, site);
   if (q.has('seed')) out.raid!.seed = n('seed'); // the very raid asked for
+  if (q.has('tier')) out.raid!.tier = Math.min(n('tier'), 2);
   out.raid!.acts = (q.get('did')?.match(/[ftr]\d+|c[NESW]|./g) ?? []).map((a) => (a === 'w' ? 'whistle' : a)).filter(isAct); // steps already taken, such as `NNE.`, with `w` for a whistle `f15` for food tossed to tile 15, `r15` for the rod cast there and `cN` for sending Cumin up
   return out;
 }

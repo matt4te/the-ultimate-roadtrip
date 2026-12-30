@@ -1,0 +1,43 @@
+// npm run economy (or npm run economy 200): a clumsy bot plays whole towns, for balancing. It raids by day and by night, taking the two sites in turns,
+// and says after how many raids the vehicle, the food and the scrap for the road are there. `raids`: it only raids. `shop`: it buys the food it's short of, and sells spare parts.
+import { CAR_JOBS, FITTINGS, REPAIRS } from '../src/rules/bike.ts';
+import { TOWNS } from '../src/rules/journey.ts';
+import { SWAP_SCRAP, WARES } from '../src/rules/shop.ts';
+import { RAID_FOOD, tierFor } from '../src/rules/trip.ts';
+import type { Site } from '../src/rules/sites.ts';
+import { play } from './bot.ts';
+
+const sum = (l: readonly { parts: number }[]) => l.reduce((n, o) => n + o.parts, 0);
+const PARTS = [sum(REPAIRS), sum(CAR_JOBS), FITTINGS.seat.parts]; // what has to be built in each town
+const N = Number(process.argv[2]) || 100;
+const MOST = 40;
+
+TOWNS.forEach(({ name, raids, supplies }, town) => {
+  const at = { parts: [] as number[], food: [] as number[], scrap: [] as number[], shop: [] as number[], left: [] as number[] };
+  const per = { parts: 0, food: 0, scrap: 0, home: 0, n: 0 };
+  for (let k = 0; k < N; k++) {
+    const have = { food: 3, scrap: 0, parts: 0 };
+    const won: Partial<Record<Site, number>> = {};
+    const when: Partial<Record<keyof typeof at, number>> = {};
+    for (let n = 1; n <= MOST && Object.keys(when).length < 4; n++) {
+      const site = raids[n % 2];
+      const { r } = play(k * 1000 + n, ((n + (n >> 1)) & 1) === 1, 'clumsy', tierFor(won[site] ?? 0, site), site);
+      have.food = Math.max(0, have.food - RAID_FOOD);
+      per.n++;
+      if (r.over === 'left') {
+        per.home++;
+        won[site] = (won[site] ?? 0) + 1;
+        for (const l of r.bag) have[l]++, per[l]++;
+      }
+      if (have.parts >= PARTS[town]) when.parts ??= n;
+      if (have.food >= supplies.food) when.food ??= n;
+      if (have.scrap >= supplies.scrap) when.scrap ??= n;
+      const spare = have.scrap + Math.max(0, have.parts - PARTS[town]) * SWAP_SCRAP - supplies.scrap - Math.max(0, supplies.food - have.food) * WARES.food.scrap;
+      if (have.parts >= PARTS[town] && spare >= 0 && when.shop === undefined) when.shop = n, at.left.push(spare);
+    }
+    for (const id of ['parts', 'food', 'scrap', 'shop'] as const) at[id].push(when[id] ?? MOST);
+  }
+  const mid = (l: number[]) => l.sort((a, b) => a - b)[Math.floor(l.length / 2)];
+  const mean = (n: number) => (n / per.n).toFixed(1);
+  console.log(`${name.padEnd(9)} a raid brings ${mean(per.parts)} parts, ${mean(per.food)} food (before the ${RAID_FOOD} it costs), ${mean(per.scrap)} scrap, home ${Math.round((100 * per.home) / per.n)}%. Raids until: parts ${mid(at.parts)}, food ${mid(at.food)}, scrap ${mid(at.scrap)}, everything with the shop's help ${mid(at.shop)} (${mid(at.left)} scrap over)`);
+});

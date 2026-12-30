@@ -4,7 +4,7 @@ import { availableParallelism } from 'node:os';
 import { promisify } from 'node:util';
 import { DIRS, STEP, type Dir, type Spot } from '../src/rules/camp.ts';
 import { dice } from '../src/rules/dice.ts';
-import { act, COLS, fits, HEARTS, idx, newRaid, pouring, rain, SAW_TURNS, same, searchable, spot, tileAt, watched, wayTo, type Act, type Loot, type Raid, type Setup } from '../src/rules/raid.ts';
+import { act, behindGlass, COLS, fits, fitsAll, HEARTS, idx, newRaid, pouring, rain, SAW_TURNS, same, searchable, spot, tileAt, watched, wayTo, type Act, type Loot, type Raid, type Setup } from '../src/rules/raid.ts';
 import { baits, canToss, lionAt, touchy } from '../src/rules/lions.ts';
 import { figureAt, grabs, WHISTLE_TESTS } from '../src/rules/figures.ts';
 import { canCharge, canRun, lane } from '../src/rules/hound.ts';
@@ -42,6 +42,11 @@ function choose(r: Raid, careful: boolean): Act {
   const goals = new Set<number>();
   if (!done && r.pal && !r.pal.sent) r.tiles.forEach((t, i) => (t === 'D' || t === 'K' || ((t === 'B' || t === 'A') && r.finds[i]?.length)) && goals.add(i));
   if (!done && !grab) r.tiles.forEach((t, i) => (searchable(t) && r.finds[i]?.length && !(LOOT.includes(r.finds[i][0] as Loot) && !fits(r, r.finds[i][0] as Loot)) && !(r.finds[i][0] === 'bandage' && r.hp >= HEARTS) && !(r.finds[i][0] === 'bottle' && r.bottles >= 3) || (t === 'G' && r.fuse && !r.power) || (t === 'K' && r.key) || (t === 'B' && fits(r, 'parts'))) && goals.add(i));
+  // What a bite knocked loose, and the vending machine for as long as they have a heart to spare after it: careful ones keep two
+  if (!done && !grab) {
+    for (const o of r.drops) if (fits(r, o.what) && o.at !== idx(r.at)) goals.add(o.at);
+    r.tiles.forEach((_, i) => { const all = behindGlass(r, spot(i)); if (all && fitsAll(r, all) && r.hp > (careful ? 2 : 1)) goals.add(i); });
+  }
   // What the rod could get from here, that they want and would have room for
   const hooks = done || grab ? [] : r.tiles.flatMap((_, i) => (canCast(r, spot(i)) && r.finds[i]?.length && (goals.has(i) || (r.tiles[i] === 'A' && fits(r, r.finds[i][0] as Loot))) ? [i] : []));
   const hook = hooks.find((i) => !careful || r.tiles[i] === 'A');
@@ -103,7 +108,9 @@ export function play(seed: number, night: boolean, bot: Bot, tier = 1, site: Sit
   const acts: Act[] = [];
   while (!r.over && acts.length < 400) {
     const slip = bot === 'clumsy' ? dice(seed, `slip${acts.length}`) : null;
-    const a = slip && slip.next() < 0.2 ? slip.pick([...DIRS, '.'] as Act[]) : choose(r, bot !== 'reckless');
+    let a = slip && slip.next() < 0.2 ? slip.pick([...DIRS, '.'] as Act[]) : null;
+    if (a && a !== '.' && behindGlass(r, step(r.at, a as Dir))) a = '.'; // the game asks first, so nobody does that by accident
+    a ??= choose(r, bot !== 'reckless');
     acts.push(a);
     act(r, a);
   }

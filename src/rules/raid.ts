@@ -4,7 +4,7 @@
 import { DIRS, STEP, type Dir, type Spot } from './camp.ts';
 import { addCumin, cuminTurn, type Dog } from './cumin.ts';
 import { dice } from './dice.ts';
-import { addFigures, dazeFigure, figureAt, figuresFair, figuresTurn, hitFigure, lunges, roomy, standing, turnHeads, whistle, WHISTLE_TESTS, type Figure } from './figures.ts';
+import { addFigures, dazeFigure, figureAt, figuresFair, figuresTurn, grabs, hitFigure, lunges, roomy, standing, turnHeads, whistle, WHISTLE_TESTS, type Figure } from './figures.ts';
 import { addHound, charge, houndTurn, type Hound } from './hound.ts';
 import { addLions, bump, lionAt, lionsFair, lionsTurn, toss, type Lion } from './lions.ts';
 import { addMoose, gift, mooseTurn, type Cat } from './moose.ts';
@@ -12,7 +12,7 @@ import { addPal, fetch, handOver, palTurn, type Pal } from './pal.ts';
 import { cast } from './rod.ts';
 import { SITES, type Site } from './sites.ts';
 
-export const RAID_RULES = 7;
+export const RAID_RULES = 8;
 export const COLS = 9;
 export const ROWS = 12;
 export const HEARTS = 4;
@@ -40,8 +40,8 @@ const BREATHER = 3; // turns in a hiding place that give a heart back, once for 
 
 export type Loot = 'food' | 'scrap' | 'parts';
 type Find = Loot | 'bottle' | 'bandage' | 'fuse' | 'key' | 'crank';
-/** wall, floor (inside), ground (outside), shelf and crate and trunk (to search), pump, wreck and locker (to hide in), tires (low), generator, door (needs power), exit, spilled cans (noisy), door (needs the key), checkout (low), sealed crate (to pry open, loudly), conveyor belt (low), lever (starts the saw), the big saw (low), stack of logs; and at the docks: water, moored boat (low, to search), crab pots (to search), boat adrift (low, only Moose can get to it); and at the film museum: glass case (to search), front desk (low, to search) */
-export type Tile = '#' | '.' | ',' | 's' | 'b' | 't' | 'p' | 'c' | 'H' | 'o' | 'G' | 'D' | 'E' | 'x' | 'K' | 'R' | 'B' | 'V' | 'L' | 'S' | 'W' | '~' | 'M' | 'N' | 'A' | 'C' | 'F';
+/** wall, floor (inside), ground (outside), shelf and crate and trunk (to search), pump, wreck and locker (to hide in), tires (low), generator, door (needs power), exit, spilled cans (noisy), door (needs the key), checkout (low), sealed crate (to pry open, loudly), conveyor belt (low), lever (starts the saw), the big saw (low), stack of logs; and at the docks: water, moored boat (low, to search), crab pots (to search), boat adrift (low, only Moose can get to it); and at the film museum: glass case (to search), front desk (low, to search); and anywhere: a smashed vending machine in a wall (to reach into, for a heart) */
+export type Tile = '#' | '.' | ',' | 's' | 'b' | 't' | 'p' | 'c' | 'H' | 'o' | 'G' | 'D' | 'E' | 'x' | 'K' | 'R' | 'B' | 'V' | 'L' | 'S' | 'W' | '~' | 'M' | 'N' | 'A' | 'C' | 'F' | 'J';
 export type Mood = 'asleep' | 'calm' | 'curious' | 'chase' | 'search';
 export type Zombie = {
   id: number; at: Spot; face: Dir; hp: number; mood: Mood; pace: boolean;
@@ -52,6 +52,7 @@ export type Zombie = {
   braced: number; // until this turn, a shove won't move it
   knows: boolean; // it saw you get into your hiding place
   flat?: true; // Cumin ran into it, and it's down for as long as it's stunned
+  hat?: true; // a hard hat, which takes the worst of the first hit
   figure?: true; // it stood among the wax ones, in costume
   lunging?: true; // it has just come alive: it moves next turn, whichever turn that is
   rounds?: Spot[]; beat?: number; // the manager: the places on his rounds, and the one he's heading for. He has the key
@@ -74,6 +75,7 @@ export type Raid = Setup & {
   turn: number; over: 'left' | 'lost' | null;
   loose: number[]; // sealed crates you've started on
   saw: number; loads: number; // turns the big saw keeps running, and how often it can still be started
+  drops: { at: number; what: Loot; n: number }[]; // what bites knocked out of your bag, and the tile it's on
   gotCrank: boolean; // yours if you make it out
   cat: Cat | null; // Moose, until he's won over or has had enough for one raid
   lions: Lion[]; // the sea lions, at the docks
@@ -88,6 +90,8 @@ export type Event =
   | { t: 'spotted' | 'killed' | 'bashed' | 'shoved' | 'bitten' | 'arrived' | 'woke'; id: number; at: Spot }
   | { t: 'found'; what: Find; at: Spot }
   | { t: 'full'; what: Loot; at: Spot } // no room for it
+  | { t: 'reached' | 'glass' | 'dropped' | 'picked'; what: Loot; n: number; at: Spot } // into the vending machine, for a heart, or not on your last one. And what a bite knocked loose, and picking that up again
+  | { t: 'hat'; id: number; at: Spot } // that's all you knocked off
   | { t: 'empty' | 'keep' | 'batbroke' | 'nofuse' | 'power' | 'nopower' | 'hid' | 'lost' | 'rested' | 'nothing' | 'locked' | 'unlocked'; at: Spot }
   | { t: 'glimpse' | 'gift' | 'blink' | 'startled' | 'flinch' | 'still' | 'watching'; at: Spot } // Moose
   | { t: 'sent' | 'holding' | 'delayed' | 'bolted' | 'back'; at: Spot } // and when he's along
@@ -199,7 +203,7 @@ function canneryFinds(d: Dice, night: boolean, where: Where) {
   const finds: Raid['finds'] = {};
   const common: Find[] = ['food', 'food', 'scrap', 'scrap', 'bottle', 'bandage'];
   d.shuffle(where('s', 't')).forEach((i, k) => (finds[i] = k < 1 ? ['food'] : k < 2 ? ['scrap'] : d.next() < 0.3 ? [] : [d.pick(common)]));
-  d.shuffle(where('B')).forEach((i, k) => (finds[i] = [k < (night ? 3 : 2) ? 'parts' : d.pick(['parts', 'food', 'food', 'scrap'] as const)]));
+  d.shuffle(where('B')).forEach((i, k) => (finds[i] = [k < (night ? 2 : 1) ? 'parts' : d.pick(['parts', 'food', 'food', 'food', 'scrap', 'scrap'] as const)]));
   return finds;
 }
 /** Scrap about the place, and parts in the office. The key to it is on a shelf indoors. */
@@ -208,7 +212,7 @@ function sawmillFinds(d: Dice, night: boolean, where: Where) {
   const common: Find[] = ['scrap', 'scrap', 'food', 'bottle', 'bandage'];
   d.shuffle(where('s')).forEach((i, k) => (finds[i] = k < 1 ? ['key'] : k < 2 ? ['scrap'] : [d.pick(common)]));
   where('t').forEach((i) => (finds[i] = [d.pick(['food', 'scrap'] as const)]));
-  d.shuffle(where('b')).forEach((i, k) => (finds[i] = k < 2 ? ['parts', ...(night && !k ? (['parts'] as const) : [])] : [d.pick(['food', 'scrap'] as const)]));
+  d.shuffle(where('b')).forEach((i, k) => (finds[i] = k < (night ? 2 : 1) ? ['parts'] : [d.pick(['food', 'scrap'] as const)]));
   return finds;
 }
 /** Food and scrap, and no parts: in Astoria those are in the film museum. There's always some food near the road, to toss. */
@@ -256,15 +260,23 @@ function build(setup: Setup, n: number): Raid {
       if (tileAt({ tiles }, s) === ',' && steps(s, start) > 2) tiles[idx(s)] = 'W';
     }
   const finds = FINDS[name](d, setup.night, where);
+  // One vending machine, in a wall you can walk up to from below. In place of a wall, it changes nothing about who sees or gets where
+  const den = flip ? { x: COLS - 1 - plan.den.x, y: plan.den.y } : plan.den;
+  const luck = dice(setup.seed, `glass${n}`);
+  const near = flood(tiles, [idx(start)], () => false);
+  const glass = luck.pick(where('#').filter((i) => spot(i).y < 8 && near.has(i + COLS) && !['c', 'H'].includes(tiles[i + COLS]) && i !== idx(den) - COLS));
+  const prize = luck.pick(['food', 'scrap'] as const);
+  tiles[glass] = 'J';
+  finds[glass] = [prize, prize];
   // On top in one of the office's crates
   if (setup.crank && name === 'sawmill') finds[dice(setup.seed, 'crank').pick(where('b'))].unshift('crank');
   const { kit } = setup;
   const hearts = HEARTS + (kit?.hearts ?? 0) + (kit?.coat ?? 0);
-  const r: Raid = { ...setup, tiles, finds, bare: [], zombies: [], nextId: 1, at: start, hp: hearts - (setup.hungry ? 1 : 0), hearts, bag: [], room: BAG + (kit?.room ?? 0), bottles: FREE_BOTTLES + (kit?.bottles ?? 0), heads: kit?.heads ?? 0, casts: kit?.rod ?? 0, bat: BAT_HITS + (kit?.hits ?? 0), fuse: false, key: false, power: false, rest: 0, rested: [], turn: 0, over: null, loose: [], saw: 0, loads: SAW_LOADS, gotCrank: false, cat: null, lions: [], figures: [], pal: null, dog: null, hound: null };
+  const r: Raid = { ...setup, tiles, finds, bare: [], zombies: [], nextId: 1, at: start, hp: hearts - (setup.hungry ? 1 : 0), hearts, bag: [], room: BAG + (kit?.room ?? 0), bottles: FREE_BOTTLES + (kit?.bottles ?? 0), heads: kit?.heads ?? 0, casts: kit?.rod ?? 0, bat: BAT_HITS + (kit?.hits ?? 0), fuse: false, key: false, power: false, rest: 0, rested: [], turn: 0, over: null, loose: [], saw: 0, loads: SAW_LOADS, drops: [], gotCrank: false, cat: null, lions: [], figures: [], pal: null, dog: null, hound: null };
   // Who's there. The stock room is only guarded once you know your way around
   const inStock = new Set(where('.').filter((i) => !toward(r, spot(i), start)));
   // Once everyone else is in place
-  const withMoose = () => (addMoose(r, flip ? { x: COLS - 1 - plan.den.x, y: plan.den.y } : plan.den, inStock), addPal(r), addHound(r), r);
+  const withMoose = () => (hardHat(r), addMoose(r, den, inStock), addPal(r), addHound(r), r);
   const add = (from: number[], more: Partial<Zombie> = {}) => {
     const s = spot(d.pick(from));
     r.zombies.push({ id: r.nextId++, at: s, face: d.pick(DIRS), hp: 2, mood: 'calm', pace: d.next() < 0.6, goal: null, timer: 0, stun: 0, lured: false, braced: 0, knows: false, ...more });
@@ -339,6 +351,12 @@ function build(setup: Setup, n: number): Raid {
   return withMoose();
 }
 
+/** From the second town on, one of those walking about wears one. */
+function hardHat(r: Raid) {
+  const up = r.zombies.filter((z) => z.mood !== 'asleep');
+  if (SITES[r.site ?? 'gas'].tough && up.length) dice(r.seed, 'hat').pick(up).hat = true;
+}
+
 /** Everywhere you can walk to from these tiles, without crossing any that are `shut`. */
 export function flood(tiles: Tile[], from: number[], shut: (i: number) => boolean) {
   const seen = new Set<number>();
@@ -395,7 +413,7 @@ export function chokes(tiles: Tile[]): number[] {
 /** Whether you can get beside everything there is to search. */
 export function canReach({ tiles, at }: Pick<Raid, 'tiles' | 'at'>) {
   const walk = flood(tiles, [idx(at)], () => false);
-  return tiles.every((t, i) => (!searchable(t) && t !== 'A') || DIRS.some((d) => onBoard(go(spot(i), d)) && walk.has(idx(go(spot(i), d)))));
+  return tiles.every((t, i) => (!searchable(t) && t !== 'A' && t !== 'J') || DIRS.some((d) => onBoard(go(spot(i), d)) && walk.has(idx(go(spot(i), d)))));
 }
 
 /** Whether there's a way to everything that wakes nobody: around the cans, and around whoever is asleep. */
@@ -406,7 +424,7 @@ function quietWay(r: Raid) {
     const walk = flood(tiles, [idx(r.at)], (i) => tiles[i] === 'x' || asleep.has(i));
     return tiles.every((t, i) => !kinds.includes(t) || DIRS.some((d) => onBoard(go(spot(i), d)) && walk.has(idx(go(spot(i), d)))));
   };
-  return near(r.tiles, 's', 't', 'K') && near(opened, 'b');
+  return near(r.tiles, 's', 't', 'K', 'J') && near(opened, 'b');
 }
 
 export function fairRaid(r: Raid) {
@@ -512,7 +530,9 @@ function bash(r: Raid, z: Zombie, d: Dir, ev: Event[]) {
   const armed = r.bat > 0;
   if (r.bat > 0) {
     r.bat--;
-    z.hp -= unaware ? 2 : 1;
+    const { hat } = z;
+    delete z.hat;
+    z.hp -= (unaware ? 2 : 1) - (hat ? 1 : 0);
     if (z.hp <= 0) {
       r.zombies = r.zombies.filter((o) => o !== z);
       ev.push({ t: 'killed', id: z.id, at: z.at });
@@ -520,7 +540,7 @@ function bash(r: Raid, z: Zombie, d: Dir, ev: Event[]) {
         r.key = true;
         ev.push({ t: 'found', what: 'key', at: z.at });
       }
-    } else ev.push({ t: 'bashed', id: z.id, at: z.at });
+    } else ev.push({ t: hat ? 'hat' : 'bashed', id: z.id, at: z.at });
     if (!r.bat) ev.push({ t: 'batbroke', at: r.at });
   } else ev.push({ t: 'shoved', id: z.id, at: z.at });
   if (z.hp > 0) {
@@ -548,6 +568,7 @@ export function stacks(bag: Loot[]) {
   return slots;
 }
 export const fits = (r: Pick<Raid, 'bag' | 'room'>, what: Loot) => stacks([...r.bag, what]).length <= r.room;
+export const fitsAll = (r: Pick<Raid, 'bag' | 'room'>, what: Loot[]) => stacks([...r.bag, ...what]).length <= r.room;
 /** Takes one out: the last of its kind, so the other slots stay where they are. */
 export function takeOut(r: Raid, what: Loot) {
   const i = r.bag.lastIndexOf(what);
@@ -573,6 +594,48 @@ export function search(r: Raid, i: number, ev: Event[]): boolean {
   else r.bag.push(what);
   ev.push({ t: 'found', what, at: s });
   return true;
+}
+
+/** What's behind the broken glass of a vending machine, if it's still there. */
+export const behindGlass = (r: Raid, s: Spot) => (tileAt(r, s) === 'J' && r.finds[idx(s)]?.length ? (r.finds[idx(s)] as Loot[]) : null);
+/** All of it, for a heart. Never for your last one, nor without room for it. */
+function reachIn(r: Raid, s: Spot, ev: Event[]) {
+  const all = behindGlass(r, s);
+  if (!all) return ev.push({ t: 'empty', at: s }), false;
+  const [what, n] = [all[0], all.length];
+  if (r.hp <= 1) return ev.push({ t: 'glass', what, n, at: s }), false;
+  if (!fitsAll(r, all)) return ev.push({ t: 'full', what, at: s }), false;
+  r.hp--;
+  r.bag.push(...all);
+  r.finds[idx(s)] = [];
+  r.bare.push(idx(s));
+  ev.push({ t: 'reached', what, n, at: s });
+  return true;
+}
+/** A bite knocks out the last slot of your bag. It lands a few steps off, somewhere you can walk to, where nobody stands. */
+function knock(r: Raid, z: Zombie, ev: Event[]) {
+  const slot = stacks(r.bag).at(-1);
+  if (!slot) return;
+  const { might, will } = grabs(r);
+  const free = (i: number) => !hideout(r.tiles[i]) && r.tiles[i] !== 'x' && i !== idx(r.at) && !at(r, spot(i)) && !standing(r, spot(i)) && !r.lions.some((l) => same(l.home, spot(i))) && !r.drops.some((d) => d.at === i) && !might.has(i) && !will.has(i);
+  const all = [...flood(r.tiles, [idx(r.at)], () => false)].filter(free).sort((a, b) => a - b);
+  const by = (far: number) => all.filter((i) => steps(spot(i), r.at) === far && clearLine(r, r.at, spot(i)));
+  const where = [by(2), by(3), by(1), all].find((l) => l.length);
+  if (!where) return; // nowhere at all: you hold on to it
+  const to = dice(r.seed, `knock${r.turn}-${z.id}`).pick(where);
+  for (let i = 0; i < slot.n; i++) takeOut(r, slot.what);
+  r.drops.push({ at: to, ...slot });
+  ev.push({ t: 'dropped', ...slot, at: spot(to) });
+}
+/** Whatever lies where you now stand, as much of it as fits. */
+function pickUp(r: Raid, ev: Event[]) {
+  const d = r.drops.find((d) => d.at === idx(r.at));
+  if (!d) return;
+  let n = 0;
+  for (; n < d.n && fits(r, d.what); n++) r.bag.push(d.what);
+  d.n -= n;
+  r.drops = r.drops.filter((o) => o.n);
+  ev.push(n ? { t: 'picked', what: d.what, n, at: r.at } : { t: 'full', what: d.what, at: r.at });
 }
 
 /** Does it, and says whether that took a turn. */
@@ -637,10 +700,12 @@ function yours(r: Raid, a: Act, ev: Event[]): boolean {
     }
     r.rest = 0;
     r.at = to;
+    pickUp(r, ev);
     if (t === 'x') noise(r, to, HEAR_CANS, 'cans', ev);
     return true;
   }
   if (searchable(t)) return search(r, idx(to), ev);
+  if (t === 'J') return reachIn(r, to, ev);
   if (t === 'A') return ev.push({ t: r.bare.includes(idx(to)) ? 'empty' : 'adrift', at: to }), false;
   if (t === 'L') {
     if (r.saw || !r.loads) return ev.push({ t: r.saw ? 'running' : 'nofuel', at: to }), false;
@@ -710,6 +775,7 @@ function theirs(r: Raid, z: Zombie, ev: Event[]) {
       r.hp--;
       z.stun = 3; // time to get away
       ev.push({ t: 'bitten', id: z.id, at: z.at });
+      if (r.hp > 0) knock(r, z, ev);
       return;
     }
     if (!walk(z.goal!) || (!visible && z.timer <= 0)) Object.assign(z, visible ? {} : { mood: 'search', timer: 4, goal: null });

@@ -14,7 +14,8 @@
     "ship": "node scripts/ship.mjs",
     "tidy": "node scripts/tidy.mjs",
     "check": "node scripts/check.ts",
-    "sim": "node scripts/bot.ts"
+    "sim": "node scripts/bot.ts",
+    "economy": "node scripts/economy.ts"
   },
   "devDependencies": {
     "@fontsource/jost": "^6.0.0",

@@ -265,7 +265,8 @@ export const UPGRADES: ((g: Ctx, p: Palette) => void)[] = [
 // ---- The raid ----
 /** `back`: seen from behind, when it's facing away. */
 /** `asleep`: on its feet, head down. `boss`: the manager, in a shirt and tie. */
-export function paintZombie(g: Ctx, p: Palette, back: boolean, asleep = false, boss = false) {
+export function paintZombie(g: Ctx, p: Palette, back: boolean, asleep = false, boss = false, hat = false) {
+  const helmet = () => { oval(g, p.gold, 0, -19, 10.5, 7); box(g, p.gold, back ? -11 : -10, -18.5, back ? 22 : 25, 4, 2); box(g, p.cream, -1.5, -26, 3, 8, 1.5); };
   const shirt = boss ? p.cream : p.rags;
   oval(g, p.shade, 0, 19, 14, 4.5);
   box(g, p.rags, -7, 8, 6, 11, 2);
@@ -287,12 +288,13 @@ export function paintZombie(g: Ctx, p: Palette, back: boolean, asleep = false, b
     } else poly(g, p.zombie, -6, 10, -3, 3, 0, 10);
   } else box(g, p.zombie, -12, -4, 5, 12, 2.5);
   dot(g, p.zombie, 0, -13, 9.5);
-  if (back) return poly(g, p.rags, -9, -15, -4, -22, 3, -22.5, 8, -17, 2, -15, -3, -12);
+  if (back) return hat ? helmet() : poly(g, p.rags, -9, -15, -4, -22, 3, -22.5, 8, -17, 2, -15, -3, -12);
   dot(g, '#fff6dc', -1, -14.5, 2.8);
   dot(g, '#fff6dc', 5.5, -14.5, 3.3);
   dot(g, '#2f2635', -0.4, -14.3, 1.1);
   dot(g, '#2f2635', 6.2, -14.3, 1.2);
   box(g, '#4a3a4c', -1, -8.6, 7, 2.4, 1);
+  if (hat) helmet();
 }
 
 // ---- Moose ----
@@ -624,9 +626,26 @@ export function paintTile(g: Ctx, t: Tile, p: Palette, bare = false) {
     box(g, p.cream, -16, -20, 12, 5, 1);
     box(g, p.red, -14, 4, 28, 9, 2);
     if (!bare) { line(g, p.gold, 2.6, () => g.arc(11, -16, 4, 0, TAU)); line(g, p.gold, 2.6, () => { g.moveTo(11, -12); g.lineTo(11, -5); g.moveTo(11, -7); g.lineTo(14, -7); }); }
+  } else if (t === 'J') {
+    // A vending machine set in the wall, with its window smashed. What's in it goes on top (paintJagged() after that)
+    block(p.wall, p.wallTop, 16);
+    box(g, p.red, -20, -20, 40, 42, 3);
+    box(g, p.ink, -16, -15, 32, 26, 1.5);
+    box(g, p.cream, -14, 14, 18, 4, 1);
+    dot(g, p.gold, 11, 16, 2.4);
+    if (bare) paintJagged(g);
   } else if (t === 'E') {
     poly(g, p.line, -12, -4, 0, 12, 12, -4, 5, -4, 5, -15, -5, -15, -5, -4);
   }
+}
+
+/** What's left of the vending machine's window. */
+export function paintJagged(g: Ctx) {
+  const glass = 'rgba(205,240,240,.92)';
+  poly(g, glass, -16, -15, -5, -15, -9, -8, -16, -3);
+  poly(g, glass, 16, -15, 16, -5, 11, -9, 6, -15);
+  poly(g, glass, -16, 11, -16, 4, -11, 7, -7, 11);
+  poly(g, glass, 16, 11, 16, 1, 12, 5, 9, 4, 5, 11);
 }
 
 export function paintLoot(g: Ctx, l: Loot | 'bottle', p: Palette) {

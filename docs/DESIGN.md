@@ -94,6 +94,10 @@ By day he sleeps in the stock room, so you have to open it. By night he prowls t
   - A bite knocks loot out of your bag. It stays on the ground, so you can go back for it.
   - Zombies get tougher sooner, from the second town on.
   - Wounds don't last between raids: a bad raid still never makes the next one harder.
+  - The glass is a smashed vending machine, one on every raid, with 2 food or 2 scrap you can see. It asks before it takes the heart, and never takes your last. It's in every town on purpose, since hearts need a use everywhere.
+  - A bite knocks out the last slot of your bag, whole. It lands about 2 steps away and stays marked, even in the dark.
+  - From Aberdeen on, raids start at the middle difficulty, and are at their hardest after your first win. One zombie on each wears a hard hat, which the first hit only knocks off. Forks stays as gentle as it was.
+  - In Aberdeen the parts, food and scrap should be done at about the same time, after about 6 raids. So its raids give fewer parts, and more food and scrap.
 
 **Companions.** Friends and pets you find and unlock, each good at finding certain things. There's lots of dialogue and relationship building as the clan grows.
 - One comes with you on your raid and brings an ability.
@@ -168,9 +172,9 @@ By day he sleeps in the stock room, so you have to open it. By night he prowls t
 
 ## Proposed, not yet agreed
 
-**The cannery's numbers and words** (built, for Matt to try). 8 turns of drizzle, then 4 of downpour. A crate takes 2 turns to pry open, heard 6 steps off. 2 zombies by day and 3 by night, with more as you win. Parts are only in the crates, 2 by day and 3 by night. Moose can slip into one crate, once, without a sound. If waiting for the rain gets dull, the drizzle gets shorter first.
+**The cannery's numbers and words** (built, for Matt to try). 8 turns of drizzle, then 4 of downpour. A crate takes 2 turns to pry open, heard 6 steps off. 2 zombies by day and 3 by night, with more as you win. Parts are only in the crates, 1 by day and 2 by night, with now and then one more. Moose can slip into one crate, once, without a sound. If waiting for the rain gets dull, the drizzle gets shorter first.
 
-**The sawmill's numbers and words** (built, for Matt to try). A red lever in the yard starts the saw for 8 turns, and there's fuel for 2 runs. It's heard everywhere, except in a downpour. 3 zombies by day and 4 by night, with more as you win. The office key is on a shelf indoors. Parts are only in the office, 2 by day and 3 by night. The crank is in one of its crates until you bring it home; it takes no room in your bag, and if you lose the raid it's back in the office. Moose puts up with the noise, and can slip into the office.
+**The sawmill's numbers and words** (built, for Matt to try). A red lever in the yard starts the saw for 8 turns, and there's fuel for 2 runs. It's heard everywhere, except in a downpour. 3 zombies by day and 4 by night, with more as you win. The office key is on a shelf indoors. Parts are only in the office, 1 by day and 2 by night. The crank is in one of its crates until you bring it home; it takes no room in your bag, and if you lose the raid it's back in the office. Moose puts up with the noise, and can slip into the office.
 
 **The grocery's numbers** (built, for Matt to try). By day there are 3 sleepers and the manager; by night 2, the manager and one more awake; harder raids add sleepers. Noise wakes any within 3 steps, or 2 for a clean hit, and you get a move before they come round. The words in `src/scenes/Raid.ts` and `src/scenes/Town.ts` are first drafts.
 

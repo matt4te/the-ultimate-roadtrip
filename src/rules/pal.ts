@@ -81,7 +81,7 @@ export function fetch(r: Raid, ev: Event[]) {
   if (tileAt(r, spot(i)) === 'B') {
     // He leaves by the lid, so you don't pry it open for nothing
     r.tiles = r.tiles.map((t, n) => (n === i ? 'b' : t));
-    r.bare.push(i);
+    if (!r.finds[i].length) r.bare.push(i);
     r.loose = r.loose.filter((n) => n !== i);
   }
   if (tileAt(r, spot(i)) === 'A') r.bare.push(i);

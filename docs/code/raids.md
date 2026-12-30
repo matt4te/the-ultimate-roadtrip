@@ -35,12 +35,19 @@ Every raid starts with 3 free bottles, a fresh 10-hit bat and a bag for 5. `kit`
 - `asleep`: sees nothing and stays put. Any noise within 3 tiles (`HEAR_ASLEEP`) wakes it for good, however loud, and it's stunned long enough for you to get a move. One hit kills it.
 - The manager has `rounds`: he walks from one spot to the next. Killing him gives you the key.
 
+## Hearts, bites and hard hats
+Agreed with Matt on 2026-12-30, after he found raids too easy and hearts worth nothing.
+- **The vending machine** (`J`): one at every site, in place of a wall in the top 8 rows that you can walk up to from below. So it changes nothing about sight, ways round or choke points. `behindGlass()` is what's in it: always a pair, food or scrap. Walking into it takes a heart and gives you both (`reached`). It costs nothing and does nothing on your last heart (`glass`), or without room for both (`full`). The screen asks first, in `reachIn()`. The rod doesn't reach in.
+- **Bites** knock the last slot out of your bag, whole (`knock()`), onto `r.drops`. It lands 2 steps off if it can, always somewhere you can walk to, and never on a hiding place, cans, a gold tile or a sea lion's spot. Stepping there picks up what fits (`pickUp()`). It shows in the dark, too.
+- **Hard hats** (`z.hat`): one awake zombie at every site with `tough` in `SITES`, which is all of them from Aberdeen on. The hat takes one point off the first hit: from behind, that's two hits instead of one, and three instead of two once it's after you. The same goes for one Cumin knocked flat.
+- Practice links: `?at=raid&seed=135&did=NNNN`, then up: the machine. `?at=raid&site=cannery&seed=8&did=WWN.W`, then up: a bite, and your scrap on the ground. `?at=raid&site=museum&time=night&seed=43&did=WNNWWN`, then up: the same in the dark. `?at=raid&site=docks&seed=112&did=NWWNW`, then up: a hard hat.
+
 ## Sites
 `SITES` holds each site's plans and what sets it apart: how much is indoors, where and how many late arrivals come, and how far a clean hit echoes. Its loot and zombies are in `build()`, in `raid.ts`. To add a site: an entry in `SITES`, its loot and zombies, its title and hint in `src/scenes/Raid.ts`, and its panel in `Town.ts`. `trip.wins` counts wins at the gas station, and `trip.won` those everywhere else.
 
 **The grocery** has cans (`x`), locked doors (`K`) and checkouts (`R`). `quietWay()` makes sure everything can be reached without stepping on a can or passing through a sleeper. Practice links: `&at=raid&site=grocery`, with `&wins=3` for a harder one.
 
-**The cannery**, in Aberdeen, has sealed crates (`B`) and belts (`V`, low). Prying a crate takes 2 turns (`PRY`), each heard 6 tiles off, and makes it an ordinary crate (`b`); `r.loose` holds those half open. Parts are only in the crates: 2 by day, 3 by night, more if you're lucky. Practice links: `&at=raid&site=cannery`, `&time=night`, `&wins=3`, and `&seed=0&bring=0`, where the middle crate can be reached just as the rain starts.
+**The cannery**, in Aberdeen, has sealed crates (`B`) and belts (`V`, low). Prying a crate takes 2 turns (`PRY`), each heard 6 tiles off, and makes it an ordinary crate (`b`); `r.loose` holds those half open. Parts are only in the crates: 1 by day, 2 by night, more if you're lucky. Practice links: `&at=raid&site=cannery`, `&time=night`, `&wins=3`, and `&seed=0&bring=0`, where the middle crate can be reached just as the rain starts.
 
 **The sawmill**, in Aberdeen, has a lever (`L`), the big saw (`S`, low) and logs (`W`). The lever runs the saw for `SAW_TURNS`, `SAW_LOADS` times a raid. `act()` makes its noise again every turn it runs, heard everywhere, so they stay with it; `drowned` in a downpour. They give up about 6 turns after it stops, or later if they were still on the way. The key to the office doors (`K`) is on a shelf, not on a manager. `setup.crank` puts the drawbridge's crank in one of the office's crates, and `setOut()` only asks for it until `trip.crank`. `r.gotCrank` isn't in the bag, and only counts if you make it out. Up to 3 more log piles land in the yard at random: without them too many raids came out alike. Practice links: `&at=raid&site=sawmill`, `&time=night`, `&wins=3`, and `&crank` for one where you already have it.
 
@@ -94,10 +101,12 @@ Every raid starts with 3 free bottles, a fresh 10-hit bat and a bag for 5. `kit`
 
 At the gas station there's always one fuse in the front, and one food.
 
-**Parts in Forks** are only in the stock rooms: 1 by day and 2 by night, at either site. Matt found the first version gave far too many for a bike that takes 4. Bots bring home about 0.9 by day and 1.5 by night from the gas station. Aberdeen's rate is set on its own, for a car that takes 8.
+**Practice links with steps in them**, for sites from Aberdeen on, date from when those began at tier 0. Add `&tier=0` to get the same raid.
+
+**Parts in Forks** are only in the stock rooms: 1 by day and 2 by night, at either site. Matt found the first version gave far too many for a bike that takes 4. Bots bring home about 0.9 by day and 1.5 by night from the gas station. Aberdeen's rate is set on its own, for a car that takes 8: 1 by day and 2 by night, plus the odd one in the cannery's other crates.
 
 ## How hard it is
-`tier` comes from raids won at that site (`tierFor` in `trip.ts`): 0 until the first win, 1 until the third, then 2. It adds zombies and arrivals, and at 2 a guard in the stock room. `&wins=3` on a practice link sets it.
+`tier` comes from raids won at that site (`tierFor` in `trip.ts`): 0 until the first win, 1 until the third, then 2. At `tough` sites, from Aberdeen on, it's 1 until the first win, then 2. It adds zombies and arrivals, and at 2 a guard in the stock room. `&wins=3` on a practice link sets it, or `&tier=0` to `2` whatever the wins.
 
 ## Throwing on a phone
 While aiming, `Swipes.tapsOnly` makes a finger that slides count as a tap where it lifts. Without it, a slightly sloppy tap was read as a swipe and quietly cancelled the throw. Test touch with a finger that moves, not only with clicks.
@@ -106,6 +115,31 @@ While aiming, `Swipes.tapsOnly` makes a finger that slides count as a tap where 
 He turns up at every site until he's won over, and after that he can come along: see `moose.md`.
 
 ## Balance
+Harder raids, on 2026-12-30, before and after, with `npm run sim 60` for each site. Clumsy bots:
+
+| Before → after | Gets home, easiest day | Gets home, hardest night | Hearts left, easiest day | Hearts left, hardest night |
+|---|---|---|---|---|
+| Gas station | 100% → 100% | 97% → 95% | 3.6 → 2.7 | 2.9 → 2.1 |
+| Grocery | 100% → 100% | 88% → 85% | 3.8 → 3.3 | 3.4 → 2.7 |
+| Cannery | 100% → 100% | 93% → 97% | 3.5 → 2.5 | 3.0 → 2.3 |
+| Sawmill | 100% → 97% | 93% → 82% | 3.7 → 2.6 | 2.9 → 2.0 |
+| Docks | 100% → 100% | 100% → 92% | 3.8 → 2.9 | 3.5 → 2.7 |
+| Film museum | 100% → 98% | 88% → 78% | 3.8 → 2.7 | 2.8 → 2.0 |
+
+The easiest is tier 0 before, and after it tier 0 in Forks and tier 1 from Aberdeen on. With 60 raids each, a few points either way mean nothing. Reckless bots fall further: 55% home from the sawmill on the hardest night, where it was 87%. Careful and clumsy bots reach into the machine while they have more than 2 hearts, so part of what's missing was spent. Without the hard hat, clumsy ones got home from the museum on the hardest night 88% of the time instead of 79% (200 raids), and from the sawmill 86% instead of 80%. **If the nights are too hard for Matt, take the hat away there first.**
+
+What a town takes, with `npm run economy 150`: a clumsy bot raids both sites in turn, by day and by night, starting with 3 food. Raids until there's enough for the vehicle and the road:
+
+| Before → after | Parts | Food | Scrap | All of it, buying food and selling spare parts |
+|---|---|---|---|---|
+| Forks | 3 → 4 | 3 → 3 | 4 → 3 | 4 → 4 |
+| Aberdeen | 3 → 6 | 16 → 8 | 4 → 3 | 5 → 6 |
+| Astoria (parts for the bed only) | 3 → 5 | 10 → 8 | 4 → 3 | 5 → 6 |
+
+In Aberdeen that leaves about 7 scrap over, towards the storm coat. Bots take whatever is nearest, and often have no room left for parts, so people should need fewer raids for those.
+
+**Everything below is from before that**, so compare only within one table.
+
 `npm run sim 150` on 2026-12-28 (the `clumsy` bot slips up on one turn in five):
 
 | | Clumsy gets home | Reckless gets home | Ever cut off from the road (clumsy) |
