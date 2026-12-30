@@ -44,6 +44,11 @@ Once he agrees, start one session per pick with `mcp__ccd_session__start_session
 > - Get it built and checked at phone size, then show Matt and wait for his approval. Ask for one yes that covers both committing it and publishing it to the live game with `npm run ship` once it's your turn. Auto mode blocks a ship that Matt hasn't agreed to in your session. Commit once he approves.
 > - Don't run `npm run ship` until the coordinator says it's your turn, or Matt tells you to ship in your own session. Then first check that `main` has nothing you haven't taken in and tested, and that no other ship is running (`ps aux | grep scripts/ship`).
 > - End each report with: whether Matt has approved it, any question of the vibe check that came out as "no" and why, your branch and last commit, shared files you touched, roadmap items finished, new ideas or bugs for the roadmap, and any new practice link options.
+> - Send the coordinator that report with `SendMessage` (its `local_…` id is in this brief) as soon as Matt can play something, you have a question for him, he has approved it, or a ship has landed or failed. It may not see your turn end while other sessions are working, so don't rely on that.
+
+Put your own `local_…` session id in each brief. `list_sessions` with `linked` shows it as `startedBy` once a session has started, so if you don't know it yet, send it to them right after.
+
+Once they're running, start the round check with `CronCreate`: every 15 minutes, recurring, with a prompt that says to do the "Round check" below. It lasts only as long as this session runs, so if the session was restarted, check with `CronList` and start it again.
 
 Give Matt a link to each session and one line on what it's building.
 
@@ -58,8 +63,18 @@ Only one session ships at a time, because every ship pushes to `main` and deploy
 - The session that wrote the code fixes its own conflicts. Don't merge, rebase or push its branch yourself. If two sessions clash, decide which goes first and tell both what changed.
 - Confirm it landed: fetch, find the commit on `origin/main`, and check that its deploy passed. Only then tell the others what changed on `main`, and give the next turn.
 - If a deploy fails or `main` is broken, stop the queue. The session that shipped it fixes it before anyone else ships.
-- Don't poll. The app tells you when a session ends its turn.
+- Matt shouldn't have to ask how it's going, or carry messages between sessions. Three things wake you: the sessions' own messages, the app's notes, and the round check. The app's notes can wait until no session is working, so one long session holds up the news from the others.
+- Whenever you wake, for any reason, look at all the sessions, not only the one that wrote, and move along whatever can move.
 - Shipping the first version doesn't finish a session. Matt often asks it for more, and each new version goes through all of this again: his approval, your check of the branch, and a shipping turn.
+
+### Round check
+What the scheduled check does, each time:
+1. `list_sessions` with `linked`, then the end of the transcript of any session that has stopped since the last look. Fetch `origin/main`, and check its last deploy.
+2. Move things along: check the branch of a session that's ready and give it its turn, or confirm what landed and give the next one.
+3. Tell Matt only what's new and matters to him: something is live, something is ready to play, or a question or approval is waiting for him, with a link to the session. Tell him about each only once.
+4. If nothing changed, say so in a few words and stop.
+
+Delete the check with `CronDelete` when the round closes.
 
 ### Is a session complete?
 Check all of these for every session, each time one reports and again before you call the round done. Its report alone isn't enough, and neither is having finished its first brief:
