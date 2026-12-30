@@ -170,6 +170,36 @@ By day he sleeps in the stock room, so you have to open it. By night he prowls t
 
 **Cumin's friendship.** It works as Moose's does, but he loves you from the first second, so his five levels are how brave he is: Scared of the tent, Scared of the dark, Scared, but goes anyway, Mostly brave, Good boy. Astoria opens the second, and later towns the rest. His story at the second: when everyone left in a hurry he hid from the noise, and came out to find nobody. The sea lions were big and loud and didn't mind him, so he stayed. He doesn't tell it as a sad story. Moose goes quiet, then moves over a few inches. At camp the two get short scenes together: Cumin wants to play, Moose sets rules that Cumin forgets, and over time Moose's spot gets closer to Cumin's, which nobody may mention.
 
+**Portland, the fourth town.** Designed with Matt on 2026-12-30, and not built yet. It's still a raiding town. The teen mechanic you rescue there leads into crafting, which starts in Bend.
+- **The camp** is a rose garden gone wild, with hedges so tall they wall you in. Astoria's camp was all view, and this one is hidden and cozy, with a campfire.
+- **The street** is leafy and green, with bikes parked on everything and food carts under the trees. By day it's half asleep. By night the string lights come on and there are more traders. It stays small, so that New Orleans can be the town that wakes at night.
+- **The shopkeeper** runs a food cart with a roped-off line. You have to queue, though nobody else is there. He's sure the wait is why it's good.
+- **The battery seller**, at night only, tests every battery on her tongue and describes it like wine.
+- **The free scavenging spot** is a box on the curb marked “FREE”.
+- **There's no mechanic** until you've found Wren. The garage is closed, which is the reason to look for her.
+- **The milestones:** rescue Wren, fit the sidecar, and pack food and scrap.
+- **The road out** is a bridge buried in abandoned bikes. Wren has never been happier. She finds the one to pull, and the whole heap slides apart.
+- **Dad's calls:** the first only says to find a mechanic, so Wren stays a surprise. The second is about her: “A person? Does she eat?”
+
+**Moving things around, Portland's new idea.** Until now you've worked with each place as it is. Here you change it.
+
+**The bookstore: build your own way.** It's giant, with rolling shelves. Push them to block a zombie's view, shut one in, or open a shortcut. You can pull them too, so you can't wall yourself in, and moving one makes a little noise. The best loot is on the high shelves, for the fishing rod.
+
+**The school's bike workshop: let the traps do the work.** The class was building bikes. It's summer, so the school is empty and no zombie was a student. Wren has rigged the place with bike parts: chains, wheels, bells on tripwires. You can see every trap. Step around them, lure zombies in, or push something onto one to set it off.
+
+**Wren, the teen mechanic.** The third companion and the first person, 16, and a she. She isn't based on anyone. She doesn't think she needs rescuing: you wandered into her workshop, and you're touching things. She's still finishing the class project, a ridiculously tall bike due in September, because nobody said it wasn't due. Underneath, it's the last normal thing she has, and finishing it means admitting that nobody is coming to grade it. Her name is painted on every tool, so Cumin thinks all wrenches are called Wren and somebody ran out of paint. Moose respects her, because she doesn't fuss. Cumin sets off every trap. On raids she gets dead machines running. She's a kid you look out for, and good enough at the job to be a bit insufferable about it.
+
+**Winning Wren over.** Three visits to the workshop. Losing a raid never undoes a step.
+1. Don't touch anything, by day: you get through her traps to the bench. She's annoyed that you set one off, and gives you a shopping list of 2 parts.
+2. Overtime, by night: you bring the parts, but zombies are coming in and most of the traps are sprung. You lead them into the last ones while she keeps working. She says she had it handled.
+3. The test ride, by day: you bring 2 more parts, and the tall bike is finished. She rides it out over the zombies' heads while you clear the way. Then you grade it: A, A minus, or “See me.” She argues with all three.
+
+**The sidecar** (Matt's idea). Her tall bike is bolted to the passenger side of the hatchback, and she rides up there, higher than the roof, next to Moose's window. Moose keeps the passenger seat, and Cumin his bed in the back.
+
+**What parts are for in Portland.** Wren's bike comes first, because nobody can work on the car until she joins. After that she works on it at camp. There's no rebuild here: the next car is the sedan, in Burns. The sidecar is needed to move on. A bike helmet for Cumin isn't: it's a present that brings him closer, as the heater did for Moose, and he wears it from then on. The roof rack is there for anyone who skipped it in Astoria.
+
+**Batteries.** Cheap, sold in Portland at night. Your flashlight or lamp reaches farther for one night raid.
+
 ## Proposed, not yet agreed
 
 **The cannery's numbers and words** (built, for Matt to try). 8 turns of drizzle, then 4 of downpour. A crate takes 2 turns to pry open, heard 6 steps off. 2 zombies by day and 3 by night, with more as you win. Parts are only in the crates, 1 by day and 2 by night, with now and then one more. Moose can slip into one crate, once, without a sound. If waiting for the rain gets dull, the drizzle gets shorter first.
@@ -256,3 +286,7 @@ By day he sleeps in the stock room, so you have to open it. By night he prowls t
 - After their first scene Moose gives up his basket and sits nearer to Cumin, and in the end right beside him. Nobody mentions it.
 
 **Still open in Astoria.** Every number and price, and how much the road takes. Cumin's exact words, without borrowing any catchphrases from Scooby-Doo.
+
+**Portland's numbers** (not built). The tall bike takes 2 parts and then 2 more, the sidecar 3, Cumin's helmet 2 and the roof rack 3, so 7 are needed and 12 do everything. If that's a grind, the bike goes to 1 and 2 first. The workshop has about 2 parts by day and 3 by night, and the bookstore a few. Batteries cost about 2 scrap. Check it all with the bots before Matt plays.
+
+**Still open in Portland.** What becomes of the sidecar once you build the sedan. How many traps, how far a shelf rolls, and how loud it is. Wren's friendship, her levels and her stories. All the words.

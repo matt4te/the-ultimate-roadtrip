@@ -13,7 +13,7 @@ Every town has a new idea of its own, so the raids don't blur together. Moving o
 | 2 | Aberdeen, WA | Rain, which covers your noise | Build the hatchback |
 | | **Rusty hatchback** (3) | | |
 | 3 | Astoria, OR | Sea lions, which bark at anyone close and draw zombies. Companion: **Cumin the dog** | Win Cumin over |
-| 4 | Portland, OR | Companion: **the teen mechanic**. Night market | Rescue the mechanic |
+| 4 | Portland, OR | Moving things around. Companion: **Wren, the teen mechanic**. A small night market | Rescue Wren |
 | 5 | Bend, OR | Crafting | Brew your own fuel |
 | 6 | Burns, OR | Desert heat: water runs down in day raids | Build the sedan |
 | | **Old sedan** (4) | | |
@@ -62,7 +62,7 @@ From Matt on 2026-12-29, and settled with him on 2026-12-30. What each stretch's
 | After 20 | Open |
 
 Where a town or a companion doesn't fit its stretch, it can move or change.
-- **Portland (4)** stays a raiding town. The teen mechanic you rescue there leads into crafting.
+- **Portland (4)** stays a raiding town. Wren, the teen mechanic you rescue there, leads into crafting.
 - **Bend (5)** starts crafting: you brew your own fuel, instead of taking it back from raiders.
 - **Raiders and the weapon store** come at town 10 or later, where fighting starts. Which towns isn't decided.
 - **The farm** is planter boxes on the Sprinter's roof, from Tulsa (15), so it travels with you.
