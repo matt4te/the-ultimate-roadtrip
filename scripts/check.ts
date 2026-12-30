@@ -310,6 +310,15 @@ assert(!act(r, '.').some((e) => e.t === 'spotted'), 'nothing sees you in a wreck
   assert.deepEqual([r.bag, r.drops.map((o) => [o.what, o.n])], [['parts'], [['scrap', 2]]], 'a bite knocks out the last slot, whole');
   const far = steps(spot(r.drops[0].at), r.at);
   assert(far === 2, 'and it lands two steps off');
+  for (let seed = 0; seed < 60; seed++) {
+    const d = newRaid({ seed, night: false, hungry: false, tier: 1, site: 'docks', withMoose: true, cumin: 2 });
+    d.bag = ['food'];
+    d.zombies = [zombie(d.at.x, d.at.y - 1, { mood: 'chase', goal: d.at, timer: 4 })];
+    act(d, '.');
+    act(d, '.');
+    const [lost] = d.drops;
+    assert(lost && d.tiles[lost.at] !== 'E' && open(d.tiles[lost.at]), 'what a bite knocks loose stays off the road Cumin has to reach');
+  }
   assert.deepEqual(bite([]).drops, [], 'an empty bag has nothing to lose');
   assert.deepEqual(bite(['food'], { hp: 1 }).drops, [], 'nor does it matter once they have you');
   r = { ...empty(), drops: [{ at: idx(machine), what: 'food', n: 2 }], bag: ['parts', 'parts', 'parts', 'parts', 'food'] };

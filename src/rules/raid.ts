@@ -617,7 +617,10 @@ function knock(r: Raid, z: Zombie, ev: Event[]) {
   const slot = stacks(r.bag).at(-1);
   if (!slot) return;
   const { might, will } = grabs(r);
-  const free = (i: number) => !hideout(r.tiles[i]) && r.tiles[i] !== 'x' && i !== idx(r.at) && !at(r, spot(i)) && !standing(r, spot(i)) && !r.lions.some((l) => same(l.home, spot(i))) && !r.drops.some((d) => d.at === i) && !might.has(i) && !will.has(i);
+  // Nor on Moose or Cumin, nor on the road while that's where Cumin has to go: the screen marks it
+  const friends = [r.pal, r.dog, r.hound, r.cat].flatMap((f) => (f ? [idx(f.at)] : []));
+  const goal = r.dog?.mood === 'torn' && !r.dog.done;
+  const free = (i: number) => !friends.includes(i) && !(goal && r.tiles[i] === 'E') && !hideout(r.tiles[i]) && r.tiles[i] !== 'x' && i !== idx(r.at) && !at(r, spot(i)) && !standing(r, spot(i)) && !r.lions.some((l) => same(l.home, spot(i))) && !r.drops.some((d) => d.at === i) && !might.has(i) && !will.has(i);
   const all = [...flood(r.tiles, [idx(r.at)], () => false)].filter(free).sort((a, b) => a - b);
   const by = (far: number) => all.filter((i) => steps(spot(i), r.at) === far && clearLine(r, r.at, spot(i)));
   const where = [by(2), by(3), by(1), all].find((l) => l.length);
