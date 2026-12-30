@@ -11,12 +11,14 @@ const count = (n: number, one: string, many: string, good = false) => el('p', { 
 /** `log` is the whole raid, its last act included, and `r` how that left it. */
 export function recapParts(log: RaidLog, r: Raid, trip: Trip): (HTMLElement | null)[] {
   const all = recap(log);
-  const mood = moodOf(all, r.over === 'left', r.bag.length > 0 || !!r.gotCrank);
+  const loot = r.bag.length > 0 || !!r.gotCrank;
+  const helped = (r.wren ?? 0) > (log.wren ?? 0); // a step with Wren is never nothing, even with an empty bag
+  const mood = moodOf(all, r.over === 'left', loot || helped);
   const who = log.withMoose ? 'moose' : log.withCumin ? 'cumin' : null;
-  const lines = who ? AFTER[who][mood] : ALONE[mood];
+  const lines = mood === 'fine' && !loot ? undefined : who ? AFTER[who][mood] : ALONE[mood]; // those are about what you carry
   const text = lines ? inTurn(lines, trip.raids) : '';
   return [
     el('div', { class: 'tally' }, count(all.turns, 'turn', 'turns'), count(all.bites, 'bite', 'bites'), count(all.spotted, 'time spotted', 'times spotted', !all.spotted)),
-    who ? el('div', { class: 'word' }, face(who, trip), el('p', { class: 'bubble', text })) : text ? el('p', { class: 'alone', text }) : null,
+    who && text ? el('div', { class: 'word' }, face(who, trip), el('p', { class: 'bubble', text })) : text ? el('p', { class: 'alone', text }) : null,
   ];
 }
