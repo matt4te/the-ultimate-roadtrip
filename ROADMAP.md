@@ -122,10 +122,20 @@ From Matt on 2026-12-29, and settled with him on 2026-12-30. Details in `docs/JO
 
 ## Car towns (up to town 13)
 Each town from here on is mostly data, plus one new idea of its own, so that 30 of them is practical.
-- [ ] Portland, the fourth town: design it with Matt, then build it. The roof rack does nothing on a real trip until it opens
-  - [ ] Loot out of reach on its raids, for the fishing rod, which does very little away from the docks
+- [ ] Portland, the fourth town (details in `docs/DESIGN.md`). The roof rack does nothing on a real trip until it opens
+  - [x] Design it with Matt
+  - [x] The ride there, its camp in the rose garden, and Dad's first call, on practice links only
+  - [x] The first raid: the bookstore, with shelves to push and pull, and high shelves for the fishing rod. Practice links only
   - [x] The rod pulls things out of vending machines, without costing a heart. This one works in every town
-  - [ ] Batteries for its shop, an idea from Matt, still to be designed. One way: they boost your light for one night raid, so they're cheap and worth buying again
+  - [ ] Its street by day and night, with the food cart's queue, the free box, and the bookstore on it. The end screen of a raid then says “Back in town” for a reason
+  - [ ] Batteries, from the seller who's there at night: your light reaches farther for one night raid
+  - [ ] The second raid: the school's bike workshop, with traps you can see, lure zombies into, and push things onto
+  - [ ] Winning Wren over at the workshop in three visits, and grading her bike. The main milestone
+  - [ ] Wren at camp as the mechanic: the sidecar, which is a milestone, Cumin's helmet, and the roof rack if you skipped it. Dad's second call
+  - [ ] Wren on raids: she gets dead machines running
+  - [ ] The road out, where Wren pulls the right bike from the heap
+  - [ ] The book from the bookstore at camp, with Moose asleep on it
+  - [ ] Check the bookstore once Matt has played more of it: bots often fill their bags without moving a shelf, and careful ones nearly always get home
 - [ ] The car tiers, each with room for more companions
 - [ ] Raiders, who fight differently from zombies
 - [ ] Weapon stores

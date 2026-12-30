@@ -300,4 +300,4 @@ By day he sleeps in the stock room, so you have to open it. By night he prowls t
 
 **Portland's numbers** (not built). The tall bike takes 2 parts and then 2 more, the sidecar 3, Cumin's helmet 2 and the roof rack 3, so 7 are needed and 12 do everything. If that's a grind, the bike goes to 1 and 2 first. The workshop has about 2 parts by day and 3 by night, and the bookstore a few. Batteries cost about 2 scrap. Check it all with the bots before Matt plays.
 
-**Still open in Portland.** What becomes of the sidecar once you build the sedan. How many traps. Whether the fishing rod is sold there too, for anyone who left Astoria without it. Wren's friendship, her levels and her stories. All the words.
+**Still open in Portland.** What becomes of the sidecar once you build the sedan. How many traps. Wren's friendship, her levels and her stories. All the words.
