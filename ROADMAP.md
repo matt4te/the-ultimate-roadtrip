@@ -111,29 +111,32 @@ What waits for Matt to play it, gathered from the sections above and below.
 - [x] The bookstore: Matt played it and liked it, so the school workshop can use the same moving
 - [ ] Check the hardest nights again once Matt has played them, at the sawmill and the film museum. If they feel unfair, the hard hat goes first
 - [ ] Make barking matter at the docks: bots that ignore it still bring home the most food. Matt plays it first, now that there are fish heads, then decides how much harsher
+- [ ] Portland on a real trip: the line at the food cart, the bookstore, and the warning before another zombie. On a practice link, whether the workshop is too easy: bots got home 87 to 100% of the time
 - [ ] Then decide whether "Rethink how raids play" should come sooner. Not before
 
 ## Small additions
 Any time, beside bigger work. The first three came from comparing the game with others, and Matt agreed to them on 2026-12-30.
-- [ ] A warning before another zombie arrives on a raid, not only a message afterwards
-- [ ] Postcards: one for each town you finish, with your days, raids and a line from Moose, and a place at camp to look through them all. The save has to start keeping those numbers for each town. Idea for the finale: they're on Dad's fridge
-- [ ] A better end to a raid: turns, bites, times spotted, and a word from whoever came along. Not at the same time as Portland's street, which changes the same screen
-- [ ] On the narrowest phones (320 px wide), the shop and the mechanics' menus scroll a little. Make them fit
+- [x] A warning before another zombie arrives on a raid: a countdown from five turns ahead, on the spot where it will come in
+- [x] Postcards: one for each town when you ride on, with you in the picture, your days, raids and a line from Moose. They hang on your tent
+- [ ] A better end to a raid: turns, bites, times spotted, and a word from whoever came along
+- [x] On the narrowest phones (320 px wide), the shop, the mechanics' menus and the map's bottom strip fit
+- [ ] In the bookstore and the workshop, standing in the middle of the entrance at the right moment stops the next zombie from coming. It should come anyway
+- [ ] Portland's two night traders can repeat themselves if you tap them in turns
 
 ## Fourth town
-Portland, where Wren the teen mechanic is. Designed with Matt on 2026-12-30 (details in `docs/DESIGN.md`). On practice links only until it opens, and the roof rack does nothing on a real trip until then.
+Portland, where Wren the teen mechanic is. Designed with Matt on 2026-12-30 (details in `docs/DESIGN.md`). Real trips can go there since 2026-12-30, but can't finish it until Wren is in.
 - [x] Design it with Matt
 - [x] The ride there, its camp in the rose garden, and Dad's first call, on practice links only
 - [x] The first raid: the bookstore, with shelves to push and pull, and high shelves for the fishing rod. Practice links only
 - [x] The rod pulls things out of vending machines, without costing a heart. This one works in every town
-- [ ] Its street by day and night, with the food cart's queue, the free box, and the bookstore on it. The end screen of a raid then says “Back in town” for a reason
+- [x] Its street by day and night, with the food cart's queue, the free box, and the bookstore on it. Real trips can ride there
 - [ ] Favors, tried here first: people in town ask for something from a raid. The item can only be found once they've asked. After your first raid in a town, a marker shows on the place of whoever has a favor to ask. How many a town is open: Claude suggests 2 or 3. Then decide whether the first three towns get them too
 - [ ] Batteries, from the seller who's there at night: your light reaches farther for one night raid
-- [ ] The second raid: the school's bike workshop, with traps you can see, lure zombies into, and push things onto
-- [ ] Winning Wren over at the workshop in three visits, and grading her bike. The main milestone
+- [x] The second raid: the school's bike workshop, with traps you can see, lure zombies into, and push things onto. Practice links only: it opens on the street with Wren
+- [ ] Winning Wren over at the workshop in three visits, and grading her bike. The main milestone. The workshop opens on Portland's street with it
 - [ ] Wren at camp as the mechanic: the sidecar, which is a milestone, Cumin's helmet, and the roof rack if you skipped it. Dad's second call
 - [ ] Wren on raids: she gets dead machines running
-- [ ] The road out, where Wren pulls the right bike from the heap
+- [ ] The road out, where Wren pulls the right bike from the heap. Portland then needs its postcard: a picture and a line from Moose
 - [ ] The book from the bookstore at camp, with Moose asleep on it
 
 ## The shape of the journey
@@ -172,7 +175,7 @@ Matt wants to get through a few towns first. It sits before the van towns becaus
 - [ ] Gibbz the turtle
 - [ ] The RV tiers
 - [ ] The largest towns and hardest sites
-- [ ] The finale in St. Augustine: home to Dad
+- [ ] The finale in St. Augustine: home to Dad. Idea: your postcards are on his fridge
 
 ## Later, not to be forgotten
 From comparing the game with others. Matt wants these, but not yet.

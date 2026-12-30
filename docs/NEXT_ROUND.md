@@ -1,57 +1,47 @@
 # Handoff for the next round
 
-Written at the end of the third round of 2026-12-30, and updated the same day, after Matt went through ideas from other games and the roadmap was merged with them. `ROADMAP.md` is the plan; this is what it doesn't say.
+Written at the end of the fourth round of 2026-12-30. `ROADMAP.md` is the plan; this is what it doesn't say.
 
 ## Shipped
-- **Portland's design**, agreed with Matt one question at a time. It's in `docs/DESIGN.md`.
-- **The ride to Portland, its camp** in an overgrown rose garden, and Dad's first call.
-- **The bookstore**, Portland's first raid: shelves on wheels to push and pull.
+- **Portland's street**, and Portland is open to real trips. It can't be finished yet, and you can't ride back to Astoria.
+- **The school's bike workshop**, the raid only, on practice links.
+- **A warning before another zombie arrives**, on every raid.
+- **Postcards**, and menus that fit narrow phones.
 
-All of Portland is on practice links only. Real trips still end in Astoria. Nothing is unfinished on a branch.
+Nothing is unfinished on a branch.
 
 ## What Matt decided
-- **Moving things around** is Portland's new idea, with pulling as well as pushing, and a little noise.
-- **The second raid is a school's bike workshop**, empty for the summer.
-- **Wren**, 16, she, based on nobody. She's won over in three visits, and you grade her bike.
-- **The sidecar** is his own idea: her tall bike is bolted to the car's passenger side, and she rides there.
-- **In the bookstore:** tap a shelf to grab it, one quiet step for each swipe, and a zombie in the way gets pushed back. He has played it and liked it.
+- **The traps:** each works once, and none takes a heart. A bell draws everyone nearby. A chain holds a zombie for 5 turns and you for 2. A wheel knocks down a line of zombies, and pushes you back a step. The first swipe toward a trap only shows what it does.
+- **The food cart's line:** the full wait happens the first time only, and ducking under the rope sends you back to the start.
+- **The warning** shows the exact spot, five turns ahead.
+- **Postcards** come when you ride on, hang on the tent, and have you in the picture. They give you nothing: they're a keepsake.
+- **The workshop stays off the street** until Wren is in it.
 
-**From the comparison with other games** (the list is in `docs/DESIGN.md`, under "Ideas from other games"):
-- Yes, soon: postcards, a warning before another zombie arrives, a better end to a raid, and favors.
-- Yes, once designed with him: stopover towns, something to play on the rides, and packing for a raid. He wants to talk about the rides when we get to them, so don't settle on road stops.
-- Later, and he asked not to forget them: raid twists and two companions on one raid. The rest is under "Later, not to be forgotten" in the roadmap.
-- No: mixtapes to collect.
-- **How raids play** isn't up for discussion until after his next playtest.
+## The next round
+Matt hasn't chosen yet. These three can run together:
+1. **Winning Wren over**, in three visits, with the workshop opening on Portland's street. It's the biggest piece, and nothing else in Portland moves without it. The design is settled in `docs/DESIGN.md`, and `docs/code/raids.md` has notes for her visits. It's the one that changes the save.
+2. **A better end to a raid.** It can count turns, bites and times spotted from the raid itself, so it shouldn't need the save.
+3. **The book from the bookstore at camp**, with Moose asleep on it, and the night traders' lines. Small, and it needs nothing in the save.
 
-**The roadmap has moved around.** Portland has a section of its own, "Fourth town". Everything that waits for Matt to play it is in "Next playtest", and small things for any time are in "Small additions".
+**Who owns what:** Wren's session has the raid rules, `src/scenes/Raid.ts` apart from `finish()`, the save, and Portland's `raids`, so the entrance trick on the roadmap goes to it. The raid ending has `finish()`. The book has `src/scenes/Camp.ts` and the traders in `src/towns/portland.ts`.
 
-## The next round: all three together
-Matt chose this on 2026-12-30, after playing the bookstore. One session each:
-1. **Portland's street**, with the shopkeeper's queue, the free box, and the bookstore on it. The camp it builds on is live. Batteries come later, on their own: they change the light on raids and probably the save.
-2. **The school's bike workshop**, the raid only, from a practice link. `src/rules/rolling.ts` was written so that it can push things onto traps. Wren's three visits come after, by themselves: they change the save. Ask Matt what the traps do before building it (below).
-3. **Small additions**, postcards first: the save doesn't keep days and raids for each town yet, so trips played before that will have gaps on their cards. Then the menus on the narrowest phones.
-
-**Who owns what**, so that they don't collide:
-- Only the street session touches Portland's `raids` in `src/rules/journey.ts`, and the screen at the end of a raid.
-- Only the workshop session touches how raids play and look (`src/rules/raid.ts`, `src/scenes/Raid.ts`), apart from that end screen. So the warning before another zombie arrives goes to it, once the workshop works.
-- Only the postcards session changes the save.
-- The better end to a raid and favors wait until the street has shipped.
-- One ships at a time, and the others take in `main` and test again first.
+**Not together with Wren:** favors and batteries, since both probably change the save, and favors change what's found on raids too.
 
 ## Ask Matt first
-- **Open Portland early?** With its street and one raid, real trips could go there before it can be finished, as Astoria did. Lean: yes, since the roof rack starts to matter. The road out stays blocked.
-- **Favors,** before building them: how many a town, what they pay, and whether Forks, Aberdeen and Astoria get them too. Lean: 2 or 3, tried in Portland first.
-- **What the traps do:** how many, what each kind does to a zombie and to you, and whether they work twice.
+- **Wren's grade:** does it change anything later, or is it only what she argues about? Lean: she remembers it and brings it up, and nothing else.
+- **The end of a raid:** what whoever came along says, and whether never being spotted gets a mention. Lean: yes, but no loot for it.
+- **Favors,** before building them: how many a town, what they pay, and whether the first three towns get them too. Lean: 2 or 3, tried in Portland first.
 
 ## Still waiting for his playtest
-He said the sessions are good, but hasn't said how these play:
-- **Sounds:** the rolling shelves, the rides and the music. Sessions can only measure them.
+- **Portland on a real trip.** Parts have no use there until Wren is in, so they can pile up. If that spoils her prices, raise them or give less.
+- **The workshop:** too easy? Bots got home 87 to 100% of the time.
+- **Sounds:** the rolling shelves, the rides, the music, and now the traps. Sessions can only measure them.
 - **Hard nights** at the sawmill and the museum: if they're unfair, the hard hat goes first.
 - **Hearts and vending machines, Aberdeen's grind, and the rod, lamp and fish heads:** worth it? This also decides the barking at the docks.
 - **Text over the early animations:** still there on a new trip?
 
 ## Coordinating
-- A town's street builds on its camp, so the camp has to be live first. The last handoff said they could run side by side. The log showed that Astoria's didn't.
-- One question at a time worked well for design, with a recommendation each time.
-- The bookstore session took in `main` before it showed Matt the last version, and that turned up a crash. Keep asking for that.
-- Scripted key presses get lost in a hidden preview pane. To check a raid quickly, open a practice link with the steps in `&did=`.
+- Shipping the save change first worked: it had to be live before the street let people leave Astoria.
+- `git merge-tree --write-tree --name-only origin/main <branch>` shows conflicts without touching anything. Run it before giving a turn, and tell the session what it will meet.
+- Test trips made by hand in a later town need `stops`, one entry for each town left behind.
+- Servers from old sessions can still hold the preview ports, so a session may end up on another one.
