@@ -1755,8 +1755,10 @@ export class Raid extends Phaser.Scene {
     const left = LOOT.flatMap((l) => { const n = high.filter((o) => o === l).length; return n ? [`${n > 1 ? `${n} ` : ''}${this.names[l]}`] : []; }).join(' and ');
     const haul = this.haul();
     const night = theTrip()!.half % 2 === 1;
+    const { wren = 0, maker } = this.r;
+    const visited = wren > (this.log.wren ?? 0) ? AT_SCHOOL.HOME[wren] : maker?.handed && !this.log.handed ? AT_SCHOOL.HOME.handed : null; // that's never nothing
     panel(won ? 'You made it out' : 'They got you',
-      el('p', { text: won ? (haul || this.r.gotCrank ? `Back in town with ${[this.r.gotCrank ? "the drawbridge's crank" : '', haul].filter(Boolean).join(', ')}.` : 'Back in town with nothing but your skin.') : `You wake up back at camp, sore${haul ? `. ${haul[0].toUpperCase()}${haul.slice(1)}: gone` : ''}. Everything at camp is safe.${this.r.gotCrank ? ' The crank is back in the office.' : ''}` }),
+      el('p', { text: won ? (haul || this.r.gotCrank ? `Back in town with ${[this.r.gotCrank ? "the drawbridge's crank" : '', haul].filter(Boolean).join(', ')}.` : visited ?? 'Back in town with nothing but your skin.') : `You wake up back at camp, sore${haul ? `. ${haul[0].toUpperCase()}${haul.slice(1)}: gone` : ''}. Everything at camp is safe.${this.r.gotCrank ? ' The crank is back in the office.' : ''}` }),
       won && left ? el('p', { text: SHELVES.LEFT.replace('{}', left) }) : null,
       ...recapParts(this.log, this.r, theTrip()!),
       el('p', { text: night ? 'Night is falling.' : 'The sun is coming up.' }),

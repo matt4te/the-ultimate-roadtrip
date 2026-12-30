@@ -132,8 +132,8 @@ export type TownLook = {
     about: Partial<Record<Gear, { about: string; note: string }>>; // on the item card
   };
   wreck: { title: string; about: string; finds: Record<Scrounged, string[]> };
-  /** `ready`: once all is done, where someone still has to clear the road. Tapping it plays that (src/scenes/Clear.ts), and `opened` comes up after it, not by itself. */
-  road: { blocked: string; packed: string; ready?: string; /** Missing while nothing can open it. */ opened?: Item };
+  /** `ready`: once all is done, where someone still has to clear the road. `clears` is who waits there, painted on (0, 0) in the street's units, and the scene that tapping it plays. `opened` comes up after that, not by itself. */
+  road: { blocked: string; packed: string; ready?: string; clears?: { scene: 'clear' | 'heap'; paint: (g: Ctx, p: Palette, night: boolean) => void }; /** Missing while nothing can open it. */ opened?: Item };
   /** On the map, before you've been. */
   pitch?: string;
   /** What's said on the way here, the first time. A `cue` changes the scenery from that line on: src/rides/ has what each one does. */

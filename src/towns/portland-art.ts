@@ -160,8 +160,20 @@ function words(g: Ctx, text: string, x: number, y: number, size: number, color: 
   g.fillText(text, x, y);
 }
 
+/** The little one that holds up all the others: pink, with streamers, on (0, 0), in the same units as the rest. */
+export function paintSmallBike(g: Ctx, p: Palette) {
+  const night = p === GREEN_NIGHT;
+  const [pink, dark] = night ? ['#c96a92', '#8f4a70'] : ['#f07fa2', '#c95880'];
+  for (const x of [-13, 13]) { line(g, p.ink, 3.4, () => g.arc(x, -10, 9, 0, Math.PI * 2)); dot(g, p.cream, x, -10, 3); }
+  line(g, pink, 5, () => { g.moveTo(-13, -10); g.lineTo(-6, -22); g.quadraticCurveTo(2, -14, 9, -24); g.moveTo(13, -10); g.lineTo(8, -31); });
+  line(g, p.ink, 4, () => { g.moveTo(-12, -26); g.lineTo(-2, -26); g.moveTo(4, -32); g.lineTo(12, -31); });
+  for (const [x, y, c] of [[-1, -25, p.cream], [0, -22, p.gold], [2, -20, dark]] as const) line(g, c, 1.8, () => { g.moveTo(4, -32); g.quadraticCurveTo(x, -31, x - 1, y); });
+}
+/** How many colors of bike there are, and the room one takes up, handlebars and all. */
+export const BIKES = 6;
+export const BIKE = { w: 50, h: 42 };
 /** One of the city's bikes, its wheels on (x, y), about 45 wide. `color`: which of six. */
-function parked(g: Ctx, p: Palette, x: number, y: number, size: number, color: number, turn = 0, way: 1 | -1 = 1) {
+export function parked(g: Ctx, p: Palette, x: number, y: number, size: number, color: number, turn = 0, way: 1 | -1 = 1) {
   const colors = BIKE_COLORS[p === GREEN_NIGHT ? 'night' : 'day'];
   g.save();
   g.translate(x, y);
@@ -511,6 +523,43 @@ export const paintBikeHeap = (g: Ctx, p: Palette, night: boolean, open: boolean)
   // The one on top is the only one that's parked
   parked(g, p, 4, -47, 0.5, 0);
 };
+
+/** The road out from up close, for the scene where Wren takes the heap apart (src/scenes/Heap.ts). `d`: how near, from 0 at the far end to 1 at the bottom. All in parts of the width. */
+export const BRIDGE = { half: (d: number) => 0.066 + 0.3 * d };
+export function paintBridgeRoad(g: Ctx, w: number, h: number, horizon: number, p: Palette, night: boolean) {
+  paintGreenCity(g, w, h, horizon, p, night);
+  const { half } = BRIDGE;
+  const y = (d: number) => horizon + (h - horizon) * d;
+  for (let i = 0; i < 6; i++) box(g, i % 2 ? p.floor2 : p.floor, 0, y(i / 6), w, (h - horizon) / 6 + 1);
+  const walk = night ? '#5b6f80' : '#d8cda0';
+  poly(g, walk, (0.5 - half(0) * 1.16) * w, horizon, (0.5 + half(0) * 1.16) * w, horizon, (0.5 + half(1) * 1.16) * w, h, (0.5 - half(1) * 1.16) * w, h);
+  poly(g, p.road, (0.5 - half(0)) * w, horizon, (0.5 + half(0)) * w, horizon, (0.5 + half(1)) * w, h, (0.5 - half(1)) * w, h);
+  for (let d = 0.02; d < 1; d *= 1.55) {
+    const [a, b] = [d, d * 1.27];
+    poly(g, p.line, (0.496 - a * 0.012) * w, y(a), (0.504 + a * 0.012) * w, y(a), (0.504 + b * 0.012) * w, y(b), (0.496 - b * 0.012) * w, y(b));
+  }
+  // Grass that is winning here too
+  const d = dice(6, 'bridge');
+  for (let i = 0; i < 150; i++) {
+    const near = d.next() ** 1.4;
+    const x = (0.5 + (d.next() < 0.5 ? -1 : 1) * (half(near) * 1.1 + d.next() * 0.45)) * w;
+    const tall = (0.006 + near * 0.026) * w;
+    line(g, d.next() < 0.5 ? p.leaf : p.leaf2, 2.5 + near * 4, () => { g.moveTo(x - tall * 0.5, y(near) - tall); g.lineTo(x, y(near)); g.lineTo(x + tall * 0.6, y(near) - tall * 1.1); });
+  }
+}
+/** What's behind the bikes in the heap: more bikes, too deep in to make out. 192 wide and 100 tall, on (0, 0). */
+export function paintMound(g: Ctx, night: boolean) {
+  shape(g, night ? '#13222f' : '#4b4350', () => { g.moveTo(-96, 0); g.quadraticCurveTo(-84, -62, -34, -88); g.quadraticCurveTo(0, -108, 36, -87); g.quadraticCurveTo(84, -60, 96, 0); });
+  const d = dice(9, 'mound');
+  line(g, night ? '#22384a' : '#645a6a', 1.3, () => {
+    for (let i = 0; i < 70; i++) {
+      const [a, r] = [Math.PI * (1.06 + d.next() * 0.88), Math.sqrt(d.next()) * 0.86];
+      const [x, y] = [Math.cos(a) * r * 88, Math.sin(a) * r * 88];
+      g.moveTo(x + 7, y);
+      g.arc(x, y, 7, 0, Math.PI * 2);
+    }
+  });
+}
 
 // ---- Who's about ----
 type Folk = { skin: string; hair: string; top: string; legs: string };

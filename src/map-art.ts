@@ -9,7 +9,7 @@ const NARROW = 0.68; // a degree west is this much of a degree north, up here
 
 /** The Olympic Peninsula and on down to the Columbia. */
 const LAND: Pts = [
-  [48.38, -124.72], [48.25, -124.26], [48.16, -123.7], [48.13, -123.42], [48.18, -123.12], [48.08, -123.02], [48.14, -122.77], [47.92, -122.62], [47.6, -122.48], [47.3, -122.5], [47.1, -122.7], [47, -121], [43.6, -121], [43.6, -124.2], [44.3, -124.11], [44.65, -124.06], [45, -124.01], [45.33, -123.97],
+  [48.38, -124.72], [48.25, -124.26], [48.16, -123.7], [48.13, -123.42], [48.18, -123.12], [48.08, -123.02], [48.14, -122.77], [47.92, -122.62], [47.6, -122.48], [47.3, -122.5], [47.1, -122.7], [47, -121], [47, -118.5], [42, -118.5], [42, -124.3], [42.84, -124.55], [43.6, -124.2], [44.3, -124.11], [44.65, -124.06], [45, -124.01], [45.33, -123.97],
   [45.75, -123.97], [45.99, -123.93], [46.18, -123.98], [46.2, -123.8], [46.16, -123.4], [46.25, -123.45], [46.27, -123.75], [46.28, -124.06], [46.64, -124.06], [46.74, -124.09],
   [46.9, -124.12], [46.94, -124.17], [47.23, -124.22], [47.35, -124.29], [47.54, -124.35], [47.71, -124.41], [47.77, -124.48], [47.91, -124.64], [48.16, -124.73],
 ];
@@ -22,24 +22,31 @@ const ROADS: Pts[] = [
   [[47.95, -124.385], [47.86, -124.22], [47.78, -124.28], [47.71, -124.37], [47.6, -124.32], [47.53, -124.28], [47.55, -124.08], [47.46, -123.88], [47.23, -123.97], [47.03, -123.92], [46.975, -123.815]],
   [[46.975, -123.815], [46.82, -123.68], [46.67, -123.74], [46.5, -123.82], [46.36, -123.76], [46.285, -123.87], [46.188, -123.831]],
   [[46.188, -123.831], [46.12, -123.6], [46.13, -123.3], [46.05, -122.92], [45.85, -122.82], [45.55, -122.68]],
+  [[45.52, -122.68], [45.42, -122.3], [45.37, -122.05], [45.28, -121.72], [45.08, -121.52], [44.8, -121.22], [44.55, -121.15], [44.27, -121.17], [44.058, -121.315]],
 ];
+/** Where the road past the next town fades out, by the town you're in. */
+const FADES: Pts = [[46.45, -123.815], [46.1, -122.95], [45.28, -121.9]];
 /** The Columbia, further up than the coast shows. */
-const COLUMBIA: Pts = [[46.205, -123.44], [46.15, -123.25], [46.14, -123.05], [46.05, -122.88], [45.85, -122.79], [45.65, -122.76], [45.6, -122.5], [45.56, -122.2], [45.68, -121.8]];
-const PEAKS: [number, number, number][] = [[47.98, -123.62, 0.8], [47.93, -123.3, 0.75], [47.68, -123.32, 0.85], [47.8, -123.72, 1.25], [47.72, -123.52, 1]];
+const COLUMBIA: Pts = [[46.205, -123.44], [46.15, -123.25], [46.14, -123.05], [46.05, -122.88], [45.85, -122.79], [45.65, -122.76], [45.6, -122.5], [45.56, -122.2], [45.7, -121.8], [45.7, -121.2], [45.65, -120.7], [45.8, -120], [45.93, -119.2], [46, -118.5]];
+const PEAKS: [number, number, number][] = [[47.98, -123.62, 0.8], [47.93, -123.3, 0.75], [47.68, -123.32, 0.85], [47.8, -123.72, 1.25], [47.72, -123.52, 1],
+  [45.37, -121.7, 1.7], [44.67, -121.8, 1.3], [44.17, -121.79, 1], [44.03, -121.72, 1.1], [43.95, -121.85, 0.9]]; // and the Cascades: Hood, Jefferson and the Sisters
 const WOODS: [number, number][] = [
   [48.2, -124.5], [48.08, -124.5], [48.09, -124.18], [48.04, -123.95], [47.72, -124.08], [47.64, -123.88], [47.5, -123.6], [47.4, -123.42], [47.38, -124.12], [47.28, -123.75], [47.17, -123.5], [47.3, -123.2], [47.1, -123.7], [47.1, -123.2], [47.13, -124.09],
   [46.85, -123.42], [46.98, -122.98], [46.72, -123.5], [46.6, -123.2], [46.8, -123.05], [46.45, -123.55], [46.38, -123.2], [47.62, -122.68], [47.95, -122.9], [46.05, -123.5], [47.45, -122.75], [46.55, -122.8],
   [45.93, -123.75], [45.98, -123.25], [45.86, -123.5], [46.36, -122.9], [45.84, -123.12],
   [45.6, -123.7], [45.52, -123.35], [45.3, -123.6], [45.12, -123.75], [45.24, -122.95], [45.05, -123.3], [45.3, -122.35], [44.92, -122.6], [44.85, -123.55], [45.75, -122.45],
+  [45.12, -122.35], [44.85, -122.2], [44.6, -122.35], [44.4, -122.1], [44.2, -122.4], [44, -122.2], [44.5, -122.8], [43.8, -122.6], [43.75, -121.95], [44.95, -121.85],
 ];
+/** Past the mountains it's dry, and there's sagebrush instead. */
+const SAGE: [number, number][] = [[45.4, -121.15], [45.2, -120.95], [44.95, -120.8], [44.7, -120.85], [44.45, -120.75], [44.2, -120.8], [43.9, -121.05], [43.8, -120.7], [45.45, -120.6], [44.1, -120.4], [43.6, -121.3], [44.9, -120.4]];
 
 /** Fits the map to a frame, with the town you're in (by its place in TOWNS), the next one, and the sea around them. */
 export function projection(x: number, y: number, w: number, h: number, town: number): { at: Project; k: number } {
   // What's in the middle
   const next = placeAfter(town) ?? TOWNS[town];
   const north = town ? (TOWNS[town].lat + next.lat) / 2 : 47.42;
-  const west = next.lon > -123.2 ? next.lon - 0.43 : -123.98; // the coast, until the road goes inland. Then there's room for the next town's name
-  const k = Math.min(h / 1.6, w / (2.05 * NARROW));
+  const west = next.lon > -123.2 ? next.lon - (next.lon > -122 ? 0.55 : 0.43) : -123.98; // the coast, until the road goes inland. Then there's room for the names of both
+  const k = Math.min(h / Math.max(1.6, Math.abs(TOWNS[town].lat - next.lat) + 0.6), w / (2.05 * NARROW)); // farther out when the next one is a long way north or south
   return { k, at: (lat, lon) => [x + w * 0.5 + (lon - west) * NARROW * k, y + h * 0.5 - (lat - north) * k] };
 }
 
@@ -85,7 +92,7 @@ export function paintMap(g: Ctx, x: number, y: number, w: number, h: number, u: 
   shape(g, p.near, () => { g.moveTo(-3, 4); g.quadraticCurveTo(-3, -8, -18, -16); g.quadraticCurveTo(-5, -19, 0, -11); g.quadraticCurveTo(5, -19, 18, -16); g.quadraticCurveTo(3, -8, 3, 4); });
   oval(g, p.cream, 0, 5, 10, 1.8);
   g.restore();
-  // The Olympics
+  // The Olympics, and the Cascades
   for (const [a, b, size] of [...PEAKS].sort((q, r) => r[0] - q[0])) {
     const [mx, my] = at(a, b);
     const s = size * k * 0.13;
@@ -94,6 +101,10 @@ export function paintMap(g: Ctx, x: number, y: number, w: number, h: number, u: 
     poly(g, p.cream, mx, my - s * 0.8, mx + s * 0.3, my - s * 0.35, mx + s * 0.08, my - s * 0.45, mx - s * 0.1, my - s * 0.28, mx - s * 0.3, my - s * 0.35);
   }
   WOODS.forEach(([a, b], i) => pine(g, i % 2 ? p.leaf : p.leaf2, ...at(a, b), k * (0.11 + (i % 3) * 0.015)));
+  for (const [a, b] of SAGE) {
+    const [sx, sy] = at(a, b);
+    line(g, p.leaf2, 0.012 * k, () => { for (const [dx, dy] of [[-0.03, -0.028], [0, -0.045], [0.03, -0.028]]) { g.moveTo(sx, sy); g.lineTo(sx + dx * k, sy + dy * k); } });
+  }
   // The road: broken for what you haven't driven, and fading where nobody can say
   const dashed = (pts: Pts, color: string, width: number) => {
     g.setLineDash([8 * u, 8 * u]);
@@ -106,7 +117,7 @@ export function paintMap(g: Ctx, x: number, y: number, w: number, h: number, u: 
   }
   const beyond = ROADS[town + 1];
   if (!beyond) return g.restore();
-  const [from, to] = [at(...beyond[0]), town ? at(46.1, -122.95) : at(46.45, -123.815)];
+  const [from, to] = [at(...beyond[0]), at(...FADES[town])];
   const fade = document.createElement('canvas').getContext('2d')!.createLinearGradient(...from, ...to);
   fade.addColorStop(0, p.road);
   fade.addColorStop(1, `${p.road}00`);
