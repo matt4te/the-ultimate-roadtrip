@@ -168,7 +168,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px
 #ui > .home .btn { pointer-events: auto; width: auto; min-height: 44px; font-size: 16px; }
 /* More than three things: two to a row, with the price under the name */
 .pick, .shelves button { position: relative; }
-.new { position: absolute; padding: 0 6px; border-radius: 9px; background: var(--red); color: var(--cream); font: 800 12px/18px Jost, sans-serif; }
+.pick .new, .shelves .new { position: absolute; padding: 0 6px; border-radius: 9px; background: var(--red); color: var(--cream); font: 800 12px/18px Jost, sans-serif; }
 .pick .new { left: 3px; bottom: 2px; }
 .shelves .new { right: 6px; top: -7px; }
 .picks.many { grid-template-columns: 1fr 1fr; }
