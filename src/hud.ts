@@ -5,8 +5,8 @@ import { openMilestones } from './milestones.ts';
 import { knowsGoals } from './rules/calls.ts';
 import { dayNumber, isNight } from './rules/camp.ts';
 import { goalsDone, hasOpened, milestones, roadOpen } from './rules/milestones.ts';
-import { practising, soundOn, theTrip, whereYouAre } from './save.ts';
-import { switchSound } from './sound.ts';
+import { musicOn, practising, soundOn, theTrip, whereYouAre } from './save.ts';
+import { switchMusic, switchSound } from './sound.ts';
 import { button, el, panel, panelOpen } from './ui.ts';
 
 export function tripHead(scene: Phaser.Scene, title: string, kind = '') {
@@ -17,14 +17,17 @@ export function tripHead(scene: Phaser.Scene, title: string, kind = '') {
     el('button', { class: 'menu', text: 'Menu', click: () => tripMenu(scene) }));
 }
 
-/** For every menu during play. */
+/** Sound and music, for every menu during play. */
 export function soundSwitch() {
-  const words = () => `Sound: ${soundOn() ? 'on' : 'off'}`;
-  const b = button(words(), () => {
-    switchSound();
-    b.textContent = words();
-  }, 'gold');
-  return b;
+  const one = (name: string, on: () => boolean, flip: () => void) => {
+    const words = () => `${name}: ${on() ? 'on' : 'off'}`;
+    const b = button(words(), () => {
+      flip();
+      b.textContent = words();
+    }, 'gold');
+    return b;
+  };
+  return el('div', { class: 'switches' }, one('Sound', soundOn, switchSound), one('Music', musicOn, switchMusic));
 }
 
 function tripMenu(scene: Phaser.Scene) {

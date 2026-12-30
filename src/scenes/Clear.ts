@@ -8,7 +8,7 @@ import { readouts, type Readouts } from '../readouts.ts';
 import { isNight } from '../rules/camp.ts';
 import { dice } from '../rules/dice.ts';
 import { change, theTrip } from '../save.ts';
-import { ambience, play } from '../sound.ts';
+import { ambience, music, play } from '../sound.ts';
 import { Swipes } from '../swipe.ts';
 import { paintRoadOut, paintSleeper, ROAD_OUT } from '../towns/astoria-art.ts';
 import { lookOf } from '../towns/index.ts';
@@ -57,6 +57,7 @@ export class Clear extends Phaser.Scene {
     const p = lookOf(trip).palette(night);
     setNight(night);
     ambience(this, []);
+    music('ride', night);
     this.busy = false;
     this.bobs = 0;
 

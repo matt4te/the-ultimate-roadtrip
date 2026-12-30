@@ -1,8 +1,11 @@
 // Plays the game's sounds: one at a time with `play()`, and what goes on around you with `ambience()`. What they're made of is in src/sounds.ts.
+// The music, `music()`, goes out the same way, with a switch of its own. src/music.ts plays it.
 // Nothing here may ever stop the game: without audio, or before the first touch, it all does nothing.
 import type Phaser from 'phaser';
-import { setSound, soundOn } from './save.ts';
+import { perpetual } from './music.ts';
+import { musicOn, setMusic, setSound, soundOn } from './save.ts';
 import { whenTapped } from './ui.ts';
+import { TUNES, type Mood, type Tune } from './tunes.ts';
 import { desk, LOOPS, SOUNDS, type Loop, type Sound } from './sounds.ts';
 
 let ctx: AudioContext | null = null;
@@ -14,6 +17,8 @@ let around: Loop[] = []; // what should be going on
 const going = new Map<Loop, { src: AudioBufferSourceNode; g: GainNode }>();
 const made = new Map<Loop, AudioBuffer>();
 const last = new Map<Sound, number>();
+let tune: Tune | null = null; // what should be playing
+let band: ReturnType<typeof perpetual> | null = null;
 
 function safely(f: () => void) {
   try {
@@ -24,6 +29,8 @@ function safely(f: () => void) {
 }
 
 function hangUp() {
+  band?.stop(0);
+  band = null;
   going.clear();
   clock = null;
   ctx?.close().catch(() => {});
@@ -41,7 +48,7 @@ function stuck() {
 // Phones keep audio locked until a touch, and iPhones lock it again after a call or a spell in the background. They can also say
 // it's running while nothing comes out. So every touch checks, and the first one back makes a new connection.
 const wake = () => safely(() => {
-  if (!soundOn() || typeof AudioContext === 'undefined') return;
+  if (!(soundOn() || musicOn()) || typeof AudioContext === 'undefined') return;
   if (stale || stuck()) hangUp();
   stale = false;
   if (!ctx) {
@@ -51,6 +58,7 @@ const wake = () => safely(() => {
     if (session) session.type = 'ambient';
     into = desk(ctx);
     settle();
+    strike();
   }
   if (ctx.state === 'running') return;
   wokeAt = performance.now();
@@ -92,13 +100,14 @@ export const playAll = (cues: Cue[]) => cues.forEach(({ sound, ...how }) => play
 function settle() {
   if (!ctx) return;
   const now = ctx.currentTime;
+  const wanted = soundOn() ? around : [];
   for (const [name, { src, g }] of going)
-    if (!around.includes(name)) {
+    if (!wanted.includes(name)) {
       g.gain.setTargetAtTime(0, now, 0.15);
       src.stop(now + 1);
       going.delete(name);
     }
-  for (const name of around) {
+  for (const name of wanted) {
     if (going.has(name)) continue;
     const { vol, make } = LOOPS[name];
     if (!made.has(name)) made.set(name, make());
@@ -129,10 +138,33 @@ export function ambience(scene: Phaser.Scene, loops: Loop[]) {
 /** Ends one of them early. */
 export const hush = (name: Loop) => goOn(around.filter((l) => l !== name));
 
-/** The switch in the menu. */
+// ---- Music ----
+/** Starts what should be playing, and fades out what shouldn't. */
+function strike() {
+  if (!ctx) return;
+  const wanted = musicOn() ? tune : null;
+  if (band?.tune === wanted) return;
+  band?.stop();
+  band = wanted && perpetual(ctx, into, wanted, band ? 2.2 : 1.2); // the last one gets to ring out first
+}
+
+/** What this scene plays, by day or by night, or nothing. It goes on from scene to scene until one asks for something else. */
+export function music(mood: Mood | null, night = false) {
+  tune = mood && TUNES[mood][night ? 'night' : 'day'];
+  safely(strike);
+}
+
+// ---- The switches in the menu ----
 export function switchSound() {
   setSound(!soundOn());
-  if (!soundOn()) return hangUp();
+  if (!soundOn()) return musicOn() ? safely(settle) : hangUp();
   wake(); // the tap that turns it on is also what unlocks it
+  safely(settle);
   play('tap');
+}
+export function switchMusic() {
+  setMusic(!musicOn());
+  if (!musicOn() && !soundOn()) return hangUp();
+  wake();
+  safely(strike);
 }

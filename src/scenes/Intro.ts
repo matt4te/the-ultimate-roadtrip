@@ -5,6 +5,7 @@ import { palette } from '../art.ts';
 import { SHOTS } from '../intro.ts';
 import { readouts, type Readouts } from '../readouts.ts';
 import { theTrip } from '../save.ts';
+import { music } from '../sound.ts';
 import { Swipes } from '../swipe.ts';
 import { INTRO } from '../talks/intro.ts';
 import { el, setNight, show } from '../ui.ts';
@@ -23,6 +24,7 @@ export class Intro extends Phaser.Scene {
 
   create() {
     if (!theTrip()) return void this.scene.start('title');
+    music(null);
     this.top = readouts(el('div', { class: 'head poster' }, el('div', {}, el('strong', { text: 'Day zero' }))));
     this.top.all.classList.add('ride');
     const dock = el('div', { class: 'dock' }, el('div', { class: 'row' },

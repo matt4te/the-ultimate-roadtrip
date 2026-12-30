@@ -9,6 +9,7 @@ import { HOME, miles, placeAfter, TOWNS, type Place } from '../rules/journey.ts'
 import { roadOpen } from '../rules/milestones.ts';
 import { canRide, partsFetch, partsKept, ride, waitsForTown } from '../rules/travel.ts';
 import { saveTrip, theTrip, whereYouAre } from '../save.ts';
+import { music } from '../sound.ts';
 import { paintCar } from '../towns/aberdeen-art.ts';
 import { LOOKS } from '../towns/index.ts';
 import { button, el, panel, panelOpen, setNight, show, tapSpot } from '../ui.ts';
@@ -24,6 +25,7 @@ export class RoadMap extends Phaser.Scene {
     const night = isNight(trip.half);
     const p = palette(night);
     setNight(night);
+    music('town', night);
     const here = TOWNS[trip.town];
     const back = () => void this.scene.start(whereYouAre());
 
