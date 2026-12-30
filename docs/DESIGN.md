@@ -107,7 +107,7 @@ By day he sleeps in the stock room, so you have to open it. By night he prowls t
 
 **Vehicles.** Bike, then car, then van, then RV. The vehicle sets the clan's size. Cars, vans and RVs each have several tiers; the vans are a minivan, then a Sprinter.
 
-**The ride between towns.** A short scene to tap through or skip, not a minigame. On the way to Aberdeen you pedal down the coast with Moose in the basket while he and Dad trade a few lines, and it starts dry and ends in rain. It takes half a day. Everything comes along, except that leftover parts become 2 scrap each, so nobody stockpiles parts for the next vehicle.
+**The ride between towns.** A short scene to tap through or skip. Not a minigame so far, but Matt wants something to play on the rides again. What that is, a minigame, choices at road stops or something else, is open until we get to it. On the way to Aberdeen you pedal down the coast with Moose in the basket while he and Dad trade a few lines, and it starts dry and ends in rain. It takes half a day. Everything comes along, except that leftover parts become 2 scrap each, so nobody stockpiles parts for the next vehicle.
 
 **Finding where to camp.** Every new town starts with a short scene of you finding your camp there. In Aberdeen that's where you find the car, and it stands right by your tent from then on.
 
@@ -183,7 +183,7 @@ By day he sleeps in the stock room, so you have to open it. By night he prowls t
 
 **Moving things around, Portland's new idea.** Until now you've worked with each place as it is. Here you change it.
 
-**The bookstore: build your own way.** It's giant, with rolling shelves. Push them to block a zombie's view, shut one in, or open a shortcut. You can pull them too, so you can't wall yourself in, and moving one makes a little noise. The best loot is on the high shelves, for the fishing rod. Built, for Matt to try. He chose these on 2026-12-30:
+**The bookstore: build your own way.** It's giant, with rolling shelves. Push them to block a zombie's view, shut one in, or open a shortcut. You can pull them too, so you can't wall yourself in, and moving one makes a little noise. The best loot is on the high shelves, for the fishing rod. Built; Matt played it and liked it. He chose these on 2026-12-30:
 - Walking into a shelf pushes it. To pull, tap it to grab it, or use the Grab button, then swipe away. An arrow and a ghost show where it would go.
 - One step for each swipe, and zombies within 3 steps hear it.
 - A zombie in the way is pushed back a step, unhurt. With a wall behind it, it's pinned and the shelf stops. Moose and Cumin hop out of the way.
@@ -205,7 +205,20 @@ By day he sleeps in the stock room, so you have to open it. By night he prowls t
 
 **Batteries.** Cheap, sold in Portland at night. Your flashlight or lamp reaches farther for one night raid.
 
+**Ideas from other games.** Matt agreed to these on 2026-12-30, after a comparison with other games. How each one works in detail is still to be designed with him.
+- **Postcards:** one for each town you finish, with your days, raids and a line from Moose. There's a place at camp to look through them all.
+- **A warning before another zombie arrives** on a raid, instead of only a message afterwards.
+- **A better end to a raid:** turns, bites, times spotted, and a word from whoever came along.
+- **Favors:** people in town ask you for something from a raid. The item can only be found once they've asked. After the first raid, a marker shows on the place of whoever has a favor to ask.
+- **Stopover towns:** short stops with one small challenge for the team you already have. See `docs/JOURNEY.md`.
+- **Packing for a raid:** you pick a few pieces of gear instead of bringing it all. In which town it starts, and how it's introduced, is open.
+- **Supplies for the road** stop going up after Portland, at 16 food and 12 scrap. A town can ask for more as its own gimmick, if it also gives you a way to earn it.
+- **Later in development:** raid twists, two companions on one raid, packing the trunk as a puzzle, a daily raid, a sticker on the car for each town, and a reminder to copy the backup code.
+- **Not in this game:** companions dying, real-world timers, random bad luck, and an undo button.
+
 ## Proposed, not yet agreed
+
+**Ideas from other games, the details** (Claude's, not agreed). 2 or 3 favors a town, tried in Portland first, and "the first raid" meaning the first in each town. All the postcards are on Dad's fridge in the finale. Never being spotted on a raid gets you a mention, not loot. Packing starts in Bend, where crafting does, with room for 3 pieces of gear.
 
 **The cannery's numbers and words** (built, for Matt to try). 8 turns of drizzle, then 4 of downpour. A crate takes 2 turns to pry open, heard 6 steps off. 2 zombies by day and 3 by night, with more as you win. Parts are only in the crates, 1 by day and 2 by night, with now and then one more. Moose can slip into one crate, once, without a sound. If waiting for the rain gets dull, the drizzle gets shorter first.
 

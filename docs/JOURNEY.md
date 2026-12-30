@@ -4,7 +4,7 @@ Agreed with Matt: 30 towns, the Pacific Northwest to St. Augustine, and the vehi
 
 The cities emptied out, so a town's size in the game is how many people live there now. Towns get bigger along the way.
 
-Every town has a new idea of its own, so the raids don't blur together. Moving on also always takes supplies for the road.
+Every town has a new idea of its own, so the raids don't blur together. Moving on also takes supplies for the road. What that costs goes up until Portland, at 16 food and 12 scrap, and then stays there. A town can ask for more as its own gimmick, if it also gives you a way to earn it.
 
 | # | Town | New here | Main milestone |
 |---|---|---|---|
@@ -69,7 +69,13 @@ Where a town or a companion doesn't fit its stretch, it can move or change.
 
 **Wildcard towns.** Now and then, a town where the direction and the loop are totally different: another kind of intro, no raids, new mini games. They're fairly rare, come right after a new vehicle's first build is finished, and never before town 6. The first is Branson (16), the town of theaters.
 
+**Stopover towns.** Agreed with Matt on 2026-12-30. Some of the 30 are only a short stop: one small challenge that the team you already have solves together, such as a strange landmark to explore, or car trouble. They need no raid and no new character. Later on, one can be a hard fight, once fighting is in the game, or a hitchhiker who rides along for a while. They keep a long journey from becoming the same town 30 times.
+
+A wildcard town is a big, rare change of direction with an intro and mini games of its own. A stopover is small, and over quickly.
+
 **Still open** (Claude's notes, not decided):
+- Which towns are stopovers, and how many: about a third was the suggestion. Twin Falls (8) could be the first, since its milestone is already repairing a bridge. Macon (26) and Waycross (28) also fit, with no new companion or vehicle.
+- What it takes to leave a stopover. Little or nothing would be best, since there's hardly a way to earn supplies there.
 - Salt Lake City (9) needs a new idea of its own.
 - Whether Branson's scammers and its con artist fit a wildcard town, or move.
 - Fits already: Twin Falls' bridge repair (8) for crafting, and Roswell (12) and Dodge City's raider boss (14) for fighting.

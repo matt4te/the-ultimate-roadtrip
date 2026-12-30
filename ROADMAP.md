@@ -94,48 +94,63 @@ Astoria, where Cumin the dog is. Designed with Matt on 2026-12-28 (details in `d
 - [x] Cumin at camp: his conversations, his friendship up to its second level, his story, and six scenes with Moose
 - [x] A small extra: tap a sea lion on the street, and it barks at you
 
-## Fixes
-- [ ] The first camp after making your hero showed up off the top of the screen. Fixed for the phone's keyboard, waiting for Matt to confirm on his phone
-
 ## Second playtest
 - [x] Matt plays all three towns start to finish. This is the first complete slice of the game
 - [x] Music: warm, dusty road-trip guitar for camp, town, raids and rides, by day and by night, with a switch of its own
-- [ ] In the early animations, the text box covered what's going on, and the picture sat too high. It looks right in the preview, so it may be the keyboard bug under Fixes. Matt looks again in his next playtest
 - [x] Raids are too easy, and hearts are worth nothing: you nearly always leave with some to spare. So hearts can be spent on loot, bites knock loot out of your bag, and zombies get tougher sooner, from the second town on
 - [x] Aberdeen's balance: the car's parts come quickly, and then it's a grind for food and scrap
 - [x] The bike stands close to the tent at every camp. In Forks, only on new trips
 - [x] Cumin's last step at the docks: make it clear that you lead Moose to the road with Cumin close behind, and when it has worked. Matt thinks he did it by accident
 - [x] Each town's own shop goods are hard to miss: marked as new, always with what they do, and Moose brings up fish heads before the docks
 - [x] The mechanics in Forks and Aberdeen say what a job is, even when you're short on parts
+
+## Next playtest
+What waits for Matt to play it, gathered from the sections above and below.
+- [ ] The first camp after making your hero showed up off the top of the screen. Fixed for the phone's keyboard, waiting for Matt to confirm on his phone
+- [ ] In the early animations, the text box covered what's going on, and the picture sat too high. It looks right in the preview, so it may be the same keyboard bug. Matt looks again in his next playtest
+- [x] The bookstore: Matt played it and liked it, so the school workshop can use the same moving
 - [ ] Check the hardest nights again once Matt has played them, at the sawmill and the film museum. If they feel unfair, the hard hat goes first
 - [ ] Make barking matter at the docks: bots that ignore it still bring home the most food. Matt plays it first, now that there are fish heads, then decides how much harsher
-- [ ] Decide whether "Rethink how raids play" should come sooner
+- [ ] Then decide whether "Rethink how raids play" should come sooner. Not before
+
+## Small additions
+Any time, beside bigger work. The first three came from comparing the game with others, and Matt agreed to them on 2026-12-30.
+- [ ] A warning before another zombie arrives on a raid, not only a message afterwards
+- [ ] Postcards: one for each town you finish, with your days, raids and a line from Moose, and a place at camp to look through them all. The save has to start keeping those numbers for each town. Idea for the finale: they're on Dad's fridge
+- [ ] A better end to a raid: turns, bites, times spotted, and a word from whoever came along. Not at the same time as Portland's street, which changes the same screen
 - [ ] On the narrowest phones (320 px wide), the shop and the mechanics' menus scroll a little. Make them fit
 
+## Fourth town
+Portland, where Wren the teen mechanic is. Designed with Matt on 2026-12-30 (details in `docs/DESIGN.md`). On practice links only until it opens, and the roof rack does nothing on a real trip until then.
+- [x] Design it with Matt
+- [x] The ride there, its camp in the rose garden, and Dad's first call, on practice links only
+- [x] The first raid: the bookstore, with shelves to push and pull, and high shelves for the fishing rod. Practice links only
+- [x] The rod pulls things out of vending machines, without costing a heart. This one works in every town
+- [ ] Its street by day and night, with the food cart's queue, the free box, and the bookstore on it. The end screen of a raid then says “Back in town” for a reason
+- [ ] Favors, tried here first: people in town ask for something from a raid. The item can only be found once they've asked. After your first raid in a town, a marker shows on the place of whoever has a favor to ask. How many a town is open: Claude suggests 2 or 3. Then decide whether the first three towns get them too
+- [ ] Batteries, from the seller who's there at night: your light reaches farther for one night raid
+- [ ] The second raid: the school's bike workshop, with traps you can see, lure zombies into, and push things onto
+- [ ] Winning Wren over at the workshop in three visits, and grading her bike. The main milestone
+- [ ] Wren at camp as the mechanic: the sidecar, which is a milestone, Cumin's helmet, and the roof rack if you skipped it. Dad's second call
+- [ ] Wren on raids: she gets dead machines running
+- [ ] The road out, where Wren pulls the right bike from the heap
+- [ ] The book from the bookstore at camp, with Moose asleep on it
+
 ## The shape of the journey
-From Matt on 2026-12-29, and settled with him on 2026-12-30. Details in `docs/JOURNEY.md`. Portland, in the next section, is a raiding town and comes before all of these.
+From Matt on 2026-12-29, and settled with him on 2026-12-30. Details in `docs/JOURNEY.md`. Portland, in the section above, is a raiding town and comes before all of these.
 - [x] Agree on what each stretch of the country is about: raiding, then crafting from Bend, then fighting, then farming. Towns or companions can still move to fit
+- [x] Supplies for the road stop going up after Portland, at 16 food and 12 scrap. A town can ask for more as its own gimmick, if it also gives you a way to earn it
+- [ ] Stopover towns, among the 30: short stops with one small challenge for the team you already have, such as a strange landmark or car trouble. No raid and no new character needed. Decide which towns, what it takes to leave one (Claude suggests little or nothing), and how they differ from wildcard towns. Claude suggests Twin Falls (8) first, then Macon (26) and Waycross (28)
+  - [ ] Later on, one can be a hard fight, once fighting is in the game, or a hitchhiker who rides along for a while
+- [ ] Something to play on the rides: a minigame, choices at road stops, or something else.
 - [ ] Design crafting (towns 5 to 10)
+  - [ ] Packing for a raid: you pick a few pieces of gear instead of bringing it all. Decide where it starts and how it's introduced. Claude suggests Bend (5), where crafting starts
 - [ ] Design fighting (towns 10 to 15)
 - [ ] Design farming (towns 15 to 20)
 - [ ] Wildcard towns: design the first, Branson (16), and decide on the later ones. A different direction and loop, with its own intro and mini games, and no raids
 
 ## Car towns (up to town 13)
 Each town from here on is mostly data, plus one new idea of its own, so that 30 of them is practical.
-- [ ] Portland, the fourth town (details in `docs/DESIGN.md`). The roof rack does nothing on a real trip until it opens
-  - [x] Design it with Matt
-  - [x] The ride there, its camp in the rose garden, and Dad's first call, on practice links only
-  - [x] The first raid: the bookstore, with shelves to push and pull, and high shelves for the fishing rod. Practice links only
-  - [x] The rod pulls things out of vending machines, without costing a heart. This one works in every town
-  - [ ] Its street by day and night, with the food cart's queue, the free box, and the bookstore on it. The end screen of a raid then says “Back in town” for a reason
-  - [ ] Batteries, from the seller who's there at night: your light reaches farther for one night raid
-  - [ ] The second raid: the school's bike workshop, with traps you can see, lure zombies into, and push things onto
-  - [ ] Winning Wren over at the workshop in three visits, and grading her bike. The main milestone
-  - [ ] Wren at camp as the mechanic: the sidecar, which is a milestone, Cumin's helmet, and the roof rack if you skipped it. Dad's second call
-  - [ ] Wren on raids: she gets dead machines running
-  - [ ] The road out, where Wren pulls the right bike from the heap
-  - [ ] The book from the bookstore at camp, with Moose asleep on it
-  - [ ] Check the bookstore once Matt has played more of it: bots often fill their bags without moving a shelf, and careful ones nearly always get home
 - [ ] The car tiers, each with room for more companions
 - [ ] Raiders, who fight differently from zombies
 - [ ] Weapon stores
@@ -158,6 +173,15 @@ Matt wants to get through a few towns first. It sits before the van towns becaus
 - [ ] The RV tiers
 - [ ] The largest towns and hardest sites
 - [ ] The finale in St. Augustine: home to Dad
+
+## Later, not to be forgotten
+From comparing the game with others. Matt wants these, but not yet.
+- [ ] Raid twists, shown before you go, such as a power cut
+- [ ] Two companions along on one raid
+- [ ] Packing the trunk as a small puzzle when you leave a town
+- [ ] A daily raid, the same for everyone. Once the raid rules stop changing
+- [ ] A sticker on the car for each town
+- [ ] A reminder to copy the backup code at each road out
 
 ## Polish
 - [x] A first pass at sound, made in code: raids, the radio, the campfire and taps, with a switch in the menu
