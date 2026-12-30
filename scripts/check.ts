@@ -11,7 +11,7 @@ import { canFeed, canGrow, canTalk, closer, feed, headStart, HEATER_PUSH, isRead
 import { postcard, postcards } from '../src/rules/postcards.ts';
 import { HOME, LAST_OPEN, miles, placeAfter, TOWNS } from '../src/rules/journey.ts';
 import { CHOICES, CLOTH, HEROES, PARTS, readLook, shuffled } from '../src/rules/look.ts';
-import { canPack, endOfTheRoad, goalsDone, hasOpened, milestones, pack, roadOpen } from '../src/rules/milestones.ts';
+import { canFinish, canPack, endOfTheRoad, goalsDone, hasOpened, milestones, pack, roadOpen } from '../src/rules/milestones.ts';
 import { play } from './bot.ts';
 import { act, BAG, canReach, chokes, clearLine, COLS, DRIZZLE, fairRaid, flood, HEARTS, idx, isAct, lit, newRaid, POUR, pouring, PRY, rain, RAID_RULES, replay, same, stacks, steps, SAW_LOADS, SAW_TURNS, searchable, spot, tileAt, WARNING, watched, type Act, type Loot, type Raid, type Setup } from '../src/rules/raid.ts';
 import { BLINK, canGift, flees, groaner, inBasket, restsAt, seat, seesMoose, WON_OVER, type Cat } from '../src/rules/moose.ts';
@@ -27,7 +27,7 @@ import { HEAR_ROLL, OPPOSITE, pulling, pushing, rollerAt, wayRolling } from '../
 import { armed, guardOf, trapAt } from '../src/rules/traps.ts';
 import { SITES, type Site } from '../src/rules/sites.ts';
 import { lying } from '../src/rules/street.ts';
-import { newLoot, sawTips, TIPS, wantsTip } from '../src/rules/tips.ts';
+import { hasQueued, newLoot, sawTips, TIPS, wantsTip } from '../src/rules/tips.ts';
 import { canRide, canRideBack, partsFetch, partsKept, RACK_HOLDS, ride, waitsForTown } from '../src/rules/travel.ts';
 import { campOf, cleanName, comeBack, DEFAULT_NAME, GEAR, kitOf, makeCode, mateOf, matesOf, newTrip, openRaid, readCode, readTrip, MAX_HEADS, MAX_SPARE, setOut, sleep, SLEEP_FOOD, tierFor, winsAt, type Trip } from '../src/rules/trip.ts';
 import { callFor, GOALS, type Said } from '../src/talks/dad.ts';
@@ -1189,7 +1189,7 @@ for (const [town, own] of OWN.entries()) {
   assert.deepEqual([newGoods(t), t.looked], [[], own]);
   const { looked: _, ...before } = t;
   assert.deepEqual(readTrip(JSON.parse(JSON.stringify(before))), { ...t, looked: [] }, 'a trip from before the marks gets them once, wherever it is');
-  assert.deepEqual(readTrip({ ...t, looked: ['moon', own[0], own[0], 'food'] })!.looked, [own[0]]);
+  assert.deepEqual(readTrip({ ...t, looked: ['moon', own[0], own[0], 'food'] })!.looked, own.slice(0, 1));
 }
 assert.deepEqual(newGoods({ ...north, gear: ['rod'], heads: 1 }), ['lamp'], 'what you have is never new');
 assert(knows({ ...later, crates: 1 }, 'crate') && !knows(north, 'heads'));
@@ -1224,6 +1224,7 @@ assert.equal(readTrip({ ...later, crates: -1 })!.crates, 0);
 const { LOOKS } = await import('../src/towns/index.ts');
 for (const [town, { shop: words }] of LOOKS.entries()) {
   if (!TOWNS[town].raids.length) continue; // no street yet, so no shop
+  if (words.queue) for (const line of [...words.queue.waits, ...words.queue.duck]) assert(line.length <= 100, `too long for the bubble: ${line}`);
   for (const id of stockOf({ ...rich, town })) {
     assert(words.pitch[id], `${TOWNS[town].name}: the ${id} has a name and a line`);
     assert(!WARES[id].night || words.pitch[id].dark, `${TOWNS[town].name}: why the ${id} isn't out by day`);
@@ -1659,7 +1660,7 @@ assert(TOWNS.every((t, i) => !t.closed || i > LAST_OPEN), 'closed towns come las
   assert.deepEqual(milestones(up).map((m) => m.id), ['dog', 'room', 'supplies']);
   const heard = { ...hear(up, 'town2'), place: 'town' as const };
   const packed = pack({ ...heard, stash: { food: 99, scrap: 99, parts: 0 } })!;
-  assert(endOfTheRoad(packed) && !roadOpen(packed) && !canRide(packed, 3) && !canRideBack(packed), 'the game stops here for now');
+  assert(!endOfTheRoad(packed) && !roadOpen(packed) && !canRide(packed, 3) && !canRideBack(packed), 'packing alone opens nothing');
   // All three, in any order. Then Dad's call about the dog comes before the road
   const all = { ...packed, cumin: YOURS, fitted: ['seat'] as Trip['fitted'] };
   for (const part of [{ packed: false }, { cumin: YOURS - 1 }, { fitted: ['heater', 'rack'] as Trip['fitted'] }]) assert(!roadOpen({ ...all, ...part }), 'not without each of them');
@@ -1671,21 +1672,37 @@ assert(TOWNS.every((t, i) => !t.closed || i > LAST_OPEN), 'closed towns come las
   // A trip that already had him before that call is held up nowhere else, and hears it
   const early = readCode(makeCode({ ...packed, cumin: YOURS }))!;
   assert(early.calls.dog === undefined && nextCall(early) === 'dog' && !signWaits(early) && townWaits(early, 'road') === null);
-  // The road leads to the map, and no further
-  const done = { ...ready, opened: true };
-  assert(waitsForTown(done, 3) && !canRide(done, 3) && ride(done, 3) === null && !canRideBack(done), 'nobody can go on to Portland');
-  assert.deepEqual(readCode(makeCode(done)), done, 'the trip waits here, whole');
+  // The road leads on to Portland, also for a trip that waited here while that was closed
+  const done = { ...ready, opened: true, stash: { food: 20, scrap: 20, parts: 5 } };
+  assert(!waitsForTown(done, 3) && canRide(done, 3) && !canRideBack(done), 'the road to Portland is open');
+  assert.deepEqual(readCode(makeCode(done)), done, 'the trip that waited here is whole');
+  for (const part of [{ packed: false }, { cumin: YOURS - 1 }, { fitted: [] }]) assert.equal(ride({ ...done, ...part }, 3), null, 'whoever is still busy in Astoria stays there');
   assert(setOut({ ...done, half: 0 }, 'docks').raid, 'and you can go on raiding');
   assert.deepEqual([placeAfter(0), placeAfter(1), placeAfter(2), placeAfter(3)], [TOWNS[1], TOWNS[2], TOWNS[3], null]);
-  // Except on a practice link: there are its camp and its call, and what it asks can't be done yet
-  const guest = ride({ ...done, stash: { food: 20, scrap: 20, parts: 5 } }, 3, true)!;
-  assert.deepEqual([TOWNS[guest.town].name, guest.reached, guest.place, guest.packed, guest.stash.parts], ['Portland', 3, 'camp', false, 0]);
-  assert(signWaits(guest) && nextCall(guest) === 'town3');
-  assert.deepEqual(milestones(pack(hear(guest, 'town3'))!).map((m) => [m.id, m.done]), [['mechanic', false], ['sidecar', false], ['supplies', true]]);
-  // A backup code from there puts you back in Astoria, with its road done and nothing of Portland's heard
-  const code = readCode(makeCode(hear(guest, 'town3')))!;
-  assert(code.town === 2 && code.reached === 2 && roadOpen(code) && hasOpened(code) && code.calls.town3 === undefined);
-  assert(!endOfTheRoad(doneHere), 'and nowhere before');
+  const guest = ride(done, 3)!;
+  assert.deepEqual([TOWNS[guest.town].name, guest.reached, guest.place, guest.packed, guest.opened, guest.stash], ['Portland', 3, 'camp', false, false, { food: 20, scrap: 20 + 5 * SWAP_SCRAP, parts: 0 }]);
+  assert.equal(ride({ ...done, fitted: ['rack', 'seat'] }, 3)!.stash.parts, 3, 'the roof rack holds three');
+  assert(signWaits(guest) && nextCall(guest) === 'town3' && !canRideBack(guest));
+  assert.deepEqual(readCode(makeCode(guest)), guest, 'a code keeps you there');
+  // It can't be finished yet: packing is as far as it goes, and nothing opens the road
+  const inPortland = { ...hear(guest, 'town3'), place: 'town' as const };
+  const stocked = pack(inPortland)!;
+  assert.deepEqual(milestones(stocked).map((m) => [m.id, m.done]), [['mechanic', false], ['sidecar', false], ['supplies', true]]);
+  assert(endOfTheRoad(stocked) && !canFinish(stocked) && !roadOpen(stocked) && !canRide(stocked, 4) && canFinish(done));
+  assert(!roadOpen({ ...stocked, opened: true, fitted: ['heater', 'rack', 'seat'], crank: true }), 'not with everything there is');
+  assert.deepEqual([nextRepair(stocked), repair({ ...stocked, half: 0, stash: { food: 0, scrap: 0, parts: 9 } }), fittingsOf(stocked)], [null, null, []], 'nobody works on the car');
+  // Never stuck, even once everything is packed: the bookstore, hungry, and the free box
+  const bare = { ...stocked, stash: { food: 0, scrap: 0, parts: 0 } };
+  const starving = setOut(bare, 'bookstore');
+  assert(townWaits(bare, 'bookstore') === null && starving.raid!.hungry && !sleep(bare));
+  const fed = comeBack(starving, { ...openRaid(starving.raid!), over: 'left', bag: ['food'] });
+  assert.deepEqual([fed.place, fed.town, fed.won.bookstore, fed.stash.food], ['town', 3, 1, 1], 'back in its street');
+  assert.equal(comeBack(starving, { ...openRaid(starving.raid!), over: 'lost' }).place, 'camp');
+  assert.equal(scavenge(bare).stash.food + scavenge(bare).stash.scrap, 1);
+  // The line at the food cart: once, and it's kept
+  assert(!hasQueued(inPortland) && !hasQueued(readTrip({ ...inPortland, tips: undefined })!), 'nobody has stood in it yet, not even in a save from before the cards');
+  const queued = { ...inPortland, tips: sawTips(inPortland, ['queue']) };
+  assert(hasQueued(readCode(makeCode(queued))!) && hasQueued({ ...queued, tips: sawTips(queued, ['food']) }));
   // With nothing at all, there's always the docks, hungry, and the bus
   const broke = { ...heard, stash: { food: 0, scrap: 0, parts: 0 } };
   const hungry = setOut(broke, 'docks');

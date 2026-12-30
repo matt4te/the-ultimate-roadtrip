@@ -8,7 +8,7 @@ import type { Site } from '../src/rules/sites.ts';
 import { play } from './bot.ts';
 
 const sum = (l: readonly { parts: number }[]) => l.reduce((n, o) => n + o.parts, 0);
-const PARTS = [sum(REPAIRS), sum(CAR_JOBS), FITTINGS.seat.parts]; // what has to be built in each town
+const PARTS = [sum(REPAIRS), sum(CAR_JOBS), FITTINGS.seat.parts, 0]; // what has to be built in each town. In Portland nothing can be yet
 const N = Number(process.argv[2]) || 100;
 const MOST = 40;
 

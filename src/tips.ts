@@ -3,7 +3,7 @@ import { DAY, line, paintHero, paintLoot, paintTile, paintZombie, poly, sheet, t
 import { dealCard, poster } from './item-card.ts';
 import { isNight } from './rules/camp.ts';
 import type { Loot } from './rules/raid.ts';
-import { sawTips, type TipId } from './rules/tips.ts';
+import { sawTips, type CardId } from './rules/tips.ts';
 import { change, theTrip } from './save.ts';
 import { lookOf, type Slot } from './towns/index.ts';
 import { panelOpen, el } from './ui.ts';
@@ -47,7 +47,7 @@ const LOOT: Record<Loot, string> = {
   parts: 'Bike parts: the mechanic needs them to fix the bike',
 };
 
-const WORDS: Record<Exclude<TipId, Loot>, Tip> = {
+const WORDS: Record<Exclude<CardId, Loot>, Tip> = {
   camp: {
     name: 'Your camp',
     paint(g) {
@@ -91,13 +91,13 @@ const WORDS: Record<Exclude<TipId, Loot>, Tip> = {
 };
 
 /** Puts a card up. It counts as seen once it's closed. Never on top of another one: it waits for its next chance. */
-export const showTip = (id: Exclude<TipId, Loot>) => deal(WORDS[id], [id]);
+export const showTip = (id: Exclude<CardId, Loot>) => deal(WORDS[id], [id]);
 /** Everything you've brought to camp for the first time, on one card. */
 export const showLoot = (kinds: readonly Loot[]) => {
   if (kinds.length) deal({ name: 'New at camp', lines: kinds.map((l) => [loot(l), LOOT[l]] as const) }, kinds);
 };
 
-function deal({ name, paint, lines, note }: Tip, ids: readonly TipId[]) {
+function deal({ name, paint, lines, note }: Tip, ids: readonly CardId[]) {
   if (panelOpen()) return;
   const rows = lines.map((l) => {
     if (typeof l === 'string') return el('p', { text: l });

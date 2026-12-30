@@ -72,7 +72,7 @@ Agreed with Matt on 2026-12-30, after he found raids too easy and hearts worth n
 - `costume` goes by a figure's number and says nothing about what it is. Never let anything on screen depend on `real` before it's `known`.
 - Practice links: `&at=raid&site=museum`, `&time=night`, `&wins=3`. In `&did=`, `w` is a whistle. `&seed=1&did=ENN`, then Whistle: a head turns. `&seed=2&did=ENNN&tier=0`, then up: a lunge. `&seed=1&did=ENNN`, then right: wax topples. `&seed=1&did=ENNNN`, then left: a quiet hit from behind. `&seed=3&time=night&did=W`, then up: Moose tells.
 
-**The bookstore**, in Portland, has shelves on wheels (`U`): rules in `src/rules/rolling.ts`, art, words and the book in `src/bookstore.ts`. Portland has no street yet, so it's in no town's `raids`, and only a practice link gets there. Until one has it, the link puts you in the last town.
+**The bookstore**, in Portland, has shelves on wheels (`U`): rules in `src/rules/rolling.ts`, art, words and the book in `src/bookstore.ts`. It's the first on Portland's street.
 - **Moving one.** `r.rollers` are the shelves, each with the tile it stands `on`, and `r.tiles` says `U` there, so sight, light, throwing and walking all work by themselves. Walking into one pushes it (`pushing()`), and the act `pS` steps down and pulls along the one above you (`pulling()`). Both say what would happen, and `roll()` does it. The screen draws its arrows from the same two.
 - One step at a time, onto plain floor or ground only (`rollsOnto()`), heard 3 steps off (`HEAR_ROLL`). What won't go costs no turn and makes no noise.
 - **You can't be trapped**, because every push can be undone by a pull and the other way round. Keep that true. `check.ts` moves shelves at random and then undoes it all, back to the road.

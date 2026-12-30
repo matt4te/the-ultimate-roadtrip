@@ -127,7 +127,7 @@ export const ASTORIA: TownLook = {
         done: {
           said: '“Tied down at both ends. Things only fall off when you turn. So, you know. Do not.”',
           about: 'Brass, and polished every Friday since 1954. Your suitcase has never looked so important.',
-          note: "Once Portland is open, 3 spare parts can ride along. Any more turn into scrap.",
+          note: "On the ride to Portland, 3 spare parts can come along. Any more turn into scrap.",
         },
       },
       seat: (t) => t.cumin >= YOURS ? {
@@ -225,7 +225,7 @@ export const ASTORIA: TownLook = {
     opened: {
       name: 'The road is clear',
       about: 'Forty sea lions, moved by one very loud dog. They grumbled all the way down to the river.',
-      note: "Portland is next, but it isn't open yet",
+      note: 'The road to Portland is open',
       paint(g, p) {
         poly(g, p.road, -16, -16, 6, -16, 24, 30, -36, 30);
         poly(g, p.line, -6, -10, -4, -10, -4, 0, -7, 0);

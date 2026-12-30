@@ -2,7 +2,7 @@
 import { townWaits } from './rules/calls.ts';
 import { YOURS } from './rules/cumin.ts';
 import { placeAfter, TOWNS } from './rules/journey.ts';
-import { canPack, endOfTheRoad, hasOpened, isPacked, milestones, pack, roadOpen, suppliesFor, type Goal } from './rules/milestones.ts';
+import { canFinish, canPack, endOfTheRoad, hasOpened, isPacked, milestones, pack, roadOpen, suppliesFor, type Goal } from './rules/milestones.ts';
 import { canRideBack } from './rules/travel.ts';
 import type { Trip } from './rules/trip.ts';
 import { saveTrip, theTrip } from './save.ts';
@@ -58,7 +58,7 @@ export function openMilestones(atRoad?: { onPack: () => void; onMap: () => void 
   const close = panel(afterCall ? `The way out of ${TOWNS[t.town].name}` : 'The road out',
     el('p', { text: state(t, !!atRoad) }),
     list(t),
-    endOfTheRoad(t) ? el('p', { class: 'note', text: `${placeAfter(t.town)?.name ?? 'The next town'} isn't open yet. Once this road is, your trip waits in ${TOWNS[t.town].name} for now, and you can keep raiding.` }) : null,
+    endOfTheRoad(t) ? el('p', { class: 'note', text: !canFinish(t) ? "This is as far as it goes for now. Your trip is safe here, and a later version picks it up from this very spot." : `${placeAfter(t.town)?.name ?? 'The next town'} isn't open yet. Once this road is, your trip waits in ${TOWNS[t.town].name} for now, and you can keep raiding.` }) : null,
     afterCall ? el('p', { class: 'note', text: afterCall.tip }) : packing ? el('p', { class: 'note', text: `You have ${food} food · ${scrap} scrap` }) : !isPacked(t) ? el('p', { class: 'note', text: 'Pack your supplies at the road out, in town' }) : null,
     get, atRoad && canRideBack(t) ? button('Look at the map', () => { close(); atRoad.onMap(); }, 'gold') : null, button(afterCall ? 'Got it' : atRoad ? 'Not now' : 'Close', () => {
       close();

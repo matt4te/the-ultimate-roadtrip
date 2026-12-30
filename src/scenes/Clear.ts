@@ -273,7 +273,7 @@ export class Clear extends Phaser.Scene {
   private finish() {
     if (panelOpen()) return;
     const trip = theTrip()!;
-    itemCard(lookOf(trip).road.opened, isNight(trip.half), () => {
+    itemCard(lookOf(trip).road.opened!, isNight(trip.half), () => {
       this.said = 0;
       this.sent = false;
       change({ opened: true });

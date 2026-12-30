@@ -291,3 +291,46 @@ export const TROLLEY_DRIVER: Person = {
     line(g, '#2f4560', 1.8, () => { g.moveTo(-4, -42); g.lineTo(4, -42); });
   },
 };
+
+/** He runs a food cart in Portland, with a long line that nobody is in. The wait is what makes it good. */
+export const CART_COOK: Person = {
+  name: 'Worth the Wait',
+  paint(g, p) {
+    const [skin, shade, hair] = ['#8f5f45', '#774c36', '#2a2030'];
+    // Inside the cart: string lights, one pot, and the menu, which is short
+    box(g, '#c4705a', -52, -62, 104, 124);
+    box(g, '#a95a4b', -52, 10, 104, 52);
+    line(g, p.ink, 1.4, () => { g.moveTo(-52, -52); g.quadraticCurveTo(0, -40, 52, -54); });
+    for (const [x, y] of [[-42, -47], [-26, -44], [28, -46], [43, -49]]) { dot(g, 'rgba(255,207,115,.4)', x, y, 6); dot(g, '#ffe3a0', x, y, 3); }
+    box(g, p.ink, -49, -32, 21, 28, 2);
+    line(g, p.cream, 1.8, () => { g.moveTo(-45, -26); g.lineTo(-32, -26); });
+    line(g, p.metal, 1.3, () => { for (const y of [-20, -15, -10]) { g.moveTo(-45, y); g.lineTo(-32, y); } });
+    // A roll of numbered tickets. It's on 1
+    dot(g, p.red, 41, -18, 9);
+    dot(g, '#fff6dc', 41, -18, 3);
+    poly(g, '#fff6dc', 33, -14, 43, -10, 41, 4, 31, 1);
+    line(g, p.ink, 1.8, () => { g.moveTo(37.5, -7); g.lineTo(36, -1); });
+    // A green shirt, and an apron ironed for the occasion
+    box(g, p.leaf2, -44, 28, 88, 50, 21);
+    box(g, '#fff6dc', -23, 36, 46, 40, 5);
+    for (const x of [-17, -5, 7, 18]) box(g, p.teal, x, 36, 3, 40);
+    line(g, '#fff6dc', 5, () => { g.moveTo(-20, 38); g.lineTo(-13, 25); g.moveTo(20, 38); g.lineTo(13, 25); });
+    box(g, shade, -9, 15, 18, 16, 6);
+    for (const x of [-24, 24]) dot(g, shade, x, -6, 5.5);
+    // His hair is up, out of the soup
+    dot(g, hair, 2, -50, 9);
+    box(g, skin, -24, -38, 48, 58, 22);
+    shape(g, hair, () => { g.moveTo(-26, -12); g.bezierCurveTo(-30, -50, 30, -52, 26, -12); g.bezierCurveTo(22, -28, 10, -30, 0, -30); g.bezierCurveTo(-10, -30, -22, -28, -26, -12); });
+    box(g, p.red, -9, -46, 22, 5, 2.5);
+    // A curled mustache over a very patient smile
+    line(g, '#5b2f2a', 2.4, () => { g.moveTo(-8, 10); g.quadraticCurveTo(0, 16, 8, 10); });
+    line(g, hair, 4.6, () => { g.moveTo(0, 4); g.quadraticCurveTo(-9, 9, -16, 4); g.moveTo(0, 4); g.quadraticCurveTo(9, 9, 16, 4); });
+    line(g, hair, 2.4, () => { g.moveTo(-15, 5); g.quadraticCurveTo(-22, 3, -20, -2); g.moveTo(15, 5); g.quadraticCurveTo(22, 3, 20, -2); });
+    oval(g, shade, 0, -3, 5.4, 4.8);
+    for (const s of [-1, 1]) {
+      dot(g, 'rgba(217,87,63,.3)', 16 * s, 0, 4.6);
+      line(g, p.ink, 2.4, () => { g.moveTo(5.5 * s, -12); g.quadraticCurveTo(10.5 * s, -16.5, 15.5 * s, -12); }); // eyes shut: he's enjoying it
+      line(g, hair, 3, () => { g.moveTo(5 * s, -21); g.quadraticCurveTo(11 * s, -26, 17 * s, -21); });
+    }
+  },
+};
