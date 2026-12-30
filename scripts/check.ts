@@ -5,9 +5,9 @@ import { promisify } from 'node:util';
 import assert from 'node:assert/strict';
 import { besideThing, bikeOff, DIRS, dayNumber, fair, isNight, isUsable, makeCamp, pathTo, seedForTrip, STEP, step, thingAt, USABLES } from '../src/rules/camp.ts';
 import { ALL_CALLS, FREE, goalsCall, hear, HEARD, holds, knowsGoals, nextCall, onRadio, signWaits, townWaits, tuneIn } from '../src/rules/calls.ts';
-import { CAR_JOBS, fit, FITTINGS, fittingsOf, fittingState, jobsOf, mechanicIn, nextRepair, partsToGo, repair, REPAIRS, repairState } from '../src/rules/bike.ts';
+import { CAR_JOBS, fit, fitterIn, FITTINGS, fittingsOf, fittingState, helmetOn, jobsOf, mechanicIn, nextRepair, partsToGo, repair, REPAIRS, repairState } from '../src/rules/bike.ts';
 import { dice } from '../src/rules/dice.ts';
-import { canFeed, canGrow, canTalk, closer, feed, headStart, HEATER_PUSH, isReady, leftFor, levelUp, LIKED, needed, newFriend, nextTalk, readFriend, talked, TOP, type Friend } from '../src/rules/friends.ts';
+import { canFeed, canGrow, canTalk, closer, feed, headStart, HEATER_PUSH, HELMET_PUSH, isReady, leftFor, levelUp, LIKED, needed, newFriend, nextTalk, readFriend, talked, TOP, type Friend } from '../src/rules/friends.ts';
 import { postcard, postcards } from '../src/rules/postcards.ts';
 import { HOME, LAST_OPEN, miles, placeAfter, TOWNS } from '../src/rules/journey.ts';
 import { CHOICES, CLOTH, HEROES, PARTS, readLook, shuffled } from '../src/rules/look.ts';
@@ -40,7 +40,7 @@ import { perform, TUNES, type Tune } from '../src/tunes.ts';
 import * as dogTalk from '../src/talks/cumin.ts';
 import { LEFT, LEVELS, STORIES, TALKS } from '../src/talks/moose.ts';
 import { SCENES } from '../src/talks/together.ts';
-import { blame, canHand, elbowRoom, GRADES, inHerWay, KEEP_OFF, lineLeft, LIST, OVERTIME_TIER, owed, RIDDEN, WORK } from '../src/rules/wren.ts';
+import { benchAt, blame, canHand, elbowRoom, GRADES, inHerWay, KEEP_OFF, lineLeft, LIST, OVERTIME_TIER, owed, RIDDEN, WORK } from '../src/rules/wren.ts';
 import { nearness, sawScene, SCENE_EVERY, sceneDue, sitBy } from '../src/rules/together.ts';
 
 const roll = (seed: number, name: string) => Array.from({ length: 5 }, ((d) => () => d.next())(dice(seed, name)));
@@ -813,6 +813,7 @@ assert(act(r, '.').some((e) => e.t === 'bark' && e.dog && !e.you), 'it barks for
   }
 }
 
+const HEARD_ALL = Object.fromEntries(ALL_CALLS.map((id) => [id, HEARD]));
 // ---- Wren, at the workshop: three visits, and a grade ----
 {
   const setup = (wren: number, night: boolean, seed: number, more: Partial<Setup> = {}): Setup => ({ seed, night, hungry: false, tier: 1, site: 'workshop', ...withWren(wren, night), ...more });
@@ -948,8 +949,51 @@ assert(act(r, '.').some((e) => e.t === 'bark' && e.dog && !e.you), 'it barks for
   assert.deepEqual(readTrip({ ...olderRaid, raid: { ...inShop.raid!, rules: 10 } }), { ...t, wren: 0, raids: inShop.raids, place: 'town' });
   // The milestone, and what it leaves
   assert.deepEqual([0, 2, RIDDEN].map((wren) => milestones({ ...t, wren })[0]).map((m) => [m.id, m.n, m.of, m.done]), [['mechanic', 0, 3, false], ['mechanic', 2, 3, false], ['mechanic', 3, 3, true]]);
-  assert(!canFinish(rode) && !roadOpen({ ...rode, packed: true }), 'the car still has to wait');
-  assert.deepEqual([[0, false], [1, false], [1, true], [2, false], [2, true], [3, false]].map(([wren, handed]) => partsToGo({ ...t, car: CAR_JOBS.length, wren: wren as number, handed: handed as boolean })), [4, 4, 2, 2, 0, 0], 'the shop knows which parts are spoken for');
+  assert(canFinish(rode) && !roadOpen({ ...rode, packed: true }), 'the sidecar is still to come');
+  assert.deepEqual([[0, false], [1, false], [1, true], [2, false], [2, true], [3, false]].map(([wren, handed]) => partsToGo({ ...t, car: CAR_JOBS.length, wren: wren as number, handed: handed as boolean })), [12, 12, 10, 10, 8, 8], 'the shop knows which parts are spoken for');
+
+  // Once it's done she's at camp, and works on the car there, by day and by night
+  const moved = openRaid(setOut({ ...rode, grade: 'A' }, 'workshop').raid!);
+  assert.equal(moved.maker!.mood, 'moved', 'her bench at the school is empty');
+  const here: Trip = { ...rode, grade: 'A', car: CAR_JOBS.length, stash: { food: 3, scrap: 0, parts: 8 } };
+  assert.deepEqual(fittingsOf(here), ['sidecar', 'helmet', 'rack']);
+  for (const half of [0, 1]) {
+    assert(fitterIn({ ...here, half }) && !fitterIn({ ...here, half, wren: 2 }));
+    for (const id of fittingsOf(here)) {
+      const b = fit({ ...here, half }, id)!;
+      assert.deepEqual([b.fitted, b.stash.parts], [[id], 8 - FITTINGS[id].parts]);
+      assert.deepEqual(readCode(makeCode(b)), b, 'and the save keeps it');
+      assert.deepEqual([fit(b, id), fit({ ...here, wren: 2 }, id), fit({ ...here, stash: { ...here.stash, parts: FITTINGS[id].parts - 1 } }, id)], [null, null, null], 'once, by her, with the parts');
+      assert.equal(milestones(b)[1].done, id === 'sidecar');
+      assert.deepEqual([b.friends.moose, b.friends.cumin.points], [here.friends.moose, id === 'helmet' ? HELMET_PUSH : 0]);
+      assert.equal(helmetOn(b), id === 'helmet');
+    }
+  }
+  assert(HELMET_PUSH <= HEATER_PUSH, 'or a save would cut it off');
+  for (const level of [1, 2]) for (const points of [0, needed(level)]) {
+    const b = fit({ ...here, friends: { ...here.friends, cumin: { ...newFriend(), level, points } } }, 'helmet')!;
+    assert.deepEqual([b.friends.cumin.points, readCode(makeCode(b))], [points + HELMET_PUSH, b], 'nothing of it is lost');
+  }
+  // Dad's second call: only the road out waits for it
+  assert.deepEqual([nextCall({ ...here, wren: 2, calls: { ...HEARD_ALL, wren: undefined } }), nextCall({ ...here, calls: { ...HEARD_ALL, wren: undefined } })], [null, 'wren']);
+  const all: Trip = { ...here, fitted: ['sidecar'], packed: true, calls: { ...HEARD_ALL, wren: undefined } };
+  assert(roadOpen(all) && !signWaits(all) && townWaits(all, 'road') === 'wren' && (['bookstore', 'workshop', 'other'] as const).every((p) => townWaits(all, p) === null));
+  assert.equal(townWaits(hear(all, 'wren'), 'road'), null);
+  // A save from before all this, past her last visit: she's there, and so is the call
+  const past = readTrip(JSON.parse(JSON.stringify({ ...here, fitted: ['heater', 'seat'], calls: { hello: HEARD, town3: HEARD, moose: HEARD, dog: HEARD } })))!;
+  assert.deepEqual([past.wren, past.fitted, nextCall(past), fit(past, 'sidecar')!.fitted], [RIDDEN, ['heater', 'seat'], 'wren', ['heater', 'seat', 'sidecar']]);
+  // She has a tile by the car, in nobody's way
+  let close = 0;
+  for (let seed = 0; seed < 300; seed++) {
+    const c = campOf({ seed, town: 3 });
+    const cat = seat(c, c.start, 1 + (seed % 4))!;
+    const dog = dogSeat(c, c.start, cat)!;
+    const s = benchAt(c, c.start, [cat, dog]);
+    assert(s && !thingAt(c, s) && ![c.start, cat, dog].some((o) => same(o, s)), 'a tile of her own');
+    assert(fair({ ...c, cells: c.cells.map((k, i) => (!k && [s, cat, dog].some((o) => i === o.y * c.w + o.x) ? 'stump' : k)) }), 'and everything is still in reach');
+    if (c.cells.some((k, i) => k === 'car' && Math.abs((i % c.w) - s.x) + Math.abs(Math.floor(i / c.w) - s.y) <= 3)) close++;
+  }
+  assert(close > 290, `by the car ${close} times in 300`);
 }
 
 // ---- The bookstore: shelves on wheels ----
@@ -1895,13 +1939,13 @@ assert(TOWNS.every((t, i) => !t.closed || i > LAST_OPEN), 'closed towns come las
   assert.equal(ride({ ...done, fitted: ['rack', 'seat'] }, 3)!.stash.parts, 3, 'the roof rack holds three');
   assert(signWaits(guest) && nextCall(guest) === 'town3' && !canRideBack(guest));
   assert.deepEqual(readCode(makeCode(guest)), guest, 'a code keeps you there');
-  // It can't be finished yet: packing is as far as it goes, and nothing opens the road
+  // Packing isn't enough: the road waits for Wren, and what she builds
   const inPortland = { ...hear(guest, 'town3'), place: 'town' as const };
   const stocked = pack(inPortland)!;
   assert.deepEqual(milestones(stocked).map((m) => [m.id, m.done]), [['mechanic', false], ['sidecar', false], ['supplies', true]]);
-  assert(endOfTheRoad(stocked) && !canFinish(stocked) && !roadOpen(stocked) && !canRide(stocked, 4) && canFinish(done));
-  assert(!roadOpen({ ...stocked, opened: true, fitted: ['heater', 'rack', 'seat'], crank: true }), 'not with everything there is');
-  assert.deepEqual([nextRepair(stocked), repair({ ...stocked, half: 0, stash: { food: 0, scrap: 0, parts: 9 } }), fittingsOf(stocked)], [null, null, []], 'nobody works on the car');
+  assert(endOfTheRoad(stocked) && canFinish(stocked) && !roadOpen(stocked) && !canRide(stocked, 4) && canFinish(done));
+  assert(!roadOpen({ ...stocked, opened: true, fitted: ['heater', 'rack', 'seat'], crank: true }), 'not with everything from Astoria');
+  assert.deepEqual([nextRepair(stocked), repair({ ...stocked, half: 0, stash: { food: 0, scrap: 0, parts: 9 } }), fit({ ...stocked, half: 0, stash: { food: 0, scrap: 0, parts: 9 } }, 'sidecar')], [null, null, null], 'nobody works on the car before her');
   // Never stuck, even once everything is packed: the bookstore, hungry, and the free box
   const bare = { ...stocked, stash: { food: 0, scrap: 0, parts: 0 } };
   const starving = setOut(bare, 'bookstore');
@@ -2218,7 +2262,7 @@ for (const town of TOWNS.keys()) {
   for (const id of ALL_CALLS) for (const l of callFor(id).lines) {
     fits(typeof l === 'string' ? l : 'moose' in l ? l.moose : l.line);
     if (typeof l === 'string' || !('replies' in l)) continue;
-    assert(id === 'town2' || id === 'town3' || id === 'dog', 'nobody answers him before Astoria');
+    assert(id === 'town2' || id === 'town3' || id === 'dog' || id === 'wren', 'nobody answers him before Astoria');
     assert.equal(l.replies.length, 3);
     for (const { say, back } of l.replies) {
       assert(say.length <= 34 && back.length > 0, say);

@@ -170,7 +170,7 @@ By day he sleeps in the stock room, so you have to open it. By night he prowls t
 
 **Cumin's friendship.** It works as Moose's does, but he loves you from the first second, so his five levels are how brave he is: Scared of the tent, Scared of the dark, Scared, but goes anyway, Mostly brave, Good boy. Astoria opens the second, and later towns the rest. His story at the second: when everyone left in a hurry he hid from the noise, and came out to find nobody. The sea lions were big and loud and didn't mind him, so he stayed. He doesn't tell it as a sad story. Moose goes quiet, then moves over a few inches. At camp the two get short scenes together: Cumin wants to play, Moose sets rules that Cumin forgets, and over time Moose's spot gets closer to Cumin's, which nobody may mention.
 
-**Portland, the fourth town.** Designed with Matt on 2026-12-30. Its ride, its camp, Dad's first call, its street and both raids are built, and real trips can go there. Wren can be won over, but it can't be finished until she works on the car. It's still a raiding town. The teen mechanic you rescue there leads into crafting, which starts in Bend.
+**Portland, the fourth town.** Designed with Matt on 2026-12-30. Its ride, its camp, Dad's first call, its street and both raids are built, and real trips can go there. Wren can be won over, and then works on the car at camp, so all its milestones can be done. It's still a raiding town. The teen mechanic you rescue there leads into crafting, which starts in Bend.
 - **The camp** is a rose garden gone wild, with hedges so tall they wall you in. Astoria's camp was all view, and this one is hidden and cozy, with a campfire.
 - **The street** is leafy and green, with bikes parked on everything and food carts under the trees. By day it's half asleep. By night the string lights come on and there are more traders. It stays small, so that New Orleans can be the town that wakes at night.
 - **The shopkeeper** runs a food cart with a roped-off line. You have to queue, though nobody else is there. He's sure the wait is why it's good. The first time you shuffle forward a bend at a time, about 5 taps, and he says something at each. If you duck under the rope, he kindly walks you back to the start. After that it's one tap.
@@ -226,10 +226,18 @@ Built. Matt decided the details on 2026-12-30:
 - **The test ride** follows a gold line to the road, a step a turn. She stops at every cart and trap on it, and rings her bell until it's out of the way. Zombies hear that. The line shows before you hand over the parts, so you can clear it first.
 - **Parts are never lost.** If you don't get to hand them over, they come home, even from a lost raid. Once she has them she keeps them, and next time you only see the job through. Parts found on the raid count too.
 - **The grade is remembered.** She brings it up later, and it changes nothing else.
-- Afterwards she's at the workshop, packing her tools, all of them. Coming to camp is the next step.
+- Afterwards she's at camp, with all her tools, and the workshop is empty but for her traps.
 - First drafts: all the words, and the numbers for how far she's heard.
 
-**The sidecar** (Matt's idea). Her tall bike is bolted to the passenger side of the hatchback, and she rides up there, higher than the roof, next to Moose's window. Moose keeps the passenger seat, and Cumin his bed in the back.
+**The sidecar** (Matt's idea). Her tall bike is bolted to the passenger side of the hatchback, and she rides up there, higher than the roof, next to Moose's window. Moose keeps the passenger seat, and Cumin his bed in the back. When you build the sedan in Burns, the sidecar moves over to it (Matt, 2026-12-30): it's her bike, and she wouldn't leave it.
+
+**Wren at camp** (built, for Matt to try). All the words are first drafts.
+- She stands by the car with her toolbox, day and night. Until the sidecar is on, her tall bike leans behind the car. A "!" shows when you have the parts for the sidecar, or when the bike still needs its grade. Portland's garage stays shut.
+- Tap her for what she builds: the sidecar, Cumin's helmet, and the roof rack if you skipped it. Each shows on the car or on Cumin right away, wherever they're drawn.
+- She has a few everyday lines, by day, by night, one about the grade you gave, and one about eating sitting down once Dad has called. Her friendship, with levels and stories, comes in a later round (Matt, 2026-12-30).
+- If the game closed before you graded her bike, she asks at camp.
+- Moose has something to say about the sidecar, and Cumin about his helmet, once each.
+- Dad's second call: you answer three times. He asks whether she eats, and how old she is, and then whether anybody knows where she is. She has no dot, so he draws a bird. The card is “Two dots, a potato and a bird”. Only the road out waits for it.
 
 **What parts are for in Portland.** Wren's bike comes first, because nobody can work on the car until she joins. After that she works on it at camp. There's no rebuild here: the next car is the sedan, in Burns. The sidecar is needed to move on. A bike helmet for Cumin isn't: it's a present that brings him closer, as the heater did for Moose, and he wears it from then on. The roof rack is there for anyone who skipped it in Astoria.
 
@@ -349,6 +357,6 @@ Built. Matt decided the details on 2026-12-30:
 - The call: you answer twice. The next stretch is mountains, the car goes clunk, and the garage in Portland is shut, so find a mechanic.
 - The list says “Find a mechanic” and “Get work done on the car”, so neither Wren nor the sidecar is given away. Supplies are 16 food and 12 scrap, one step up from Astoria.
 
-**Portland's numbers.** The tall bike takes 2 parts and then 2 more (built: the bots have those after 4 raids, and the food after 8). Not built: the sidecar 3, Cumin's helmet 2 and the roof rack 3, so 7 are needed and 12 do everything. If that's a grind, the bike goes to 1 and 2 first. The workshop has about 2 parts by day and 3 by night, and the bookstore a few. Batteries cost about 2 scrap. Check it all with the bots before Matt plays.
+**Portland's numbers.** The tall bike takes 2 parts and then 2 more (built: the bots have those after 4 raids, and the food after 8). The sidecar takes 3, Cumin's helmet 2 and the roof rack 3, so 7 are needed and 12 do everything. The bots have those 7 after 7 raids, and the food for the road still takes 8, so it isn't a grind, and the bike stays at 2 and 2. The helmet is worth 7 points of Cumin's friendship, half of what his third level takes. The workshop has about 2 parts by day and 3 by night, and the bookstore a few. Batteries cost about 2 scrap. Check it all with the bots before Matt plays.
 
-**Still open in Portland.** What becomes of the sidecar once you build the sedan. How many traps. Wren's friendship, her levels and her stories. All the words.
+**Still open in Portland.** How many traps. Wren's friendship, her levels and her stories. All the words.

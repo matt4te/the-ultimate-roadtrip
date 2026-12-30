@@ -8,7 +8,7 @@ import { hear, type CallId } from './rules/calls.ts';
 import { isNight } from './rules/camp.ts';
 import { saveTrip, theTrip } from './save.ts';
 import { hush, play } from './sound.ts';
-import { callFor, DOG, HELLO, MOOSE_BACK, type Ask, type Said } from './talks/dad.ts';
+import { callFor, DOG, HELLO, MOOSE_BACK, WREN_JOINED, type Ask, type Said } from './talks/dad.ts';
 import { button, el, panel } from './ui.ts';
 
 /** You only hear him, so it's the radio you see. */
@@ -59,6 +59,27 @@ function paintPotato(g: Ctx) {
   g.restore();
 }
 
+/** And a bird, holding a wrench, or possibly a fork. */
+function paintBird(g: Ctx) {
+  paintPotato(g);
+  const ink = '#3a2838';
+  g.save();
+  g.translate(9, -8);
+  oval(g, '#7d5a86', 0, 0, 7.5, 5.6);
+  poly(g, '#7d5a86', -5, -1, -14, -7, -11, 2);
+  poly(g, '#ffc93c', 6.5, -3, 12, -1, 6.5, 1);
+  line(g, ink, 1.5, () => {
+    g.ellipse(0, 0, 7.5, 5.6, 0, 0, Math.PI * 2);
+    g.moveTo(-6, -3); g.lineTo(-14, -7); g.lineTo(-11, 2); g.lineTo(-6.5, 2);
+    for (const x of [-2, 2]) { g.moveTo(x, 5); g.lineTo(x, 10); }
+    g.moveTo(12, 6); g.lineTo(12, -10);
+    for (const x of [9.5, 12, 14.5]) { g.moveTo(x, -10); g.lineTo(x, -15); }
+    g.moveTo(9.5, -10); g.lineTo(14.5, -10);
+  });
+  dot(g, ink, 3, -1.6, 1.2);
+  g.restore();
+}
+
 function paintHim(g: Ctx) {
   g.translate(0, 6);
   g.scale(1.45, 1.45);
@@ -103,6 +124,7 @@ export function playCall(id: CallId, onClose: () => void) {
     if (id === 'hello') itemCard({ ...HELLO.card, note: tip, paint: paintDots }, night, onClose);
     else if (id === 'moose') itemCard({ ...MOOSE_BACK.card, note: tip, paint: paintHim }, night, onClose);
     else if (id === 'dog') itemCard({ ...DOG.card, note: tip, paint: paintPotato }, night, onClose);
+    else if (id === 'wren') itemCard({ ...WREN_JOINED.card, note: tip, paint: paintBird }, night, onClose);
     else openMilestones(undefined, { tip, onClose });
   });
   // Once there's a call you can answer, he hears you

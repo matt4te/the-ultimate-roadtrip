@@ -1,6 +1,7 @@
 // Portland: green, overgrown, and with a garage that's shut. How it's drawn is in portland-art.ts, and its rules are in src/rules/journey.ts.
-// It can't be finished yet: Wren can be won over at the school (src/wren.ts), but she doesn't work on the car so far. First drafts: Matt hasn't approved these lines yet. Words in the strip have to fit at 375 wide.
+// Its mechanic is Wren: won over at the school, and from then on at your camp (src/wren.ts). First drafts: Matt hasn't approved these lines yet. Words in the strip have to fit at 375 wide.
 // Dad only says to find a mechanic. Nothing here may give away who that turns out to be.
+import { HEARD } from '../rules/calls.ts';
 import { inTurn, isNight } from '../rules/camp.ts';
 import { CART_COOK } from '../people.ts';
 import type { Trip } from '../rules/trip.ts';
@@ -57,7 +58,8 @@ export const PORTLAND: TownLook = {
     bike: () => 'Your bike. A rose has started up the back wheel. Nobody has paid it this much attention since Aberdeen.',
     car: {
       paint: (g, p, _, fitted) => paintCar(g, p, 4, fitted),
-      about: ({ fitted }) => fitted.includes('rack') ? 'Your car. There are roses on the roof rack now. You did not pack those.'
+      about: ({ fitted }) => fitted.includes('sidecar') ? 'Your car, with a very tall bike bolted to it. It leans a little. Wren says that is the road.'
+        : fitted.includes('rack') ? 'Your car. There are roses on the roof rack now. You did not pack those.'
         : fitted.includes('heater') ? 'Your car. A rose is growing toward the chimney. It has no idea.'
         : 'Your car. It went clunk all the way here, and it is ticking a little now. Cumin ticks back.',
     },
@@ -73,10 +75,12 @@ export const PORTLAND: TownLook = {
       "“There's a fella from Portland on here at night. He just describes coffee. Nobody interrupts him.”",
       "“How's the dog? And Moose? ...And you? I ask you last because you always say ‘fine’.”",
       "“Walls all the way round? Good. I'd have sent you walls myself, if they fit in an envelope.”",
+      ...(t.calls.wren === HEARD ? ["“Is the bird asleep? Good. Don't tell her I asked. ...Tell her I asked.”"] : []),
     ] : [
       `“Morning, ${t.name}! You're closer than you were in Astoria. I measured. I had to use spaghetti.”`,
       "“I went out and smelled the roses. All right, the neighbor's roses. Now we're both in a garden.”",
       "“Any luck with the car? Don't let anybody sell you a new one. Unless it's nice. Is it nice?”",
+      ...(t.calls.wren === HEARD ? ["“Did the bird have breakfast? Half sitting down counts. That's how it starts.”"] : []),
     ]),
     moose: {
       day: [

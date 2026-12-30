@@ -1,6 +1,7 @@
 // How Aberdeen looks: the wet colors, the harbor, its buildings, the boatyard you camp in, and the hatchback. In the style of src/art.ts.
 import { box, DAY, dot, line, mooseHead, NIGHT, oval, paintThing, pine, poly, shape, type Ctx, type Palette } from '../art.ts';
 import { dice } from '../rules/dice.ts';
+import { paintSidecar } from '../wren-art.ts';
 import type { Fitting } from '../rules/bike.ts';
 import type { Camp, Thing } from '../rules/camp.ts';
 
@@ -279,8 +280,8 @@ export function paintYardFloor(g: Ctx, c: Camp, p: Palette, seed: number) {
 }
 
 // ---- The hatchback ----
-/** By how many of its jobs are done: 1 the tires, 2 the battery, 3 the engine, 4 the doors and seats. Stands on y = 0, about 100 across, facing right. `fitted`: what's been added since, up to 74 tall. `inside` paints who's in it, behind the doors. */
-export function paintCar(g: Ctx, p: Palette, done: number, fitted: readonly Fitting[] = [], inside?: () => void) {
+/** By how many of its jobs are done: 1 the tires, 2 the battery, 3 the engine, 4 the doors and seats. Stands on y = 0, about 100 across, facing right. `fitted`: what's been added since, up to 74 tall. `inside` paints who's in it, behind the doors. With the sidecar it's 97 tall, and 118 with Wren up there (`riding`). */
+export function paintCar(g: Ctx, p: Palette, done: number, fitted: readonly Fitting[] = [], inside?: () => void, riding = false) {
   const [body, rust] = ['#d08a3e', '#8d4a35'];
   oval(g, p.shade, 0, 0, 52, 6);
   if (fitted.includes('heater')) {
@@ -355,6 +356,7 @@ export function paintCar(g: Ctx, p: Palette, done: number, fitted: readonly Fitt
       dot(g, p.metal, x, -9.5, 2);
     }
   }
+  if (fitted.includes('sidecar')) paintSidecar(g, p, riding);
 }
 
 /** Moose looking out of its back window, painted over paintCar(). Once it has doors, there's glass in front of him. */

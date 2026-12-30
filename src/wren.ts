@@ -1,15 +1,20 @@
 // What Wren says, and the panels for her three visits. The rules are in src/rules/wren.ts, how she looks in src/wren-art.ts.
-// All the words are first drafts. She's 16, good at this, and a bit insufferable about it. She never needed rescuing.
+// At your camp she's the mechanic: openWren(). All the words are first drafts. She's 16, good at this, and a bit insufferable about it. She never needed rescuing.
 import { CUMIN } from './cumin.ts';
-import { itemCard } from './item-card.ts';
+import { itemCard, type Item } from './item-card.ts';
 import { MOOSE } from './moose.ts';
 import { talk, type Person } from './people.ts';
+import { pickMenu } from './pick-menu.ts';
+import { fit, FITTINGS, fittingsOf, fittingState, type Fitting } from './rules/bike.ts';
+import { HEARD } from './rules/calls.ts';
+import { isNight } from './rules/camp.ts';
 import type { Raid } from './rules/raid.ts';
-import { blame, KEEP_OFF, LIST, WORK, type Grade } from './rules/wren.ts';
+import { blame, KEEP_OFF, LIST, RIDDEN, WORK, type Grade } from './rules/wren.ts';
 import type { Trip } from './rules/trip.ts';
-import { change, theTrip } from './save.ts';
+import { change, saveTrip, theTrip } from './save.ts';
+import { FITTING_CARDS } from './towns/astoria-art.ts';
 import { button, el, panel } from './ui.ts';
-import { paintGraded, paintList, paintOvertime, paintWrenUp } from './wren-art.ts';
+import { paintGraded, paintList, paintOvertime, paintWrenUp, WREN_CARDS } from './wren-art.ts';
 
 export const WREN: Person = { name: 'Wren', paint: paintWrenUp };
 
@@ -68,7 +73,7 @@ const RIDE = {
   CARD: {
     name: 'Wren',
     about: { A: 'Class project: finished. Grade: A. She says you marked it too fast.', 'A-': 'Class project: finished. Grade: A minus. She has asked to see the minus in writing.', see: 'Class project: finished. Grade: “See me”. She has come to see you four times already.' } satisfies Record<Grade, string>,
-    note: "You've found a mechanic. She's at the school, packing her tools, and there are a lot of them",
+    note: "You've found a mechanic. She'll be at your camp, with her tools. There are a lot of them",
   },
 };
 
@@ -100,21 +105,62 @@ export const AT_SCHOOL = {
     ready: "“Are those my parts? Put them on the bench. Walk INTO it. It's a bench, it won't bite.”",
     working: '“Not NOW. Do the zombies. I do the bike, you do the zombies.”',
     riding: "A clean bench, for once. She's out there on the gold line.",
-    gone: "Nobody at the bench. Out on the road, somebody rides round and round, ringing. She's back later, to pack.",
+    gone: "Nobody at the bench. Out on the road, somebody rides round and round, ringing. She'll find your camp by herself.",
+    moved: 'An empty bench, swept clean. There is a note: “Moved out. The traps stay. They live here.”',
   },
-  PACKING: [
-    "“Those are the small wrenches. Next are the OTHER small wrenches. Then the big ones. Don't wait up.”",
-    "“I'm not stalling. This is a SYSTEM. I'm coming as soon as it's all packed. All of it.”",
-  ],
+  LEAVE: { parcel: "You still have Wren's parts. They go back to camp with you.", busy: "Wren isn't done. She keeps the parts, and next time she only needs you to see it through." },
+};
+
+/** At your camp, where she works on the car. Everyday lines come in turn, by day and by night. */
+export const AT_CAMP = {
+  HERE: "Wren has moved in, with all her tools. ALL of them. And the radio's crackling: Dad has something to say.",
   /** The grade, brought up again. */
   GRADED: { A: "“You gave it an A and you never checked the brakes. I think about that at night.”", 'A-': "“I'm putting brakes on. Then it isn't a minus any more. I'm just telling you. In case you have a pen.”", see: "“So I came to see you, and you just stood there. Was it the GOOD ‘see me’? You can blink.”" } satisfies Record<Grade, string>,
-  LEAVE: { parcel: "You still have Wren's parts. They go back to camp with you.", busy: "Wren isn't done. She keeps the parts, and next time she only needs you to see it through." },
+  DAY: [
+    "“Don't lean on that. Or that. I sorted your whole camp, by the way. The forks are with the small wrenches now.”",
+    "“Your car makes a noise. It makes SEVERAL noises. I've named them. That one's Kevin.”",
+    "“Moose sat on my toolbox for an hour. He didn't say anything. I didn't say anything. Best talk I've had all year.”",
+  ],
+  NIGHT: [
+    "“I'm not waiting for anybody. I'm just sitting where I can see the gap in the hedge. It's a good spot, that's all.”",
+    "“At the school something always creaked at night. I knew all the creaks. ...I'm fine. Go to bed.”",
+  ],
+  /** Once you've heard Dad ask whether she eats. */
+  DAD: "“I ate SITTING DOWN. Tell your dad. Tell him it was beans, and I didn't like it any better.”",
+  FINISHED: "“There's nothing left to fix. I checked. I checked it again. ...I could make the horn louder?”",
+  SHORT: ["But I need more parts than that. I counted. Twice, to be nice.”", "Bring me the parts first. Try the school. You know where the lockers are.”"],
+  FITS: {
+    sidecar: {
+      offer: "“We bolt my bike to your car, and I ride up top. So really, your car is the SIDECAR. Think about it.”",
+      already: "“It's on. You can check the bolts. I did, four times. Look, don't touch.”",
+      said: "“Done. That's never coming off. I used ALL the bolts. Don't ask where I got the last three.”",
+      about: "Her tall bike, bolted to Moose's side of the car. She rides up there, higher than the roof. He looked up, she looked down, and they nodded.",
+      note: 'Wren rides along from now on. That was the work the car needed for the road out',
+      paint: WREN_CARDS.sidecar,
+    },
+    helmet: {
+      offer: "“A bike helmet, for the dog. He runs at things with his HEAD. It has holes for the ears. I measured.”",
+      already: "“He's wearing it. He asked if he can sleep in it. I said he HAS to.”",
+      said: "“It fits. He licked me the whole time I did the strap. He licked the strap, too. It's fine. It's a tested strap.”",
+      about: "“It's a hat for RUNNING! It goes where I go! Is it still there? ...It's STILL THERE! This is the pARFect hat!”",
+      note: "Cumin wears it from now on, and you're quite a bit closer",
+      paint: WREN_CARDS.helmet,
+    },
+    rack: {
+      offer: "“A roof rack. A car should have an upstairs. Also, the spare wrenches need somewhere to live.”",
+      already: "“You've got a rack. I checked the knots, and did some of them again. You don't have to say thank you.”",
+      said: "“There. The spare wrenches go up there. And the spare SPARE wrenches. You get the corner.”",
+      about: 'A suitcase, a crate and a spare tire, tied down with more knots than it takes. Every knot has a label.',
+      note: '3 parts ride along to the next town, instead of turning into scrap',
+      paint: FITTING_CARDS.rack,
+    },
+  } satisfies Partial<Record<Fitting, { offer: string; already: string; said: string; about: string; note: string; paint: Item['paint'] }>>,
 };
 
 /** What's said about her on the school's card in town. */
 export function onCard(t: Trip, night: boolean) {
   if (!t.wren) return null;
-  if (t.wren > 2) return 'Wren is in there, packing her tools.';
+  if (t.wren === RIDDEN) return 'Wren has moved out, and her traps have not.';
   const due = night === (t.wren === 1);
   const job = t.wren === 1 ? 'her overtime' : 'the test ride';
   if (!due) return `Wren wants ${t.handed ? 'to get on with' : `${LIST} parts for`} ${job}, ${night ? 'by day' : 'after dark'}.`;
@@ -124,7 +170,7 @@ export function onCard(t: Trip, night: boolean) {
 }
 
 /** Wren, and anyone else, one bubble at a time. Closing the game halfway only means missing the rest. */
-function speak(title: string, lines: Line[], night: boolean, onClose: () => void) {
+function speak(title: string, lines: Line[], night: boolean, onClose: () => void, last = 'Go on') {
   const rows: Record<Who, ReturnType<typeof talk>> = { wren: talk(WREN, night), moose: talk(MOOSE.person, night), cumin: talk(CUMIN.person, night) };
   const replies = el('div', { class: 'replies' });
   const todo = [...lines];
@@ -144,6 +190,7 @@ function speak(title: string, lines: Line[], night: boolean, onClose: () => void
     } })));
     replies.hidden = !asks.length;
     go.hidden = !!asks.length;
+    go.textContent = todo.length ? 'Go on' : last;
     from = performance.now();
   };
   const go = button('Go on', () => {
@@ -156,12 +203,12 @@ function speak(title: string, lines: Line[], night: boolean, onClose: () => void
   next();
 }
 
-/** You grade the bike. It's saved the moment you pick, and changes nothing but what she says. */
-export function gradeHer(night: boolean, onClose: () => void, before: string[] = []) {
-  const ask: Line = { line: RIDE.ASK, replies: (Object.keys(RIDE.SAY) as Grade[]).map((grade) => ({ say: RIDE.SAY[grade], pick: () => change({ grade }), back: [...RIDE.BACK[grade], RIDE.PACK] })) };
+/** You grade the bike. It's saved the moment you pick, and changes nothing but what she says. `here`: she's at your camp already. */
+export function gradeHer(night: boolean, onClose: () => void, before: string[] = [], here = false) {
+  const ask: Line = { line: RIDE.ASK, replies: (Object.keys(RIDE.SAY) as Grade[]).map((grade) => ({ say: RIDE.SAY[grade], pick: () => change({ grade }), back: here ? RIDE.BACK[grade] : [...RIDE.BACK[grade], RIDE.PACK] })) };
   speak('The class project', [...before, ask], night, () => {
     const grade = theTrip()!.grade!;
-    itemCard({ ...RIDE.CARD, about: RIDE.CARD.about[grade], paint: (g, p) => paintGraded(g, p, MARKS[grade]) }, night, onClose);
+    itemCard({ ...RIDE.CARD, about: RIDE.CARD.about[grade], paint: (g, p) => paintGraded(g, p, MARKS[grade]), ...(here ? { note: "You've found a mechanic, and she has moved in" } : {}) }, night, onClose);
   });
 }
 
@@ -178,4 +225,39 @@ export function wrenHint(t: Trip) {
   if (t.wren === 1) return t.handed ? "Wren, at the school. She has her parts. Go by night, and see it through." : `Wren, at the school. She isn't lost. Bring her ${LIST} parts, by night.`;
   if (t.wren === 2) return t.handed ? 'Wren has all she needs. Go by day, for the test ride.' : `Wren wants ${LIST} more parts for her bike, by day.`;
   return { A: 'Wren. The bike got an A, and she says you marked it too fast.', 'A-': 'Wren. She would like a word about the minus.', see: 'Wren. She came to see you about “See me”. Four times.', none: 'Wren. Her bike is done, and still waits for a grade.' }[t.grade ?? 'none'];
+}
+
+// ---- At camp ----
+/** She wants you: her bike still has no grade, or you have the parts for the one thing the road needs. */
+export const wantsYou = (t: Trip) => t.wren === RIDDEN && (!t.grade || (fittingsOf(t).includes('sidecar') && fittingState(t, 'sidecar') === 'ready'));
+
+/** Walking up to her at camp: what she can add to the car, or once that's all done, only a chat. `nth`: how often you've asked. `onFit` gets what she built and what she says about it, once its card is closed. */
+export function openWren(nth: number, onFit: (id: Fitting, said: string) => void, onGrade: () => void) {
+  const t = theTrip()!;
+  const night = isNight(t.half);
+  if (!t.grade) return gradeHer(night, onGrade, [], true);
+  const ids = fittingsOf(t).filter((id): id is keyof typeof AT_CAMP.FITS => id in AT_CAMP.FITS);
+  const states = ids.map((id) => fittingState(t, id));
+  const finished = states.every((s) => s === 'done');
+  const lines = [AT_CAMP.GRADED[t.grade], ...AT_CAMP[night ? 'NIGHT' : 'DAY'], ...(t.calls.wren === HEARD ? [AT_CAMP.DAD] : []), ...(finished && ids.length ? [AT_CAMP.FINISHED] : [])];
+  const hello = lines[(Math.floor(t.half / 2) + nth) % lines.length];
+  if (finished) return speak('Wren', [hello], night, () => {}, 'Leave');
+  const count = (n: number) => `${n} ${n === 1 ? 'part' : 'parts'}`;
+  pickMenu(WREN, `You have ${count(t.stash.parts)}`, ids.map((id, i) => {
+    const { offer, already, said, about, note, paint } = AT_CAMP.FITS[id];
+    const state = states[i];
+    return {
+      name: FITTINGS[id].name,
+      price: state === 'done' ? 'Done' : count(FITTINGS[id].parts),
+      line: state === 'done' ? already : state === 'short' ? `${offer.slice(0, -1)} ${AT_CAMP.SHORT[nth % AT_CAMP.SHORT.length]}` : offer,
+      paint,
+      action: { done: 'Already done', short: 'Not enough parts', ready: id === 'helmet' ? 'Make it' : 'Build it' }[state],
+      buy: state === 'ready' ? () => {
+        const got = fit(theTrip()!, id);
+        if (!got) return;
+        saveTrip(got);
+        itemCard({ name: FITTINGS[id].name, about, note, paint }, night, () => onFit(id, `Wren: ${said}`));
+      } : null,
+    };
+  }), Math.max(0, states.findIndex((s) => s !== 'done')), { hello, night });
 }

@@ -1,7 +1,7 @@
 // The bike, and the cars after it: what the mechanic in each town does to them, in what order, and what it costs.
 import { LIST, RIDDEN } from './wren.ts';
 import { isNight } from './camp.ts';
-import { headStart, HEATER_PUSH } from './friends.ts';
+import { headStart, HEATER_PUSH, HELMET_PUSH } from './friends.ts';
 import { TOWNS } from './journey.ts';
 import type { Trip } from './trip.ts';
 
@@ -19,15 +19,17 @@ export const CAR_JOBS = [
   { name: 'Doors and seats', parts: 2 },
 ] as const;
 
-/** What's added to a car that runs already, in any order. `trip.fitted` lists what you have. */
-export type Fitting = 'heater' | 'rack' | 'seat';
+/** What's added to a car that runs already, in any order. `trip.fitted` lists what you have. The helmet isn't on the car but on Cumin, and works the same. */
+export type Fitting = 'heater' | 'rack' | 'seat' | 'sidecar' | 'helmet';
 export const FITTINGS: Record<Fitting, { name: string; parts: number }> = {
   heater: { name: "Moose's heater", parts: 2 },
   rack: { name: 'Roof rack', parts: 3 },
   seat: { name: 'Bed in the back', parts: 4 }, // Cumin's. It doesn't say so, since you can get it before you've met him
+  sidecar: { name: 'Sidecar', parts: 3 }, // Wren's tall bike, bolted on
+  helmet: { name: "Cumin's helmet", parts: 2 },
 };
-/** Which the mechanic in each town does, in the order of TOWNS. */
-const FITS: readonly (readonly Fitting[])[] = [[], [], ['heater', 'rack', 'seat']];
+/** Which the mechanic in each town does (in Portland that's Wren, at camp), in the order of TOWNS. */
+const FITS: readonly (readonly Fitting[])[] = [[], [], ['heater', 'rack', 'seat'], ['sidecar', 'helmet', 'rack']];
 
 /** Each is also the name of its count in the trip. */
 export type Vehicle = 'bike' | 'car';
@@ -42,6 +44,10 @@ export const fittingsOf = (t: Trip) => FITS[t.town] ?? [];
 /** The parts it takes to finish it from here, with everything that can be added to it, even later on. In Wren's town, her tall bike counts too: LIST on each of two visits. */
 export const partsToGo = (t: Trip) => (TOWNS[t.town].goals.includes('mechanic') ? LIST * (Math.max(0, RIDDEN - Math.max(1, t.wren)) - (t.handed ? 1 : 0)) : 0) + [...jobsOf(t).slice(jobsDone(t)), ...fittingsOf(t).filter((id) => !t.fitted.includes(id)).map((id) => FITTINGS[id])].reduce((sum, r) => sum + r.parts, 0);
 export const mechanicIn = (half: number) => !isNight(half);
+/** Somebody can add things to the car now: a garage by day, or in Portland Wren, day and night, once she's at your camp. */
+export const fitterIn = (t: Trip) => (TOWNS[t.town].goals.includes('mechanic') ? t.wren >= RIDDEN : mechanicIn(t.half));
+/** Cumin has his helmet, and wears it wherever he's drawn. */
+export const helmetOn = (t: Trip | null) => !!t?.fitted.includes('helmet');
 
 /** Where a repair stands: done, ready to buy, short of parts, or waiting for the ones before it. */
 export const repairState = (t: Trip, i: number) => (i < jobsDone(t) ? 'done' : i > jobsDone(t) ? 'later' : t.stash.parts < jobsOf(t)[i].parts ? 'short' : 'ready');
@@ -55,9 +61,9 @@ export function repair(t: Trip): Trip | null {
 
 export const fittingState = (t: Trip, id: Fitting) => (t.fitted.includes(id) ? 'done' : t.stash.parts < FITTINGS[id].parts ? 'short' : 'ready');
 
-/** Adds it to the car, or null if you can't right now. The heater brings you closer to Moose. */
+/** Adds it to the car, or null if you can't right now. The heater brings you closer to Moose, and the helmet to Cumin. */
 export function fit(t: Trip, id: Fitting): Trip | null {
-  if (!fittingsOf(t).includes(id) || !mechanicIn(t.half) || nextRepair(t) || fittingState(t, id) !== 'ready') return null;
+  if (!fittingsOf(t).includes(id) || !fitterIn(t) || nextRepair(t) || fittingState(t, id) !== 'ready') return null;
   const got: Trip = { ...t, fitted: [...t.fitted, id], stash: { ...t.stash, parts: t.stash.parts - FITTINGS[id].parts } };
-  return id === 'heater' ? headStart(got, 'moose', HEATER_PUSH) : got;
+  return id === 'heater' ? headStart(got, 'moose', HEATER_PUSH) : id === 'helmet' ? headStart(got, 'cumin', HELMET_PUSH) : got;
 }

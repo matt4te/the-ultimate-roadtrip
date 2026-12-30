@@ -92,14 +92,14 @@ export function paintWrenUp(g: Ctx, p: Palette) {
   g.restore();
 }
 
-/** The tall bike, from the side: two frames, one on top of the other. (0, 0) is on the floor between the wheels, and the saddle is 78 up. `done`: one wheel, two of them, or finished. */
-export function paintTallBike(g: Ctx, p: Palette, done: 0 | 1 | 2 = 2) {
+/** The tall bike, from the side: two frames, one on top of the other. (0, 0) is on the floor between the wheels, and the saddle is 78 up. `done`: one wheel, two of them, or finished. `down`: it stands on the ground, and has a shadow. */
+export function paintTallBike(g: Ctx, p: Palette, done: 0 | 1 | 2 = 2, down = true) {
   const wheel = (x: number) => {
     line(g, INK, 4.4, () => g.arc(x, -13, 12, 0, TAU));
     line(g, STEEL, 1.2, () => { for (let i = 0; i < 4; i++) { const [a, b] = [Math.cos(i * 0.785) * 10.5, Math.sin(i * 0.785) * 10.5]; g.moveTo(x - a, -13 - b); g.lineTo(x + a, -13 + b); } });
     dot(g, '#ff9d3c', x + 5, -18, 2.2);
   };
-  oval(g, p.shade, 2, 0, 32, 4.5);
+  if (down) oval(g, p.shade, 2, 0, 32, 4.5);
   wheel(-19);
   if (done) wheel(20);
   else box(g, p.trunk, 9, -12, 22, 12, 2); // a crate, for now
@@ -113,8 +113,8 @@ export function paintTallBike(g: Ctx, p: Palette, done: 0 | 1 | 2 = 2) {
   if (done > 1) { dot(g, p.gold, 14, -73, 3); line(g, INK, 1.6, () => { g.moveTo(-13, -69); g.lineTo(-20, -86); }); poly(g, p.gold, -20, -87, -34, -86, -29, -81, -33, -75, -17, -77); }
 }
 /** Up on it, over everybody's heads. The same (0, 0). */
-export function paintWrenRiding(g: Ctx, p: Palette, done: 0 | 1 | 2 = 2) {
-  paintTallBike(g, p, done);
+export function paintWrenRiding(g: Ctx, p: Palette, done: 0 | 1 | 2 = 2, down = true) {
+  paintTallBike(g, p, done, down);
   line(g, SUIT2, 5, () => { g.moveTo(-6, -73); g.lineTo(5, -58); g.lineTo(0, -45); });
   box(g, '#8a5a3c', -3, -46, 9, 4, 2);
   g.save();
@@ -123,18 +123,38 @@ export function paintWrenRiding(g: Ctx, p: Palette, done: 0 | 1 | 2 = 2) {
   paintWren(g, false);
   g.restore();
 }
-/** Behind her bench, with the finished bike, a toolbox, and a great many tools that aren't in it yet. (0, 0) is the floor in front of the bench. */
-export function paintWrenPacking(g: Ctx, p: Palette) {
+/** Her bike as the sidecar, over a car painted by paintCar() on y = 0: held just off the ground, and bolted to its roof and its door. About 97 tall, or 118 with her on it (`riding`). */
+export function paintSidecar(g: Ctx, p: Palette, riding = false) {
+  const x = SIDECAR_X;
+  for (const [bx, y] of [[x - 13, -57], [x + 13, -57], [x - 8, -24], [x + 11, -24]]) { box(g, '#8d97a5', bx - 5, y - 2.5, 10, 5, 1.5); for (const dx of [-3, 3]) dot(g, INK, bx + dx, y, 1.1); }
   g.save();
-  g.translate(17, -6);
-  paintTallBike(g, p);
-  g.restore();
-  g.save();
-  g.translate(-13, -54);
-  paintWren(g);
+  g.translate(x, -8);
+  // A pale edge, or its wheels are lost in the car's, and its frame in the door
+  line(g, '#fff6dc', 8, () => { for (const wx of [-19, 20]) { g.moveTo(wx + 12, -13); g.arc(wx, -13, 12, 0, TAU); } });
+  line(g, '#fff6dc', 7, () => { g.moveTo(-19, -13); g.lineTo(-6, -37); g.lineTo(13, -37); g.lineTo(1, -13); g.closePath(); g.moveTo(20, -13); g.lineTo(12, -58); });
+  if (riding) paintWrenRiding(g, p, 2, false);
+  else paintTallBike(g, p, 2, false);
   g.restore();
 }
-/** What's on the bench then, over it. */
+/** Where it stands along the car: by the front window, which is Moose's. */
+const SIDECAR_X = 3;
+/** At camp, on a tile of 50 around (0, 0): on her feet, with her toolbox beside her, and by night a lamp. */
+export function paintWrenAtCamp(g: Ctx, night: boolean) {
+  oval(g, 'rgba(40,25,50,.28)', 17, 20, 15, 3.5);
+  g.save();
+  g.translate(-10, 0);
+  paintWren(g);
+  g.restore();
+  g.save();
+  g.translate(24, 28);
+  paintToolbox(g);
+  g.restore();
+  if (!night) return;
+  dot(g, 'rgba(255,207,115,.35)', 24, 1, 9);
+  box(g, INK, 20.5, -4, 7, 11, 2);
+  box(g, '#ffe3a0', 22, -2, 4, 6, 1);
+}
+/** Red, and too small for all of it. */
 export function paintToolbox(g: Ctx) {
   for (const [x, a] of [[-16, -0.5], [-10, -0.2], [-4, 0.15], [2, 0.5]]) { g.save(); g.translate(x, -12); g.rotate(a); wrench(g, 9, 2.2, '#8d97a5'); g.restore(); }
   box(g, RED, -21, -20, 28, 12, 2);
@@ -142,6 +162,28 @@ export function paintToolbox(g: Ctx) {
 }
 
 // ---- For the cards, around (0, 0) ----
+export const WREN_CARDS: Record<'sidecar' | 'helmet', (g: Ctx, p: Palette) => void> = {
+  sidecar(g, p) {
+    // The bike, and just enough of the car to bolt it to
+    g.save();
+    g.beginPath();
+    g.arc(0, 0, 40, 0, TAU);
+    g.clip();
+    g.translate(-3, 37);
+    g.scale(0.78, 0.78);
+    shape(g, '#d08a3e', () => { g.moveTo(-60, -12); g.lineTo(-60, -56); g.lineTo(4, -56); g.quadraticCurveTo(9, -56, 12, -52); g.lineTo(26, -34); g.lineTo(60, -28); g.lineTo(60, -12); });
+    poly(g, p.cream, -13, -34, -13, -51, 5, -51, 19, -34);
+    paintSidecar(g, p);
+    g.restore();
+  },
+  helmet(g) {
+    line(g, INK, 2.4, () => { for (const s of [-1, 1]) { g.moveTo(s * 20, 6); g.quadraticCurveTo(s * 17, 24, 0, 28); } });
+    dot(g, STEEL, 0, 28, 3);
+    shape(g, '#3f8a86', () => { g.moveTo(-28, 9); g.bezierCurveTo(-29, -33, 29, -33, 28, 9); g.quadraticCurveTo(0, 0, -28, 9); });
+    shape(g, '#ffc93c', () => { g.moveTo(-5, 4.6); g.lineTo(-3.6, -22); g.lineTo(3.6, -22); g.lineTo(5, 4.6); });
+    for (const s of [-1, 1]) { oval(g, '#2f6b69', s * 14, -8, 3.6, 8, s * 0.35); oval(g, '#fff6dc', s * 24, 1, 4.4, 5.4); oval(g, '#2f6b69', s * 24, 1, 2.8, 3.8); } // and its holes for the ears
+  },
+};
 /** Her shopping list, which is short. */
 export function paintList(g: Ctx) {
   g.save();

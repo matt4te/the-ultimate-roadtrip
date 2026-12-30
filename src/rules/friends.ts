@@ -25,6 +25,7 @@ const NEED = [8, 14, 18, 22]; // points to get from each level to the next
 export const LIKED = 2; // for a reply they like
 export const SNACK_FOOD = 1;
 export const HEATER_PUSH = 9; // Moose's heater in the car: half of what his fourth level takes
+export const HELMET_PUSH = 7; // Cumin's helmet: half of what his third takes. Never more than the heater's, which is as far past a level as a save may be
 const GIFTS_FROM = 2; // the level they start leaving you things
 
 /** `silly`: a stick, say. It's only words, and nothing goes in the stash. */

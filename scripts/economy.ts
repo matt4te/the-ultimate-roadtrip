@@ -9,7 +9,7 @@ import { play } from './bot.ts';
 import { LIST } from '../src/rules/wren.ts';
 
 const sum = (l: readonly { parts: number }[]) => l.reduce((n, o) => n + o.parts, 0);
-const PARTS = [sum(REPAIRS), sum(CAR_JOBS), FITTINGS.seat.parts, LIST * 2]; // what has to be built in each town. In Portland it's Wren's bike, over two visits
+const PARTS = [sum(REPAIRS), sum(CAR_JOBS), FITTINGS.seat.parts, LIST * 2 + FITTINGS.sidecar.parts]; // what has to be built in each town. In Portland it's Wren's bike, over two visits, and the sidecar
 const N = Number(process.argv[2]) || 100;
 const MOST = 40;
 

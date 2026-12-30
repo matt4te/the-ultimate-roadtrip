@@ -6,6 +6,7 @@ Winning him over is in `src/rules/cumin.ts`, and raids with him are in `raids.md
 It's the same as Moose's (see "The friendship" in `moose.md`), as `cumin` in `COMPANIONS`. His words are in `src/talks/cumin.ts`, and his portrait and cards are `CUMIN` in `src/cumin.ts`.
 - `trip.friends.cumin` is his. A save without it starts at level 1. Points come from talks, snacks and raids he came on (`comeBack()`).
 - Astoria opens level 2, which takes 8 points. The rest are `null` in `opens`. **To open the next:** its story in `STORIES`, its card in `CUMIN.cards`, then the town in `opens`.
+- Wren's helmet for him is worth `HELMET_PUSH` points, as the heater was for Moose. He wears it wherever he's drawn ("Wren at camp" in `foundations.md`).
 - `below` on a talk drops it from that level on: he's only scared of the tent at level 1.
 - From level 2 he leaves you something one sleep in four. Two times in three it's `silly`: only words (`LEFT_SILLY`), and nothing in the stash.
 

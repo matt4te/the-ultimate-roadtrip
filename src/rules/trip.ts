@@ -48,7 +48,7 @@ export type Trip = {
   raid: RaidLog | null; // the one you're on
   moose: number; // how far you've got with him: 0 not met, 1 glimpsed, 2 took your gift, 3 won over (src/rules/moose.ts)
   cumin: number; // the same with the dog: 0 to 3, and 3 is won over
-  wren: number; // and with Wren: 0 not met, 1 she wants parts, 2 she wants more, 3 the tall bike is done (src/rules/wren.ts)
+  wren: number; // and with Wren: 0 not met, 1 she wants parts, 2 she wants more, 3 the tall bike is done, and she's at your camp (src/rules/wren.ts)
   handed: boolean; // she has the parts for the visit you're on, and hasn't got to the end of it
   grade: Grade | null; // what you gave her for it
   mate: Mate; // your last pick of who comes along on raids. mateOf() says who really can

@@ -53,6 +53,7 @@ function practiceTrip() {
   t.rested = q.has('rested');
   t.bike = Math.min(n('bike'), REPAIRS.length);
   t.fitted = (Object.keys(FITTINGS) as Fitting[]).filter((f) => q.get('fitted')?.split(',').includes(f));
+  if (t.fitted.some((f) => f === 'sidecar' || f === 'helmet')) Object.assign(t, { wren: RIDDEN, handed: false, grade: t.grade ?? 'A' }); // she built them
   t.crank = q.has('crank');
   t.packed = q.has('packed');
   t.moose = Math.min(n('moose'), WON_OVER);
@@ -115,6 +116,10 @@ function practiceTrip() {
   if (call === 'dog') {
     t.cumin = YOURS;
     delete t.calls.dog;
+  }
+  if (call === 'wren') {
+    Object.assign(t, { wren: RIDDEN, handed: false, grade: t.grade ?? 'A' });
+    delete t.calls.wren;
   }
   if (askedFor) delete t.calls[goalsCall(t.town + 1)];
   t.wins = n('wins');

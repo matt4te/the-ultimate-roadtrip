@@ -6,8 +6,24 @@ import { paintSeaLion } from './towns/astoria-art.ts';
 const COAT = { tan: '#d9954f', light: '#efbf7f', deep: '#b06f38', ridge: '#7a4526', mask: '#4a3033', ear: '#a5622f', white: '#fff3dc', tongue: '#e5766e', float: '#e8603c', rope: '#f3e0b4', ink: '#2f2635' };
 export type Mood = 'happy' | 'scared' | 'asleep' | 'loud';
 
-/** His head from the front, around (0, 0), about 30 across. */
-export function cuminHead(g: Ctx, mood: Mood = 'happy') {
+/** The bike helmet Wren made him, over the top of a head around (0, 0). From the front, or from the side (`side`), facing right. */
+function paintHelmet(g: Ctx, side = false) {
+  const [shell, dark, stripe, strap] = ['#3f8a86', '#2f6b69', '#ffc93c', '#2f2635'];
+  if (side) {
+    line(g, strap, 1.5, () => { g.moveTo(-3, -4); g.quadraticCurveTo(-1, 6, 4, 8); });
+    shape(g, shell, () => { g.moveTo(-10, -4); g.bezierCurveTo(-12, -16, 7, -19, 11, -5); g.quadraticCurveTo(1, -7, -10, -4); });
+    line(g, stripe, 2, () => { g.moveTo(-8.6, -8); g.quadraticCurveTo(0, -14.5, 8.8, -9); });
+    for (const x of [-4, 2]) oval(g, dark, x, -8, 2, 1.1, -0.1);
+    return;
+  }
+  for (const s of [-1, 1]) line(g, strap, 1.5, () => { g.moveTo(s * 9.5, -6); g.quadraticCurveTo(s * 10.5, 5, s * 6, 10); });
+  shape(g, shell, () => { g.moveTo(-12, -7); g.bezierCurveTo(-12, -23, 12, -23, 12, -7); g.quadraticCurveTo(0, -11.5, -12, -7); });
+  shape(g, stripe, () => { g.moveTo(-2.2, -9.3); g.lineTo(-1.6, -18.8); g.lineTo(1.6, -18.8); g.lineTo(2.2, -9.3); });
+  for (const s of [-1, 1]) oval(g, dark, s * 6, -13, 1.6, 3.2, s * 0.35);
+}
+
+/** His head from the front, around (0, 0), about 30 across. `helmet`: he wears it, here and below, once he has it (helmetOn() in src/rules/bike.ts). */
+export function cuminHead(g: Ctx, mood: Mood = 'happy', helmet = false) {
   const { tan, light, deep, mask, ear, white, tongue, ink, ridge } = COAT;
   const low = mood === 'scared' ? 3 : 0; // his ears go back
   oval(g, tan, 0, -1, 12.5, 12);
@@ -36,10 +52,11 @@ export function cuminHead(g: Ctx, mood: Mood = 'happy') {
     // Brows: he worries easily
     line(g, deep, 1.7, () => { g.moveTo(s * 3.4, mood === 'scared' ? -11 : -9.4); g.lineTo(s * 8.2, mood === 'scared' ? -8.2 : -9.8); });
   }
+  if (helmet) paintHelmet(g);
 }
 
 /** Sitting up straight, as the sea lions do. */
-export function paintCumin(g: Ctx, mood: Mood = 'happy') {
+export function paintCumin(g: Ctx, mood: Mood = 'happy', helmet = false) {
   const { tan, light, deep, white, float, rope } = COAT;
   oval(g, 'rgba(40,25,50,.28)', 1, 18, 23, 5);
   line(g, tan, 5.5, () => { g.moveTo(13, 13); g.quadraticCurveTo(26, 14, 25, 1); });
@@ -56,12 +73,12 @@ export function paintCumin(g: Ctx, mood: Mood = 'happy') {
   oval(g, float, 0, 2, 4, 3.4);
   g.save();
   g.translate(0, -17);
-  cuminHead(g, mood);
+  cuminHead(g, mood, helmet);
   g.restore();
 }
 
 /** From the side, facing right: running, or flat out like a sea lion. */
-export function paintCuminSide(g: Ctx, how: 'run' | 'flat') {
+export function paintCuminSide(g: Ctx, how: 'run' | 'flat', helmet = false) {
   const { tan, light, deep, ridge, mask, ear, white, ink, float, rope, tongue } = COAT;
   const flat = how === 'flat';
   oval(g, 'rgba(40,25,50,.28)', 0, 18, 28, 4.5);
@@ -101,6 +118,7 @@ export function paintCuminSide(g: Ctx, how: 'run' | 'flat') {
     if (flat) { g.moveTo(-1, -7); g.quadraticCurveTo(-10, -7, -9, 5); g.quadraticCurveTo(-3, 7, -1, -2); }
     else { g.moveTo(0, -7); g.quadraticCurveTo(-9, -13, -15, -5); g.quadraticCurveTo(-9, 1, -2, -2); }
   });
+  if (helmet) paintHelmet(g, true);
   g.restore();
 }
 

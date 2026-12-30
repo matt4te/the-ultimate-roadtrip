@@ -145,6 +145,16 @@ export const TALKS: readonly Talk[] = [
       { say: "Please don't chew it.", back: "“I won't. Any more. That corner was like that. That corner was a BIT like that.”" },
     ],
   },
+  {
+    id: 'helmet',
+    fitted: 'helmet',
+    line: '“I have a HELMET! It\'s for my head! I ran into a tree, to check. Then I checked the other tree!”',
+    replies: [
+      { say: 'You look very brave.', back: "“I DO? Tell the cat! Say it's a brave hat, and that I'm the one inside it!”", liked: true },
+      { say: 'Did it work?', back: "“The tree said BONK. I said nothing! I'm invincARFble! From here up!”" },
+      { say: 'Please stop checking.', back: '“Okay. No more trees. ...What about a bush?”' },
+    ],
+  },
 ];
 
 /** What he tells you on reaching each level. The next ones come with the towns that open them (`opens` in src/rules/friends.ts). */

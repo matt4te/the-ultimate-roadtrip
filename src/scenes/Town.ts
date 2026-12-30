@@ -14,7 +14,7 @@ import { standInLine } from '../queue.ts';
 import { addRain } from '../rain.ts';
 import { knowsGoals, nextCall, townWaits } from '../rules/calls.ts';
 import { isNight } from '../rules/camp.ts';
-import { fit, FITTINGS, fittingsOf, fittingState, jobsDone, jobsOf, mechanicIn, nextRepair, partsToGo, repair, repairState, type Fitting } from '../rules/bike.ts';
+import { fit, FITTINGS, fittingsOf, fittingState, helmetOn, jobsDone, jobsOf, mechanicIn, nextRepair, partsToGo, repair, repairState, type Fitting } from '../rules/bike.ts';
 import { TOWNS } from '../rules/journey.ts';
 import { hasQueued, wantsTip } from '../rules/tips.ts';
 import { goalsDone, hasOpened, milestones, roadOpen } from '../rules/milestones.ts';
@@ -36,6 +36,7 @@ const WAITS = {
   gas: "Dad's watching for your dot at the gas station. Tap it to go there first.",
   radio: "Dad's calling! He must have seen your dot move. Go back to camp and listen.",
   moose: 'The road can wait. Moose is back, and the radio at camp is going wild.',
+  wren: "The radio at camp is going wild. Wren says it's for you, and that she hasn't touched it. Go and listen first.",
   dog: "Cumin has been barking at the radio, and now it's going wild. Go back to camp and listen first.",
 };
 
@@ -178,7 +179,7 @@ export class Town extends Phaser.Scene {
       if (this.textures.exists('waiting')) this.textures.remove('waiting');
       this.textures.addCanvas('waiting', sheet(80, 76, 1.25 * k, (g) => {
         g.translate(40, 48);
-        paintCumin(g, night ? 'scared' : 'happy');
+        paintCumin(g, night ? 'scared' : 'happy', helmetOn(trip));
       }));
       const dog = this.add.image(x - 62 * k, y + 14 * k, 'waiting').setOrigin(0.5, 66 / 76).setDepth(y / h + 0.02);
       this.tweens.add({ targets: dog, y: dog.y - 9 * k, duration: 260, yoyo: true, repeat: -1, repeatDelay: 900, ease: 'Quad.easeOut' });

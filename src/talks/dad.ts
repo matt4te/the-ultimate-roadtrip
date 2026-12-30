@@ -67,6 +67,42 @@ export const DOG: Call & { card: { name: string; about: string } } = {
   tip: 'Cumin is your someone loud. The list at the road out says what else it takes',
 };
 
+/** Once Wren has moved in, in Portland. She has no tracker either. He's the first to ask whether anybody knows where she is. */
+export const WREN_JOINED: Call & { card: { name: string; about: string } } = {
+  lines: [
+    {
+      line: "“{name}, somebody's humming on your end. That's not you. You hum flat. You get that from me.”",
+      replies: [
+        { say: "“That's Wren. She's a mechanic.”", back: ['“Wren. Like the bird?”'] },
+        { say: '“You said to find a mechanic.”', back: ["“And you FOUND one? I've been looking for a good one for thirty years!”"] },
+        { say: '“She says she found us.”', back: ['“Ha! That\'s a mechanic, all right.”'] },
+      ],
+    },
+    {
+      line: '“Hold on. A person? A whole PERSON? ...Does she eat?”',
+      replies: [
+        { say: '“Beans. Standing up.”', back: ['“Standing UP? Sit her down, {name}. Tell her a dad said so.”'] },
+        { say: '“She says she forgets to.”', back: ["“Put a plate down next to her and walk away. That's how I got you through seventh grade.”"] },
+        { say: '“More than Cumin does.”', back: ['“More than the POTATO? ...Good. Good for her. Pack extra.”'] },
+      ],
+    },
+    {
+      line: '“And how old is she?”',
+      replies: [
+        { say: '“Sixteen.”', back: ['“...Sixteen.”'] },
+        { say: '“Old enough to be right.”', back: ['“So, sixteen.”'] },
+        { say: '“She has homework.”', back: ['“She has... Oh. Oh, kid.”'] },
+      ],
+    },
+    "“Does anybody know where she is? ...No. No, I guess not. Well. Somebody does now.”",
+    'Wren has stopped hammering. She is looking very hard at a bolt.',
+    "“I'm putting her on the map. She hasn't got a dot, so I drew a bird. It's holding a wrench. It came out as a fork.”",
+    '“And tell her helmets. For everybody. I don\'t care who\'s driving. I don\'t care if it\'s the potato.”',
+  ],
+  card: { name: 'Two dots, a potato and a bird', about: 'Dad has drawn Wren on his map. He pressed hard, so nobody can rub her out.' },
+  tip: 'Wren works on the car at camp, day and night. Tap her to see what she can build',
+};
+
 /** Each town's goals, in the order of TOWNS (src/rules/journey.ts). The list of them comes up after it, with the tip. */
 export const GOALS: readonly Call[] = [
   {
@@ -148,4 +184,4 @@ export const GOALS: readonly Call[] = [
   },
 ];
 
-export const callFor = (id: CallId): Call => (id === 'hello' ? HELLO : id === 'moose' ? MOOSE_BACK : id === 'dog' ? DOG : GOALS[Number(id.slice(4))]);
+export const callFor = (id: CallId): Call => (id === 'hello' ? HELLO : id === 'moose' ? MOOSE_BACK : id === 'dog' ? DOG : id === 'wren' ? WREN_JOINED : GOALS[Number(id.slice(4))]);

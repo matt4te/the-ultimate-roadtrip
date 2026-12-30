@@ -1,4 +1,5 @@
 // The list of what opens the road out: at the road itself, where you also pack, and in the menu. First drafts: Matt hasn't approved these lines yet.
+import { FITTINGS } from './rules/bike.ts';
 import { townWaits } from './rules/calls.ts';
 import { YOURS } from './rules/cumin.ts';
 import { placeAfter, TOWNS } from './rules/journey.ts';
@@ -23,7 +24,7 @@ const HINTS: Record<Goal, (t: Trip) => string> = {
     : `${t.cumin >= YOURS ? 'For Cumin' : 'For whoever it turns out to be'}. The mechanic can put in a bed, for 4 parts.`,
   // Who the mechanic is, and what the work is, stay a surprise until then
   mechanic: (t) => (t.wren ? wrenHint(t) : 'The garage in town is shut. Whoever ran it took the good tools.'),
-  sidecar: (t) => (t.wren === RIDDEN ? "Wren will, once her tools are packed. She isn't there yet, and neither is the game." : 'It got you this far, noisily. First, find someone who can fix things.'),
+  sidecar: (t) => (t.fitted.includes('sidecar') ? "Wren's bike is bolted to it. She says it's your car that is the sidecar." : t.wren === RIDDEN ? `Wren wants to bolt her bike to it. See her at camp, with ${FITTINGS.sidecar.parts} parts.` : 'It got you this far, noisily. First, find someone who can fix things.'),
   supplies: (t) => (isPacked(t) ? 'Packed, and mostly not eaten.' : `${need(t)}, for the road.`),
 };
 

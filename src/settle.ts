@@ -14,7 +14,7 @@ export function settle({ scene, place, tile, p, things, hero, dark, words, compa
   place: Camp;
   tile: number;
   p: Palette;
-  things: Map<Thing | 'moose' | 'cumin', Pic[]>;
+  things: Map<Thing | 'moose' | 'cumin' | 'wren', Pic[]>;
   hero: Phaser.GameObjects.Image;
   dark: Phaser.GameObjects.Image | null;
   words: TownLook['camp']['settle'];
@@ -34,10 +34,10 @@ export function settle({ scene, place, tile, p, things, hero, dark, words, compa
   let wake = () => {}; // what a tap does now
   const tapped = () => new Promise<void>((ok) => (wake = ok));
   const move = (targets: object, more: object) => new Promise<void>((ok) => scene.tweens.add({ targets, ...more, onComplete: () => ok() }));
-  const all = (name: Thing | 'moose' | 'cumin') => things.get(name) ?? [];
+  const all = (name: Thing | 'moose' | 'cumin' | 'wren') => things.get(name) ?? [];
 
   // Everything you bring or set up isn't there yet
-  const brought = ['tent', 'radio', 'bike', 'moose', 'cumin', 'fire'] as const;
+  const brought = ['tent', 'radio', 'bike', 'moose', 'cumin', 'wren', 'fire'] as const;
   for (const t of brought) for (const o of all(t)) o.setVisible(false);
 
   // In from the road

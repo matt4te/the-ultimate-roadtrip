@@ -1,6 +1,5 @@
 // How Astoria looks: the sun after all that rain, its street and buildings, the view from the hill, and the camp at the foot of the Astoria Column. In the style of src/art.ts.
 import { box, DAY, dot, line, NIGHT, oval, paintThing, pine, poly, shape, type Ctx, type Palette } from '../art.ts';
-import type { Fitting } from '../rules/bike.ts';
 import { dice } from '../rules/dice.ts';
 import { lying } from '../rules/street.ts';
 import type { Trip } from '../rules/trip.ts';
@@ -456,7 +455,7 @@ export function astoriaLoungers(t: Trip): Lounger[] {
 }
 
 /** What the trolley driver can add to the car, for its item card and the menu. About 60 across. */
-export const FITTING_CARDS: Record<Fitting, (g: Ctx, p: Palette) => void> = {
+export const FITTING_CARDS: Record<'heater' | 'rack' | 'seat', (g: Ctx, p: Palette) => void> = {
   heater(g, p) {
     // The stove out of a trolley, with a cat-sized cushion in front
     line(g, p.rock, 7, () => { g.moveTo(-6, -14); g.lineTo(-6, -31); });

@@ -4,6 +4,8 @@ import { box, dot, oval, poly, type Ctx } from './art.ts';
 import { paintCumin, paintCuminSide, paintWedged } from './cumin-art.ts';
 import type { FriendLook } from './friends.ts';
 import type { Item } from './item-card.ts';
+import { helmetOn } from './rules/bike.ts';
+import { theTrip } from './save.ts';
 import { FED, LEVELS, STORIES, TALKS } from './talks/cumin.ts';
 
 /** A card for each step, shown once it's done. */
@@ -136,7 +138,7 @@ export const CUMIN: FriendLook = {
       poly(g, p.leaf, -52, 40, 52, 34, 52, 62, -52, 62);
       g.translate(0, 26);
       g.scale(2.05, 2.05);
-      paintCumin(g);
+      paintCumin(g, 'happy', helmetOn(theTrip()));
     },
   },
   levels: LEVELS,
@@ -148,7 +150,7 @@ export const CUMIN: FriendLook = {
       name: 'Scared of the dark',
       about: "“I'm not scARFed of the tent any more! I went IN it. There's a pillow in there. The dark is still very big, though.”",
       note: 'Some mornings and evenings, he may leave you something. It may even be useful.',
-      paint: (g) => paintCumin(big(g)),
+      paint: (g) => paintCumin(big(g), 'happy', helmetOn(theTrip())),
     },
   },
 };

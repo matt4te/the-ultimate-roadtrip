@@ -1,7 +1,8 @@
 // Wren, the teen mechanic, and her tall bike: three visits to the school's workshop, at most one step on each raid. Rules only, no visuals.
 // How far you've got is trip.wren: 0 not met, 1 she gave you the list, 2 she got her overtime done, 3 she rode it out. Every step is kept, won or lost.
+// From then on she's at your camp, with her tools (benchAt()), and works on the car there: what she adds is in src/rules/bike.ts.
 // Nothing can happen to her. She works at her bench, up on the bike and out of anyone's reach, and rides over everybody's heads. She's in nobody's way.
-import { DIRS, STEP, type Spot } from './camp.ts';
+import { DIRS, fair, STEP, thingAt, type Camp, type Spot } from './camp.ts';
 import { idx, noise, open, same, spot, steps, summon, takeOut, tileAt, type Event, type Raid } from './raid.ts';
 import { wayRolling } from './rolling.ts';
 import { trapAt } from './traps.ts';
@@ -20,13 +21,13 @@ const HUMS = 4; // how near you hear her, before you've met
 
 export type Grade = 'A' | 'A-' | 'see';
 export const GRADES: readonly Grade[] = ['A', 'A-', 'see'];
-/** What she wants to say when you walk up, or into her bench: it's day, or night, when it shouldn't be, she's short of parts, you have them, or it's all done. */
-export type Chat = 'tonight' | 'daylight' | 'short' | 'ready' | 'working' | 'riding' | 'gone' | 'packing';
+/** What she wants to say when you walk up, or into her bench: it's day, or night, when it shouldn't be, she's short of parts, you have them, or she isn't there: out on her ride, or moved to your camp for good. */
+export type Chat = 'tonight' | 'daylight' | 'short' | 'ready' | 'working' | 'riding' | 'gone' | 'moved';
 export type Maker = {
   at: Spot; // the tile with her bench, or where she's riding
   bench: Spot;
-  /** out: by night, before you've met. hidden: behind that sheet, by day. gone: off round the block, for the rest of the raid. */
-  mood: 'out' | 'hidden' | 'bench' | 'working' | 'riding' | 'gone';
+  /** out: by night, before you've met. hidden: behind that sheet, by day. gone: off round the block, for the rest of the raid. moved: to your camp. */
+  mood: 'out' | 'hidden' | 'bench' | 'working' | 'riding' | 'gone' | 'moved';
   told: boolean; // you've heard her humming, or she has said hello
   parcel: number; // parts you brought from camp for her
   handed: boolean; // she has all she needs for this visit
@@ -63,7 +64,7 @@ export function addWren(r: Raid): boolean {
   if (!way) return false;
   // By then the ones in front of the lockers have gone off. The three out on the floor still work
   if (wren === 1 && night) for (const t of r.traps.slice(0, 3)) t.sprung = true;
-  r.maker = { at: bench, bench, mood: wren ? 'bench' : night ? 'out' : 'hidden', told: false, parcel: r.parcel ?? 0, handed: !!r.handed, n: 0, way, waits: null, stuck: 0 };
+  r.maker = { at: bench, bench, mood: wren === RIDDEN ? 'moved' : wren ? 'bench' : night ? 'out' : 'hidden', told: false, parcel: r.parcel ?? 0, handed: !!r.handed, n: 0, way, waits: null, stuck: 0 };
   return true;
 }
 
@@ -119,7 +120,7 @@ export function chat(r: Raid, ev: Event[]) {
   const m = r.maker;
   if (!m) return;
   if (m.mood === 'out' || m.mood === 'hidden') return void ev.push({ t: 'warm', at: m.bench });
-  const why: Chat = m.mood !== 'bench' ? m.mood : r.wren === RIDDEN ? 'packing' : !isDue(r.wren!, r.night) ? (r.wren === 1 ? 'tonight' : 'daylight') : enough(r) ? 'ready' : 'short';
+  const why: Chat = m.mood !== 'bench' ? m.mood : !isDue(r.wren!, r.night) ? (r.wren === 1 ? 'tonight' : 'daylight') : enough(r) ? 'ready' : 'short';
   ev.push({ t: 'chat', at: m.bench, why });
 }
 
@@ -176,4 +177,17 @@ export function wrenTurn(r: Raid, ev: Event[]) {
     if (r.zombies.some((z) => same(z.at, next))) ev.push({ t: 'ducked', at: next });
     if (m.n >= m.way.length) done(r, 'ridden', ev);
   }
+}
+
+// ---- At camp ----
+/** Where she stands with her toolbox, once she has moved in: by the car, beside it or in front, and in nobody's way. `others`: where everyone else sits. */
+export function benchAt(c: Camp, you: Spot, others: readonly Spot[]): Spot {
+  const all = c.cells.map((_, i) => ({ x: i % c.w, y: Math.floor(i / c.w) }));
+  const by = all.filter((s) => thingAt(c, s) === (c.cells.includes('car') ? 'car' : 'tent'));
+  const near = (s: Spot, list: readonly Spot[]) => Math.min(9, ...list.map((o) => steps(s, o)));
+  // Behind the car you'd hardly see her, and she likes some elbow room
+  const off = (s: Spot) => near(s, by) + (s.y < by[0].y ? 2.5 : 0) + (near(s, others) < 2 ? 0.7 : 0);
+  const free = all.filter((s) => !same(s, you) && !thingAt(c, s) && !others.some((o) => same(o, s))).sort((a, b) => off(a) - off(b));
+  const taken = (s: Spot) => c.cells.map((t, i) => (!t && [s, ...others].some((o) => i === o.y * c.w + o.x) ? 'stump' : t));
+  return free.find((s) => fair({ ...c, cells: taken(s) })) ?? free[0]; // you can't finish the town without her, so she's always somewhere
 }

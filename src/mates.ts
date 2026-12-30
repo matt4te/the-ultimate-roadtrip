@@ -3,6 +3,7 @@
 import { paintHero, paintMoose, sheet, type Ctx } from './art.ts';
 import { STAYS } from './cumin.ts';
 import { cuminHead } from './cumin-art.ts';
+import { helmetOn } from './rules/bike.ts';
 import { isNight } from './rules/camp.ts';
 import { CHARGES, FLAT } from './rules/hound.ts';
 import type { Site } from './rules/sites.ts';
@@ -15,7 +16,7 @@ const NAMES: Record<Mate, string> = { moose: 'Moose', cumin: 'Cumin', nobody: 'N
 export function face(who: Mate, trip: Trip) {
   const paint: Record<Mate, (g: Ctx) => void> = {
     moose: (g) => (g.translate(28, 41), g.scale(1.5, 1.5), paintMoose(g)),
-    cumin: (g) => (g.translate(28, 30), g.scale(1.35, 1.35), cuminHead(g)),
+    cumin: (g) => (g.translate(28, 30), g.scale(1.35, 1.35), cuminHead(g, 'happy', helmetOn(trip))),
     nobody: (g) => (g.translate(28, 45), g.scale(1.45, 1.45), paintHero(g, trip.look)),
   };
   return sheet(56, 56, 2, paint[who]);

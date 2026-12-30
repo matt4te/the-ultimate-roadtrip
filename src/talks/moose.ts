@@ -198,6 +198,16 @@ export const TALKS: readonly Talk[] = [
       { say: "You're welcome!", back: "“I was ABOUT to say thank you. Now I'm freaking even not.”" },
     ],
   },
+  {
+    id: 'sidecar',
+    fitted: 'sidecar',
+    line: "“There's a girl outside my window. Way up. On a bike. I looked at her, she looked at me. We nodded.”",
+    replies: [
+      { say: 'What did you talk about?', back: '“NOTHING. A whole hour of freaking nothing. She GETS it.”', liked: true },
+      { say: 'She has a better view.', back: "“She has WEATHER. I have a dashboard, and it's warm. I'm not freaking even looking up.”" },
+      { say: 'So you like her?', back: "“I said we NODDED. Don't make it a whole freaking parade.”" },
+    ],
+  },
 ];
 
 /** What he tells you on reaching each level. The next ones come with the towns that open them (`opens` in src/rules/friends.ts). */

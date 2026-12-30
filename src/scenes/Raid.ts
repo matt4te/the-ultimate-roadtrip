@@ -9,7 +9,7 @@ import { ALONG, AT_DOCKS, CUMIN_STEPS, HELLO } from '../cumin.ts';
 import { paintAfter, paintCumin, paintCuminSide, paintPost, paintWedged } from '../cumin-art.ts';
 import { ON_RAID, SCARED, STARTLED, STEPS } from '../moose.ts';
 import { CALM, keeper, ring, ringSafe, tug } from '../rules/cumin.ts';
-import { vehicleOf } from '../rules/bike.ts';
+import { helmetOn, vehicleOf } from '../rules/bike.ts';
 import { BLINK, canGift, flees, groaner, NEAR, seesEyes, seesMoose } from '../rules/moose.ts';
 import { addRain } from '../rain.ts';
 import { canFetch, FETCH, hasGap, inPack, palHere, senses } from '../rules/pal.ts';
@@ -36,7 +36,7 @@ import { lookOf } from '../towns/index.ts';
 import { change, practising, saveTrip, theTrip, whereYouAre } from '../save.ts';
 import { Swipes } from '../swipe.ts';
 import { AT_SCHOOL, gradeHer, visit } from '../wren.ts';
-import { paintToolbox, paintWrenPacking, paintWrenRiding } from '../wren-art.ts';
+import { paintWrenRiding } from '../wren-art.ts';
 import { button, el, panel, panelOpen, setNight, show } from '../ui.ts';
 
 const STEP_MS = 130;
@@ -125,7 +125,6 @@ export class Raid extends Phaser.Scene {
   private coming: Phaser.GameObjects.GameObject[] = []; // another one on its way: where, and in how many turns
   private rainBar: HTMLElement | null = null;
   private wren: { img: Phaser.GameObjects.Image; mark: Phaser.GameObjects.Text; line: Phaser.GameObjects.Graphics } | null = null;
-  private chats = 0; // so she doesn't repeat herself
   private hearts!: HTMLElement;
   private row!: HTMLElement;
 
@@ -328,10 +327,8 @@ export class Raid extends Phaser.Scene {
         make(`r-Z-open${bare ? '-bare' : ''}`, 66, 66, (g) => {
           g.translate(33, 36);
           paintBench(g, p, bare, false);
-          if (r.wren === RIDDEN) paintToolbox(g);
         });
       for (const done of [0, 1, 2] as const) make(`r-wren-${done}`, 84, 122, (g) => (g.translate(42, 114), paintWrenRiding(g, p, done)));
-      make('r-wren-packing', 110, 122, (g) => (g.translate(50, 114), paintWrenPacking(g, p)));
     }
     for (const what of LOOT)
       make(`r-loose-${what}`, 32, 36, (g) => {
@@ -398,12 +395,12 @@ export class Raid extends Phaser.Scene {
       for (const mood of ['happy', 'loud', 'scared'] as const)
         make(`r-cumin-${mood}`, 80, 76, (g) => {
           g.translate(40, 48);
-          paintCumin(g, mood);
+          paintCumin(g, mood, helmetOn(theTrip()));
         });
       for (const how of ['run', 'flat'] as const)
         make(`r-cumin-${how}`, 80, 76, (g) => {
           g.translate(36, 48);
-          paintCuminSide(g, how);
+          paintCuminSide(g, how, helmetOn(theTrip()));
         });
     }
     if (r.dog) {
@@ -749,6 +746,7 @@ export class Raid extends Phaser.Scene {
     if (!maker || maker.mood === 'out' || maker.mood === 'hidden') return;
     const bench = this.things.get(idx(maker.bench));
     bench?.setTexture(`r-Z-open${r.bare.includes(idx(maker.bench)) ? '-bare' : ''}`);
+    if (maker.mood === 'moved') return;
     const out = maker.mood === 'riding' && maker.n > 0;
     const m = this.middle(maker.at);
     const y = m.y + t * (out ? 0.34 : 0.1);
@@ -758,8 +756,7 @@ export class Raid extends Phaser.Scene {
       if (maker.mood === 'gone') this.wren.img.setVisible(false);
     }
     const { img, mark, line } = this.wren;
-    const packing = maker.mood === 'bench' && r.wren === RIDDEN;
-    img.setTexture(packing ? 'r-wren-packing' : `r-wren-${r.wren === 1 ? 0 : maker.mood === 'bench' && !maker.handed ? 1 : 2}`).setOrigin(packing ? 50 / 110 : 0.5, 114 / 122);
+    img.setTexture(`r-wren-${r.wren === 1 ? 0 : maker.mood === 'bench' && !maker.handed ? 1 : 2}`);
     // By her own lamp, she shows in the dark, and so does the bench
     bench?.setDepth(maker.mood === 'working' ? 50.85 : 1 + maker.bench.y);
     img.setDepth(maker.mood === 'working' ? 50.8 : out || maker.mood === 'gone' ? 1.6 + maker.at.y : 0.98 + maker.bench.y);
@@ -1622,7 +1619,7 @@ export class Raid extends Phaser.Scene {
       else if (e.t === 'ducked') this.float(e.at, 'HEAD!', '#ffd98a'), lines.push(AT_SCHOOL.DUCKED);
       else if (e.t === 'overtime') this.float(e.at, 'Done!', '#ffd98a');
       else if (e.t === 'ridden') this.float(e.at, 'WOOO!', '#ffd98a');
-      else if (e.t === 'chat') this.chatWith(e.why);
+      else if (e.t === 'chat') this.say(AT_SCHOOL.CHAT[e.why]);
       else if (e.t === 'joined') this.float(e.at, '♥', '#ffd98a'), lines.unshift(AT_DOCKS.HERE);
       else if (e.t === 'sawing') {
         const sky = rain(r)!;
@@ -1709,14 +1706,6 @@ export class Raid extends Phaser.Scene {
     if (r.turn >= 3 || lines.includes(this.hello)) this.hello = ''; // too late to be setting out
     const said = lines.filter((l) => !lines.includes(AT_DOCKS.HERE) || !l.startsWith("It's busy eating")).slice(0, 2); // that's no news once he's yours
     if (said.length) this.say(said.join(' '), said.some((l) => Object.values(alarms).includes(l)));
-  }
-
-  /** What Wren says over her bench. If you never got to grade her bike, she asks. */
-  private chatWith(why: Extract<Event, { t: 'chat' }>['why']) {
-    const { grade } = theTrip()!;
-    if (why === 'packing' && !grade) return void this.time.delayedCall(STEP_MS + PAUSE + 20, () => panelOpen() || this.r.over || gradeHer(this.r.night, () => {}));
-    const lines = [...(grade ? [AT_SCHOOL.GRADED[grade]] : []), ...AT_SCHOOL.PACKING];
-    this.say(why === 'packing' ? lines[this.chats++ % lines.length] : AT_SCHOOL.CHAT[why]);
   }
 
   /** What a noise told you about the figures near it. */
