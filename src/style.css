@@ -231,3 +231,18 @@ textarea { height: 76px; resize: none; font: 14px/1.35 ui-monospace, monospace; 
 .replies { display: grid; gap: 8px; }
 .reply { min-height: 48px; padding: 6px 16px; border-radius: 14px; background: var(--cream); color: var(--ink); font-weight: 600; font-size: 17px; line-height: 1.2; text-align: left; }
 .reply:active { transform: scale(.98); }
+/* Phones narrower than 375, down to 320: more room for the words, so the shops, the mechanics and the map's strip fit without scrolling. After everything it changes */
+@media (max-width: 374px) {
+  .panel:has(.picks) { padding-left: 8px; padding-right: 8px; }
+  .sheet:has(.picks) { padding-left: 12px; padding-right: 12px; }
+  .sheet:has(.picks) .talk { grid-template-columns: 76px 1fr; gap: 12px; }
+  .sheet:has(.picks) .talk canvas { width: 76px; height: 91px; }
+  .sheet:has(.picks) .bubble { padding: 5px 8px 5px 10px; font-size: 15px; line-height: 1.25; }
+  .sheet:has(.picks) .bubble::before { top: 36px; }
+  .shelves button { min-height: 44px; }
+  .sheet:has(.picks) .note { font-size: 14px; letter-spacing: -.01em; }
+  .card.home { grid-template-columns: 76px 1fr auto; gap: 10px; padding: 8px 10px; }
+  .home canvas { width: 76px; height: 48px; }
+  .home strong { font-size: 18px; white-space: nowrap; }
+  #ui > .home .btn { padding: 8px 16px; }
+}
