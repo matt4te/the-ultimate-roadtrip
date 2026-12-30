@@ -189,7 +189,8 @@ By day he sleeps in the stock room, so you have to open it. By night he prowls t
 - One step for each swipe, and zombies within 3 steps hear it.
 - A zombie in the way is pushed back a step, unhurt. With a wall behind it, it's pinned and the shelf stops. Moose and Cumin hop out of the way.
 - Only the fishing rod gets what's on the high shelves, and the game says so when you walk into one, tap one, or leave without what's up there.
-- First drafts: all the words, and the book, “How to Sit Still, Volume Two”, which comes home with your first win. There's 1 part behind a shelf, and by night another up high.
+- The book, “How to Sit Still, Volume Two”, comes home with your first win. At camp Moose sleeps on it, always until your second win there and often after that, and it comes along to later camps. Matt approved this and Moose's lines on it.
+- First drafts: the raid's words. There's 1 part behind a shelf, and by night another up high.
 
 **The school's bike workshop: let the traps do the work.** The class was building bikes. It's summer, so the school is empty and no zombie was a student. Wren has rigged the place with bike parts: chains, wheels, bells on tripwires. You can see every trap. Step around them, lure zombies in, or push something onto one to set it off. About 6 traps a raid, and each works once. No trap ever takes a heart: they're made for zombies, and being stuck with one coming is scary enough. Matt agreed to this table on 2026-12-30:
 
@@ -242,7 +243,10 @@ Built. Matt decided the details on 2026-12-30:
   - A town finished before the postcards has its card without the days and raids.
   - They're only a keepsake: they give nothing, and there's nothing to choose. Matt has approved Moose's lines, in `src/talks/postcards.ts`.
 - **A warning before another zombie arrives** on a raid. Built: Matt chose a marker on the very tile where it will come in, counting down from 5 turns ahead, in the dark too, with a groan. The spot stays put, so you can plan for it, and it never comes in right on top of you.
-- **A better end to a raid:** turns, bites, times spotted, and a word from whoever came along.
+- **A better end to a raid:** turns, bites, times spotted, and a word from whoever came along. Built. Matt agreed to this on 2026-12-30:
+  - Never being spotted gets a mention, and no loot. On your own, it's the only thing that gets a line.
+  - Each slip is one time spotted, even if two zombies see you at once. A figure that lunges in the film museum counts.
+  - Moose or Cumin picks what stands out: never spotted, nothing brought home, 2 bites or more, spotted 5 times or more, one bite, very long (130 turns) or short (25), or just fine. After a lost raid they're kind about it. The lines, in `src/talks/recap.ts`, are approved.
 - **Favors:** people in town ask you for something from a raid. The item can only be found once they've asked. After the first raid, a marker shows on the place of whoever has a favor to ask.
 - **Stopover towns:** short stops with one small challenge for the team you already have. See `docs/JOURNEY.md`.
 - **Packing for a raid:** you pick a few pieces of gear instead of bringing it all. In which town it starts, and how it's introduced, is open.
@@ -252,7 +256,7 @@ Built. Matt decided the details on 2026-12-30:
 
 ## Proposed, not yet agreed
 
-**Ideas from other games, the details** (Claude's, not agreed). 2 or 3 favors a town, tried in Portland first, and "the first raid" meaning the first in each town. All the postcards are on Dad's fridge in the finale. Never being spotted on a raid gets you a mention, not loot. Packing starts in Bend, where crafting does, with room for 3 pieces of gear.
+**Ideas from other games, the details** (Claude's, not agreed). 2 or 3 favors a town, tried in Portland first, and "the first raid" meaning the first in each town. All the postcards are on Dad's fridge in the finale. Packing starts in Bend, where crafting does, with room for 3 pieces of gear.
 
 **The cannery's numbers and words** (built, for Matt to try). 8 turns of drizzle, then 4 of downpour. A crate takes 2 turns to pry open, heard 6 steps off. 2 zombies by day and 3 by night, with more as you win. Parts are only in the crates, 1 by day and 2 by night, with now and then one more. Moose can slip into one crate, once, without a sound. If waiting for the rain gets dull, the drizzle gets shorter first.
 

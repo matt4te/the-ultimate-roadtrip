@@ -80,7 +80,7 @@ Agreed with Matt on 2026-12-30, after he found raids too easy and hearts worth n
 - Loot under a shelf ends up at your feet. Moose and Cumin step aside (`heel()`), and Moose doesn't bolt at the wheels. A charge stops at a shelf.
 - **Crates** (`b`) are each right behind a shelf in the plan. `shelvesFair()` makes sure they're out of reach at first, and that moving a single shelf will do (`wayRolling()`, which the bots use too). Two more shelves land at random. 1 part by day and by night.
 - **High shelves** (`T`, `upHigh()`): 3 in place of a wall, as the vending machine is. Only the rod gets what's up there, all of it in one cast. A pair of food or scrap, and by night one has a part.
-- **The book** needs nothing in the save: it's yours once `winsAt(trip, 'bookstore')` is over 0. `finish()` shows its card after that first win.
+- **The book** needs nothing in the save: it's yours once `winsAt(trip, 'bookstore')` is over 0. `finish()` shows its card after that first win. What it does at camp is in `moose.md`.
 - **Anything can be a roller.** What it covers is in `on`, and the `rolled` event says where it went. The workshop's carts are the same thing.
 - On screen, tapping a shelf beside you or the Grab button holds it (`holding`, which isn't saved). Then a swipe away pulls, and one sideways lets go, as does being spotted or bitten.
 - Practice links: `&at=raid&site=bookstore`, `&time=night`, `&tier=2`. `&seed=5&did=WNNN`, then right: a push. Tap it and swipe left: a pull. `&seed=5&did=ENNNNE`, then up: too high, and with `&gear=rod` the rod gets it. `&seed=61&with=nobody&did=ENNNWNNWNWNNNENEEESWSSWWSNSSSWNNNNNEEpSSWWNNE`, then right: a zombie is shoved back. `&seed=38&did=ENNNWNNEESWWWWWNNNEWNN`, then grab the one above and go down: a crate. `&seed=5&with=nobody&did=ENNNENNWNNNENWSSWWSWSSWSENNNNNNWNESSpENWSWWEEESSSSSS`, then down and leave: the book. In `&did=`, `pS` is backing down with the shelf above you.
@@ -143,6 +143,16 @@ At the gas station there's always one fuse in the front, and one food.
 **Practice links with steps in them**: from Aberdeen on, raids begin at tier 1. Those that only work at tier 0 say `&tier=0`.
 
 **Parts in Forks** are only in the stock rooms: 1 by day and 2 by night, at either site. Matt found the first version gave far too many for a bike that takes 4. Bots bring home about 0.9 by day and 1.5 by night from the gas station. Aberdeen's rate is set on its own, for a car that takes 8: 1 by day and 2 by night, plus the odd one in the cannery's other crates.
+
+## The end of a raid
+`finish()` in `src/scenes/Raid.ts` shows the haul, then `recapParts()` (`src/recap.ts`): turns, bites and times spotted, and a word from whoever came along. Giving up from the menu skips the panel.
+- **Counting**: `recap()` in `src/rules/recap.ts` plays the raid's log again and counts. Nothing more is saved, and closing the game halfway changes nothing. It needs the whole log, and `comeBack()` clears `trip.raid`, so the scene hands over its own copy.
+- **Bites** come from the `bitten` events, never from hearts: the vending machine takes hearts too, and hiding gives them back.
+- **Times spotted** are turns on which at least one more came after you: two at once is one time. A figure that lunges at the museum counts, and so does one you hit that hadn't seen you, if it survives. One that loses you and sees you again counts again.
+- **The words** are in `src/talks/recap.ts`, by `Mood`. `moodOf()` picks what stands out, and never being spotted always comes first. `inTurn()` goes by `trip.raids`, so with two or more lines nobody says the same thing on two raids in a row. `check.ts` holds lines to 100 letters: at 320 by 568, the longest haul with the bookstore's high shelves then takes 526 of the 540 pixels there are.
+- On your own there are only lines for never being spotted.
+- **For a new companion**: their lines in `AFTER`, and who it is in `recapParts()`.
+- Practice links, all at `?at=raid`. Never spotted: `&seed=30&moose=3&with=moose&did=NWNWWWNNNNNEENENEEESESESSEESSSNNWNNWNNNENWWSWWWWEEEESSSESSSSSS`, then swipe down and leave. Two bites: `&seed=50&moose=3&with=moose&did=NNEWNNNNEENNEESWWWWWWWNNNENESSSSSEEEEESSSNNWNWSSSS`, then the same. Lost: `&seed=1&moose=3&with=moose&did=NNWWWWNNNNEENNWNNNSSSSSSSEEEWNNWESSEESEEEWENNNWNESSW....NNNNWNNENNWNWNSSSSWSSES.WNS`, then swipe right. Each also with `&with=cumin` or `nobody`.
 
 ## How hard it is
 `tier` comes from raids won at that site (`tierFor` in `trip.ts`): 0 until the first win, 1 until the third, then 2. At `tough` sites, from Aberdeen on, it's 1 until the first win, then 2. It adds zombies and arrivals, and at 2 a guard in the stock room. `&wins=3` on a practice link sets it, or `&tier=0` to `2` whatever the wins.

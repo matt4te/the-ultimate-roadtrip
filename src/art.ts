@@ -351,6 +351,23 @@ export function paintMoose(g: Ctx, blink = false) {
   g.restore();
 }
 
+/** Moose, curled up asleep, his lowest side on y = 14. */
+export function paintMooseAsleep(g: Ctx) {
+  const { brown, dark, white } = FUR;
+  oval(g, brown, 3, 3, 18.5, 11.5);
+  line(g, dark, 2, () => { for (const x of [3, 9, 15]) { g.moveTo(x, -8 + (x - 3) * 0.25); g.quadraticCurveTo(x + 3.5, -4, x + 2.5, 1); } });
+  // His tail, all the way round to his chin
+  line(g, brown, 8.5, () => { g.moveTo(19, 4); g.quadraticCurveTo(17, 12.5, 1, 11); });
+  line(g, dark, 7.5, () => { g.moveTo(1, 11); g.quadraticCurveTo(-3, 11, -6, 9.5); });
+  oval(g, white, -15, 10.5, 4.2, 2.6);
+  g.save();
+  g.translate(-9, 1.5);
+  g.rotate(-0.16);
+  g.scale(0.88, 0.88);
+  mooseHead(g, true);
+  g.restore();
+}
+
 /** Moose in the bike's basket, painted over paintBike() with all its repairs done. */
 export function paintMooseInBasket(g: Ctx, p: Palette) {
   g.save();

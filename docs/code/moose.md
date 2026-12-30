@@ -49,6 +49,14 @@ Once he's back, he doesn't talk until you've heard Dad's call about it (`holds(t
 
 `seat()` finds a free tile that blocks nothing: by the radio at level 1, halfway to the tent at 2, and by the tent from 3. It isn't part of the camp's layout, so old camps stay as they were. `inBasket()` says when he naps in the bike instead. Once Cumin is there, he gives up the basket and sits nearer and nearer to him: see `cumin-camp.md`.
 
+## The book from the bookstore
+Once you've won at Portland's bookstore, its book lies at every camp from then on, and Moose sleeps on it. Rules: `src/rules/book.ts`. Drawing and words: `paintBookFlat()` and `ON_BOOK` in `src/bookstore.ts`, and `paintMooseAsleep()` in `src/art.ts`.
+- `hasBook()` reads `winsAt()`, so the save holds nothing about it. `asleepOnBook()`: always until your second win there, so nobody misses it when it's new, and after that two half-days in three.
+- It lies on his own tile, so it's never in the way and goes wherever he sits, nearer to Cumin too. Asleep, he leaves the bike's basket for it. Awake, he sits on it, or by day he's in the basket and it lies on his `seat()` by itself, and you can tap it.
+- Being asleep hides nothing: his bubble and "!" show, a tap opens the usual panel, and for a scene with Cumin he sits up (`moose-up`). His lines on it come before the camp's own.
+- In the car, out of the rain, there's no book to see.
+- Practice links: `?at=camp&town=portland&seed=5&book` (add `&scene=7` for right beside Cumin), `&book=2` for two wins, so he isn't always on it: with `&scene=3` he's awake on it, and with `&cards` he's in the basket.
+
 ## In the rain
 Where a town has `rain`, he's never out in it. Only pictures: no raid rule knows of it, so `RAID_RULES` stayed as it was.
 - At camp, `restsAt()` in `src/rules/moose.ts` says where: in the car by day, and by night too until level 3. From then on he's by your tent at night, on his usual `seat()`, under `paintTarp()`. A rainy town whose camp has no car with a `moose` picture (`camp.car` in its file) gets the tarp.
