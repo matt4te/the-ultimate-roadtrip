@@ -1,6 +1,6 @@
 // The bookstore: how its shelves look, what's said about them, and the book you come home with. The rules are in src/rules/rolling.ts and raid.ts.
 // All the words are first drafts.
-import { box, dot, line, oval, paintLoot, type Ctx, type Palette } from './art.ts';
+import { box, dot, line, oval, paintLoot, poly, type Ctx, type Palette } from './art.ts';
 import type { Item } from './item-card.ts';
 import type { Loot } from './rules/raid.ts';
 
@@ -22,6 +22,35 @@ export const BOOK: Item = {
     oval(g, '#f8e3b8', 3, 5, 7, 6.5);
     oval(g, '#f8e3b8', 3, 9.5, 11.5, 3.2);
   },
+};
+
+/** The same book at camp, lying on the ground around (0, 14), wide enough for a cat. */
+export function paintBookFlat(g: Ctx) {
+  oval(g, 'rgba(40,25,50,.28)', 1, 21, 27, 4.5);
+  poly(g, '#235661', -25, 15, 24, 15, 24, 22, -25, 22);
+  poly(g, '#f8e3b8', -21, 15, 24, 15, 24, 20, -21, 20);
+  line(g, 'rgba(47,38,53,.25)', 0.8, () => { g.moveTo(-20, 17.5); g.lineTo(24, 17.5); });
+  poly(g, '#2f6f78', -20, 5, 21, 5, 25, 16, -25, 16);
+  poly(g, '#235661', -20, 5, -14, 5, -18, 16, -25, 16);
+  line(g, '#efb765', 1.6, () => { g.moveTo(-10, 7.5); g.lineTo(17, 7.5); g.moveTo(-12, 13.5); g.lineTo(19.5, 13.5); });
+  // Whoever is sitting on the cover, very still
+  oval(g, '#f8e3b8', 3.5, 11.6, 5.5, 1.3);
+  dot(g, '#f8e3b8', 3.5, 9.4, 1.5);
+}
+
+/** At camp: what Moose says when you wake him on it, before his usual lines, and what you see when he's off it. */
+export const ON_BOOK = {
+  day: [
+    "“I'm not asleep. I'm reading. With my freaking back.”",
+    "“Whoever paid for this never came back. So I'm keeping it warm. That's ALL I'm doing.”",
+    "“It says don't move. I'm on page one. I'm freaking GREAT at page one.”",
+  ],
+  night: [
+    '“Shh. This is the good part. Nothing happens in it.”',
+    "“If they come back for it, they can have it. It'll be warm. That's the stinking least I can do.”",
+    "“There's no Volume One. Somebody got up. I would freaking even NEVER.”",
+  ],
+  alone: '“How to Sit Still, Volume Two”. There is a dent in the cover, the shape of a cat. It is still warm.',
 };
 
 export const SHELVES = {

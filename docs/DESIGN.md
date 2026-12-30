@@ -189,7 +189,8 @@ By day he sleeps in the stock room, so you have to open it. By night he prowls t
 - One step for each swipe, and zombies within 3 steps hear it.
 - A zombie in the way is pushed back a step, unhurt. With a wall behind it, it's pinned and the shelf stops. Moose and Cumin hop out of the way.
 - Only the fishing rod gets what's on the high shelves, and the game says so when you walk into one, tap one, or leave without what's up there.
-- First drafts: all the words, and the book, “How to Sit Still, Volume Two”, which comes home with your first win. There's 1 part behind a shelf, and by night another up high.
+- The book, “How to Sit Still, Volume Two”, comes home with your first win. At camp Moose sleeps on it, always until your second win there and often after that, and it comes along to later camps. Matt approved this and Moose's lines on it.
+- First drafts: the raid's words. There's 1 part behind a shelf, and by night another up high.
 
 **The school's bike workshop: let the traps do the work.** The class was building bikes. It's summer, so the school is empty and no zombie was a student. Wren has rigged the place with bike parts: chains, wheels, bells on tripwires. You can see every trap. Step around them, lure zombies in, or push something onto one to set it off. About 6 traps a raid, and each works once. No trap ever takes a heart: they're made for zombies, and being stuck with one coming is scary enough. Matt agreed to this table on 2026-12-30:
 
