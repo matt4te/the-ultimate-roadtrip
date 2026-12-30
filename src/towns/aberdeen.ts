@@ -95,6 +95,12 @@ export const ABERDEEN: TownLook = {
       "“There's a gap up front where the motor goes. I checked twice! Three parts.”",
       "“She's a bit open to the sea. Two parts for doors, and seats while I'm at it.”",
     ],
+    wants: [
+      "“She's a beauty! No tires, but boats don't have any either.”",
+      "“Not a spark in her. She wants a battery!”",
+      "“There's a gap where the motor goes. I checked twice!”",
+      "“She's a bit open to the sea. She wants doors, and seats.”",
+    ],
     fixed: [
       "“Look at her, up off the blocks! I'd call that afloat.”",
       '“Lights on! Port side is left, by the way. In case it comes up.”',
@@ -115,7 +121,7 @@ export const ABERDEEN: TownLook = {
     ],
     already: '“All shipshape there! I checked it with a hammer.”',
     short: [
-      "“Not enough parts yet! No rush. She's not going anywhere. Really, she can't.”",
+      "“No rush. She's not going anywhere. I hid the oars.”",
       "“I'd use driftwood, but they tell me that's a boat thing.”",
       "“Bring me parts and I'll do the rest. How different can a car be?”",
     ],

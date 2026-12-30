@@ -12,7 +12,7 @@ import { addPal, fetch, handOver, palTurn, type Pal } from './pal.ts';
 import { cast } from './rod.ts';
 import { SITES, type Site } from './sites.ts';
 
-export const RAID_RULES = 8;
+export const RAID_RULES = 9;
 export const COLS = 9;
 export const ROWS = 12;
 export const HEARTS = 4;
@@ -99,7 +99,8 @@ export type Event =
   | { t: 'prying' | 'pried' | 'sawing' | 'sawed' | 'running' | 'nofuel'; at: Spot }
   | { t: 'bark'; at: Spot; by: Spot; you: boolean; dog?: true } // a sea lion, and whoever came too close: you, a zombie, or Cumin, whom it calls back
   | { t: 'tossed'; at: Spot; n: number; fish?: true } // food, and how many are coming for it. `fish`: a fish head, not real food
-  | { t: 'hooked'; at: Spot } // with the fishing rod: what it was follows as `found`
+  | { t: 'hooked'; at: Spot } // with the fishing rod: what it was follows as `found`, or as `pulled`
+  | { t: 'pulled'; what: Loot; n: number; at: Spot } // all of it, out of the vending machine
   | { t: 'munch' | 'fed' | 'budge' | 'adrift'; at: Spot } // it got to the food, it's done, it won't move for you, and a boat you can't reach
   | { t: 'dog' | 'chase' | 'woof' | 'bored' | 'sits' | 'soothed' | 'follows' | 'strays' | 'joined'; at: Spot } // Cumin: you see what he is, then his three steps
   | { t: 'unsafe'; at: Spot; why: 'zombie' | 'noise' | 'far' } // Moose won't go to him, or the count waits
@@ -604,12 +605,17 @@ function reachIn(r: Raid, s: Spot, ev: Event[]) {
   if (!all) return ev.push({ t: 'empty', at: s }), false;
   const [what, n] = [all[0], all.length];
   if (r.hp <= 1) return ev.push({ t: 'glass', what, n, at: s }), false;
-  if (!fitsAll(r, all)) return ev.push({ t: 'full', what, at: s }), false;
+  if (!emptyOut(r, s, all, ev)) return false;
   r.hp--;
+  ev.push({ t: 'reached', what, n, at: s });
+  return true;
+}
+/** Everything in the machine goes in your bag, by hand or by the rod. All or nothing: without room for it, it stays. */
+export function emptyOut(r: Raid, s: Spot, all: Loot[], ev: Event[]) {
+  if (!fitsAll(r, all)) return ev.push({ t: 'full', what: all[0], at: s }), false;
   r.bag.push(...all);
   r.finds[idx(s)] = [];
   r.bare.push(idx(s));
-  ev.push({ t: 'reached', what, n, at: s });
   return true;
 }
 /** A bite knocks out the last slot of your bag. It lands a few steps off, somewhere you can walk to, where nobody stands. */

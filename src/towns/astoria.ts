@@ -195,7 +195,7 @@ export const ASTORIA: TownLook = {
     about: {
       bat: { about: 'It was half of an oar. Nobody has asked about the other half.', note: 'Every raid: 15 hits instead of 10' },
       bag: { about: 'It came in on the tide. It has dried out, mostly, and smells like management.', note: 'Every raid: 6 slots in your bag instead of 5' },
-      rod: { about: 'It has caught cod, boots, and one mayor. It makes no sound, which is more than you can say for the mayor.', note: 'Every raid: 3 casts, up to 3 steps away' },
+      rod: { about: 'It has caught cod, boots, and one mayor. It makes no sound, which is more than you can say for the mayor.', note: 'Every raid: 3 casts, up to 3 steps away. Vending machines too, for no heart' },
       lamp: { about: 'It lit the river mouth for eighty years. Now it lights you. Try not to be steered around.', note: 'Night raids: you see 2 steps farther' },
       coat: { about: 'Bright yellow, and proof against rain, wind and teeth. Mostly rain and wind.', note: 'Every raid: one extra heart, the yellow one' },
     },

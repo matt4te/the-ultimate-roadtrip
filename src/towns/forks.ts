@@ -79,6 +79,11 @@ export const FORKS: TownLook = {
       "“Chain's all rust. Brakes are a rumor. One part, and it'll stand up like a bike should.”",
       "“Needs a rack. And a basket, up front. Two parts. A bike ought to carry something.”",
     ],
+    wants: [
+      "“That's not a wheel. That's a potato chip.”",
+      "“Chain's all rust. Brakes are a rumor.”",
+      '“Needs a rack. And a basket, up front.”',
+    ],
     fixed: [
       "“There. Round. That's the whole idea of a wheel.”",
       "“Chain's clean. Brakes bite. Squeeze 'em gentle, or you'll meet the road.”",

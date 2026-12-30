@@ -146,7 +146,7 @@ By day he sleeps in the stock room, so you have to open it. By night he prowls t
 
 **Astoria's shop.** Fish heads, day and night, to toss to the sea lions instead of real food, and only sold here. A fishing rod, day and night, an upgrade that lasts: a few times a raid, hook something from three steps away. A lighthouse lamp, at night only, an upgrade that lasts: you see farther at night. She needs it to run the shop by day. Matt chose the rest on 2026-12-29:
 - The lamp (8 scrap) replaces the flashlight from Forks: it sees two steps farther where the flashlight sees one, and they don't add up. Astoria doesn't sell the flashlight. You can buy the lamp whether or not you have one, and keep yours until then. No batteries for now.
-- The rod (10): 3 casts a raid, each for one thing up to three steps away, without a sound. It works on every raid, and reaches the boat adrift at the docks. With Moose along, that boat still costs no cast.
+- The rod (10): 3 casts a raid, each for one thing up to three steps away, without a sound. It works on every raid, and reaches the boat adrift at the docks. With Moose along, that boat still costs no cast. One cast also takes both things out of a vending machine, from up to three steps away or right beside it, at no cost in hearts, even on your last one. Matt agreed to that on 2026-12-30, in every town, though it gives rod owners less reason to spend hearts.
 - Fish heads: 2 for 1 scrap, and you can carry 4. They take no room in the bag, go before real food, and come home if you don't toss them.
 - The shop's menu has two tabs in every town, Supplies and Gear, and fits the smallest phone without scrolling.
 
@@ -182,7 +182,7 @@ By day he sleeps in the stock room, so you have to open it. By night he prowls t
 
 **Forks' street** (built; Matt likes it). Sleeping costs 1 food, and without any you can't. Making it out of a raid brings you back to town; losing means waking up at camp. The shop's sign says "Told You So". The lines in `src/scenes/Town.ts` and `src/towns/forks.ts` are first drafts.
 
-**The mechanic's repairs.** Agreed: the front wheel (1 part), then the chain and brakes (1), then the rack and basket (2). You pick from a menu, where later repairs wait their turn. Every new upgrade shows an item card. Repairs cost bike parts only, and give no raid bonus: the reward is getting closer to opening the road out. He's there by day only. His lines, in `src/towns/forks.ts`, are first drafts.
+**The mechanic's repairs.** Agreed: the front wheel (1 part), then the chain and brakes (1), then the rack and basket (2). You pick from a menu, where later repairs wait their turn. Every new upgrade shows an item card. Repairs cost bike parts only, and give no raid bonus: the reward is getting closer to opening the road out. He's there by day only. His lines, in `src/towns/forks.ts`, are first drafts. When you're short of parts he still says what the job is, and so does the boatbuilder in Aberdeen (`wants`, also first drafts).
 
 **The shop's stock.** Agreed: prices are in scrap, and a part swaps for 2. Every town, day and night: food (1) and a bottle (1, up to 3 spare). Each upgrade is bought once and lasts.
 - Forks, all day: a tough bat, 15 hits instead of 10 (5), and a big bag, with 6 slots instead of 5 (6). Only at night: a flashlight that sees one step farther on night raids (5).
@@ -247,7 +247,7 @@ By day he sleeps in the stock room, so you have to open it. By night he prowls t
 
 **Cumin on raids, the rest** (built, for Matt to try; he chose the numbers under Decided on 2026-12-29). The zombies he hits land beside his way if there's room. Sea lions roll into the water for 8 turns. In the film museum he whines at a real figure within 2 steps, day or night, and a charge topples wax and flattens real ones. By night the food for his courage comes out of your bag, so you have to find it on that raid. All his lines, and what he and Moose say when they stay home, are first drafts.
 
-**Astoria's shop, the rest** (built, for Matt to try). All its lines and cards, in `src/towns/astoria.ts`, and what a raid says about the rod, are first drafts. The rod doesn't reach into sealed crates or locked cells, and a cast at something empty isn't used up.
+**Astoria's shop, the rest** (built, for Matt to try). All its lines and cards, in `src/towns/astoria.ts`, and what a raid says about the rod, are first drafts. The rod doesn't reach into sealed crates or locked cells, and a cast at something empty isn't used up. Walking into a vending machine with a cast left offers the rod first, then your arm.
 
 **Cumin at camp** (built, for Matt to try; he chose these on 2026-12-29). All the words are first drafts.
 - His second level takes 8 points, as Moose's does.

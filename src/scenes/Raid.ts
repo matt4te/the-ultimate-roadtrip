@@ -812,7 +812,7 @@ export class Raid extends Phaser.Scene {
     if (canGift(r) && c && c.x === r.at.x + STEP[d].x && c.y === r.at.y + STEP[d].y) return this.offer(d);
     if (canFetch(r) && hasGap(r, { x: r.at.x + STEP[d].x, y: r.at.y + STEP[d].y }) && !r.key) return this.send(d);
     const prize = behindGlass(r, { x: r.at.x + STEP[d].x, y: r.at.y + STEP[d].y });
-    if (prize && r.hp > 1 && fitsAll(r, prize)) return this.reachIn(d, prize);
+    if (prize && (r.hp > 1 || r.casts) && fitsAll(r, prize)) return this.reachIn(d, prize);
     this.play(d);
   }
 
@@ -831,16 +831,22 @@ export class Raid extends Phaser.Scene {
       }, 'plain'));
   }
 
-  /** At the vending machine. The rules refuse it without room, or on your last heart. */
+  /** At the vending machine. The rules refuse it without room, or by hand on your last heart. The rod gets it for no heart, so with a cast left that's offered first. */
   private reachIn(d: Dir, prize: Loot[]) {
     if (this.busy || panelOpen()) return;
     this.swipes.release();
     const { r } = this;
-    const close = panel('A smashed vending machine', el('p', { text: `There's ${prize.length} ${this.names[prize[0]]} in there, and a lot of broken glass. Reaching in costs a heart. You have ${r.hp}.` }),
-      button('Reach in: -1 heart', () => {
+    const last = r.hp <= 1;
+    const close = panel('A smashed vending machine', el('p', { text: `There's ${prize.length} ${this.names[prize[0]]} in there, and a lot of broken glass. Reaching in costs a heart. ${last ? "You're on your last one." : `You have ${r.hp}.`}` }),
+      r.casts ? el('p', { text: `The fishing rod gets both, and leaves your arm out of it.` }) : null,
+      r.casts ? button(`Use the rod: ${r.casts} cast${r.casts === 1 ? '' : 's'} left`, () => {
+        close();
+        this.castTo({ x: r.at.x + STEP[d].x, y: r.at.y + STEP[d].y });
+      }) : null,
+      last ? null : button('Reach in: -1 heart', () => {
         close();
         this.play(d);
-      }), button('Leave it', () => close(), 'plain'));
+      }, r.casts ? 'plain' : undefined), button('Leave it', () => close(), 'plain'));
   }
 
   /** Walking up to Moose with food. If you'd rather keep it, you walk on, and he makes way. */
@@ -914,9 +920,15 @@ export class Raid extends Phaser.Scene {
       this.r.tiles.forEach((_, i) => {
         if (!this.lands(spot(i))) return;
         const m = this.middle(spot(i));
+        // Around the vending machine, so what's in it still shows
+        if (this.aiming === 'rod' && behindGlass(this.r, spot(i))) return this.aims.push(this.add.rectangle(m.x, m.y, this.tile * 0.98, this.tile * 0.98).setStrokeStyle(9, 0x2f2635).setDepth(62), this.add.rectangle(m.x, m.y, this.tile * 0.98, this.tile * 0.98).setStrokeStyle(5, 0xfff6dc).setDepth(62));
         this.aims.push(this.add.circle(m.x, m.y, this.tile * 0.15, this.aiming === 'food' ? GOLD : this.aiming === 'rod' ? 0xfff6dc : 0x7fd0c0, 0.9).setStrokeStyle(4, 0x2f2635).setDepth(62));
       });
-      if (this.aiming === 'rod') this.say('Tap a dot to cast there. You reel in one thing, without a sound.');
+      if (this.aiming === 'rod') {
+        const machine = this.r.tiles.some((_, i) => behindGlass(this.r, spot(i)) && this.lands(spot(i)));
+        const dots = this.r.tiles.some((_, i) => !behindGlass(this.r, spot(i)) && this.lands(spot(i)));
+        this.say(!machine ? 'Tap a dot to cast there. You reel in one thing, without a sound.' : dots ? 'Tap a dot to reel in one thing, or the vending machine for both of its.' : 'Tap the vending machine to reel in both things, without a sound.');
+      }
       else if (this.aiming === 'food') this.say(this.r.night ? 'Tap a dot. The nearest sea lion goes to the food, slowly, and leaves its spot free.' : 'Tap a dot. The nearest sea lions go to the food, and are quiet until they get back.');
       else this.say(pouring(this.r) ? "Tap a dot. Nobody will hear it break in this rain, but a direct hit still stuns." : this.site === 'museum' ? 'Tap a dot. Zombies hurry to the crash, and real figures turn to it. A direct hit dazes one.' : this.site !== 'grocery' ? 'Tap a dot. Zombies hurry to the crash and barely look around. A direct hit stuns.' : `Tap a dot. Zombies hurry to the crash. It also wakes sleepers up to ${HEAR_ASLEEP} steps from it.`);
     }
@@ -1260,6 +1272,7 @@ export class Raid extends Phaser.Scene {
         lines.splice(1, 0, `It knocked ${e.n > 1 ? `${e.n} ` : ''}${this.names[e.what]} out of your bag. Walk over it to get it back.`);
       } else if (e.t === 'picked') this.float(e.at, `+ ${e.n > 1 ? `${e.n} ` : ''}${this.names[e.what]}`, '#ffd98a'), lines.push(`You get your ${this.names[e.what]} back.`);
       else if (e.t === 'reached') this.float(r.at, '-1 heart', '#ff8a6b'), this.float(e.at, `+ ${e.n} ${this.names[e.what]}`, '#ffd98a'), lines.push(`Ow. Ow. Ow. But you got ${e.n} ${this.names[e.what]}. Exact change only, it says.`);
+      else if (e.t === 'pulled') this.float(e.at, `+ ${e.n} ${this.names[e.what]}`, '#ffd98a'), lines.push(`You reel in ${e.n} ${this.names[e.what]}, around all that glass. The machine still wants exact change.${r.casts ? '' : ' That was the last cast.'}`);
       else if (e.t === 'glass') lines.push(`${e.n} ${this.names[e.what]}, behind broken glass. Not with your last heart.`);
       else if (e.t === 'hat') this.float(e.at, 'Clonk!', '#ffd98a'), lines.push(`Clonk! You only knocked its hard hat off. ${r.zombies.find((z) => z.id === e.id)?.hp === 1 ? 'One more should do it.' : 'Safety first.'}`);
       else if (e.t === 'spotted') lines.push(alarms.spotted);

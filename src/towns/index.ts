@@ -38,6 +38,8 @@ type Garage = {
 export type Mechanic = Garage & {
   vehicle: string;
   offer: string[];
+  /** What the job is, for when you're short of parts. One of `short` follows in the same breath, so no price and no promise. */
+  wants: string[];
   fixed: string[];
   about: string[]; // on the item card
   later: string[]; // when it has to wait for the ones before it. The first never does

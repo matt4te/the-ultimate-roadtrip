@@ -9,7 +9,7 @@ import { AHEAD, HOME, LAST_OPEN, miles, placeAfter, TOWNS } from '../src/rules/j
 import { CHOICES, CLOTH, HEROES, PARTS, readLook, shuffled } from '../src/rules/look.ts';
 import { canPack, endOfTheRoad, goalsDone, hasOpened, milestones, pack, roadOpen } from '../src/rules/milestones.ts';
 import { play } from './bot.ts';
-import { act, BAG, chokes, clearLine, DRIZZLE, fairRaid, flood, HEARTS, idx, isAct, lit, newRaid, POUR, pouring, PRY, rain, RAID_RULES, replay, same, stacks, steps, SAW_LOADS, SAW_TURNS, searchable, spot, tileAt, type Act, type Loot, type Raid, type Setup } from '../src/rules/raid.ts';
+import { act, BAG, chokes, clearLine, COLS, DRIZZLE, fairRaid, flood, HEARTS, idx, isAct, lit, newRaid, POUR, pouring, PRY, rain, RAID_RULES, replay, same, stacks, steps, SAW_LOADS, SAW_TURNS, searchable, spot, tileAt, type Act, type Loot, type Raid, type Setup } from '../src/rules/raid.ts';
 import { BLINK, canGift, flees, groaner, inBasket, restsAt, seat, seesMoose, WON_OVER, type Cat } from '../src/rules/moose.ts';
 import { canCharge, canRun, FLAT, houndHere, lane, type Hound } from '../src/rules/hound.ts';
 import { BOLT, canFetch, FETCH, inPack, palHere, senses } from '../src/rules/pal.ts';
@@ -444,6 +444,28 @@ r = shore('M', ['scrap']);
 r.tiles[idx({ x: 4, y: 5 })] = '#';
 assert(!canCast(r, boat), 'but not past a wall');
 assert(!canCast(shore('B', ['parts']), boat) && !canCast(shore('M', ['scrap'], { at: { x: 4, y: 7 } }), boat) && !canCast(shore('M', ['scrap'], { casts: 0 }), boat), 'nor into a sealed crate, nor four steps away, nor without a rod');
+// Out of a vending machine: all of it, for no heart
+const pair: Loot[] = ['food', 'food'];
+for (const [y, hp] of [[6, HEARTS], [4, HEARTS], [6, 1], [4, 1]]) {
+  r = shore('J', pair, { at: { x: 4, y }, hp });
+  const got = act(r, throwIt).map((e) => e.t);
+  assert.deepEqual([got.slice(0, 2), got.includes('noise'), r.hp, r.bag, r.casts, r.turn], [['hooked', 'pulled'], false, hp, pair, 1, 1], `from ${y - 3} steps away with ${hp} left: both, for one cast, one turn and no heart`);
+  assert(!canCast(r, boat) && !act(r, throwIt).length && r.casts === 1 && r.turn === 1, 'and only once');
+}
+r = shore('J', pair, { bag: ['parts', 'parts', 'parts', 'parts', 'food'] });
+assert.deepEqual([act(r, throwIt).map((e) => e.t), r.casts, r.turn, r.bag.length, canCast(r, boat)], [['full'], 2, 0, 5, true], 'room for one of them is not enough, and costs nothing');
+assert(!canCast(shore('J', pair, { at: { x: 4, y: 7 } }), boat) && !canCast(shore('J', pair, { casts: 0 }), boat), 'nor from four steps away, nor without a cast');
+r = shore('J', pair);
+r.tiles[idx({ x: 4, y: 5 })] = '#';
+assert(!canCast(r, boat), 'nor past a wall');
+for (const site of Object.keys(SITES) as Site[]) {
+  const there = newRaid({ seed: 5, night: false, hungry: false, tier: 1, site, kit: { bottles: 0, hits: 0, room: 0, hearts: 0, rod: CASTS } });
+  const machine = there.tiles.indexOf('J');
+  there.at = spot(machine + COLS);
+  const all = [...there.finds[machine]];
+  act(there, `r${machine}`);
+  assert.deepEqual([there.bag, there.casts], [all, CASTS - 1], `${site}: the rod works on its vending machine`);
+}
 // Whatever you do with both, a raid replays the same, and nothing is ever out of reach of the rules
 for (const [n, site] of (Object.keys(SITES) as Site[]).entries())
   for (let seed = n; seed < 120; seed += 6) {

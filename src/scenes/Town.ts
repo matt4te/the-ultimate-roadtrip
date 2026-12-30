@@ -381,7 +381,7 @@ export class Town extends Phaser.Scene {
       return {
         name: r.name,
         price: state === 'done' ? 'Done' : count(r.parts),
-        line: { done: nextRepair(trip) ? m.already : m.done[turn % m.done.length], later: m.later[i], short: m.short[turn % m.short.length], ready: m.offer[i] }[state],
+        line: { done: nextRepair(trip) ? m.already : m.done[turn % m.done.length], later: m.later[i], short: `${m.wants[i].slice(0, -1)} ${m.short[turn % m.short.length].slice(1)}`, ready: m.offer[i] }[state],
         paint: m.cards[i],
         action: { done: 'Already done', later: 'Not yet', short: 'Not enough parts', ready: 'Fix it' }[state],
         buy: state === 'ready' ? () => this.fix() : null,

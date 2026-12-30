@@ -18,7 +18,7 @@ const MOOSE = process.env.MOOSE;
 // CUMIN=0, 1 or 2 as well: he's at the docks, that far along. CUMIN=along, without MOOSE: he comes along, and charges at whatever is after them.
 const CUMIN = process.env.CUMIN;
 
-// GEAR=rod,heads,lamp: what they bring. They cast at the boat adrift, and at what they can't safely walk up to (reckless ones at whatever they see).
+// GEAR=rod,heads,lamp: what they bring. They cast at the boat adrift, at the vending machine even on their last heart, and at what they can't safely walk up to (reckless ones at whatever they see).
 const GEAR = (process.env.GEAR ?? '').split(',');
 const kit = { bottles: 0, hits: 0, room: 0, hearts: 0, ...(GEAR.includes('lamp') ? { light: 2 } : GEAR.includes('light') ? { light: 1 } : {}), ...(GEAR.includes('rod') ? { rod: CASTS } : {}), ...(GEAR.includes('heads') ? { heads: MAX_HEADS } : {}) };
 
@@ -48,8 +48,8 @@ function choose(r: Raid, careful: boolean): Act {
     r.tiles.forEach((_, i) => { const all = behindGlass(r, spot(i)); if (all && fitsAll(r, all) && r.hp > (careful ? 2 : 1)) goals.add(i); });
   }
   // What the rod could get from here, that they want and would have room for
-  const hooks = done || grab ? [] : r.tiles.flatMap((_, i) => (canCast(r, spot(i)) && r.finds[i]?.length && (goals.has(i) || (r.tiles[i] === 'A' && fits(r, r.finds[i][0] as Loot))) ? [i] : []));
-  const hook = hooks.find((i) => !careful || r.tiles[i] === 'A');
+  const hooks = done || grab ? [] : r.tiles.flatMap((_, i) => (canCast(r, spot(i)) && r.finds[i]?.length && ((r.tiles[i] === 'J' ? fitsAll(r, r.finds[i] as Loot[]) : goals.has(i)) || (r.tiles[i] === 'A' && fits(r, r.finds[i][0] as Loot))) ? [i] : []));
+  const hook = hooks.find((i) => !careful || r.tiles[i] === 'A' || r.tiles[i] === 'J');
   if (hook !== undefined) return `r${hook}`;
   // The saw, once it can be heard for most of its run. Whoever is careful waits for that at the lever
   if (careful && !done && !grab && r.loads && !r.saw && r.tiles.includes('L') && r.zombies.length > 1 && goals.size) {
