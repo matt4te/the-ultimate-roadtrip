@@ -144,6 +144,24 @@ button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px
 .face[aria-pressed='true'] canvas { opacity: 1; }
 .mates p { min-height: 3.9em; }
 .mates .stays { min-height: 2.6em; color: var(--gold); font-size: 15px; }
+/* What a raid takes, and what you bring */
+.notes { display: grid; gap: 12px; }
+/* On a short phone a raid's card has to fit without scrolling, even at 320 by 568 with everything you can bring: what you bring runs on as one text, and the buttons share a row */
+@media (max-height: 639px) {
+  .panel:has(.mates) { padding-left: 8px; padding-right: 8px; }
+  .sheet:has(.mates) { grid-template-columns: 1fr 1fr; gap: 8px; padding: 12px 16px; font-size: 15px; line-height: 1.25; }
+  .sheet:has(.mates) > * { grid-column: 1 / -1; }
+  .sheet:has(.mates) > .btn { grid-column: auto; min-height: 48px; }
+  .sheet:has(.mates) h2 { font-size: 23px; }
+  .sheet:has(.mates) .notes { display: block; }
+  .sheet:has(.mates) .notes p { display: inline; }
+  .sheet:has(.mates) .notes p::after { content: ' '; }
+  .mates { gap: 6px; }
+  .face { padding: 4px 4px 2px; gap: 0; }
+  .face canvas { width: 40px; height: 40px; }
+  .face span { font-size: 15px; }
+  .mates .stays { font-size: 14px; }
+}
 /* How a raid went: src/recap.ts */
 .tally { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; text-align: center; }
 .tally p { padding: 6px 2px 8px; border-radius: 14px; background: var(--deep); }

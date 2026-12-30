@@ -179,7 +179,8 @@ By day he sleeps in the stock room, so you have to open it. By night he prowls t
 - **First drafts on the street:** all the words, somebody asleep in a hammock by day, and by night a trader with one mitten and one who sings his records. They sell nothing.
 - **There's no mechanic** until you've found Wren. The garage is closed, which is the reason to look for her.
 - **The milestones:** rescue Wren, fit the sidecar, and pack food and scrap.
-- **The road out** is a bridge buried in abandoned bikes. Wren has never been happier. She finds the one to pull, and the whole heap slides apart.
+- **The road out** is a bridge buried in abandoned bikes. Wren has never been happier. She finds the one to pull, and the whole heap slides apart. Built, but nobody can get there until the sidecar is. It's a scene to tap through with no choice in it, on purpose: it's a reward. Then the map shows Bend as not open yet, and the trip waits in Portland, where you can keep raiding (Matt, 2026-12-30). First drafts: all the words, that it's a kid's bike at the bottom that holds up all the others, and that the one on top rolls down by itself and parks.
+- **The postcard** has all of you in front of the bridge, with Wren up on her tall bike. Built. Moose's line is a first draft.
 - **Dad's calls:** the first only says to find a mechanic, so Wren stays a surprise. The second is about her: “A person? Does she eat?”
 
 **Moving things around, Portland's new idea.** Until now you've worked with each place as it is. Here you change it.

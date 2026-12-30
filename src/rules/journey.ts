@@ -28,7 +28,7 @@ export const TOWNS: readonly Town[] = [
   { name: 'Portland', lat: 45.52, lon: -122.68, goals: ['mechanic', 'sidecar', 'supplies'], supplies: { food: 16, scrap: 12 }, vehicle: 'car', raids: ['bookstore', 'workshop'], shore: false, fire: true },
 ];
 /** The stop after the last town, while it's only a place on the map. Once it has a camp, it moves into TOWNS, and this is null or the one after it. */
-export const AHEAD: Place | null = null;
+export const AHEAD: Place | null = { name: 'Bend', lat: 44.058, lon: -121.315 };
 /** What comes after a town, by its place in TOWNS. */
 export const placeAfter = (town: number): Place | null => TOWNS[town + 1] ?? (town === TOWNS.length - 1 ? AHEAD : null);
 /** The furthest town there's a way to. Closed ones always come last. */

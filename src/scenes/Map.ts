@@ -7,7 +7,7 @@ import { CAR_JOBS, REPAIRS } from '../rules/bike.ts';
 import { isNight } from '../rules/camp.ts';
 import { HOME, miles, placeAfter, TOWNS, type Place } from '../rules/journey.ts';
 import { postcard } from '../rules/postcards.ts';
-import { roadOpen } from '../rules/milestones.ts';
+import { hasOpened, roadOpen } from '../rules/milestones.ts';
 import { canRide, partsFetch, partsKept, ride, waitsForTown } from '../rules/travel.ts';
 import { saveTrip, theTrip, whereYouAre } from '../save.ts';
 import { music } from '../sound.ts';
@@ -88,7 +88,7 @@ export class RoadMap extends Phaser.Scene {
       const [tx, ty] = spot(t);
       return tapSpot(waitsForTown(trip, i) ? `${t.name} · not open yet` : t.name, { x: tx / u - 55, y: ty / u - 30, w: 110, h: 70 }, () => {
         if (panelOpen()) return;
-        if (waitsForTown(trip, i) && roadOpen(trip)) this.notYet(i);
+        if (waitsForTown(trip, i) && (roadOpen(trip) || hasOpened(trip))) this.notYet(i);
         else if (i === trip.town || !canRide(trip, i)) back();
         else this.offer(i);
       });

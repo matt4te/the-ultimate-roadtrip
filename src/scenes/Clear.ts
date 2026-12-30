@@ -1,20 +1,14 @@
-// The road out of Astoria, once everything is done: about forty sea lions, and Cumin, who has offered to say goodbye to them.
-// You tap through what's said, send him off, and end up at the map. `trip.opened` is only set at the end, so closing the game halfway means seeing it again.
+// The road out of Astoria, once everything is done: about forty sea lions, and Cumin, who has offered to say goodbye to them. How such a scene goes is in RoadOut.ts.
 import Phaser from 'phaser';
-import { grain, paintHero, paintMoose, sheet, type Ctx } from '../art.ts';
+import { paintHero, paintMoose, sheet, type Ctx } from '../art.ts';
 import { paintCumin, paintCuminSide } from '../cumin-art.ts';
-import { itemCard } from '../item-card.ts';
-import { readouts, type Readouts } from '../readouts.ts';
 import { isNight } from '../rules/camp.ts';
 import { dice } from '../rules/dice.ts';
-import { change, theTrip } from '../save.ts';
-import { ambience, music, play } from '../sound.ts';
-import { Swipes } from '../swipe.ts';
+import { theTrip } from '../save.ts';
+import { play } from '../sound.ts';
 import { paintRoadOut, paintSleeper, ROAD_OUT } from '../towns/astoria-art.ts';
-import { lookOf } from '../towns/index.ts';
-import { el, panelOpen, setNight, show } from '../ui.ts';
+import { RoadOut, type Line, type Stage } from './RoadOut.ts';
 
-type Line = { who: 'Moose' | 'Cumin'; text: string };
 // First drafts of these lines: Matt hasn't approved them yet
 const BEFORE: Line[] = [
   { who: 'Moose', text: '“Forty of them. I counted. Twice. I had the freaking time.”' },
@@ -35,59 +29,28 @@ const STAYS = { row: 4, i: 3 }; // the one that sleeps through it
 const sizeAt = (d: number) => 1.3 + 3.4 * d;
 type Lion = { pic: Phaser.GameObjects.Image; row: number; d: number; size: number; up: string };
 
-export class Clear extends Phaser.Scene {
-  private said = 0; // which line you're on, of those before and then after. Kept if the screen changes size, like the next one
-  private sent = false; // he's been sent off
-  private busy = false; // it's happening: taps wait
-  private top!: Readouts;
-  private go!: HTMLButtonElement;
+export class Clear extends RoadOut {
+  protected readonly before = BEFORE;
+  protected readonly after = AFTER;
+  protected readonly cheer = 'Go on, Cumin!';
   private lions: Lion[] = [];
   private cumin!: Phaser.GameObjects.Image;
-  private horizon = 0;
   private bobs = 0;
 
   constructor() {
     super('clear');
   }
 
-  create() {
-    const trip = theTrip();
-    if (!trip) return void this.scene.start('title');
-    const night = isNight(trip.half);
-    const p = lookOf(trip).palette(night);
-    setNight(night);
-    ambience(this, []);
-    music('ride', night);
-    this.busy = false;
+  protected voice(l: Line) {
+    if (l.who === 'Cumin') play('woof', { vol: 0.5, gap: 0.9 });
+  }
+
+  protected paintRoad(g: Ctx, { w, h, horizon, p, night }: Stage) {
+    paintRoadOut(g, w, h, horizon, p, night);
+  }
+
+  protected cast({ trip, night, w, line, k }: Stage) {
     this.bobs = 0;
-
-    // ---- The page parts ----
-    this.go = el('button', { class: 'do', click: () => this.next() });
-    const dock = el('div', { class: 'dock' }, el('div', { class: 'row' }, el('button', { class: 'do wait', text: 'Skip', click: () => this.finish() }), this.go));
-    this.top = readouts(el('div', { class: 'head poster' }, el('div', {}, el('strong', { text: 'The road out' }))));
-    this.top.all.classList.add('ride');
-    show(this.top.all, dock);
-
-    // ---- The road ----
-    const { width: w, height: h } = this.scale;
-    const u = w / this.scale.displaySize.width;
-    const top = this.top.space().top * u;
-    const foot = dock.getBoundingClientRect().top * u - 26;
-    this.horizon = Math.round(top + (foot - top) * 0.3);
-    const paint = (key: string, c: HTMLCanvasElement) => {
-      if (this.textures.exists(key)) this.textures.remove(key);
-      this.textures.addCanvas(key, c);
-      return key;
-    };
-    const make = (key: string, cw: number, ch: number, x: number, y: number, k: number, art: (g: Ctx) => void) => paint(key, sheet(cw, ch, k, (g) => {
-      g.translate(x, y);
-      art(g);
-    }));
-    this.add.image(0, 0, paint('road-out', sheet(w, h, 1, (g) => {
-      paintRoadOut(g, w, h, this.horizon, p, night);
-      grain(g, w, h);
-    }))).setOrigin(0);
-
     // ---- Everyone on it ----
     this.lions = [];
     const d = dice(trip.seed, 'the road out');
@@ -97,7 +60,7 @@ export class Clear extends Phaser.Scene {
           const [coat, way, off, up] = [d.below(3), d.next() < 0.5, d.next() - 0.5, !night && d.next() < 0.12];
           const size = sizeAt(near) * (row === STAYS.row && i === STAYS.i ? 1.3 : 0.95 + d.next() * 0.15);
           const key = (awake: boolean) => `road-lion${row}-${coat}${awake ? 'up' : ''}`;
-          for (const awake of [false, true]) if (!this.lions.some((l) => l.row === row && l.up === key(true))) make(key(awake), 68, 40, 34, 36, sizeAt(near) * 1.15, (g) => paintSleeper(g, night, 0, 0, 1, 1, awake, coat));
+          for (const awake of [false, true]) if (!this.lions.some((l) => l.row === row && l.up === key(true))) this.draw(key(awake), 68, 40, 34, 36, sizeAt(near) * 1.15, (g) => paintSleeper(g, night, 0, 0, 1, 1, awake, coat));
           const pic = this.add.image((ROAD_OUT.mid + ROAD_OUT.half(near) * ((i + 0.5) / many * 2 - 1) * 1.05 + off * 0.02) * w, this.y(near) + (((i * 5) % 7) / 7 - 0.5) * 24 * size, key(up))
             .setOrigin(0.5, 36 / 40).setFlipX(way).setDepth(near + (((i * 5) % 7) / 7 - 0.5) * 0.02);
           pic.setScale(size / (sizeAt(near) * 1.15));
@@ -106,54 +69,21 @@ export class Clear extends Phaser.Scene {
         }
 
     // ---- And the three of you ----
-    const k = Math.min((foot - this.horizon) / 190, w / 215);
-    const line = foot - 22 * k;
-    const hero = this.add.image(w * 0.17, line, make('leaving', 44, 56, 22, 32, k, (g) => paintHero(g, trip.look))).setOrigin(0.5, 32 / 56).setDepth(2);
-    make('road-moose', 60, 80, 30, 50, k, (g) => paintMoose(g));
+    const hero = this.add.image(w * 0.17, line, this.draw('leaving', 44, 56, 22, 32, k, (g) => paintHero(g, trip.look))).setOrigin(0.5, 32 / 56).setDepth(2);
+    this.draw('road-moose', 60, 80, 30, 50, k, (g) => paintMoose(g));
     this.add.image(hero.x + 46 * k, line + 4 * k, 'road-moose').setOrigin(0.5, 50 / 80).setDepth(2.1);
-    make('road-sit', 80, 76, 40, 48, k, (g) => paintCumin(g));
-    make('road-loud', 80, 76, 40, 48, k, (g) => paintCumin(g, 'loud'));
-    make('road-run', 80, 76, 40, 48, k, (g) => paintCuminSide(g, 'run'));
+    this.draw('road-sit', 80, 76, 40, 48, k, (g) => paintCumin(g));
+    this.draw('road-loud', 80, 76, 40, 48, k, (g) => paintCumin(g, 'loud'));
+    this.draw('road-run', 80, 76, 40, 48, k, (g) => paintCuminSide(g, 'run'));
     this.cumin = this.add.image(w * 0.72, line, 'road-sit').setOrigin(0.5, 66 / 76).setDepth(2.2);
     this.cumin.y += 18 * k;
     this.cumin.setData('home', { x: this.cumin.x, y: this.cumin.y });
 
-    const swipes = new Swipes(document.querySelector<HTMLElement>('#game')!, () => {}, () => this.next());
-    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => swipes.destroy());
-    this.cameras.main.fadeIn(350, 21, 18, 40);
-    if (this.sent) {
-      this.said = Math.max(this.said, BEFORE.length);
-      for (let i = 0; i < 9; i++) this.bob(ROWS[i % ROWS.length][0]);
-    }
-    this.tell();
-  }
-
-  /** How far down the screen something this near is. */
-  private y(d: number) {
-    return this.horizon + (this.scale.height - this.horizon) * d;
-  }
-
-  private tell() {
-    const l = [...BEFORE, ...AFTER][this.said];
-    this.top.say(l.text, { who: l.who });
-    if (l.who === 'Cumin') play('woof', { vol: 0.5, gap: 0.9 });
-    this.go.disabled = false;
-    this.go.textContent = this.said === BEFORE.length - 1 ? 'Go on, Cumin!' : this.said === BEFORE.length + AFTER.length - 1 ? 'To the map' : 'Next';
-  }
-
-  private next() {
-    if (this.busy || panelOpen()) return;
-    if (this.said === BEFORE.length - 1 && !this.sent) return this.charge();
-    if (this.said >= BEFORE.length + AFTER.length - 1) return this.finish();
-    this.said++;
-    this.tell();
+    if (this.sent) for (let i = 0; i < 9; i++) this.bob(ROWS[i % ROWS.length][0]);
   }
 
   /** He runs at one row after another, from side to side, and each gets up and goes. */
-  private charge() {
-    this.sent = this.busy = true;
-    this.go.disabled = true;
-    this.go.textContent = '...';
+  protected act() {
     this.top.say(CHARGE.text, { who: CHARGE.who });
     const { width: w } = this.scale;
     const steps = ROWS.length;
@@ -239,9 +169,7 @@ export class Clear extends Phaser.Scene {
       this.cumin.setTexture('road-run').setFlipX(home.x < this.cumin.x).setDepth(2.2);
       this.tweens.add({ targets: this.cumin, ...home, scale: 1, duration: 700, ease: 'Sine.inOut', onComplete: () => {
         this.cumin.setTexture('road-sit').setFlipX(false);
-        this.busy = false;
-        this.said = BEFORE.length;
-        this.tell();
+        this.done();
       } });
     };
     if (!l) return back();
@@ -262,22 +190,5 @@ export class Clear extends Phaser.Scene {
       this.shout(l.pic.x, l.pic.y - 30 * l.size, 'arf.', 50);
     });
     this.time.delayedCall(4200, () => this.leave(l, 2, back));
-  }
-
-  private shout(x: number, y: number, text: string, size: number) {
-    const word = this.add.text(x, y, text, { fontFamily: 'Jost', fontStyle: '800', fontSize: `${size}px`, color: '#fff6dc', stroke: '#3a2438', strokeThickness: 12 }).setOrigin(0.5, 1).setDepth(3);
-    word.x = Phaser.Math.Clamp(word.x, word.width / 2 + 8, this.scale.width - word.width / 2 - 8);
-    this.tweens.add({ targets: word, y: y - 40, alpha: { from: 1, to: 0 }, delay: 350, duration: 600, onComplete: () => word.destroy() });
-  }
-
-  private finish() {
-    if (panelOpen()) return;
-    const trip = theTrip()!;
-    itemCard(lookOf(trip).road.opened!, isNight(trip.half), () => {
-      this.said = 0;
-      this.sent = false;
-      change({ opened: true });
-      this.scene.start('map');
-    });
   }
 }

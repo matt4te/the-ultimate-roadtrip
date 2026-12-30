@@ -1,14 +1,16 @@
 // Portland: green, overgrown, and with a garage that's shut. How it's drawn is in portland-art.ts, and its rules are in src/rules/journey.ts.
-// It can't be finished yet: Wren can be won over at the school (src/wren.ts), but she doesn't work on the car so far. First drafts: Matt hasn't approved these lines yet. Words in the strip have to fit at 375 wide.
+// It can't be finished yet: Wren can be won over at the school (src/wren.ts), but she doesn't work on the car so far. Its road out is built, for once she does. First drafts: Matt hasn't approved these lines yet. Words in the strip have to fit at 375 wide.
 // Dad only says to find a mechanic. Nothing here may give away who that turns out to be.
+import { poly } from '../art.ts';
 import { inTurn, isNight } from '../rules/camp.ts';
 import { CART_COOK } from '../people.ts';
 import type { Trip } from '../rules/trip.ts';
 import { paintCar } from './aberdeen-art.ts';
 import type { Lounger, TownLook } from './index.ts';
 import {
-  greenPalette, HEDGES, paintBeyond, paintBikeHeap, paintBookstore, paintFoodCart, paintFreeBox, paintGarden, paintGardenGate, paintGardenThing, paintGreenCity, paintLeafyStreet, paintMittenTrader, paintNapper, paintQueue, paintRecordTrader, paintSchool, paintShutGarage, paintStringLights, PETALS,
+  greenPalette, HEDGES, paintBeyond, paintBikeHeap, paintBookstore, paintFoodCart, paintFreeBox, paintGarden, paintGardenGate, paintGardenThing, paintGreenCity, paintLeafyStreet, paintMittenTrader, paintNapper, paintQueue, paintRecordTrader, paintSchool, paintShutGarage, paintStringLights, parked, PETALS,
 } from './portland-art.ts';
+import { paintWrenRiding } from '../wren-art.ts';
 
 /** Half asleep by day, and by night a few traders. */
 const about = (t: Trip): Lounger[] => isNight(t.half) ? [
@@ -37,6 +39,8 @@ export const PORTLAND: TownLook = {
   hello: {
     day: 'Portland, Oregon. Half asleep, and greener than a city should be. Tap a place to go there.',
     night: 'Portland after dark. The string lights are on, and a few more people are up. Tap a place to go there.',
+    open: 'Portland, Oregon. The bridge is clear, with bikes down both sides of it. Tap a place to go there.',
+    openNight: 'Portland after dark. The string lights are on, and the bridge is clear. Tap a place to go there.',
   },
   street: {
     road: { name: 'Road out', tall: 58, wide: 130, paint: paintBikeHeap },
@@ -203,6 +207,19 @@ export const PORTLAND: TownLook = {
   road: {
     blocked: 'There is a bridge under all those bikes. You pulled at one, and four others got comfortable.',
     packed: 'Packed, for the day the bikes move. Up on the heap, one of them rings its bell.',
+    ready: "That's everything! Wren is at the road out, ringing her bell at two hundred bikes. Tap the road out.",
+    clears: { scene: 'heap', paint: (g, p) => (g.scale(0.66, 0.66), paintWrenRiding(g, p)) },
+    opened: {
+      name: 'The bridge is clear',
+      about: "There was a bridge under there the whole time. Wren left the bikes in two neat rows. Well. Two rows. She's keeping the little one's bell.",
+      note: 'The road out of Portland is open',
+      paint(g, p) {
+        poly(g, p.road, -10, -24, 10, -24, 24, 32, -24, 32);
+        poly(g, p.line, -1, -18, 1, -18, 1.4, -8, -1.4, -8);
+        poly(g, p.line, -1.8, 0, 1.8, 0, 2.4, 16, -2.4, 16);
+        for (const [x, y, size, color, turn, way] of [[-20, -8, 0.42, 3, -0.5, 1], [21, -7, 0.42, 4, 0.6, -1], [-27, 8, 0.52, 2, 0.4, 1], [28, 9, 0.52, 5, -0.4, 1], [12, 24, 0.62, 0, 0, 1]] as const) parked(g, p, x, y, size, color, turn, way);
+      },
+    },
   },
   pitch: 'Inland at last: away from the river, and into the green. They say nobody there has cut a hedge since it all started.',
   ride: [
