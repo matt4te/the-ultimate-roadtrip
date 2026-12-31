@@ -20,6 +20,8 @@ export type Town = Place & {
   fire: boolean;
   /** Room is kept behind the car for the trailer it pulls from here on (`back` in src/rules/camp.ts). */
   trailer?: true;
+  /** The camp is inside a barn: a car under a sheet stands in the middle, and the way out is along the top, with the campfire beside it (`door` in src/rules/camp.ts). */
+  barn?: true;
   /** Not finished: nobody can ride there, except on a practice link. Take this away to open it. */
   closed?: true;
 };
@@ -29,6 +31,7 @@ export const TOWNS: readonly Town[] = [
   { name: 'Astoria', lat: 46.188, lon: -123.831, goals: ['dog', 'room', 'supplies'], supplies: { food: 14, scrap: 10 }, vehicle: 'car', raids: ['docks', 'museum'], shore: true, fire: true },
   { name: 'Portland', lat: 45.52, lon: -122.68, goals: ['mechanic', 'sidecar', 'supplies'], supplies: { food: 16, scrap: 12 }, vehicle: 'car', raids: ['bookstore', 'workshop'], shore: false, fire: true },
   { name: 'Bend', lat: 44.058, lon: -121.315, goals: ['kettle', 'fuel', 'supplies'], supplies: { food: 16, scrap: 12 }, vehicle: 'car', raids: ['video'], shore: true, fire: true, trailer: true, closed: true },
+  { name: 'Burns', lat: 43.586, lon: -119.054, goals: ['newcar', 'supplies'], supplies: { food: 16, scrap: 12 }, vehicle: 'car', raids: [], shore: true, fire: true, trailer: true, barn: true, closed: true },
 ];
 /** The stop after the last town, while it's only a place on the map. Once it has a camp, it moves into TOWNS, and this is null or the one after it. */
 export const AHEAD: Place | null = null;

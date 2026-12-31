@@ -68,6 +68,8 @@ What isn't data yet: a new vehicle needs its jobs in `src/rules/bike.ts`, its co
 
 **Bend is closed now.** It has its ride, its camp, Dad's first call, and its street with one raid, the video store. `?at=town&town=bend`, with `&time=night`, opens the street, and the camp's road sign leads there on a practice link. Real trips still end in Portland, until its road out is done.
 
+**Burns is closed too**, after Bend. It has its ride, its camp and Dad's first call, and no street or raids yet, so its file is only a `CampLook`, and the camp's road sign says the way into town isn't finished. Of its goals, only `newcar` (in `LATER`) and the supplies are listed. The dead battery is a surprise: nothing before it may mention it. `?at=ride&town=burns`, `?at=camp&town=burns`, with `&settle`, `&call=hello` or `&time=night`. With `early`, `canRide()` doesn't ask for the road to be open either, so a practice link can ride on from a town that can't be finished.
+
 Before even that, the next stop can be only a name and a place on the map: `AHEAD` in `src/rules/journey.ts`, now `null`. The map shows it as not open yet, and nobody can be there, not even with a practice link, so it needs no camp, street or goals. Once it has a camp, move it from `AHEAD` into `TOWNS`. `endOfTheRoad()` is true in the last open town, and the list of milestones says so there.
 
 ### A town that can't be finished yet
@@ -110,6 +112,8 @@ From Bend on, wherever `hasBench()` says so, you pick what comes along on a raid
 
 A `Way` can also have `line(along)`, called with each line, 0 at the first and 1 at the last: Bend's needle goes by it. `top` is where the words end. The hatchback with everyone in it is `carload()` in `src/rides/car.ts`, for every ride in the car from Portland on. In Bend's ride `big` is the mountain, and `edge` the last pines, which hide where the forest's strip ends.
 
+A line's words can be a function of the trip, for what somebody may have skipped, like Moose's heater on the way to Burns. `tip` on a line shows that tutorial card as you go on from it, once in a trip. Burns' ride is `basin.ts`, and its hitchhiker is in `src/hitchhiker-art.ts`, with his words in `src/talks/hitchhiker.ts`: those are Matt's, so don't change them. After a change of screen size every cue so far plays again, so a cue has to stop what the one before it started.
+
 ## Postcards
 One for each town you've ridden on from, with your days and raids there and a line from Moose.
 - Rules: `src/rules/postcards.ts`. `trip.stops` holds, for each town before the furthest, the half-day and the raids so far when you rode on. `ride()` adds one, and `postcard()` works out a town's own numbers from its stop and the one before.
@@ -129,13 +133,15 @@ One for each town you've ridden on from, with your days and raids there and a li
 - To check a certain moment in the preview pane, take over `requestAnimationFrame`, `performance.now` and `Date.now` together: tweens go by `Date.now`.
 
 ## Finding where to camp
-`src/settle.ts` plays it on the camp's board, after the ride or the intro (`settle: true` when starting the camp). The trip already has you there, so closing the game only skips it. `Camp.ts` hands it the pictures of each thing, and it hides them and brings them in. When it ends, you stand where you walked to. A town only needs its `settle` lines. While the bike can't stand up yet (`carries`), you walk in with it on your back, as at the end of the intro. With `hidden` and `found` you find the car there, as in Aberdeen. With `look` and `seen` you drive in, walk to the top and look at what's there up close, with `shouts` over it, as in Astoria, or `petals` coming down, as in Portland. With `dies` the engine gives up a good way short and the car rolls the rest in silence, and `adrift` paints something that floats by in the close-up, both as in Bend. Wren drives in up on the sidecar (`riding`) and then walks behind Cumin. Moose walks in behind you, and Cumin behind him, once they're yours. `&settle` on a practice link shows it.
+`src/settle.ts` plays it on the camp's board, after the ride or the intro (`settle: true` when starting the camp). The trip already has you there, so closing the game only skips it. `Camp.ts` hands it the pictures of each thing, and it hides them and brings them in. When it ends, you stand where you walked to. A town only needs its `settle` lines. While the bike can't stand up yet (`carries`), you walk in with it on your back, as at the end of the intro. With `hidden` and `found` you find the car there, as in Aberdeen. With `look` and `seen` you drive in, walk to the top and look at what's there up close, with `shouts` over it, as in Astoria, or `petals` coming down, as in Portland. With `dies` the engine gives up a good way short and the car rolls the rest in silence, and `adrift` paints something that floats by in the close-up, both as in Bend. With `peek`, as in Burns, you walk up to the covered car, the camera goes in, and a picture with one corner lifted stands in for it until the next tap. Wren drives in up on the sidecar (`riding`) and then walks behind Cumin. Moose walks in behind you, and Cumin behind him, once they're yours. `&settle` on a practice link shows it.
 
 A town whose `vehicle` isn't the bike has that car in its camp: `parkCar()` in `src/rules/camp.ts` puts it on two tiles by the tent, after everything else is laid out. How it looks and what's said about it is `camp.car` in the town's file. With `trailer: true` in `TOWNS`, the tile behind it stays free, for the still on its trailer: it's `back` in the camp, and `keepBack()` gives the camp with that tile taken. Pass that to whatever looks for a place for somebody.
 
 `camp.view` paints what you look out over from the top of the board, up behind the header. The board then moves down to make room. It goes over the dark at night, so it ends above the first row's trees.
 
 `camp.beyond` paints what's all around the board, over the whole screen: in Portland more hedge, so there's no way to see out. `trees` is how many different trees a camp has, and `thing` gets which one as `kind`. Portland's trees are pieces of hedge that join up, and their feet are painted on the floor, where nothing stands before them. `camp.dogBed` is what Cumin sleeps in by day, in two pictures, behind and in front of him. What Cumin says at a camp of its own is `camp.cumin`, as `camp.moose` is for Moose.
+
+`barn: true` in `TOWNS`, as in Burns, is a camp indoors. `coverCar()` puts a second car under a sheet near the middle, on two tiles (`coverL` and `coverR`), always within reach. Tapping it or walking into it says `camp.covered`. And `byDoor()` puts the campfire by the door (`door` in the camp) instead of by the tent. A layout where either doesn't fit is thrown away for the next. Its walls, floor and hay are in `src/towns/burns-art.ts`, and its trees are posts, hay, stalls and barrels.
 
 ## The campfire
 Only to look at, by the tent where `fire` is true in `TOWNS`: lit at night, and cold stones by day. Aberdeen has none, since it always rains.
@@ -158,7 +164,7 @@ Only to look at, by the tent where `fire` is true in `TOWNS`: lit at night, and 
 - When: `src/rules/tips.ts`. Words and pictures: `src/tips.ts`. `trip.tips` lists those you've seen, and a save without it has seen them all, so nobody partway through gets beginners' cards.
 - `camp` shows once the scene of finding it ends, `raid` before your first move, `spotted` the first time one sees you, and `town`, about the places there, once Dad's call has opened Forks' street. Each scene asks `wantsTip()` at its moment and calls `showTip()`, which never puts one on top of another panel: it waits for the next chance.
 - **Every resource gets explained the first time you're at camp with some you've found**, never before: `newLoot()`, and `showLoot()` puts all that's new on one card. A new resource needs its id in `TIPS`, a rule in `wantsTip()` and its line in `LOOT` (`src/tips.ts`). Food counts from the first you find (`trip.foundFood`), since you set out with some.
-- Don't repeat what a call's card says. A new card needs its id in `TIPS`: trips already under way will get it, unless `readTips()` says otherwise.
+- Don't repeat what a call's card says. A new card needs its id in `TIPS`: trips already under way will get it, unless `readTips()` says otherwise. One for later in the journey goes in `LATER_TIPS` too, like `hitchhiker`: then a save from before the cards gets it as well.
 - Practice links count them all as seen, except `&tip=camp` (or `raid`, `spotted`, `town`, `food`, `scrap`, `parts`, or several with commas). `&settle` in Forks plays the whole start with every card. `?at=raid&seed=2&tip=spotted&did=N`, then up, gets you spotted.
 
 ## The map

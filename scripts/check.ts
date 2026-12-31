@@ -3,6 +3,7 @@ import { execFile } from 'node:child_process';
 import { availableParallelism } from 'node:os';
 import { promisify } from 'node:util';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { besideThing, bikeOff, DIRS, dayNumber, fair, isNight, isUsable, keepBack, makeCamp, pathTo, seedForTrip, STEP, step, thingAt, USABLES } from '../src/rules/camp.ts';
 import { ALL_CALLS, FREE, goalsCall, hear, HEARD, holds, knowsGoals, nextCall, onRadio, signWaits, townWaits, tuneIn } from '../src/rules/calls.ts';
 import { CAR_JOBS, fit, fitterIn, FITTINGS, fittingsOf, fittingState, helmetOn, jobsOf, mechanicIn, nextRepair, partsToGo, repair, REPAIRS, repairState } from '../src/rules/bike.ts';
@@ -78,7 +79,7 @@ for (const [town, { name, shore, vehicle }] of TOWNS.entries())
       if (bikeOff(c) === 1) bikes++;
     }
     for (const u of USABLES) {
-      if (u !== 'car') assert.equal(c.cells.filter((t) => t === u).length, 1, `${name} ${seed}: one ${u}`);
+      if (u !== 'car') assert.equal(c.cells.filter((t) => t === u).length, u.startsWith('cover') && !TOWNS[town].barn ? 0 : 1, `${name} ${seed}: one ${u}`);
       // Settling in: you can walk up to each thing from the road
       for (const s of besideThing(c, u).slice(0, 1)) assert(pathTo(c, c.start, s), `${name} ${seed}: a way to the ${u}`);
     }
@@ -1994,7 +1995,7 @@ assert.equal(sum, 298278294, 'camps in Forks never change');
     assert.deepEqual(c.cells.map((t, k) => (k === i ? null : t)), bare.cells, 'everything else is where it was');
     assert(fair(c) && !same(at, c.start), 'and still in reach');
     const tent = c.cells.indexOf('tent');
-    if (Math.hypot(at.x - (tent % c.w), at.y - Math.floor(tent / c.w)) <= 2.3) near++;
+    if (TOWNS[town].barn || Math.hypot(at.x - (tent % c.w), at.y - Math.floor(tent / c.w)) <= 2.3) near++; // in a barn it's by the door
     // A save from before it, standing right there
     if (seed < 40 && town <= LAST_OPEN) assert.deepEqual(readTrip({ ...newTrip(4, 'A', seed), town, reached: town, at })!.at, c.start, 'nobody stands in the flames');
     if (seed < 60) for (const level of [1, 2, 3]) {
@@ -2447,7 +2448,7 @@ for (const town of TOWNS.keys()) {
   for (const id of ALL_CALLS) for (const l of callFor(id).lines) {
     fits(typeof l === 'string' ? l : 'moose' in l ? l.moose : l.line);
     if (typeof l === 'string' || !('replies' in l)) continue;
-    assert(id === 'town2' || id === 'town3' || id === 'town4' || id === 'dog' || id === 'wren', 'nobody answers him before Astoria');
+    assert(id === 'town2' || id === 'town3' || id === 'town4' || id === 'town5' || id === 'dog' || id === 'wren', 'nobody answers him before Astoria');
     assert.equal(l.replies.length, 3);
     for (const { say, back } of l.replies) {
       assert(say.length <= 34 && back.length > 0, say);
@@ -2634,6 +2635,53 @@ for (const [mood, { day, night }] of Object.entries(TUNES))
   assert.equal(new Set(names).size, names.length, 'or they would take turns with each other');
   for (const text of [...about.flatMap((l) => l.person!.says), hello.day, hello.night, street.raid2.shut, road.blocked, road.packed, ...mechanic.found, ...Object.values(wreck.finds).flat().map((l) => `Night falls. ${l} +1 scrap.`)]) assert(text.length <= 125, `too long: ${text}`);
   for (const line of [...shop.hello.day, ...shop.hello.night]) assert(line.length <= 100, `too long for the bubble: ${line}`);
+}
+// ---- Burns: only for practice links so far. The ride with the hitchhiker, the camp in the round barn, and Dad's first call ----
+{
+  const BURNS = TOWNS.findIndex((t) => t.name === 'Burns');
+  assert(TOWNS[BURNS].closed && TOWNS[BURNS - 1].name === 'Bend', 'after Bend, and closed too');
+  const from = { seed: 5, town: BURNS - 1 };
+  const bend: Trip = { ...newTrip(0, 'A', 5), ...from, reached: BURNS - 1, at: campOf(from).start, stops: Array(BURNS - 1).fill(null), moose: WON_OVER, cumin: YOURS, wren: RIDDEN, grade: 'A', bike: REPAIRS.length, car: CAR_JOBS.length, crank: true, fitted: ['seat', 'sidecar'], packed: true, opened: true };
+  assert(!canRide(bend, BURNS) && ride(bend, BURNS) === null, 'nobody gets there for real');
+  const t = ride(bend, BURNS, true)!; // on a practice link
+  assert.deepEqual([t.town, t.place, t.packed, t.opened], [BURNS, 'camp', false, false]);
+  assert(signWaits(t) && nextCall(t) === goalsCall(BURNS), 'it starts with his call');
+  assert(!canFinish(t) && !roadOpen({ ...t, packed: true }) && canRideBack(t));
+  const code = readCode(makeCode(t))!;
+  assert.deepEqual([code.town, code.reached, code.calls[goalsCall(BURNS)]], [LAST_OPEN, LAST_OPEN, undefined], 'a backup code from there is back in the last open town');
+  // The barn: the car under its sheet near the middle, on two tiles side by side, the way out clear, and the fire beside it
+  for (let seed = 0; seed < 600; seed++) {
+    const c = campOf({ seed, town: BURNS });
+    const [l, r] = [c.cells.indexOf('coverL'), c.cells.indexOf('coverR')];
+    const [x, y] = [l % c.w, Math.floor(l / c.w)];
+    assert(l >= 0 && r === l + 1 && c.cells.filter((o) => o === 'coverL' || o === 'coverR').length === 2, `${seed}: one car, in one piece`);
+    assert(Math.hypot(x - 3.5, y - 5) <= 1.6 && besideThing(c, 'coverL').length > 0, `${seed}: in the middle, and you can walk up to it`);
+    assert([3, 4, 5].every((k) => { const o = c.cells[c.w + k]; return !o || o === 'fire' || isUsable(o); }), `${seed}: nothing in the doorway`);
+    const fire = c.cells.indexOf('fire');
+    assert(Math.hypot((fire % c.w) - 4, Math.floor(fire / c.w) - 1) < 1.6, `${seed}: the fire is by the door`);
+    assert(fair(c) && fair(keepBack(c)) && c.back && c.cells.includes('car'), `${seed}: everything in reach`);
+  }
+  for (const town of TOWNS.keys()) assert.equal(makeCamp(5, town).cells.includes('coverL'), !!TOWNS[town].barn, 'only in a barn');
+  // His words are Matt's, to the letter
+  const { SIGN, MINUS } = await import('../src/talks/hitchhiker.ts');
+  assert.equal(SIGN.join(' '), '6, 7... 6, 7... 6, 7 miles lift. No cap, these zombos chopped');
+  assert(readFileSync('docs/DESIGN.md', 'utf8').includes(`“${SIGN.join(' ')}”`) && MINUS.endsWith('bussssss'));
+  // The ride makes sense whatever you skipped, and what's said fits in the strip
+  const { camp, ride: way, arrive } = LOOKS[BURNS];
+  const M = 'M'.repeat(12);
+  const lines = (fitted: Trip['fitted']) => way!.map((l) => l.text(M, { ...t, fitted }));
+  assert(!lines(['seat', 'sidecar']).some((l) => l.includes('Plug in my helmet')) && lines(['heater', 'seat', 'sidecar', 'helmet']).some((l) => l.includes('Plug in my helmet')));
+  assert(lines(['seat', 'sidecar']).some((l) => l.includes("don't freaking even HAVE a heater")));
+  const says = [...lines(['seat', 'sidecar']), ...lines(['heater', 'rack', 'seat', 'sidecar', 'helmet']), arrive, camp.bike(t), camp.car!.about(t), camp.covered!(t), ...[0, 1, 2, 3, 4, 5].map((half) => camp.radio({ ...t, name: M, half })), ...Object.values(camp.moose!).flat() as string[], ...Object.values(camp.cumin!).flat(), ...camp.wren!.day, ...camp.wren!.night];
+  for (const text of says) assert(text.length <= 125, `too long: ${text}`);
+  for (const text of [camp.settle.enter, camp.settle.look!, camp.settle.seen!, camp.settle.camp]) assert(text.length <= 105, `too long: ${text}`);
+  // That the new car won't start is a surprise
+  for (const text of [...says, JSON.stringify(callFor(goalsCall(BURNS)))]) assert(!/battery|solar|won't start/i.test(text), `gives it away: ${text}`);
+  // His card comes once, also for a trip from before the cards
+  assert(way!.some((l) => l.tip === 'hitchhiker') && wantsTip(t, 'hitchhiker'));
+  const seen = { ...t, tips: sawTips(t, ['hitchhiker']) };
+  assert(!wantsTip(seen, 'hitchhiker') && readCode(makeCode(seen))!.tips.includes('hitchhiker'));
+  assert(wantsTip(readTrip((({ tips: _, ...old }) => old)(t))!, 'hitchhiker'));
 }
 // ---- Wren's workbench ----
 {

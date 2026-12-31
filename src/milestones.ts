@@ -12,7 +12,7 @@ import { button, el, panel } from './ui.ts';
 import { RIDDEN } from './rules/wren.ts';
 import { wrenHint } from './wren.ts';
 
-const NAMES: Record<Goal, string> = { moose: 'Find Moose', bike: 'Fix the bike', car: 'Build the hatchback', crank: "Find the bridge's crank", dog: 'Find someone loud', room: 'Make room in the car', mechanic: 'Find a mechanic', sidecar: 'Get work done on the car', kettle: 'Find the kettle', fuel: 'Get the car running', supplies: 'Pack supplies' };
+const NAMES: Record<Goal, string> = { moose: 'Find Moose', bike: 'Fix the bike', car: 'Build the hatchback', crank: "Find the bridge's crank", dog: 'Find someone loud', room: 'Make room in the car', mechanic: 'Find a mechanic', sidecar: 'Get work done on the car', kettle: 'Find the kettle', fuel: 'Get the car running', newcar: 'Build the new car', supplies: 'Pack supplies' };
 const need = (t: Trip) => `${suppliesFor(t).food} food and ${suppliesFor(t).scrap} scrap`;
 const HINTS: Record<Goal, (t: Trip) => string> = {
   moose: (t) => ["He's in Forks somewhere. Look where you raid.", 'You saw his eyes. Bring him some food.', 'He took your food. Now wait near him, quietly.', 'Back with you, and happy about it.'][t.moose],
@@ -28,6 +28,8 @@ const HINTS: Record<Goal, (t: Trip) => string> = {
   // What she wants it for stays a surprise
   kettle: () => "A big copper one, in the brewery's back room. Wren wants it, and won't say why.",
   fuel: () => 'The needle is on E, and nobody here sells fuel. Wren says it is under control.',
+  // That it won't start stays a surprise
+  newcar: () => "It's in the barn, under a sheet. Wren says some of it is missing, and so is the key.",
   supplies: (t) => (isPacked(t) ? 'Packed, and mostly not eaten.' : `${need(t)}, for the road.`),
 };
 

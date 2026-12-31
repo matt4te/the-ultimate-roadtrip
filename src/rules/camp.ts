@@ -4,14 +4,14 @@ import { TOWNS } from './journey.ts';
 
 export type Dir = 'N' | 'E' | 'S' | 'W';
 export type Spot = { x: number; y: number };
-export type Thing = 'tree' | 'rock' | 'stump' | 'water' | 'tent' | 'bike' | 'radio' | 'sign' | 'car' | 'fire'; // a car takes two tiles, side by side. The fire is only lit at night
+export type Thing = 'tree' | 'rock' | 'stump' | 'water' | 'tent' | 'bike' | 'radio' | 'sign' | 'car' | 'fire' | 'coverL' | 'coverR'; // the last two are the halves of a car under a sheet, in a `barn`. A car takes two tiles, side by side. The fire is only lit at night
 /** What you use by walking into it. */
-export type Usable = 'tent' | 'bike' | 'radio' | 'sign' | 'car';
-export type Camp = { w: number; h: number; cells: (Thing | null)[]; start: Spot; /** Behind the car, where a town has a `trailer`: you can walk there, but nothing and nobody else may take it, and it can be filled without cutting anything off. */ back?: Spot };
+export type Usable = 'tent' | 'bike' | 'radio' | 'sign' | 'car' | 'coverL' | 'coverR';
+export type Camp = { w: number; h: number; cells: (Thing | null)[]; start: Spot; /** Behind the car, where a town has a `trailer`: you can walk there, but nothing and nobody else may take it, and it can be filled without cutting anything off. */ back?: Spot; /** In a barn: the way out, in the middle of the top. Nothing stands in it, and the campfire is beside it. */ door?: Spot };
 
 export const STEP: Record<Dir, Spot> = { N: { x: 0, y: -1 }, E: { x: 1, y: 0 }, S: { x: 0, y: 1 }, W: { x: -1, y: 0 } };
 export const DIRS: Dir[] = ['N', 'E', 'S', 'W'];
-export const USABLES: Usable[] = ['tent', 'bike', 'radio', 'sign', 'car'];
+export const USABLES: Usable[] = ['tent', 'bike', 'radio', 'sign', 'car', 'coverL', 'coverR'];
 export const isUsable = (t: Thing | null): t is Usable => USABLES.includes(t as Usable);
 
 const W = 9;
@@ -102,10 +102,12 @@ export function makeCamp(seed: number, town = 0): Camp {
       return inward >= 0 && !(y === H - 1 && (x === 0 || x === W - 1)) && can.has(inward) ? [i] : [];
     });
     c.cells[dice(seed, named('sign', town)).pick(edge)] = 'sign';
+    if (TOWNS[town].barn && !coverCar(c)) continue;
     if (TOWNS[town].trailer) {
       if (parkCar(c, true) > 2.3) continue; // with the trailer it takes three tiles, and this one had no room for those near the tent
     } else if (TOWNS[town].vehicle !== 'bike') parkCar(c);
     if (town) parkBike(c); // Forks' camps stay as they are: see seedForTrip()
+    if (c.door && !(byDoor(c) && besideThing(c, 'coverL').length > 1)) continue; // you walk up to it as you get here
     return c;
   }
 }
@@ -119,7 +121,7 @@ function byTent(c: Camp, thing: Thing, wide: number, trailer = false) {
   for (let y = 1; y < H - 1; y++)
     for (let x = trailer ? 2 : 1; x < W - wide; x++) {
       const i = y * W + x;
-      const free = [...tiles(i), ...(trailer ? [i - 1] : [])].every((k) => !isUsable(c.cells[k]) && k !== c.start.y * W + c.start.x) && !(c.back && tiles(i).includes(c.back.y * W + c.back.x));
+      const free = [...tiles(i), ...(trailer ? [i - 1] : [])].every((k) => !isUsable(c.cells[k]) && k !== c.start.y * W + c.start.x && !(c.door && k > W && k < 2 * W && Math.abs((k % W) - c.door.x) < 2)) && !(c.back && tiles(i).includes(c.back.y * W + c.back.x));
       if (free) spots.push({ i, off: Math.min(...tiles(x).map((k) => Math.hypot(k - tx, y - ty))) + (y === ty ? 0 : 0.2) }); // rather in line with it
     }
   for (const { i, off } of spots.sort((a, b) => a.off - b.off)) {
@@ -138,6 +140,24 @@ function byTent(c: Camp, thing: Thing, wide: number, trailer = false) {
   }
   return Infinity;
 }
+/** A barn's: opens up the way out, and puts the car under its sheet as near to the middle as there's room for. Whether there was. */
+function coverCar(c: Camp) {
+  c.door = { x: 4, y: 1 };
+  for (const x of [3, 4, 5]) if (!isUsable(c.cells[W + x])) c.cells[W + x] = null;
+  const spots = c.cells.flatMap((_, i) => {
+    const [x, y] = [i % W, Math.floor(i / W)];
+    const free = x > 1 && x < W - 3 && y > 2 && y < H - 3 && [i, i + 1].every((k) => !isUsable(c.cells[k]) && k !== c.start.y * W + c.start.x);
+    return free ? [{ i, off: Math.hypot(x - 3.5, y - 5) }] : [];
+  });
+  for (const { i, off } of spots.sort((a, b) => a.off - b.off)) {
+    if (off > 1.6) return false;
+    const cells = c.cells.map((t, k) => (k === i ? 'coverL' as const : k === i + 1 ? 'coverR' as const : t));
+    if (!fair({ ...c, cells })) continue;
+    c.cells = cells;
+    return true;
+  }
+  return false;
+}
 /** The camp with that spot taken, for finding anything or anybody a place. */
 export const keepBack = (c: Camp): Camp => (c.back ? { ...c, cells: c.cells.map((t, i) => (i === c.back!.y * c.w + c.back!.x ? 'stump' : t)) } : c);
 /** The car you found, facing right. */
@@ -148,7 +168,7 @@ function parkBike(c: Camp) {
   byTent(c, 'bike', 1);
 }
 
-/** Adds the campfire: by the tent, rather in front of it, on an open tile that blocks nothing. It lies on top of the camp's layout, which stays as it was, so it has a tile by day and by night.
+/** Adds the campfire: by the tent, rather in front of it, on an open tile that blocks nothing. In a barn it's by the door instead. It lies on top of the camp's layout, which stays as it was, so it has a tile by day and by night.
  *  Someone may have a save standing there: readTrip() puts them back at the start, as with the bike. */
 export function withFire(c: Camp): Camp {
   const tent = c.cells.indexOf('tent');
@@ -157,6 +177,7 @@ export function withFire(c: Camp): Camp {
     const [x, y] = [i % c.w, Math.floor(i / c.w)];
     if (t || (x === c.back?.x && y === c.back.y) || (x === c.start.x && y === c.start.y)) return [];
     const far = Math.hypot(x - tx, y - ty);
+    if (c.door) return [{ i, off: Math.hypot(x - c.door.x - 1.2, y - c.door.y) }];
     // At a corner of the tent is best: right beside it is where you walk up to it
     return [{ i, off: Math.abs(far - 1.5) + (y < ty ? 0.8 : y === ty ? 0.3 : 0) }];
   });
@@ -167,6 +188,11 @@ export function withFire(c: Camp): Camp {
   return c;
 }
 
+/** Whether a barn has room for its campfire near the way out. */
+function byDoor(c: Camp) {
+  const i = withFire(c).cells.indexOf('fire');
+  return i >= 0 && Math.hypot((i % W) - c.door!.x, Math.floor(i / W) - c.door!.y) < 1.6;
+}
 /** How far the bike is from the tent, in a straight line. */
 export function bikeOff(c: Camp) {
   const [tent, bike] = [c.cells.indexOf('tent'), c.cells.indexOf('bike')];

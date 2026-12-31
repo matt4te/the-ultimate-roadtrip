@@ -5,6 +5,7 @@ import type { Loop } from '../sounds.ts';
 import type { Cue } from '../towns/index.ts';
 import { city } from './city.ts';
 import { desert } from './desert.ts';
+import { basin } from './basin.ts';
 import { coast } from './coast.ts';
 import { river } from './river.ts';
 
@@ -13,4 +14,4 @@ import { river } from './river.ts';
 export type Way = (scene: Phaser.Scene, trip: Trip, night: boolean, road: number, top: number) => { loops: readonly Loop[]; cue: (what: Cue) => void; last?: () => void; line?: (along: number) => void; update: (ms: number) => void };
 
 /** By where you're going, in the order of TOWNS. Nobody rides to the first. */
-export const WAYS: readonly Way[] = [coast, coast, river, city, desert];
+export const WAYS: readonly Way[] = [coast, coast, river, city, desert, basin];

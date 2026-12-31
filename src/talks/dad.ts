@@ -216,6 +216,40 @@ export const GOALS: readonly Call[] = [
     ],
     tip: 'Dad knows where there is a kettle. This list is in the menu, too',
   },
+  // The key, but not that the new car won't start: nobody knows that yet, and nothing here may hint at it
+  {
+    lines: [
+      {
+        line: "“You've stopped again. Was there an argument? ...There was an argument.”",
+        replies: [
+          { say: '“About what gets plugged in.”', back: ['“Oh, the SOCKET. I lost a whole vacation to that socket. Nobody won. The cooler won.”'] },
+          { say: '“Nobody argued.”', back: [{ moose: '“EVERYBODY freaking argued.”' }, '“Thank you, buddy. I could hear it from the way the dot was driving.”'] },
+          { say: '“We agreed on one thing.”', back: ["“A whole thing? ALL of you? {name}, that's one more than your grandparents managed in fifty years.”"] },
+        ],
+      },
+      {
+        line: "“So where are you? My map just says ‘nothing’ there. It isn't blank. Somebody typed it.”",
+        replies: [
+          { say: '“In a barn. A round one.”', back: ['“ROUND? Then nobody can make you stand in the corner. Somebody really thought about that.”'] },
+          { say: '“Somewhere with a roof.”', back: ["“A ROOF! Hold on, I'm writing it on the map. I'm crossing out ‘nothing’. There. ‘Roof.’”"] },
+          { say: '“The dog is eating the walls.”', back: ["“The potato is WHAT? ...Oh, it's HAY? Hay's fine. Hay is salad.”"] },
+        ],
+      },
+      {
+        line: '“And the car? ...You went quiet. Oh, no. For good, this time?”',
+        replies: [
+          { say: '“For good.”', back: ["“It got you over the mountains, though. Go and thank it. I mean it. I'll wait.”"] },
+          { say: "“It's resting.”", back: ["“{name}. That's what I told you about the hamster.”"] },
+          { say: "“There's another one here.”", back: ['“In the BARN? You broke down NEXT to a car? I take it all back. That\'s the best breaking down I ever heard of.”'] },
+        ],
+      },
+      'Wren reads him the note off the sheet. “‘Gone dancing. Back by nine.’ That\'s all it says. It doesn\'t say which nine.”',
+      "“Dancing! That'll be the hall at the fairgrounds. Folks on here say it never closed. Nobody's come home from it, either.”",
+      "“Then that's where the key is. In a coat. You never dance with your keys, {name}. They jingle on the wrong beat.”",
+      '“So build that car, and pack plenty. And if you meet whoever wrote that note, say thank you. Then run.”',
+    ],
+    tip: 'Dad thinks the key is where the dancing is. This list is in the menu, too',
+  },
 ];
 
 export const callFor = (id: CallId): Call => (id === 'hello' ? HELLO : id === 'moose' ? MOOSE_BACK : id === 'dog' ? DOG : id === 'wren' ? WREN_JOINED : GOALS[Number(id.slice(4))]);

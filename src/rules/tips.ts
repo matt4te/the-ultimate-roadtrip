@@ -7,11 +7,13 @@ import type { Trip } from './trip.ts';
 /** `camp`: when you've just found it. `raid`: before your first move. `spotted`: the first time one sees you. `town`: once the whole street is open.
  *  And one for each resource, the first time you're at camp with some you've found. A new resource goes here too. */
 export const TIPS = ['camp', 'raid', 'spotted', 'town', 'food', 'scrap', 'parts'] as const;
+/** Cards for something new further on. A trip from before the cards still gets these. `hitchhiker`: on the ride to Burns, once you've passed him twice (`tip` in the town's `ride`). */
+export const LATER_TIPS = ['hitchhiker'] as const;
 /** The other things that happen once, kept in the same list. `queue`: you've stood in line at Portland's food cart. A trip that doesn't say so hasn't. */
 export const ONCE = ['queue'] as const;
-export type CardId = (typeof TIPS)[number];
+export type CardId = (typeof TIPS)[number] | (typeof LATER_TIPS)[number];
 export type TipId = CardId | (typeof ONCE)[number];
-const ALL: readonly TipId[] = [...TIPS, ...ONCE];
+const ALL: readonly TipId[] = [...TIPS, ...LATER_TIPS, ...ONCE];
 
 /** Whether to show it, at the moment it's for. The first town's street opens when you've heard Dad's call with its goals. */
 export function wantsTip(t: Trip, id: CardId) {

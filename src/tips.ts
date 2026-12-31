@@ -6,6 +6,7 @@ import type { Loot } from './rules/raid.ts';
 import { sawTips, type CardId } from './rules/tips.ts';
 import { change, theTrip } from './save.ts';
 import { lookOf, type Slot } from './towns/index.ts';
+import { paintHitchhiker } from './hitchhiker-art.ts';
 import { panelOpen, el } from './ui.ts';
 
 type Paint = (g: Ctx, p: Palette) => void;
@@ -78,6 +79,16 @@ const WORDS: Record<Exclude<CardId, Loot>, Tip> = {
     },
     lines: ["You're faster. Get out of its sight, or hide in a locker or a car with an open door before it's next to you."],
     note: "Or swipe into it to hit it: two hits, or just one if it hasn't seen you",
+  },
+  hitchhiker: {
+    name: 'Hitchhikers',
+    paint(g) {
+      g.translate(0, 38);
+      g.scale(0.9, 0.9);
+      paintHitchhiker(g, false);
+    },
+    lines: ['Now and then, somebody stands by the road with a sign. Everyone in the car gets a vote. This one was a no.'],
+    note: "Don't worry about the ones you pass. They have a chair and a cooler",
   },
   town: {
     name: 'Forks is open',
