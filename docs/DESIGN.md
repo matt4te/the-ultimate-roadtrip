@@ -115,7 +115,7 @@ By day he sleeps in the stock room, so you have to open it. By night he prowls t
 - Failing is cheap: a bump costs some of what you picked up on this ride, and never the car, a friend or your supplies.
 - Each ride has its own trick, such as rain on the coast to Aberdeen, where you pedal the bike with Moose in the basket, or the long bridge to Astoria.
 - The talking stays: Dad and the others chat while you drive, and you can still skip the ride.
-- The ride to Astoria came first, on a practice link. Once he liked it, the rides to Aberdeen and Portland followed, and he had all three turned on for real trips on 2026-12-31. Bend's and Burns' rides wait.
+- The ride to Astoria came first, on a practice link. Once he liked it, the rides to Aberdeen and Portland followed, and he had all three turned on for real trips on 2026-12-31. Bend's followed on practice links, and Burns' waits.
 
 **Finding where to camp.** Every new town starts with a short scene of you finding your camp there. In Aberdeen that's where you find the car, and it stands right by your tent from then on.
 
@@ -324,7 +324,7 @@ Bend's two upgrades: bat + scrap makes your hits quiet, and rod + part gives one
 - A 4th loop can be a reward in a later town.
 
 **Bend, the fifth town: bring your own trick.** Designed with Matt on 2026-12-30. Its ride, its camp, Dad's first call, its street and both raids are built, on practice links only. The rest isn't. Until now each place had a trick of its own. Here you start bringing yours.
-- **The ride:** past the snowy mountain, and then the forest stops all at once and it's sagebrush and big sky. The needle drops the whole way. Moose has noticed, and nobody wants to say it.
+- **The ride:** past the snowy mountain, and then the forest stops all at once and it's sagebrush and big sky. The needle drops the whole way. Moose has noticed, and nobody wants to say it. You drive it yourself: see “Driving to Bend”.
 - **The camp** is by the river, because that's where the car stopped: it dies, and rolls the last stretch. Inner tubes lie on the bank, and Cumin sleeps in one. Wren's workbench goes up here. It's running before your first raid in Bend, so that when packing starts, the 3 loops are already a choice between good things. Wren gives you the scrap and the part for your first alarm clock, so everyone can make something, even if they arrive with nothing.
 - **The street** is wide and bright, with snowy peaks behind. Someone has stuck googly eyes on every sculpture, as really happened there in 2024. At night it's all stars, and the eyes shine.
 - **The shopkeeper** has an outdoor store. He treats the apocalypse as a very long hike, and is having a wonderful time.
@@ -497,6 +497,12 @@ Burns' two upgrades: bag + string is a drawstring, and the first bite of each ra
 **Driving to Aberdeen and Portland** (built, and on real trips, for Matt to try. He asked for both on 2026-12-31, after trying the ride to Astoria; the tricks and all the numbers are Claude's proposal). Same rules, length and speed as Astoria.
 - **Aberdeen, by bike:** the sea on the right, pines on the left, you on the bike with Moose in the basket. Its trick starts with the rain: puddles right across the road. In one the bike goes straight on whatever you do, and there's only one way past what stands in it, so line up first. What you can pick up between two puddles lies in the lane that's free in the next.
 - **Portland, by car:** off the green bridge, past the snowy mountain, and into the overgrown city, with Cumin's head out of the window. Its trick starts with the city: hedges have grown over the road from both sides, and you follow the gap as it winds. Brushing one costs like a bump and turns you back. The last ones have roses.
+
+**Driving to Bend** (built, on practice links, for Matt to try. He agreed to tumbleweeds as its trick on 2026-12-31; the numbers and the new words are Claude's proposal). Same rules and speed as the others, and one line longer: 47 seconds.
+- **The trick:** where the trees stop, big tumbleweeds bounce across the whole road, from either side. Steer for where one just was, not for where it's going. You see each one coming from far out in the sagebrush, and it takes under two seconds to cross.
+- There are more of them with each line, from 2 to 4, and later some have a hole beside them. What you can pick up lies where it's safe.
+- Hitting one costs what any bump does. It sticks to the roof until you get there, and Moose has a word about it. One of them has googly eyes.
+- The fuel gauge hangs in the sky and sinks the whole way. On the last line its light comes on and the engine coughs, but it only dies in the scene of finding camp. Nothing you do saves fuel: lifting your thumb means “stop”, and the car runs dry whatever you do.
 
 **Astoria's words so far** (built, for Matt to try). The ride, the scene of finding camp and Dad's call follow the lines Matt approved. The other replies, Dad's everyday lines, Moose's lines there and the note that the game stops here for now are first drafts. The road out takes 14 food and 10 scrap for now.
 

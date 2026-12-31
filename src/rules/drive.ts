@@ -4,8 +4,8 @@ import { dice } from './dice.ts';
 import type { Trip } from './trip.ts';
 
 export type Found = 'food' | 'scrap';
-export type Kind = 'hole' | 'wreck' | 'zombie' | Found;
-/** `at`: how far down the road, in meters. `x`: from -1, the left edge, to 1. `drift`: how far a zombie shuffles sideways for each meter you drive. It's at `x` just as you get there. */
+export type Kind = 'hole' | 'wreck' | 'zombie' | 'weed' | Found;
+/** `at`: how far down the road, in meters. `x`: from -1, the left edge, to 1. `drift`: how far it goes sideways for each meter you drive: a zombie shuffles, and a tumbleweed crosses the whole road. It's at `x` just as you get there. */
 export type Thing = { kind: Kind; at: number; x: number; drift: number };
 /** Wind from the side, between two points on the bridge. `push` is where it ends up holding you, off from where you steer. */
 export type Gust = { from: number; to: number; push: number };
@@ -14,7 +14,7 @@ export type Puddle = { from: number; to: number };
 /** Hedges that have grown over the road from both sides. `bends`: where the middle of the gap is, at even distances from one end to the other. */
 export type Hedge = { from: number; to: number; bends: number[] };
 /** What each ride has that no other does. */
-export type Trick = 'wind' | 'puddles' | 'hedges';
+export type Trick = 'wind' | 'puddles' | 'hedges' | 'weeds';
 /** Each line of the talk gets a stretch of road of its own: `talks` of them, with the trick from line `from` on. */
 export type Course = { talks: number; trick: Trick; from: number; food: number; scrap: number };
 export type Road = Course & { long: number; things: Thing[]; gusts: Gust[]; puddles: Puddle[]; hedges: Hedge[] };
@@ -24,6 +24,7 @@ export const COURSES: Partial<Record<number, Course>> = {
   1: { talks: 8, trick: 'puddles', from: 5, food: 2, scrap: 3 },
   2: { talks: 8, trick: 'wind', from: 5, food: 2, scrap: 3 },
   3: { talks: 8, trick: 'hedges', from: 5, food: 2, scrap: 3 },
+  4: { talks: 9, trick: 'weeds', from: 6, food: 2, scrap: 3 },
 };
 
 export const SPEED = 30; // meters a second, at full speed
@@ -36,7 +37,7 @@ const LANES = [-0.62, 0, 0.62];
 const ROLL = 25; // from the last thing to where it ends
 
 /** How close is too close, counting half of the car. Loot is easy to get, and trouble is a little smaller than it looks. */
-export const REACH: Record<Kind, number> = { hole: 0.3, wreck: 0.4, zombie: 0.27, food: 0.4, scrap: 0.4 };
+export const REACH: Record<Kind, number> = { hole: 0.3, wreck: 0.4, zombie: 0.27, weed: 0.36, food: 0.4, scrap: 0.4 };
 /** As far to the side as the car goes. */
 export const EDGE = 0.8;
 /** Slower than this part of full speed, a bump costs nothing. */
@@ -49,6 +50,10 @@ const EASE = 27; // the meters a gust takes to build up, and to drop
 export const GRIP = 0.05;
 /** How far you can be from the middle of the gap before you're in the hedge, counting half of the car. */
 export const GAP = 0.27;
+/** How far a tumbleweed goes to the side for each meter you drive: ten times as fast as a zombie, and all the way across in under two seconds. */
+export const ROLLS = 0.034;
+/** Which rows of a stretch have one: more of them as you go on. */
+const WEEDS = [[1, 3], [0, 1, 3], [0, 1, 2, 3]];
 const TAPER = 22; // the meters over which the hedges close in, and open up again
 
 export const isLoot = (k: Kind): k is Found => k === 'food' || k === 'scrap';
@@ -70,6 +75,7 @@ export function layRoad(seed: number, course: Course): Road {
   const turns = d.shuffle([...Array(course.talks).keys()]);
   const findsIn = (n: number) => all.filter((_, i) => turns[i % course.talks] === n).length;
   let way = 1; // the lane that's free
+  const rolled: number[] = []; // which way each tumbleweed went, so far
   for (let n = 0; n < course.talks; n++) {
     const start = lineAt(n);
     const trick = n >= course.from ? course.trick : null;
@@ -83,6 +89,21 @@ export function layRoad(seed: number, course: Course): Road {
     const loot = d.shuffle([...ROWS.keys()]).slice(0, findsIn(n));
     const calm = d.below(ROWS.length - 1) + 1; // one row with no trouble
     ROWS.forEach((off, row) => {
+      if (trick === 'weeds') {
+        const at = start + off + d.next() * 4 - 2;
+        if (WEEDS[Math.min(n - course.from, WEEDS.length - 1)].includes(row)) {
+          const weed = rollIn(d, way, rolled, n > course.from);
+          rolled.push(weed.goes);
+          way = weed.way;
+          things.push({ kind: 'weed', at, x: weed.x, drift: weed.goes * (ROLLS + d.next() * 0.006) });
+          if (weed.hole !== null) things.push({ kind: 'hole', at, x: LANES[weed.hole], drift: 0 });
+        } else {
+          way = Math.max(0, Math.min(2, way + d.below(3) - 1));
+          things.push({ kind: 'hole', at, x: LANES[(way + 1 + d.below(2)) % 3], drift: 0 });
+        }
+        if (loot.includes(row)) things.push({ kind: finds.pop()!, at, x: LANES[way], drift: 0 });
+        return;
+      }
       // The lane through a puddle is the one from the row before it, so there's time to line up
       if (trick !== 'puddles' || row % 2 === 0) way = Math.max(0, Math.min(2, way + d.below(3) - 1));
       const at = start + off + d.next() * 4 - 2;
@@ -110,6 +131,17 @@ export function layRoad(seed: number, course: Course): Road {
   return { ...course, long: lineAt(course.talks) + ROLL, things, gusts, puddles, hedges };
 }
 
+/** A tumbleweed, for whoever comes from lane `way`. It's past the middle of the road when you get there, so where it came from is free. Some have a hole beside them, never in the lane that's left. */
+function rollIn(d: ReturnType<typeof dice>, way: number, rolled: number[], holes: boolean) {
+  const [a, b] = rolled.slice(-2);
+  const goes = a && a === b ? -a : d.next() < 0.5 ? -1 : 1; // never three the same way
+  const from = goes > 0 ? 0 : 2; // the lane it came in over
+  // Some are only just past the middle. Not if you'd have to cross the whole road for it
+  if (Math.abs(way - from) < 2 && d.next() < 0.45) return { goes, x: goes * (0.05 + d.next() * 0.15), way: from, hole: null };
+  const free = Math.abs(way - from) < 2 && d.next() < 0.5 ? from : 1;
+  return { goes, x: goes * (0.46 + d.next() * 0.16), way: free, hole: holes && d.next() < 0.5 ? (free === 1 ? from : 1) : null };
+}
+
 /** The next bend: to the other side, or on a little, and never so far that a car can't follow. */
 function bend(from: number, a: number, b: number) {
   const way = from ? -Math.sign(from) : a < 0.5 ? -1 : 1;
@@ -127,8 +159,11 @@ export function gapAt({ hedges }: Pick<Road, 'hedges'>, at: number) {
 }
 export const inPuddle = (road: Road, at: number) => road.puddles.some((o) => at > o.from && at < o.to);
 
-/** Where a thing is across the road while you're at `at`. Zombies come in from the side. */
-export const where = (t: Thing, at: number) => Math.max(-1.25, Math.min(1.25, t.x - t.drift * (t.at - at)));
+/** Where a thing is across the road while you're at `at`. Zombies come in from the side, and tumbleweeds from far out in the sagebrush. */
+export const where = (t: Thing, at: number) => {
+  const x = t.x - t.drift * (t.at - at);
+  return t.kind === 'weed' ? x : Math.max(-1.25, Math.min(1.25, x));
+};
 
 /** How far the wind holds you off, at this point of the road. */
 export function windAt(road: Road, at: number) {

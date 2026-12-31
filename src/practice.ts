@@ -12,7 +12,7 @@ export const askedForBelt = practising && q.has('belt');
 
 /** `?at=ride&town=astoria&tap`: the ride as it was before you drove there yourself, to tap through. */
 export const askedToTap = practising && q.has('tap');
-/** `&from=800`: that many meters down the road already. The ride's own trick starts at 790. */
+/** `&from=800`: that many meters down the road already. The ride's own trick starts at 790, and on the way to Bend at 940. */
 export const driveFrom = practising ? Math.max(0, Number(q.get('from')) || 0) : 0;
 
 /** `?at=title&town=astoria`: the title screen, with the vehicle that trip has. */

@@ -4,9 +4,11 @@ import { CLOTH, HAIR, HAIR_COLORS, HATS, SKINS, type Look } from '../rules/look.
 import { cuminHead } from '../cumin-art.ts';
 import { helmetOn } from '../rules/bike.ts';
 import { YOURS } from '../rules/cumin.ts';
+import { RIDDEN } from '../rules/wren.ts';
 import { dice } from '../rules/dice.ts';
 import type { Trip } from '../rules/trip.ts';
 import { GREEN } from '../towns/astoria-art.ts';
+import { googly } from '../towns/bend-art.ts';
 
 export function words(g: Ctx, text: string, x: number, y: number, size: number, color: string) {
   g.font = `800 ${size}px Jost, Futura, sans-serif`;
@@ -85,13 +87,45 @@ export function paintBikeBehind(g: Ctx, p: Palette, look: Look, night: boolean, 
   if (night) dot(g, 'rgba(255,90,60,.35)', 0, -31, 11);
 }
 
+/** Wren from behind, up on her tall bike, which is bolted to the driver's side. About 136 tall. */
+function wrenBeside(g: Ctx, p: Palette, night: boolean) {
+  g.save();
+  g.translate(-63, 0);
+  oval(g, p.shade, 0, 0, 13, 5);
+  line(g, p.metal, 4, () => { for (const y of [-22, -48]) { g.moveTo(0, y); g.lineTo(24, y + 3); } }); // the bolts, more or less
+  line(g, '#8d97a5', 4, () => { g.moveTo(0, -18); g.lineTo(0, -56); });
+  line(g, '#d9573f', 5, () => { g.moveTo(0, -52); g.lineTo(0, -92); });
+  box(g, p.ink, -3.5, -36, 7, 36, 3.5);
+  dot(g, '#ff9d3c', 0, -30, 2.6);
+  line(g, p.ink, 3.4, () => { g.moveTo(-17, -103); g.lineTo(17, -103); });
+  for (const s of [-1, 1]) {
+    box(g, '#64476b', s * 7.5 - 3.5, -94, 7, 28, 3);
+    box(g, '#8a5a3c', s * 8.5 - 4, -68, 8, 5, 2);
+    line(g, '#f4ead6', 6, () => { g.moveTo(s * 8, -111); g.lineTo(s * 15, -104); });
+    dot(g, '#d99a6a', s * 16, -103, 3);
+  }
+  box(g, p.ink, -9, -95, 18, 6, 3);
+  box(g, '#7d5a86', -10, -116, 20, 24, 6);
+  line(g, '#64476b', 2.6, () => { g.moveTo(-6, -115); g.lineTo(4, -100); g.moveTo(6, -115); g.lineTo(-4, -100); }); // the straps
+  poly(g, '#2f2230', -9.5, -126, 9.5, -126, 11.5, -109, -11.5, -109);
+  // Her bandana, and the knot in it
+  shape(g, '#d9573f', () => { g.arc(0, -125, 10.4, Math.PI * 0.94, Math.PI * 2.06); g.quadraticCurveTo(0, -119, -10.4, -123); });
+  poly(g, '#b8432f', 0, -122, -8, -113, -2, -112);
+  poly(g, '#b8432f', 0, -122, 7, -111, 1, -111);
+  for (const [x, y] of [[-5, -129], [1, -132], [6, -128]]) dot(g, '#fff6dc', x, y, 1.1);
+  if (night) dot(g, 'rgba(255,157,60,.4)', 0, -30, 9);
+  g.restore();
+}
+
 /** Yours, with the bike on the back, what's been added to it, and Cumin's head out of the window once he's with you. `looks`: Moose has turned round to look at you. */
 export function paintBehind(g: Ctx, p: Palette, trip: Trip, night: boolean, looks: boolean) {
   const { look, fitted } = trip;
+  const wren = trip.wren === RIDDEN && fitted.includes('sidecar');
+  if (wren) wrenBeside(g, p, night);
   if (trip.cumin >= YOURS) {
     g.save();
-    g.translate(-49, -64);
-    g.rotate(-0.12);
+    g.translate(wren ? 49 : -49, -64); // her bike is in front of his window
+    g.rotate(wren ? 0.12 : -0.12);
     if (looks) cuminHead(g, night ? 'scared' : 'happy', helmetOn(trip));
     else {
       for (const s of [-1, 1]) oval(g, '#8a5a34', s * 13, -2, 5, 9, s * -0.3);
@@ -245,4 +279,27 @@ export function paintHedge(g: Ctx, p: Palette, night: boolean, seed: number, flo
   // Its end is lighter, so the gap is easy to see
   line(g, night ? '#8fc0a0' : '#cfe08a', 7, () => { g.moveTo(78, 88); g.quadraticCurveTo(26, 120, 30, 200); g.lineTo(32, 300); });
   if (flower) for (let i = 0; i < 17; i++) flower(60 + d.next() * 610, 80 + d.next() * 210, 15 + d.next() * 13, d.below(4));
+}
+
+/** A tumbleweed, 100 across, around (0, 0). `eyes`: Bend's sculptures aren't the only ones. */
+export function paintWeed(g: Ctx, night: boolean, seed: number, eyes: boolean) {
+  const d = dice(seed, 'tumbleweed');
+  const [dark, mid, light] = night ? ['#55465f', '#8f7a86', '#c9b3a8'] : ['#6f4c2c', '#b07f45', '#ecc887'];
+  g.save();
+  g.globalAlpha = night ? 0.75 : 0.62;
+  dot(g, dark, 0, 0, 41);
+  g.restore();
+  // Twigs that all curl round the same way, and a few that stick out
+  for (const [c, n, w] of [[dark, 26, 3.4], [mid, 34, 3], [light, 22, 2.4]] as const) line(g, c, w, () => {
+    for (let i = 0; i < n; i++) {
+      const [a, r, turn] = [d.next() * Math.PI * 2, 10 + d.next() * 34, 0.7 + d.next() * 1.1];
+      const at = (b: number, k: number) => [Math.cos(b) * k, Math.sin(b) * k] as const;
+      const out = Math.min(48, r + 4 + d.next() * 9);
+      g.moveTo(...at(a, r));
+      g.quadraticCurveTo(...at(a + turn / 2, out * 1.12), ...at(a + turn, i % 6 ? r * 0.92 : 49));
+    }
+  });
+  if (!eyes) return;
+  googly(g, night, -16, -8, 14, 0.7, 0.5);
+  googly(g, night, 15, -10, 17, -0.4, 0.8);
 }

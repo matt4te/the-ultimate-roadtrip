@@ -3300,7 +3300,7 @@ for (const [mood, { day, night }] of Object.entries(TUNES))
     // The talk and the road go together
     const lines = LOOKS[Number(to)].ride!;
     assert.equal(course!.talks, lines.length, `the road to ${TOWNS[Number(to)].name} has a stretch for each line`);
-    assert.equal(course!.from, lines.findIndex((l) => l.cue === { wind: 'bridge', puddles: 'rain', hedges: 'city' }[course!.trick]), 'the trick starts with its line');
+    assert.equal(course!.from, lines.findIndex((l) => l.cue === { wind: 'bridge', puddles: 'rain', hedges: 'city', weeds: 'desert' }[course!.trick]), 'the trick starts with its line');
     for (let seed = 0; seed < 300; seed++) {
       const road = layRoad(seed, course!);
       assert.deepEqual(layRoad(seed, course!), road, 'the same seed, the same road');
@@ -3310,7 +3310,7 @@ for (const [mood, { day, night }] of Object.entries(TUNES))
       for (const t of road.things) assert(t.at - lineAt(talkAt(road, t.at)) >= CLEAR, 'time to read each line first');
       for (const g of road.gusts) assert(g.from > trickAt(road) && !road.things.some((t) => !isLoot(t.kind) && t.at > g.from && t.at < g.from + 14), 'the wind only blows on the bridge, and you have a moment to feel it');
 
-      assert.deepEqual([road.gusts, road.puddles, road.hedges].map((l) => l.length > 0), ['wind', 'puddles', 'hedges'].map((t) => t === course!.trick), 'each ride has its own trick');
+      assert.deepEqual([road.gusts, road.puddles, road.hedges, road.things.filter((t) => t.kind === 'weed')].map((l) => l.length > 0), ['wind', 'puddles', 'hedges', 'weeds'].map((t) => t === course!.trick), 'each ride has its own trick');
       for (const p of road.puddles) assert(p.from - lineAt(talkAt(road, p.from)) >= CLEAR && !road.things.some((t) => !isLoot(t.kind) && t.at > p.from - 25 && t.at < p.from), 'time to line up');
       for (const h of road.hedges) {
         assert(h.from - lineAt(talkAt(road, h.from)) >= CLEAR);
@@ -3344,6 +3344,38 @@ for (const [mood, { day, night }] of Object.entries(TUNES))
         assert(asleep.haul.food >= 0 && asleep.haul.scrap >= 0);
       }
     }
+  }
+
+  // Tumbleweeds, on the way to Bend: steer for where each one just was, and it misses you
+  {
+    let [behind, ahead, still, weeds] = [0, 0, 0, 0];
+    for (let seed = 0; seed < 300; seed++) {
+      const road = layRoad(seed, COURSES[4]!);
+      const all = road.things.filter((t) => t.kind === 'weed');
+      weeds += all.length;
+      all.forEach((t, i) => {
+        assert(t.at > trickAt(road));
+        assert(Math.sign(t.x) === Math.sign(t.drift), 'past the middle as you get there');
+        assert(Math.abs(where(t, t.at - 2 * SPEED)) > 1.2 && Math.sign(where(t, t.at - 2 * SPEED)) !== Math.sign(t.x), 'two seconds before, it still has the whole road to cross');
+        assert(Math.abs(where(t, t.at - 2 * SPEED) - where(t, t.at)) > 5 * 0.007 * 2 * SPEED * 0.8, 'nothing like a zombie');
+        assert(i < 2 || new Set(all.slice(i - 2, i + 1).map((o) => Math.sign(o.drift))).size > 1, 'never three the same way');
+      });
+      assert(!road.things.some((t) => t.kind === 'zombie' && t.at > trickAt(road)));
+      // Each one by itself, for somebody in the middle who makes up their mind a second before
+      const hits = (goal: (t: (typeof all)[number]) => number) => all.filter((t) => {
+        const d = { ...setOff(), at: t.at - SPEED, speed: 1 };
+        const only = { ...road, things: [t] };
+        const to = Math.max(-EDGE, Math.min(EDGE, goal(t)));
+        while (!d.met) drive(d, only, 16, true, Math.max(-0.04, Math.min(0.04, to - d.aim)));
+        return d.bumps > 0;
+      }).length;
+      behind += hits((t) => where(t, t.at - SPEED));
+      ahead += hits((t) => -where(t, t.at - SPEED));
+      still += hits(() => 0);
+    }
+    assert.equal(behind, 0, 'where it just was is always free');
+    assert(ahead > weeds * 0.5, `getting out of its way the wrong way mostly fails: ${ahead} of ${weeds}`);
+    assert(still > weeds * 0.25, `staying in the middle isn't enough: ${still} of ${weeds}`);
   }
 
   // Lift your thumb, and it all stands still: the car, the zombies and the wind

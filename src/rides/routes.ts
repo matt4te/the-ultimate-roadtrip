@@ -7,7 +7,9 @@ import type { Trip } from '../rules/trip.ts';
 import type { Loop } from '../sounds.ts';
 import { wetPalette } from '../towns/aberdeen-art.ts';
 import { GREEN, hillPalette } from '../towns/astoria-art.ts';
+import { desertPalette, paintStars, peak, ponderosa, sage } from '../towns/bend-art.ts';
 import { greenPalette, parked, rose, tree } from '../towns/portland-art.ts';
+import { gauge, needleAt } from './gauge.ts';
 import { paintBehind, paintBikeBehind, paintFrame, paintGate, paintHedge, paintHouse, paintSign, paintSock, paintStack } from './road-art.ts';
 
 export type Prop = { pic: Phaser.GameObjects.Image; at: number; x: number; size: number; under?: boolean; n?: number; way?: number };
@@ -15,6 +17,8 @@ export type Kit = {
   scene: Phaser.Scene; road: Road; trip: Trip; night: boolean;
   /** Half of the road at your wheels, and the scale of anything drawn for a road 497 wide on each side. */
   R: number; PX: number; horizon: number; wide: number; far: number;
+  /** Where the words end. */
+  top: number;
   paint: (key: string, c: HTMLCanvasElement) => string;
   /** Stands something on the road, `x` halves of its width to the side. */
   add: (key: string, at: number, x: number, size: number, more?: Partial<Prop>) => Prop;
@@ -34,6 +38,10 @@ export type Route = {
   you: { pics: string[]; size: number; foot: number };
   /** Holes from here on show what's under the road. */
   through: (z: number) => boolean;
+  /** Whatever else changes on the way. `aside`: how far the sky has moved over, `clock`: ms so far. */
+  tick?: (at: number, aside: number, clock: number) => void;
+  /** Where the engine has its doubts. */
+  coughs?: number[];
 };
 
 const smooth = (from: number, to: number, v: number) => {
@@ -94,7 +102,8 @@ function frames({ paint, add, PX, night }: Kit, from: number, to: number) {
 /** The hatchback from behind. */
 function car({ paint, PX, trip, night }: Kit, p: Palette): Route['you'] {
   const size = (PX * 270) / 100;
-  return { size: 1 / 1.1, foot: 104 / 114, pics: [false, true].map((looks) => paint(`drive-car-${looks}`, sheet(136, 114, size * 1.1, (g) => (g.translate(68, 104), paintBehind(g, p, trip, night, looks))))) };
+  const [wide, tall] = trip.fitted.includes('sidecar') ? [168, 154] : [136, 114]; // room for Wren
+  return { size: 1 / 1.1, foot: (tall - 10) / tall, pics: [false, true].map((looks) => paint(`drive-car-${looks}`, sheet(wide, tall, size * 1.1, (g) => (g.translate(wide / 2, tall - 10), paintBehind(g, p, trip, night, looks))))) };
 }
 
 // ---- To Aberdeen: down the coast by bike, until it rains ----
@@ -222,5 +231,71 @@ const city = (kit: Kit): Route => {
   };
 };
 
+// ---- To Bend: past the mountain with the snow on it, and then the trees stop all at once and it's sagebrush and sky ----
+const desert = (kit: Kit): Route => {
+  const { scene, night, paint, add, PX, R, cue, road, trip, horizon, wide, top } = kit;
+  const [green, p] = [greenPalette(night), desertPalette(night)];
+  const [seen, out] = [cue('mountain'), cue('desert')];
+  const [w, middle] = [scene.scale.width, scene.scale.width / 2];
+
+  // The last trees are ponderosas, which like it dry
+  const TREES = pines(kit, 'pass', green);
+  const tall = [0, 1].map((k) => paint(`drive-ponderosa-${k}`, sheet(400, 700, 1, (g) => ponderosa(g, green, 200, 690, 640 + k * 30))));
+  woods(kit, 8, out - 8, [-1, 1], (z) => (z > (seen + out) / 2 ? tall : [TREES[0], TREES[1]]));
+  const r = dice(trip.seed, 'sagebrush');
+  const brush = [0, 1, 2].map((k) => paint(`drive-sage-${k}`, sheet(300, 170, 1, (g) => (sage(g, p, 150, 166, 7.4 + k * 0.6), k && sage(g, p, k > 1 ? 70 : 225, 166, 4.4)))));
+  const rock = paint('drive-rock', sheet(260, 170, 1, (g) => (poly(g, p.rock, 10, 168, 40, 70, 110, 20, 190, 48, 250, 168), poly(g, p.rock2, 40, 70, 110, 20, 130, 90, 90, 168, 10, 168))));
+  for (let z = out + 6; z < road.long + 200; z += 9) for (const s of [-1, 1]) for (const row of [0, 1, 2]) {
+    if (r.next() < 0.25) continue;
+    add(r.next() < 0.06 ? rock : brush[r.below(3)], z + r.next() * 8, s * (1.5 + row * 1.5 + r.next() * 1.4), (0.6 + r.next() * 0.6) * PX).pic.setOrigin(0.5, 0.98);
+  }
+  sign(kit, 66, -1.6, green, 'BEND', 'STAY STRAIGHT', 170);
+  sign(kit, lineAt(4) + 34, 1.65, green, 'NEXT GAS', 'NOPE', 140);
+  sign(kit, out + 26, -1.6, p, 'TUMBLEWEEDS', 'AIM BEHIND THEM', 200, p.gold);
+  sign(kit, road.long - 40, 1.65, p, 'BEND', 'ALL DOWNHILL', 170);
+
+  const skies = [
+    { pic: sky(kit, 'drive-pass', green, night), alpha: () => 1 },
+    { pic: sky(kit, 'drive-desert', p, false, (g) => {
+      if (night) paintStars(g, wide, horizon, 2.4);
+      else for (const [x, y, s] of [[0.4, 0.55, 1], [0.7, 0.72, 0.7]]) for (const [dx, dy, size] of [[-70, 0, 26], [-20, -12, 38], [40, 0, 28]]) dot(g, 'rgba(255,250,230,.75)', wide * x + dx * s, horizon * y + dy * s, size * s);
+      if (night) dot(g, p.halo, wide * 0.56, horizon - R * 0.3, R * 0.44), dot(g, p.orb, wide * 0.56, horizon - R * 0.3, R * 0.32);
+    }), alpha: (at: number) => smooth(out - 40, out + 30, at) },
+  ];
+  // It comes closer and closer, and then goes by on the right
+  const big = scene.add.image(0, horizon + 3, paint('drive-mountain', sheet(1500, 760, 1, (g) => {
+    peak(g, green, 750, 760, 700, 700);
+    poly(g, green.mid, 0, 760, 60, 700, 260, 664, 480, 706, 720, 672, 980, 712, 1230, 668, 1450, 704, 1500, 760);
+    grain(g, 1500, 760);
+  }))).setOrigin(0.5, 1);
+
+  const G = Math.min(w * 0.105, (horizon - top) * 0.44, R * 0.24);
+  const { needle, light } = gauge(scene, paint, p, G * 1.4, top + G * 1.25, G, 1480);
+  const last = lineAt(road.talks - 1);
+  return {
+    skies,
+    stripe: (z, odd) => {
+      const k = smooth(out - 14, out + 10, z);
+      const land = odd ? mix(green.floor, p.floor, k) : mix(green.floor2, p.floor2, k);
+      return {
+        land: [land, land], water: [false, false], glint: p.orb, edge: mix(green.leaf2, night ? p.rock : '#c4a878', k), edgeAt: 1.1,
+        road: mix(green.road, p.road, k), line: mix(green.line, p.line, k), rails: [false, false], steel: p.metal,
+      };
+    },
+    rain: () => 0,
+    loops: (_, moving) => (moving ? ['engine'] : []),
+    colors: (z) => (z > out - 10 ? p : green),
+    you: car(kit, p),
+    through: () => false,
+    tick(at, aside, clock) {
+      const near = smooth(-80, out - 60, at);
+      big.setScale((R / 760) * (0.42 + near * 0.95)).setX(middle + aside + w * (-0.06 + near ** 5 * 1.7)).setAlpha(1 - smooth(out - 60, out + 10, at));
+      needle.setAngle(needleAt(Math.min(1, at / road.long)) + Math.sin(clock / 60) * 0.8);
+      light.setAlpha(at > last ? 0.28 + 0.27 * Math.sin(clock / 210) : 0);
+    },
+    coughs: [last + 10, last + 72, last + 132],
+  };
+};
+
 /** By the town they go to, like COURSES. */
-export const ROUTES: Partial<Record<number, (kit: Kit) => Route>> = { 1: coast, 2: river, 3: city };
+export const ROUTES: Partial<Record<number, (kit: Kit) => Route>> = { 1: coast, 2: river, 3: city, 4: desert };

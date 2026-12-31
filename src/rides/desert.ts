@@ -1,4 +1,4 @@
-// Over the mountains to Bend: through the pines, past the big one with the snow on it, and then the trees stop all at once and it's sagebrush and sky.
+// Over the mountains to Bend, as a scene to tap through. You drive it yourself now (`desert` in routes.ts), and `&tap` on a practice link shows this one: through the pines, past the big one with the snow on it, and then the trees stop all at once and it's sagebrush and sky.
 // The needle drops the whole way. It hangs in the sky where everyone can see it, and nobody wants to say so.
 import Phaser from 'phaser';
 import { box, dot, grain, line, pine, poly, sheet, type Ctx } from '../art.ts';
@@ -7,11 +7,11 @@ import { play } from '../sound.ts';
 import { desertPalette, paintStars, peak, ponderosa, sage } from '../towns/bend-art.ts';
 import { greenPalette } from '../towns/portland-art.ts';
 import { carload } from './car.ts';
+import { gauge, needleAt } from './gauge.ts';
 import type { Way } from './index.ts';
 
 const W = 1440; // each strip repeats after this
 const FAST = 0.6; // how fast the road goes by, in pixels a millisecond
-const [FULL, EMPTY] = [28, -62]; // where the needle starts, and ends, in degrees from straight up
 
 export const desert: Way = (scene, trip, night, road, top) => {
   const { width: w, height: h } = scene.scale;
@@ -100,30 +100,7 @@ export const desert: Way = (scene, trip, night, road, top) => {
   const { rider, roll } = carload(scene, paint, trip, night, green, w * 0.52, deck + 118, Math.min(1, room / (124 * 7.4)));
   const R = Math.min(w * 0.135, room * 0.17);
   const [gx, gy] = [w * 0.19, top + R * 1.25];
-  scene.add.image(gx, gy, paint('gauge', sheet(240, 240, R / 100, (g) => {
-    g.translate(120, 120);
-    dot(g, 'rgba(47,38,53,.3)', 4, 7, 108);
-    dot(g, p.ink, 0, 0, 108);
-    dot(g, '#fbf0d2', 0, 0, 96);
-    const arc = (c: string, a: number, b: number) => line(g, c, 11, () => g.arc(0, 26, 82, ((a - 90) * Math.PI) / 180, ((b - 90) * Math.PI) / 180));
-    arc('#3f8a86', -44, 62);
-    arc('#d9573f', -62, -46);
-    g.font = '800 38px Jost, Futura, sans-serif';
-    g.textAlign = 'center';
-    g.fillStyle = '#d9573f';
-    g.fillText('E', -48, 34);
-    g.fillStyle = p.ink;
-    g.fillText('F', 48, 34);
-    // A pump, in case anybody wasn't sure what this is about
-    box(g, p.ink, -11, 50, 17, 26, 2.5);
-    box(g, '#fbf0d2', -7.5, 54, 10, 8, 1);
-    line(g, p.ink, 3, () => { g.moveTo(6, 64); g.lineTo(12, 64); g.lineTo(12, 55); g.lineTo(8, 51); });
-  })));
-  const needle = scene.add.image(gx, gy + R * 0.26, paint('needle', sheet(24, 100, R / 100, (g) => {
-    poly(g, '#d9573f', 8, 82, 11, 6, 13, 6, 16, 82);
-    dot(g, '#2f2635', 12, 82, 11);
-  }))).setOrigin(0.5, 82 / 100).setAngle(FULL);
-  const light = scene.add.circle(gx - R * 0.02, gy + R * 0.62, R * 0.3, 0xff7a3c).setAlpha(0);
+  const { needle, light } = gauge(scene, paint, p, gx, gy, R);
   scene.tweens.add({ targets: needle, x: gx + R * 0.012, duration: 90, yoyo: true, repeat: -1 });
 
   let told = false; // the first line you're shown sets it, and after that it sinks
@@ -132,7 +109,7 @@ export const desert: Way = (scene, trip, night, road, top) => {
   return {
     loops: ['engine'],
     line(along) {
-      const to = FULL + (EMPTY - FULL) * along;
+      const to = needleAt(along);
       scene.tweens.killTweensOf(needle);
       if (!told) needle.setAngle(to);
       else scene.tweens.add({ targets: needle, angle: to, duration: 1500, ease: 'Back.easeOut' });
