@@ -242,7 +242,9 @@ Built. Matt decided the details on 2026-12-30:
 
 **What parts are for in Portland.** Wren's bike comes first, because nobody can work on the car until she joins. After that she works on it at camp. There's no rebuild here: the next car is the sedan, in Burns. The sidecar is needed to move on. A bike helmet for Cumin isn't: it's a present that brings him closer, as the heater did for Moose, and he wears it from then on. The roof rack is there for anyone who skipped it in Astoria.
 
-**Batteries.** Cheap, sold in Portland at night. Your flashlight or lamp reaches farther for one night raid.
+**Batteries.** Cheap, sold in Portland at night. Your flashlight or lamp reaches farther for one night raid. Built, and approved by Matt on 2026-12-30. A set costs 2 scrap and adds 1 step.
+- You can carry 3 sets. One goes in by itself on the next night raid, and the raid's card says so. They work in the light you start with too, so she sells to everyone. A set is used up however the raid ends, and a day raid uses none.
+- She's whoever sleeps in the hammock by day, under the same hat, and her stall is The Battery Cellar.
 
 **Ideas from other games.** Matt agreed to these on 2026-12-30, after a comparison with other games. How each one works in detail is still to be designed with him.
 - **Postcards:** one for each town you finish, with your days, raids and a line from Moose. There's a place at camp to look through them all. Built. Matt chose these on 2026-12-30:

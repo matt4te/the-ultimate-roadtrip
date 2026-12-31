@@ -30,6 +30,11 @@ export const AFTER: Record<'moose' | 'cumin', Record<Mood, readonly string[]>> =
       "“I've seen worse. I've seen YOU do worse. That was okay.”",
       '“Fine. That was fine. Is any of it for cats?”',
     ],
+    // Nothing in the bag, but it was a visit to Wren, and she got something out of it.
+    errand: [
+      "“No loot. But the kid's fine, and so are we. Don't freaking tell her I checked.”",
+      "“Empty bag. But she's glad we came. She'd freaking deny it. I respect that.”",
+    ],
     lost: [
       '“You\'re heavy. I got you home anyway. Don\'t ask about your collar.”',
       "“We don't have to talk about it. We can just sit. I'm freaking great at sitting.”",
@@ -60,6 +65,7 @@ export const AFTER: Record<'moose' | 'cumin', Record<Mood, readonly string[]>> =
       '“Did you see us? I saw us! We were SO good!”',
       '“I smelled eleven things in there. One was you. Best one.”',
     ],
+    errand: ['“No loot! But we saw the bike girl! She smells like a gARFage! That\'s the best smell!”', "“The bag's empty, but WE'RE not! We're full of visiting! I love visiting!”"],
     lost: [
       "“I pulled you home by your sleeve. It's longer now. The sleeve.”",
       "“You're awake! You're AWAKE! I guARFded you the whole time.”",

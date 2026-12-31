@@ -10,7 +10,7 @@ import { WON_OVER } from './moose.ts';
 import { readStops, type Stop } from './postcards.ts';
 import { isAct, RAID_RULES, replay, type Act, type Kit, type Loot, type Raid } from './raid.ts';
 import { CASTS } from './rod.ts';
-import { OWN, type Ware } from './shop.ts';
+import { SPECIAL, type Ware } from './shop.ts';
 import { SITES, type Site } from './sites.ts';
 import { readTips, type TipId } from './tips.ts';
 import { GRADES, isDue, LIST, OVERTIME_TIER, RIDDEN, type Grade } from './wren.ts';
@@ -38,6 +38,7 @@ export type Trip = {
   opened: boolean; // you've seen the card that says that road is open
   bottles: number; // bought ones, on top of those every raid starts with
   heads: number; // fish heads you own, from Astoria's shop
+  batteries: number; // sets of them, from Portland's street. Each lasts one night raid, and goes in by itself
   gear: Gear[]; // upgrades that last
   crates: number; // how many unmarked crates you've opened, which decides what's in the next (src/rules/shop.ts)
   looked: Ware[]; // the towns' own goods you've heard about in a shop, so they aren't marked as new any more (src/rules/shop.ts)
@@ -64,13 +65,14 @@ export type Place = 'camp' | 'town';
 export type Gear = 'bat' | 'bag' | 'light' | 'coat' | 'rod' | 'lamp';
 export type Stash = Record<Loot, number>;
 /** A raid as it's saved: how it began and everything you did (src/rules/raid.ts). `paid` is the food it cost. */
-export type RaidLog = { rules: number; seed: number; night: boolean; hungry: boolean; tier: number; site: Site; paid: number; kit?: Kit; moose?: number; crank?: boolean; withMoose?: boolean; withCumin?: boolean; cumin?: number; wren?: number; parcel?: number; handed?: boolean; acts: Act[] };
+export type RaidLog = { rules: number; seed: number; night: boolean; hungry: boolean; tier: number; site: Site; paid: number; kit?: Kit; moose?: number; crank?: boolean; withMoose?: boolean; withCumin?: boolean; cumin?: number; wren?: number; parcel?: number; handed?: boolean; /** A set of batteries went in, and it's in the kit's `light` too. */ batteries?: boolean; acts: Act[] };
 
 export const MATES: Mate[] = ['moose', 'cumin', 'nobody'];
 export const LOOT: Loot[] = ['food', 'scrap', 'parts'];
 export const GEAR: Gear[] = ['bat', 'bag', 'light', 'coat', 'rod', 'lamp'];
 export const MAX_SPARE = 3; // how many bought bottles you can keep
 export const MAX_HEADS = 4; // the same for fish heads
+export const MAX_SETS = 3; // and for sets of batteries
 const ELSEWHERE = (Object.keys(SITES) as Site[]).filter((s) => s !== 'gas');
 export const RAID_FOOD = 1;
 export const SLEEP_FOOD = 1;
@@ -80,7 +82,7 @@ const whole = (n: unknown, below = Number.MAX_SAFE_INTEGER) => (Number.isInteger
 
 /** `look`: its parts, or the number of a ready-made one. */
 export function newTrip(look: Look | number, name: string, seed: number): Trip {
-  return { v: 2, look: readLook(look), name: cleanName(name), seed, half: 0, town: 0, reached: 0, stops: [], at: makeCamp(seed).start, place: 'camp', stash: { food: 3, scrap: 0, parts: 0 }, bike: 0, car: 0, fitted: [], crank: false, packed: false, opened: false, bottles: 0, heads: 0, gear: [], crates: 0, looked: [], rested: false, wins: 0, won: {}, raids: 0, raid: null, moose: 0, cumin: 0, wren: 0, handed: false, grade: null, mate: 'moose', calls: {}, tuned: 0, tips: [], foundFood: false, scenes: [], friends: { moose: newFriend(), cumin: newFriend() } };
+  return { v: 2, look: readLook(look), name: cleanName(name), seed, half: 0, town: 0, reached: 0, stops: [], at: makeCamp(seed).start, place: 'camp', stash: { food: 3, scrap: 0, parts: 0 }, bike: 0, car: 0, fitted: [], crank: false, packed: false, opened: false, bottles: 0, heads: 0, batteries: 0, gear: [], crates: 0, looked: [], rested: false, wins: 0, won: {}, raids: 0, raid: null, moose: 0, cumin: 0, wren: 0, handed: false, grade: null, mate: 'moose', calls: {}, tuned: 0, tips: [], foundFood: false, scenes: [], friends: { moose: newFriend(), cumin: newFriend() } };
 }
 
 /** The camp you're at, or that belongs to the town you're in. */
@@ -112,9 +114,10 @@ export function readTrip(raw: unknown): Trip | null {
   if (Array.isArray(t.fitted)) trip.fitted = (Object.keys(FITTINGS) as Fitting[]).filter((f) => t.fitted!.includes(f)); // missing from saves before Astoria's mechanic had work
   trip.bottles = whole(t.bottles, MAX_SPARE + 1); // missing from saves before the shop, like the next one
   trip.heads = whole(t.heads, MAX_HEADS + 1); // missing from saves before Astoria's shop had goods of its own
+  trip.batteries = whole(t.batteries, MAX_SETS + 1); // missing from saves before Portland's battery seller
   if (Array.isArray(t.gear)) trip.gear = GEAR.filter((g) => t.gear!.includes(g));
   trip.crates = whole(t.crates); // missing from saves before Aberdeen sold them
-  if (Array.isArray(t.looked)) trip.looked = OWN.flat().filter((id) => t.looked!.includes(id)); // missing from saves before goods were marked as new: they're pointed out once
+  if (Array.isArray(t.looked)) trip.looked = SPECIAL.filter((id) => t.looked!.includes(id)); // missing from saves before goods were marked as new: they're pointed out once
   trip.rested = t.rested === true; // missing from saves before sleep gave a heart
   trip.raids = whole(t.raids);
   trip.stops = readStops(t.stops, trip); // missing from saves before the postcards: those have their cards, without the numbers
@@ -148,6 +151,7 @@ export function readTrip(raw: unknown): Trip | null {
       trip.stash.food += whole(log.paid);
       trip.stash.parts += whole(log.parcel, LIST + 1); // and what you were bringing Wren
       trip.rested ||= whole(log.kit?.hearts) > 0; // and the night's rest
+      if (log.batteries === true) trip.batteries = Math.min(trip.batteries + 1, MAX_SETS);
     }
     else {
       trip.raid = { rules: RAID_RULES, seed: whole(log.seed), night: !!log.night, hungry: !!log.hungry, tier: whole(log.tier, 3), site: ELSEWHERE.find((s) => s === log.site) ?? 'gas', paid: whole(log.paid), acts: log.acts };
@@ -166,6 +170,7 @@ export function readTrip(raw: unknown): Trip | null {
       if (log.wren !== undefined) trip.raid.wren = whole(log.wren, RIDDEN + 1); // and for Wren
       if (whole(log.parcel, LIST + 1)) trip.raid.parcel = whole(log.parcel, LIST + 1);
       if (log.handed === true) trip.raid.handed = true;
+      if (log.batteries === true) trip.raid.batteries = true;
     }
   }
   return trip;
@@ -189,8 +194,13 @@ export const winsAt = (t: Trip, site: Site) => (site === 'gas' ? t.wins : (t.won
 /** Forks' sites stay gentle until you've made it out of them. Later towns' start a step harder, and are at their hardest after one win. */
 export const tierFor = (wins: number, site: Site = 'gas') => (SITES[site].tough ? (wins < 1 ? 1 : 2) : wins < 1 ? 0 : wins < 3 ? 1 : 2);
 
-/** What your things add to a raid. The bat is as good as new every time. The lamp replaces the flashlight: they don't add up. */
-export const kitOf = (t: Trip): Kit => ({ bottles: t.bottles, hits: t.gear.includes('bat') ? 5 : 0, room: t.gear.includes('bag') ? 1 : 0, hearts: t.rested ? 1 : 0, ...(t.gear.includes('lamp') ? { light: 2 } : t.gear.includes('light') ? { light: 1 } : {}), ...(t.gear.includes('coat') ? { coat: 1 } : {}), ...(t.gear.includes('rod') ? { rod: CASTS } : {}), ...(t.heads ? { heads: t.heads } : {}) });
+/** A set of batteries goes into your light by itself, on any night raid, for as long as you have some. */
+export const usesBatteries = (t: Trip) => t.half % 2 === 1 && t.batteries > 0;
+/** How many steps farther you see at night. The lamp replaces the flashlight: they don't add up. Batteries go in either, or in the light everybody starts with. */
+const lightOf = (t: Trip) => (t.gear.includes('lamp') ? 2 : t.gear.includes('light') ? 1 : 0) + (usesBatteries(t) ? 1 : 0);
+
+/** What your things add to a raid. The bat is as good as new every time. */
+export const kitOf = (t: Trip): Kit => ({ bottles: t.bottles, hits: t.gear.includes('bat') ? 5 : 0, room: t.gear.includes('bag') ? 1 : 0, hearts: t.rested ? 1 : 0, ...(lightOf(t) ? { light: lightOf(t) } : {}), ...(t.gear.includes('coat') ? { coat: 1 } : {}), ...(t.gear.includes('rod') ? { rod: CASTS } : {}), ...(t.heads ? { heads: t.heads } : {}) });
 
 /** Who could come along on a raid by now, and nobody last. Empty until Moose is won over: there's nothing to pick. */
 export const matesOf = (t: Trip): Mate[] => (t.moose < WON_OVER ? [] : MATES.filter((m) => m !== 'cumin' || t.cumin >= YOURS));
@@ -206,8 +216,8 @@ export function setOut(t: Trip, site: Site = 'gas'): Trip {
   const raids = t.raids + 1;
   const mate = mateOf(t);
   const parcel = parcelFor(t, site);
-  const raid: RaidLog = { rules: RAID_RULES, seed: (t.seed + Math.imul(raids, 7919)) >>> 0, night: t.half % 2 === 1, hungry: paid < RAID_FOOD, tier: site === 'workshop' && t.wren === 1 && isDue(t.wren, t.half % 2 === 1) ? OVERTIME_TIER : tierFor(winsAt(t, site), site), site, paid, kit: kitOf(t), ...(site === 'sawmill' && !t.crank ? { crank: true } : {}), ...(t.moose < WON_OVER ? { moose: t.moose } : mate === 'moose' ? { withMoose: true } : mate === 'cumin' ? { withCumin: true } : {}), ...(site === 'docks' && t.cumin < YOURS ? { cumin: t.cumin } : {}), ...(site === 'workshop' ? { wren: t.wren, ...(parcel ? { parcel } : {}), ...(t.handed ? { handed: true } : {}) } : {}), acts: [] };
-  return { ...t, raids, raid, rested: false, stash: { ...t.stash, food: t.stash.food - paid, parts: t.stash.parts - parcel } };
+  const raid: RaidLog = { rules: RAID_RULES, seed: (t.seed + Math.imul(raids, 7919)) >>> 0, night: t.half % 2 === 1, hungry: paid < RAID_FOOD, tier: site === 'workshop' && t.wren === 1 && isDue(t.wren, t.half % 2 === 1) ? OVERTIME_TIER : tierFor(winsAt(t, site), site), site, paid, kit: kitOf(t), ...(site === 'sawmill' && !t.crank ? { crank: true } : {}), ...(t.moose < WON_OVER ? { moose: t.moose } : mate === 'moose' ? { withMoose: true } : mate === 'cumin' ? { withCumin: true } : {}), ...(site === 'docks' && t.cumin < YOURS ? { cumin: t.cumin } : {}), ...(site === 'workshop' ? { wren: t.wren, ...(parcel ? { parcel } : {}), ...(t.handed ? { handed: true } : {}) } : {}), ...(usesBatteries(t) ? { batteries: true } : {}), acts: [] };
+  return { ...t, raids, raid, rested: false, batteries: t.batteries - (usesBatteries(t) ? 1 : 0), stash: { ...t.stash, food: t.stash.food - paid, parts: t.stash.parts - parcel } };
 }
 export const openRaid = (log: RaidLog) => replay(log, log.acts);
 
