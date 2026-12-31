@@ -2614,6 +2614,19 @@ for (const [mood, { day, night }] of Object.entries(TUNES))
   const { camp, ride: way } = LOOKS[BEND];
   const said = [camp.bike(told), camp.car!.about(told), ...[2, 3, 4, 5, 6, 7, 8, 9].map((half) => camp.radio({ ...told, name: 'M'.repeat(12), half }))];
   for (const text of [...said, ...way!.map((l) => l.text('M'.repeat(12)))]) assert(text.length <= 125, `too long: ${text}`);
+
+  // Its street: one raid so far, and the brewery says that it's shut
+  const { street, loungers, hello, road, mechanic, wreck, shop } = LOOKS[BEND];
+  assert.deepEqual([street.raid1.raid, street.raid2.raid, TOWNS[BEND].raids], ['video', undefined, ['video']]);
+  assert(street.raid2.shut && road.rounds && !road.opened, 'nothing opens the road yet');
+  assert(!canRideBack(told), 'it has a raid, so the way back is closed');
+  assert('nobody' in mechanic, 'Wren does the car, at camp');
+  const about = [2, 3].flatMap((half) => loungers!({ ...told, name: 'M'.repeat(12), half }));
+  for (const half of [2, 3]) assert.equal(loungers!({ ...told, half }).filter((l) => l.still).length, 4, 'the sculptures are there day and night');
+  const names = loungers!({ ...told, half: 3 }).map((l) => l.person!.name);
+  assert.equal(new Set(names).size, names.length, 'or they would take turns with each other');
+  for (const text of [...about.flatMap((l) => l.person!.says), hello.day, hello.night, street.raid2.shut, road.blocked, road.packed, ...mechanic.found, ...Object.values(wreck.finds).flat().map((l) => `Night falls. ${l} +1 scrap.`)]) assert(text.length <= 125, `too long: ${text}`);
+  for (const line of [...shop.hello.day, ...shop.hello.night]) assert(line.length <= 100, `too long for the bubble: ${line}`);
 }
 await others;
 console.log('Rules: all good');

@@ -30,6 +30,8 @@ export type Lounger = {
   on?: Slot; x: number; y: number;
   /** Who it is, how tall, and what's said when you tap them, in turn. */
   person?: { name: string; tall: number; says: string[] };
+  /** Not somebody at all, but a sculpture: it doesn't breathe, and when you tap it, it's painted with `up` for a moment. */
+  still?: true;
   /** On (0, 0), up to 64 wide and 34 tall, or `tall`. `up`: a sea lion's head is, to bark at you. */
   paint: (g: Ctx, up?: boolean) => void;
 };
@@ -138,7 +140,8 @@ export type TownLook = {
   };
   wreck: { title: string; about: string; finds: Record<Scrounged, string[]> };
   /** `ready`: once all is done, where someone still has to clear the road. `clears` is who waits there, painted on (0, 0) in the street's units, and the scene that tapping it plays. `opened` comes up after that, not by itself. */
-  road: { blocked: string; packed: string; ready?: string; clears?: { scene: 'clear' | 'heap'; paint: (g: Ctx, p: Palette, night: boolean, t: Trip) => void }; /** Missing while nothing can open it. */ opened?: Item };
+  road: { blocked: string; packed: string; ready?: string; clears?: { scene: 'clear' | 'heap'; paint: (g: Ctx, p: Palette, night: boolean, t: Trip) => void }; /** Missing while nothing can open it. */ opened?: Item;
+    /** A roundabout with this many zombies going around it, until the road is open. It's `up` from the foot of the place, and `middle` stands in the middle of it, on (0, 0). */ rounds?: { many: number; up: number; middle: (g: Ctx, p: Palette, night: boolean) => void } };
   /** On the map, before you've been. */
   pitch?: string;
   /** What's said on the way here, the first time. A `cue` changes the scenery from that line on: src/rides/ has what each one does. */
@@ -147,8 +150,8 @@ export type TownLook = {
   arrive: string;
 };
 
-/** All a town needs at first, while it's `closed` (src/rules/journey.ts): the way there and its camp. Cast it in LOOKS: nobody gets to a street while it has no raids. */
+/** All a town needs at first, while it's `closed` (src/rules/journey.ts): the way there and its camp. Cast it in LOOKS (`as TownLook`): nobody gets to a street while it has no raids. */
 export type CampLook = Pick<TownLook, 'state' | 'palette' | 'rain' | 'camp' | 'pitch' | 'ride' | 'arrive'>;
-export const LOOKS: readonly TownLook[] = [FORKS, ABERDEEN, ASTORIA, PORTLAND, BEND as TownLook];
+export const LOOKS: readonly TownLook[] = [FORKS, ABERDEEN, ASTORIA, PORTLAND, BEND];
 /** The town you're in. */
 export const lookOf = (t: Trip) => LOOKS[t.town];

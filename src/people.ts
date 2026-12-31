@@ -382,3 +382,43 @@ export const BATTERY_SELLER: Person = {
     for (const [x, y] of [[13, 31], [12, 36]]) dot(g, skin, x, y, 3.6);
   },
 };
+
+/** The outdoor store in Bend. He set out for a weekend, and it's going so well. */
+export const HIKER: Person = {
+  name: 'Leave No Trace',
+  paint(g, p) {
+    const [skin, shade, beard, hat, hat2] = ['#d99a72', '#c07f5a', '#b5653f', '#e0bd84', '#b98d56'];
+    // His wall: logs, a map with a very long line on it, and a coil of rope
+    box(g, '#a87143', -52, -62, 104, 124);
+    for (const y of [-46, -28, -10, 8]) box(g, '#8f5d37', -52, y, 104, 2);
+    box(g, '#fff6dc', 25, -46, 24, 32, 1);
+    line(g, p.red, 1.8, () => { g.moveTo(29, -40); g.quadraticCurveTo(45, -38, 36, -30); g.quadraticCurveTo(28, -24, 44, -19); });
+    line(g, p.gold, 3, () => { g.arc(-41, -26, 7, 0, Math.PI * 2); g.moveTo(-36, -21); g.lineTo(-37, -6); });
+    // Blue shirt, both straps, and a whistle he has never needed
+    box(g, '#5f86a8', -45, 28, 90, 50, 22);
+    for (const x of [-32, 21]) box(g, p.red, x, 27, 11, 40, 3);
+    box(g, p.ink, -21, 45, 42, 4, 2);
+    box(g, p.gold, -6, 42, 12, 10, 3);
+    box(g, shade, -10, 14, 20, 18, 6);
+    for (const x of [-24, 24]) dot(g, shade, x, -7, 5.5);
+    box(g, skin, -24, -36, 48, 56, 22);
+    // A beard with some of the trail in it, and the smile of somebody who slept outside
+    shape(g, beard, () => { g.moveTo(-25, -8); g.bezierCurveTo(-29, 34, -10, 38, 0, 38); g.bezierCurveTo(10, 38, 29, 34, 25, -8); g.bezierCurveTo(18, 4, 8, 1, 0, 1); g.bezierCurveTo(-8, 1, -18, 4, -25, -8); });
+    shape(g, '#fff6dc', () => { g.moveTo(-12, 8); g.quadraticCurveTo(0, 10, 12, 8); g.quadraticCurveTo(8, 20, 0, 20); g.quadraticCurveTo(-8, 20, -12, 8); });
+    poly(g, p.leaf2, 13, 24, 20, 18, 21, 26);
+    line(g, p.leaf, 1.4, () => { g.moveTo(-17, 27); g.lineTo(-11, 21); });
+    oval(g, shade, 0, -3, 5.4, 4.8);
+    for (const s of [-1, 1]) {
+      dot(g, 'rgba(217,87,63,.45)', 16 * s, -1, 5.4); // sunburned, and glad of it
+      dot(g, '#fff6dc', 10 * s, -13, 5);
+      dot(g, p.ink, 10 * s, -13.5, 3);
+      dot(g, '#fff6dc', 10 * s + 1.1, -14.8, 1);
+      line(g, beard, 3, () => { g.moveTo(5 * s, -22); g.quadraticCurveTo(11 * s, -26, 16 * s, -21); });
+    }
+    // The hat, and a fishing fly in it
+    oval(g, hat2, 0, -29, 38, 7);
+    shape(g, hat, () => { g.moveTo(-22, -30); g.bezierCurveTo(-23, -61, 23, -61, 22, -30); g.quadraticCurveTo(0, -25, -22, -30); });
+    line(g, p.teal, 4.5, () => { g.moveTo(-21.5, -34); g.quadraticCurveTo(0, -29, 21.5, -34); });
+    poly(g, p.red, 10, -38, 19, -46, 16, -34);
+  },
+};

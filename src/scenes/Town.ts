@@ -1,6 +1,6 @@
 // The town you're in: one street, with places to tap on both sides. What each town has there, and what's said, is in src/towns/.
 import Phaser from 'phaser';
-import { GOODS, grain, paintHero, poly, sheet } from '../art.ts';
+import { GOODS, grain, paintHero, paintZombie, poly, sheet, type Palette } from '../art.ts';
 import { paintBubble } from '../friends.ts';
 import { tripHead } from '../hud.ts';
 import { FISH_HEADS } from '../moose.ts';
@@ -147,6 +147,8 @@ export class Town extends Phaser.Scene {
       this.parked = this.add.image(spots.garage.x + px * k, spots.garage.y + py * k, this.parkedAt(jobsDone(trip))).setOrigin(0.5, foot / ph);
     }
 
+    if (look.road.rounds) this.goRound(look.road.rounds, spots.road.x, spots.road.y - look.road.rounds.up * k, p, night, hasOpened(trip));
+
     if (night) {
       const glow = this.add.circle(spots.shop.x, spots.shop.y - 48 * k, 100 * k, 0xffcf73, 0.1);
       this.tweens.add({ targets: glow, alpha: 0.5, duration: 1400, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
@@ -171,10 +173,10 @@ export class Town extends Phaser.Scene {
         l.paint(g);
       }));
       const lounger = this.add.image(l.on ? spots[l.on].x + l.x * k : w / 2 + l.x * half(y), y, key).setOrigin(0.5, high / (high + 4)).setDepth(l.on ? 0.01 : y / h);
-      this.tweens.add({ targets: lounger, scaleY: 1.07, duration: 1300 + ((i * 370) % 900), yoyo: true, repeat: -1, ease: 'Sine.inOut' }); // breathing
+      if (!l.still) this.tweens.add({ targets: lounger, scaleY: 1.07, duration: 1300 + ((i * 370) % 900), yoyo: true, repeat: -1, ease: 'Sine.inOut' }); // breathing
       // In the road there's room for a thumb. On a building only the animal itself counts, or you couldn't tap the building
       const [wide, tall] = [Math.max(50 * size, (l.on ? 26 : 44) * perPx), Math.max((high - 8) * size, (l.on ? 20 : 34) * perPx)];
-      const spot = tapSpot(l.person?.name ?? 'Sea lion', { x: (lounger.x - wide / 2) / perPx, y: (y - tall + 3 * size) / perPx, w: wide / perPx, h: tall / perPx }, () => (l.person ? this.chat(lounger, l.person) : this.bark(lounger, l, size)));
+      const spot = tapSpot(l.person?.name ?? 'Sea lion', { x: (lounger.x - wide / 2) / perPx, y: (y - tall + 3 * size) / perPx, w: wide / perPx, h: tall / perPx }, () => (l.person ? this.chat(lounger, l.person, l.still && (() => this.stir(lounger, l, size))) : this.bark(lounger, l, size)));
       spot.classList.add('nameless');
       lions[l.on ? 'on' : 'road'].push(spot);
     }
@@ -223,13 +225,55 @@ export class Town extends Phaser.Scene {
     if (wantsTip(trip, 'town')) showTip('town');
   }
 
-  /** You tapped somebody in the street, and they have something to say. */
-  private chat(who: Phaser.GameObjects.Image, { name, says }: { name: string; says: string[] }) {
+  /** You tapped somebody in the street, and they have something to say. `stir`: what happens to them, instead of a hop. */
+  private chat(who: Phaser.GameObjects.Image, { name, says }: { name: string; says: string[] }, stir?: () => void) {
     if (panelOpen() || this.fading) return;
     this.top.calm();
     this.say(this.nextLine(name, says));
+    if (stir) return stir();
     if (this.tweens.getTweensOf(who).length > 1) return; // hopping already
     this.tweens.add({ targets: who, y: who.y - 7 * this.size, duration: 110, yoyo: true, ease: 'Sine.out' });
+  }
+
+  /** A sculpture's googly eyes roll, a few times, and settle again. */
+  private stir(it: Phaser.GameObjects.Image, l: Lounger, size: number) {
+    if (it.getData('awake')) return;
+    const still = it.texture.key;
+    const key = `${still}-up`;
+    const high = l.person!.tall;
+    if (this.textures.exists(key)) this.textures.remove(key);
+    this.textures.addCanvas(key, sheet(64, high + 4, size, (g) => {
+      g.translate(32, high);
+      l.paint(g, true);
+    }));
+    it.setData('awake', true);
+    for (let i = 0; i < 6; i++) this.time.delayedCall(i * 130, () => it.setTexture(i % 2 ? still : key).setData('awake', i < 5));
+  }
+
+  /** The roundabout at the road out: they go around it, the way traffic does, and never find the exit. */
+  private goRound({ many, middle }: NonNullable<TownLook['road']['rounds']>, x: number, y: number, p: Palette, night: boolean, open: boolean) {
+    const k = this.size;
+    const depth = y / this.scale.height;
+    for (const key of ['middle', 'round']) if (this.textures.exists(key)) this.textures.remove(key);
+    this.textures.addCanvas('middle', sheet(70, 56, k, (g) => {
+      g.translate(35, 48);
+      middle(g, p, night);
+    }));
+    this.add.image(x, y, 'middle').setOrigin(0.5, 48 / 56).setDepth(depth);
+    if (open) return;
+    this.textures.addCanvas('round', sheet(24, 30, k, (g) => {
+      g.scale(0.5, 0.5);
+      g.translate(24, 34);
+      paintZombie(g, p, false);
+    }));
+    const them = Array.from({ length: many }, () => this.add.image(x, y, 'round').setOrigin(0.5, 0.92));
+    const step = (turn: number) => them.forEach((z, i) => {
+      const a = (turn + (i + (i % 2) * 0.28) / many) * Math.PI * 2; // not quite evenly: some are catching up
+      const near = -Math.sin(a);
+      z.setPosition(x + Math.cos(a) * 49 * k, y + near * 11.5 * k).setScale(0.92 + near * 0.12).setDepth(depth + near * 0.002).setAngle(Math.sin(turn * 260 + i * 2) * 5);
+    });
+    step(0);
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) this.tweens.addCounter({ from: 0, to: 1, duration: 34000, repeat: -1, onUpdate: (tw) => step(tw.getValue()!) });
   }
 
   /** You tapped somebody in the street who sells something. */
@@ -371,7 +415,9 @@ export class Town extends Phaser.Scene {
     if (!site) return this.say(closed);
     const paid = trip.stash.food >= RAID_FOOD;
     const extra = trip.bottles ? el('p', { text: `You're bringing ${trip.bottles} extra ${trip.bottles === 1 ? 'bottle' : 'bottles'}.` }) : null;
-    const about = site === 'workshop'
+    const about = site === 'video'
+      ? night ? "It's dark, and more of them are about. A TV that's on lights up the room, and whoever hears it comes to watch. There's more in the returns bins by night." : "The last video store. Turn on a TV, and every zombie who hears it comes to watch. Don't stand in front of it. Car parts are in the returns bins."
+      : site === 'workshop'
       ? night ? "It's dark, and more of them are about. Somebody's traps are all over the floor, but their reflectors shine." : "Lockers full of bike parts, and somebody's traps all over the floor. They work on you, and on zombies."
       : site === 'bookstore'
       ? night ? "It's dark, and more of them are browsing. The shelves on wheels still roll. There's more to find by night, and some of it is up on the high shelves." : 'Miles of books, and some of the shelves are on wheels. Push one to block their view, or pull one to see what it was hiding.'

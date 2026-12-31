@@ -62,7 +62,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px
 .spot { position: absolute; padding: 0; background: none; touch-action: none; }
 .spot span { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); padding: 1px 12px; border-radius: 14px; background: var(--deep); color: var(--cream); font-weight: 800; font-size: 16px; line-height: 25px; white-space: nowrap; }
 @media (max-height: 639px) { .spot span { font-size: 13px; line-height: 20px; padding: 0 9px; } }
-.spot.nameless span { opacity: 0; } /* a sea lion: it's there to be read out, not shown */
+.spot.nameless span { opacity: 0; pointer-events: none; } /* a sea lion: it's there to be read out, not shown, and it can be wider than whoever it's for */
 .spot.down span { background: var(--red); color: #fff6dc; }
 
 /* On a raid */
@@ -146,16 +146,21 @@ button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px
 .mates .stays { min-height: 2.6em; color: var(--gold); font-size: 15px; }
 /* What a raid takes, and what you bring */
 .notes { display: grid; gap: 12px; }
-/* On a short phone a raid's card has to fit without scrolling, even at 320 by 568 with everything you can bring: what you bring runs on as one text, and the buttons share a row */
-@media (max-height: 639px) {
-  .panel:has(.mates) { padding-left: 8px; padding-right: 8px; }
-  .sheet:has(.mates) { grid-template-columns: 1fr 1fr; gap: 8px; padding: 12px 16px; font-size: 15px; line-height: 1.25; }
+/* On anything but a tall phone a raid's card has to fit without scrolling, with everything you can bring: what you bring runs on as one text, and the buttons share a row */
+@media (max-height: 799px) {
+  .sheet:has(.mates) { grid-template-columns: 1fr 1fr; gap: 10px; padding: 16px 18px; }
   .sheet:has(.mates) > * { grid-column: 1 / -1; }
-  .sheet:has(.mates) > .btn { grid-column: auto; min-height: 48px; }
-  .sheet:has(.mates) h2 { font-size: 23px; }
+  .sheet:has(.mates) > .btn { grid-column: auto; }
   .sheet:has(.mates) .notes { display: block; }
   .sheet:has(.mates) .notes p { display: inline; }
   .sheet:has(.mates) .notes p::after { content: ' '; }
+}
+/* And tighter still on a short one, down to 320 by 568 */
+@media (max-height: 659px) {
+  .panel:has(.mates) { padding-left: 8px; padding-right: 8px; }
+  .sheet:has(.mates) { gap: 8px; padding: 12px 16px; font-size: 15px; line-height: 1.25; }
+  .sheet:has(.mates) > .btn { min-height: 48px; }
+  .sheet:has(.mates) h2 { font-size: 23px; }
   .mates { gap: 6px; }
   .face { padding: 4px 4px 2px; gap: 0; }
   .face canvas { width: 40px; height: 40px; }
@@ -205,6 +210,24 @@ button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px
 .goal strong { font-weight: 800; }
 .goal b { font-size: 15px; color: var(--gold); }
 .goal span { grid-column: 2 / 4; font-size: 15px; line-height: 1.25; }
+/* The list fits without scrolling, too, down to 320 by 568: Bend's is the longest */
+@media (max-height: 799px) {
+  .sheet:has(.goals) { gap: 8px; padding: 14px 18px 8px; }
+  .sheet:has(.goals) > p { line-height: 1.25; }
+  .goals { gap: 6px; }
+  .goal { padding: 5px 12px 6px 8px; gap: 0 10px; }
+}
+@media (max-height: 659px) {
+  .panel:has(.goals) { padding-left: 8px; padding-right: 8px; }
+  .sheet:has(.goals) { gap: 6px; padding: 10px 14px 4px; font-size: 15px; }
+  .sheet:has(.goals) h2 { font-size: 22px; }
+  .sheet:has(.goals) .note { font-size: 14px; line-height: 1.2; }
+  .sheet:has(.goals) > .btn { min-height: 44px; }
+  .goals { gap: 4px; }
+  .goal { grid-template-columns: 26px 1fr auto; padding: 3px 10px 4px 8px; line-height: 1.2; }
+  .goal i { width: 22px; height: 22px; }
+  .goal span { font-size: 14px; line-height: 1.18; }
+}
 /* On the map: the whole country, and how far it is */
 .card.home { grid-template-columns: 104px 1fr auto; gap: 12px; padding: 8px 12px; }
 .home canvas { width: 104px; height: 66px; }

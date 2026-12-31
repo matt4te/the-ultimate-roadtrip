@@ -99,7 +99,7 @@ Agreed with Matt on 2026-12-30, after he found raids too easy and hearts worth n
 - **On screen**, `sure()` holds back the first swipe towards a trap, and any other within 350 ms (`SURE`). It isn't in the rules, so `&did=` steps right in. A held swipe stops there (`safe()`). `explain()` shows what a trap would do.
 - Practice links: `&at=raid&site=workshop`, `&time=night`, `&tier=2`. In all of these the last step is yours. **A zombie:** `&seed=31&did=t69`, then wait: a bell. `&seed=16&did=t64`, then wait: a chain. `&seed=21&did=t74`, then wait: two wheels, and two go down. **A cart:** `&seed=34&did=ENNNN`, then up: a bell. `&seed=21&did=ENNW`, then up: a chain. `&seed=22&did=ENNN`, then left: a wheel. **You,** with two swipes: `&seed=2&did=ENN`, then up: a bell. `&seed=30&did=ENN`, then up: a chain. `&seed=6&did=ENN`, then up: a wheel. The last three work with `&time=night` as well.
 
-**The last video store**, “Kindly Rewind”, will be in Bend. So far only its practice link gets there: it's in no town's `raids`. Rules in `src/rules/tvs.ts`, art and words in `src/video.ts`.
+**The last video store**, “Kindly Rewind”, is in Bend, on its street. Bend is still closed, so only practice links get there. Rules in `src/rules/tvs.ts`, art and words in `src/video.ts`.
 - **A TV** (`I`) is in `r.tvs`, with where it is and which way it faces. Three in every plan. Walking into one from any side turns it on, which takes a turn. `HEAR_TV` (8) steps around, zombies who hear it come, also those after you unless they're right beside you. Then it runs for `TAPE` (8) more turns.
 - **A seat** is a tile in front, at least `NEAREST` (2) from the screen and with it in view. Each picks one at once (`seats()`) and hurries there. **On its way it notices nobody.** Seated, it only notices who's on its `beam()`, the tiles between it and the screen. It hears nothing else, not even a bottle.
 - **What's red stays true:** `watched()` gives the beam of a seated one, and nothing for one on its way. Gold tiles are the beams there will be once they sit.
@@ -110,7 +110,7 @@ Agreed with Matt on 2026-12-30, after he found raids too easy and hearts worth n
 - **The counter** (`Y`) is low: you see over it, and can't throw at it. Talking to the clerk takes no turn.
 - **Companions:** Moose doesn't bolt from a TV or from rewinding. Cumin's charge works on watchers.
 - `tvsFair()`: every TV can be reached from the side, and has enough seats.
-- `RAID_RULES` didn't go up, since no real trip can be on this raid. **Once it's in a town, any change to it has to.**
+- **Any change to its rules has to raise `RAID_RULES`**, now that it's in a town.
 - Practice links: `&at=raid&site=video`, `&time=night`, `&tier=2`. `&seed=1&did=ENNEE`, then up: a TV that 3 come to. With `N.......` added, then wait: the credits, and up three times rewinds it. `&seed=1&did=ENNEEN....W`, then up: in front of the TV. `&seed=1&did=ENN`, then left: the clerk. `&time=night&seed=1&did=WNNWW`, then up: one at night.
 
 **Wren**, the teen mechanic, is at the workshop: rules in `src/rules/wren.ts`, words, talks and cards in `src/wren.ts`, art in `src/wren-art.ts`. `trip.wren` is how far you've got: 0 not met, 1 she gave you the list, 2 her overtime is done, 3 (`RIDDEN`) the bike is finished, and she's at your camp ("Wren at camp" in `foundations.md`): a raid begun after that has her as `moved`, and the bench is empty. `setOut()` puts it in the raid as `wren`, and she's `r.maker`. A raid without it has no `maker`.

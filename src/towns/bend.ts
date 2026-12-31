@@ -1,16 +1,92 @@
 // Bend: high desert, a slow river, and a car with nothing left in it. How it's drawn is in bend-art.ts, and its rules are in src/rules/journey.ts.
-// Only the ride there and its camp so far. First drafts: Matt hasn't approved these lines yet. Words in the strip have to fit at 375 wide.
+// It's still closed: only practice links get here. First drafts: Matt hasn't approved these lines yet. Words in the strip have to fit at 375 wide.
 // What the kettle is for stays a surprise. Nothing here may say more than that Wren wants it.
 import { HEARD } from '../rules/calls.ts';
 import { inTurn, isNight } from '../rules/camp.ts';
 import { paintCar } from './aberdeen-art.ts';
-import type { CampLook } from './index.ts';
-import { desertPalette, paintBank, paintBankThing, paintFlipFlop, paintRiverView, paintTubeBed, PINES } from './bend-art.ts';
+import { HIKER } from '../people.ts';
+import type { Trip } from '../rules/trip.ts';
+import type { Lounger, TownLook } from './index.ts';
+import {
+  desertPalette, paintBank, paintBankThing, paintBrewery, paintEyeSticker, paintFlipFlop, paintFloater, paintLostFound, paintOutfitter, paintPeaks, paintPumps, paintRiverGate, paintRiverView, paintRoundabout, paintRoundRoad, paintStarLady,
+  paintSteelBall, paintSteelDeer, paintSteelKnot, paintSteelSalmon, paintTubeBed, paintVideoStore, paintWideStreet, PINES, ROUND,
+} from './bend-art.ts';
 
-export const BEND: CampLook = {
+/** The sculptures, always, and whoever is out. The lady with the stars is the one Dad listens to (`radio`, below). */
+const about = (t: Trip): Lounger[] => {
+  const night = isNight(t.half);
+  const sculpture = (x: number, y: number, size: number, paint: (g: Parameters<Lounger['paint']>[0], night: boolean, up?: boolean) => void, name: string, tall: number, day: string[], dark: string[]): Lounger =>
+    ({ x, y, still: true, paint: (g, up) => (g.scale(size, size), paint(g, night, up)), person: { name, tall: tall * size, says: night ? dark : day } });
+  return [
+    sculpture(-1.42, 0.605, 1, paintSteelDeer, 'Steel deer', 76, [
+      'A steel deer, with googly eyes. It looks startled. It has looked startled since 2024.',
+      'You look at the deer. One eye looks back at you. The other one is watching the steel ball.',
+    ], [
+      "Two eyes, shining in the dark. You're about to run. It's the deer.",
+      "The deer stares at the stars. So that's what the eyes were for.",
+    ]),
+    sculpture(1.42, 0.6, 1, paintSteelBall, 'Steel ball', 64, [
+      "A big steel ball, with googly eyes. Before the eyes, it was art. Now it's Doug.",
+      'You wave at the ball. Its eyes roll. You try not to take it personally.',
+    ], [
+      "The ball's eyes shine like two small moons. The real one has the night off.",
+      'You feel watched. You are. It means well.',
+    ]),
+    sculpture(-1.12, 0.868, 0.8, paintSteelSalmon, 'Steel salmon', 70, [
+      "A steel salmon, jumping, with a googly eye. It has only just noticed that there's no water.",
+      'It has been jumping for twenty years. The eye makes it look like it has regrets.',
+    ], [
+      'The salmon looks up. From down here, all those stars could be a river.',
+      'One big shining eye. Moose would like to know who gave the fish a flashlight.',
+    ]),
+    sculpture(1.02, 0.872, 0.74, paintSteelKnot, 'Steel knot', 82, [
+      'The plaque says “Untitled”. With the eyes on, it looks like it knows that.',
+      'Nobody ever knew what this one was. Now it has eyes, and it looks like it would like to know, too.',
+    ], [
+      "It's still “Untitled”. But in the dark, with its eyes shining, it looks like it could be somebody.",
+      'It looks left and right at the same time. In this town, at night, you respect that.',
+    ]),
+    ...(night ? [
+      { x: 0.52, y: 0.665, paint: paintStarLady, person: { name: 'Star lady', tall: 48, says: [
+        "“That one's Mister Pickles. Those two are Biscuit and Other Biscuit. I had a lot of cats.”",
+        `“You're ${t.name}! Your dad goes on about you all night. I named one after you. It's small, but it won't go out.”`,
+        '“He says goodnight to every one of them, your dad. By name. It takes him an hour.”',
+      ] } },
+      { x: -0.36, y: 0.61, paint: paintEyeSticker, person: { name: 'Somebody on a ladder', tall: 72, says: [
+        "“I'm not doing anything. I'm holding a ladder. And a bag. ...All right. It's eyes.”",
+        '“I tried it on a zombie once. He looked so much friendlier! ...He was not friendlier.”',
+        "“Everything looks less lonely with eyes. I've done the mailbox. I've done my soup.”",
+      ] } },
+    ] : [
+      { x: 0.42, y: 0.655, paint: paintFloater, person: { name: 'Somebody in an inner tube', tall: 48, says: [
+        '“The water is a bit low today.”',
+        "“They told me the river goes right through town. So here I am. In town. Any minute now.”",
+        "“It's over THERE? ...No. I'm comfortable. It can come to me.”",
+      ] } },
+    ]),
+  ];
+};
+
+export const BEND: TownLook = {
   state: 'Oregon',
   palette: desertPalette,
   rain: false,
+  vista: paintPeaks,
+  around: paintWideStreet,
+  hello: {
+    day: 'Bend, Oregon. Wide and bright, with googly eyes on every sculpture. Tap a place to go there.',
+    night: "Bend after dark. More stars than street, and the sculptures' eyes are shining. Tap a place to go there.",
+  },
+  street: {
+    road: { name: 'Road out', tall: 58, wide: 130, paint: paintRoundRoad },
+    raid1: { name: 'Video store', tall: 150, wide: 196, paint: paintVideoStore, raid: 'video' },
+    raid2: { name: 'Brewery', tall: 138, wide: 200, paint: paintBrewery, shut: 'The brewery is boarded up, for now. Something inside goes “glug”. Something else goes “hrrrgh”.' },
+    garage: { name: 'Gas pumps', tall: 116, wide: 190, paint: paintPumps },
+    shop: { name: 'Shop', tall: 142, wide: 196, paint: paintOutfitter },
+    camp: { name: 'Camp', tall: 100, wide: 184, paint: paintRiverGate },
+    wreck: { name: 'Lost & found', tall: 100, wide: 184, paint: paintLostFound },
+  },
+  loungers: about,
   camp: {
     title: 'Camp by the river',
     thing: paintBankThing,
@@ -82,6 +158,82 @@ export const BEND: CampLook = {
       ],
       short: ["But I need more parts than that. I counted. The river didn't have any. I asked.”", "Bring me the parts first. I'm good, but I'm not ‘out of nothing’ good. Not yet.”"],
     },
+  },
+  // Nobody works here: Wren does the car, at camp. She's always with you by now
+  mechanic: {
+    nobody: {
+      day: ['The pumps are dry. The sign says to wait for the attendant. You wait a little while. It seems polite.'],
+      night: ['The pumps are dry, and dark. Only their eyes are on.'],
+    },
+    found: [
+      'The pumps are dry. The sign says to wait for the attendant. You wait a little while. It seems polite.',
+      'You pick up the nozzle. One drop comes out, looks around, and goes back in.',
+      "Dry. Wren says the fuel is under control. She won't say whose.",
+      'Somebody has put googly eyes on the pumps. They watch you not get any gas.',
+    ],
+  },
+  shop: {
+    who: HIKER,
+    hello: {
+      day: [
+        "“A hiker! How far have you come? Don't tell me in miles. Tell me in socks.”",
+        "“I set out for a weekend. It's going so well that nobody has come to get me!”",
+        '“Have you SEEN those mountains? They were there the whole time! I used to work in an office!”',
+      ],
+      night: [
+        '“The best part of a hike is sitting down after, and talking about the hike. Sit!”',
+        "“The slow walkers are out again. Terrible posture. But you can't fault the distance.”",
+      ],
+    },
+    pitch: {
+      food: { name: 'Food', line: '“Trail mix! I already ate the chocolate ones. That part is called the trail tax.”' },
+      bottle: { name: 'Bottle', line: '“Throw it, and they all hike over to look. For some of them, it\'s the highlight of the day.”' },
+      bat: { name: 'Tough bat', line: '“Good for 15 hits, not 10. It was a walking stick. It had a change of heart.”' },
+      bag: { name: 'Big bag', line: '“6 pockets, not 5. The sixth is for the thing you never use, and carry anyway.”' },
+      coat: { name: 'Storm coat', line: "“One extra heart, every raid. There's no bad weather, only bad coats! And bites.”" },
+      rod: { name: 'Fishing rod', line: '“Hooks things from three steps away, three times a raid. I once caught a sign. I let it go.”' },
+      lamp: { name: 'Lighthouse lamp', line: '“You see two steps farther at night. A flashlight does one. The moths will adore you.”', dark: "“You see two steps farther at night. I don't take it out by day. The sun gets jealous.”" },
+      swap: { name: 'Swap a part', line: '“Two scrap for it. First rule of the trail: if you don\'t need it, don\'t carry it.”' },
+    },
+    swapNeeded: '“Two scrap for it. But you still need that one. Second rule: if you need it, carry it.”',
+    sold: {
+      food: "“Snack break! You walked all the way to my counter. You've earned it.”",
+      bottle: '“Side pocket, label out. There! Now you look like you know where you are.”',
+      swap: "“Done! That's one part you don't have to carry. Here's two scrap to carry instead.”",
+    },
+    notNow: {
+      full: '“You have three spares already. Everybody overpacks for their first apocalypse.”',
+      noParts: '“No parts on you? Good! Light feet! When you do have one, it\'s worth two scrap.”',
+    },
+    about: {
+      bat: { about: 'It went up three mountains as a walking stick. Halfway down the third, it was needed for something else.', note: 'Every raid: 15 hits instead of 10' },
+      bag: { about: 'It has a strap for every part of you, and one more that nobody has ever worked out.', note: 'Every raid: 6 slots in your bag instead of 5' },
+      coat: { about: 'Tested on a mountain, in a blizzard, by a man who was having a lovely time.', note: 'Every raid: one extra heart, the yellow one' },
+      rod: { about: 'It folds up so small that he has lost it four times. He found it with his foot each time.', note: 'Every raid: 3 casts, up to 3 steps away. High shelves and vending machines too, for no heart' },
+      lamp: { about: 'He lit his tent with it once. Two people knocked, and asked if there were any rooms.', note: 'Night raids: you see 2 steps farther' },
+    },
+  },
+  wreck: {
+    title: 'The lost and found',
+    about: "Everything the river ever took off somebody's feet. Hundreds of flip-flops, and no pairs. You're welcome to check.",
+    finds: {
+      scrap: [
+        'Two that match! ...No. Two lefts. There was a bit of chain under them, though.',
+        'A padlock with no key. Then a key, for some other padlock.',
+        'A bucket of lost sunglasses, all looking at you. The bucket has a good handle.',
+        'A waterproof watch. It was not. The screws are fine.',
+      ],
+      food: [
+        'A cooler, still shut. Inside are pickles. Nothing has ever happened to a pickle.',
+        'A can with no label, tucked into a flip-flop. Somebody was keeping it warm.',
+        'A sealed bag of marshmallows. It floated all the way here. You are almost sorry.',
+      ],
+    },
+  },
+  road: {
+    blocked: 'The last roundabout. Zombies have been going around it for months, and none of them can find the exit.',
+    packed: 'Packed. At the roundabout, the same zombie goes by for the third time. You nod at each other.',
+    rounds: { many: 6, up: ROUND, middle: paintRoundabout },
   },
   pitch: "Up over the mountains, past the snow, and out the other side, where they say it's all sky.",
   ride: [
