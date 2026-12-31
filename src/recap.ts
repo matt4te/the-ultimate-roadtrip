@@ -12,10 +12,10 @@ const count = (n: number, one: string, many: string, good = false) => el('p', { 
 export function recapParts(log: RaidLog, r: Raid, trip: Trip): (HTMLElement | null)[] {
   const all = recap(log);
   const loot = r.bag.length > 0 || !!r.gotCrank;
-  const helped = (r.wren ?? 0) > (log.wren ?? 0); // a step with Wren is never nothing, even with an empty bag
-  const mood = moodOf(all, r.over === 'left', loot || helped);
+  const helped = (r.wren ?? 0) > (log.wren ?? 0) || (!!r.maker?.handed && !log.handed); // a step with Wren, or she has her parts now
+  const mood = moodOf(all, r.over === 'left', loot, helped);
   const who = log.withMoose ? 'moose' : log.withCumin ? 'cumin' : null;
-  const lines = mood === 'fine' && !loot ? undefined : who ? AFTER[who][mood] : ALONE[mood]; // those are about what you carry
+  const lines = who ? AFTER[who][mood] : ALONE[mood];
   const text = lines ? inTurn(lines, trip.raids) : '';
   return [
     el('div', { class: 'tally' }, count(all.turns, 'turn', 'turns'), count(all.bites, 'bite', 'bites'), count(all.spotted, 'time spotted', 'times spotted', !all.spotted)),

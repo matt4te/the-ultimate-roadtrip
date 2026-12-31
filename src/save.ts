@@ -10,13 +10,13 @@ import { HEROES, PARTS, readLook } from './rules/look.ts';
 import { WON_OVER } from './rules/moose.ts';
 import { GRADES, LIST, RIDDEN } from './rules/wren.ts';
 import { isAct } from './rules/raid.ts';
-import { OWN } from './rules/shop.ts';
+import { SPECIAL } from './rules/shop.ts';
 import { SITES, type Site } from './rules/sites.ts';
 import { TIPS } from './rules/tips.ts';
 import { SCENE_EVERY } from './rules/together.ts';
 import { ride } from './rules/travel.ts';
 import { SCENES } from './talks/together.ts';
-import { campOf, GEAR, LOOT, MATES, MAX_HEADS, MAX_SPARE, newTrip, readTrip, setOut, type Trip } from './rules/trip.ts';
+import { campOf, GEAR, LOOT, MATES, MAX_HEADS, MAX_SETS, MAX_SPARE, newTrip, readTrip, setOut, type Trip } from './rules/trip.ts';
 
 const KEY = 'rt.trip';
 const BROKEN = 'rt.unreadable'; // a save that couldn't be read is kept here rather than lost
@@ -47,9 +47,10 @@ function practiceTrip() {
   if (q.has('scrap')) t.stash.scrap = n('scrap');
   t.bottles = Math.min(n('bottles'), MAX_SPARE);
   t.heads = Math.min(n('heads'), MAX_HEADS);
+  t.batteries = Math.min(n('batteries'), MAX_SETS);
   t.gear = GEAR.filter((g) => q.get('gear')?.split(',').includes(g));
   t.crates = n('crates');
-  if (q.has('looked')) t.looked = OWN.flat(); // nothing in the shops is new to you
+  if (q.has('looked')) t.looked = [...SPECIAL]; // nothing in the shops is new to you
   t.rested = q.has('rested');
   t.bike = Math.min(n('bike'), REPAIRS.length);
   t.fitted = (Object.keys(FITTINGS) as Fitting[]).filter((f) => q.get('fitted')?.split(',').includes(f));

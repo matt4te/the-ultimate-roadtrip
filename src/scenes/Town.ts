@@ -20,9 +20,10 @@ import { goalsDone, hasOpened, milestones, roadOpen as goalsMet } from '../rules
 import { scavenge, underTheSeats } from '../rules/scavenge.ts';
 import { buy, HEADS, hearOf, inCrate, isGear, knows, newGoods, OWN, stockOf, SWAP_SCRAP, WARES, wareState, type Prize, type Ware } from '../rules/shop.ts';
 import { turns } from '../rules/street.ts';
-import { RAID_FOOD, setOut, type Trip } from '../rules/trip.ts';
+import { RAID_FOOD, setOut, usesBatteries, type Trip } from '../rules/trip.ts';
 import { atRoadOut } from '../practice.ts';
 import { change, saveTrip, savingFails, theTrip } from '../save.ts';
+import { openStall, stallNow, type Stall } from '../stall.ts';
 import { showTip } from '../tips.ts';
 import { readouts, type Readouts } from '../readouts.ts';
 import { lookOf, type Fitter, type Lounger, type ShutGarage, type Slot, type TownLook } from '../towns/index.ts';
@@ -177,6 +178,21 @@ export class Town extends Phaser.Scene {
       spot.classList.add('nameless');
       lions[l.on ? 'on' : 'road'].push(spot);
     }
+    const stall = stallNow(trip);
+    const sells: HTMLElement[] = [];
+    if (stall) {
+      const y = at(stall.y);
+      const size = k * (0.65 + stall.y * 0.75);
+      if (this.textures.exists('stall')) this.textures.remove('stall');
+      this.textures.addCanvas('stall', sheet(72, stall.tall + 6, size, (g) => {
+        g.translate(36, stall.tall);
+        stall.paint(g);
+      }));
+      const seller = this.add.image(w / 2 + stall.x * half(y), y, 'stall').setOrigin(0.5, stall.tall / (stall.tall + 6)).setDepth(y / h);
+      this.tweens.add({ targets: seller, scaleY: 1.07, duration: 1500, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
+      const [wide, tall] = [Math.max(64 * size, 48 * perPx), stall.tall * size];
+      sells.push(tapSpot(stall.sign, { x: (seller.x - wide / 2) / perPx, y: (y - tall) / perPx, w: wide / perPx, h: (tall + label) / perPx }, () => this.stall(stall)));
+    }
     if (this.ready) {
       const { x, y } = spots.road;
       if (this.textures.exists('waiting')) this.textures.remove('waiting');
@@ -202,7 +218,7 @@ export class Town extends Phaser.Scene {
       const spot = tapSpot(slot === 'road' ? this.roadName() : name, box, () => this.visit(slot, x, y));
       if (slot === 'road') this.road = spot.querySelector('span')!;
       return spot;
-    }), ...lions.on, this.top.all);
+    }), ...lions.on, ...sells, this.top.all);
     if (!look.road.ready) this.openRoad(); // if Moose was the last milestone, that happened on a raid
     if (wantsTip(trip, 'town')) showTip('town');
   }
@@ -214,6 +230,15 @@ export class Town extends Phaser.Scene {
     this.say(this.nextLine(name, says));
     if (this.tweens.getTweensOf(who).length > 1) return; // hopping already
     this.tweens.add({ targets: who, y: who.y - 7 * this.size, duration: 110, yoyo: true, ease: 'Sine.out' });
+  }
+
+  /** You tapped somebody in the street who sells something. */
+  private stall(s: Stall) {
+    if (panelOpen() || this.fading) return;
+    this.top.calm();
+    const waits = townWaits(theTrip()!, 'other');
+    if (waits) return this.say(WAITS[waits]);
+    openStall(s, this.nextLine, () => this.recount());
   }
 
   /** You tapped a sea lion: up goes its head, and it barks at you. */
@@ -373,6 +398,7 @@ export class Town extends Phaser.Scene {
         site === 'sawmill' && !trip.crank ? el('p', { text: "The drawbridge's crank is locked in the office." }) : null,
         wrens ? el('p', { text: wrens }) : null,
         trip.rested ? el('p', { text: "You're rested: one extra heart." }) : null,
+        usesBatteries(trip) ? el('p', { text: 'Fresh batteries are in: you see farther.' }) : null,
         extra,
         bait),
       who,

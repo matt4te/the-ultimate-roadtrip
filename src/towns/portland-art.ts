@@ -590,6 +590,20 @@ export const paintMittenTrader = (g: Ctx) => {
   box(g, '#ffcf73', 11.5, -20, 7, 6, 2);
   oval(g, '#ffcf73', 10.5, -21, 1.8, 3, -0.5);
 };
+/** And batteries, each one tasted: the hat from the hammock is hers. */
+export const paintBatterySeller = (g: Ctx) => {
+  folk(g, true, { skin: '#b97a56', hair: '#4a2b3a', top: '#3f8a86', legs: '#5b3048' });
+  oval(g, '#cf9447', 0, -42, 14, 3.6);
+  shape(g, '#efb765', () => { g.arc(0, -43, 8, Math.PI, 0); });
+  box(g, '#5f4a48', 12, -14, 19, 14, 2); // a crate of them, standing like bottles
+  for (const [x, c] of [[14, '#d9573f'], [19, '#efb765'], [24, '#5fa39c']] as const) {
+    box(g, c, x, -22, 4, 9, 1);
+    box(g, '#cfcad0', x + 1, -24, 2, 2.5, 0.5);
+  }
+  box(g, '#efb765', -13.5, -36, 8, 4, 1); // and one on its way to her tongue
+  box(g, '#3f8a86', -15, -34, 5, 12, 2.5);
+  dot(g, '#b97a56', -12.5, -33.5, 2.8);
+};
 /** And records, sung on request: there's no power. */
 export const paintRecordTrader = (g: Ctx) => {
   folk(g, true, { skin: '#7d5240', hair: '#2a2036', top: '#a8854f', legs: '#2f3d5c' });

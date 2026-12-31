@@ -783,6 +783,22 @@ export const GOODS: Record<Ware, (g: Ctx, p: Palette) => void> = {
     line(g, p.ink, 6, () => { g.moveTo(-8, -5); g.bezierCurveTo(-8, -18, 9, -17, 9, -5); g.bezierCurveTo(9, 3, 0, 1, 0, 10); });
     dot(g, p.ink, 0, 19, 3.8);
   },
+  batteries(g, p) {
+    // Two of them, a rubber band round the pair
+    for (const [x, turn, c] of [[-11, -0.12, p.red], [12, 0.1, p.teal]] as const) {
+      g.save();
+      g.translate(x, 2);
+      g.rotate(turn);
+      box(g, p.metal, -4, -29, 8, 7, 2);
+      box(g, p.gold, -10, -24, 20, 17, 3);
+      box(g, c, -10, -11, 20, 37, 3);
+      box(g, '#fff6dc', -5, -4, 10, 3, 1); // plus
+      box(g, '#fff6dc', -1.5, -7.5, 3, 10, 1);
+      box(g, 'rgba(255,255,255,.28)', -7, -23, 3.5, 47, 1.5);
+      g.restore();
+    }
+    box(g, p.trunk, -24, 10, 48, 5, 2.5);
+  },
   swap(g, p) {
     g.save();
     g.translate(-13, -9);
