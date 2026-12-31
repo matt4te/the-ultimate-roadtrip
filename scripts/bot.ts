@@ -27,9 +27,10 @@ const CUMIN = process.env.CUMIN;
 const WREN = process.env.WREN;
 
 // GEAR=rod,heads,lamp: what they bring. They cast at the boat adrift, at high shelves, at the vending machine even on their last heart, and at what they can't safely walk up to (reckless ones at whatever they see).
-// And what Wren makes: quiet (the wrapped bat), rod4 (one more cast), and two each of alarm, marbles and soup. They eat when hurt with nobody near, drop marbles for whoever is after them, and set a clock when every safe way is shut.
+// And what Wren makes: quiet (the wrapped bat), rod4 (one more cast), and two each of alarm, marbles and soup. As packed from Bend on: poles (in place of the bat), coat, bottles. HAND=none: bare hands, to compare with. They eat when hurt with nobody near, drop marbles for whoever is after them, and set a clock when every safe way is shut.
 const GEAR = (process.env.GEAR ?? '').split(',');
-const kit = { bottles: 0, hits: 0, room: 0, hearts: 0, ...(GEAR.includes('lamp') ? { light: 2 } : GEAR.includes('light') ? { light: 1 } : {}), ...(GEAR.includes('rod4') ? { rod: CASTS + EXTRA_CASTS } : GEAR.includes('rod') ? { rod: CASTS } : {}), ...(GEAR.includes('heads') ? { heads: MAX_HEADS } : {}), ...(GEAR.includes('quiet') ? { quiet: 1 } : {}), ...Object.fromEntries(GADGETS.filter((g) => GEAR.includes(g)).map((g) => [g, MAX_GADGETS])) };
+const BATLESS = GEAR.includes('poles') || process.env.HAND === 'none';
+const kit = { bottles: GEAR.includes('bottles') ? 3 : 0, hits: process.env.HAND === 'none' ? -10 : 0, room: 0, hearts: 0, ...(GEAR.includes('lamp') ? { light: 2 } : GEAR.includes('light') ? { light: 1 } : {}), ...(GEAR.includes('rod4') ? { rod: CASTS + EXTRA_CASTS } : GEAR.includes('rod') ? { rod: CASTS } : {}), ...(GEAR.includes('heads') ? { heads: MAX_HEADS } : {}), ...(GEAR.includes('quiet') ? { quiet: 1 } : {}), ...(GEAR.includes('poles') ? { poles: 1 } : {}), ...(GEAR.includes('coat') ? { coat: 1 } : {}), ...Object.fromEntries(GADGETS.filter((g) => GEAR.includes(g)).map((g) => [g, MAX_GADGETS])) };
 
 const setupOf = (seed: number, night: boolean, tier: number, site: Site): Setup => ({ seed, night, hungry: false, tier, site, ...(process.env.GEAR ? { kit } : {}), ...(MOOSE ? { withMoose: true } : {}), ...(CUMIN === 'along' ? { withCumin: true } : CUMIN && site === 'docks' ? { cumin: Number(CUMIN) } : {}), ...(WREN && site === 'workshop' ? withWren(Number(WREN), night) : {}) });
 export const withWren = (wren: number, night: boolean) => ({ wren, ...(isDue(wren, night) ? { parcel: LIST } : {}) });
@@ -82,6 +83,8 @@ function choose(r: Raid, careful: boolean): Act {
   const zAt = new Map(r.zombies.map((z) => [idx(z.at), z]));
   const foe = DIRS.map((d) => [d, r.zombies.find((z) => same(z.at, step(r.at, d)))] as const).find(([, z]) => z && z.mood !== 'asleep');
   if (foe && r.bat && (foe[1]!.mood === 'chase' || careful)) return foe[0];
+  // With the bat left home they shove whoever is after them, for as long as it falls for that
+  if (foe && BATLESS && foe[1]!.mood === 'chase' && !foe[1]!.stun && !foe[1]!.held && r.turn >= foe[1]!.braced) return foe[0];
   const after = r.zombies.filter((z) => z.mood === 'chase' && !z.stun).map((z) => apart(z.at, r.at));
   if (r.hp <= Math.max(1, r.hearts - 2) && !after.some((n) => n < 4) && !cantUse(r, 'soup')) return USE.soup;
   if (after.some((n) => n === 2 || n === 3) && !cantUse(r, 'marbles')) return USE.marbles;

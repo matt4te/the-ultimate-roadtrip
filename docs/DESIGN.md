@@ -304,13 +304,15 @@ Built. Matt decided the details on 2026-12-30:
 
 Bend's two upgrades: bat + scrap makes your hits quiet, and rod + part gives one more cast.
 
-**Packing: one hand and 3 loops.** Designed with Matt on 2026-12-30, and not built yet. It starts with your first raid in Bend.
+**Packing: one hand and 3 loops.** Designed with Matt on 2026-12-30, and built on practice links. Matt approved publishing it on 2026-12-30. It starts with your first raid in Bend.
 - Your hand holds the bat or the trekking poles, never both (Matt, 2026-12-30). Without a bat, raids are so much harder that it would have taken one of the 3 spots nearly every time.
-- Everything else, gear and gadgets, shares the 3 loops on your belt. The game remembers your last pick.
+- Everything else, gear and gadgets, shares the 3 loops on your belt. One loop holds all you have of one kind of gadget, and all your bought bottles (Matt, 2026-12-30). Batteries and fish heads need no loop, but batteries only help, and are only used up, if your light comes along.
+- The game remembers your last pick, one for day and one for night (Matt, 2026-12-30). After the first time, the raid's card shows your belt, and Go leaves right away. Tap the belt to change it.
+- **The trekking poles** (Matt, 2026-12-30): a shove sends a zombie two steps back, without a sound, and leaves it flat for 4 turns, after which it has forgotten you. Each zombie falls for it once in 8 turns, and they never knock one out for good. They're in Bend's shop for 8 scrap.
 - An upgrade is the thing itself, not something on top: you own one bat, in its best version. Your light, the storm coat and the fishing rod take one loop each.
 - What you leave behind, you really go without. With no bat you can only shove. With no light at night you see just the tiles beside you, so Moose is worth bringing. By day the light can stay home.
 - The bag, in its best version, the 3 free bottles and one companion always come along, and don't count.
-- **How it's introduced:** a short scene before that first raid. With everything on, you clank at every step, and Moose has had enough. Wren makes you a belt with 3 loops.
+- **How it's introduced:** a short scene before that first raid. With everything on, you clank at every step, and Moose has had enough. Wren makes you a belt with 3 loops, and from then on you wear it, at camp, in the street and on raids. If Cumin comes along, or nobody, Moose complains from camp. The words, in `src/talks/pack.ts`, are first drafts.
 - A 4th loop can be a reward in a later town.
 
 **Bend, the fifth town: bring your own trick.** Designed with Matt on 2026-12-30. Its ride, its camp, Dad's first call, its street and the video store are built, on practice links only. The rest isn't. Until now each place had a trick of its own. Here you start bringing yours.
@@ -318,7 +320,7 @@ Bend's two upgrades: bat + scrap makes your hits quiet, and rod + part gives one
 - **The camp** is by the river, because that's where the car stopped: it dies, and rolls the last stretch. Inner tubes lie on the bank, and Cumin sleeps in one. Wren's workbench goes up here. It's running before your first raid in Bend, so that when packing starts, the 3 loops are already a choice between good things. Wren gives you the scrap and the part for your first alarm clock, so everyone can make something, even if they arrive with nothing.
 - **The street** is wide and bright, with snowy peaks behind. Someone has stuck googly eyes on every sculpture, as really happened there in 2024. At night it's all stars, and the eyes shine.
 - **The shopkeeper** has an outdoor store. He treats the apocalypse as a very long hike, and is having a wonderful time.
-- **What he sells:** trekking poles, gear that lasts, with which a shove sends a zombie two steps back instead of one. Each zombie still falls for it only once in 8 turns, and you only shove without a bat, or with a broken one. And a bear bell, the ready-made gadget: clip it on a zombie from behind, and the others follow him around.
+- **What he sells:** trekking poles, gear that lasts, which go in your hand instead of the bat: see Packing, above. And a bear bell, the ready-made gadget: clip it on a zombie from behind, and the others follow him around.
 - **There's no town mechanic.** Wren does the work at camp.
 - **The free scavenging spot** is the river's lost and found: hundreds of flip-flops, no pairs.
 - **The milestones:** find the kettle, brew your own fuel, which is the main one, and pack 16 food and 12 scrap.
@@ -405,7 +407,7 @@ Burns' two upgrades: bag + string is a drawstring, and the first bite of each ra
 - **At night** (agreed): the lady from Dad's radio, who names the stars after her cats, in a lawn chair with her radio. She knows who you are, because Dad talks about you, and she named a star after you. And somebody on a ladder who is putting up the googly eyes, and denies it. They sell nothing.
 - **By day:** somebody in an inner tube in the middle of the road, waiting for the river.
 - **The sculptures:** a deer, a ball called Doug, a salmon and a knot. Tap one and its eyes roll.
-- **The shop** is called “Leave No Trace”. The poles and the bear bell come later.
+- **The shop** is called “Leave No Trace”. It sells the trekking poles. The bear bell comes later.
 - **Where the garage usually is:** gas pumps, dry, with a sign to wait for the attendant.
 - **The road out:** the zombies are already going around the last roundabout.
 

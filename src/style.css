@@ -305,6 +305,26 @@ textarea { height: 76px; resize: none; font: 14px/1.35 ui-monospace, monospace; 
 .sheet:has(.stuffs) .bubble { min-height: 123px; } /* the longest line, so nothing below moves as you pick */
 @media (max-height: 639px) { .sheet:has(.stuffs) .bubble { min-height: 112px; font-size: 15px; } .sheet:has(.stuffs) { gap: 7px; padding: 12px 20px 6px; } .stuff canvas { width: 32px; height: 32px; } }
 /* Phones narrower than 375, down to 320: more room for the words, so the shops, the mechanics and the map's strip fit without scrolling. After everything it changes */
+/* Packing for a raid: your hand, the belt, and what there is to bring */
+.belt { display: flex; align-items: center; gap: 7px; box-sizing: border-box; width: 100%; padding: 5px 12px 5px 6px; border-radius: 14px; background: var(--deep); color: var(--cream); }
+.belt i { flex: none; width: 46px; height: 46px; box-sizing: border-box; border-radius: 50%; background: #f8e3b8; display: grid; place-items: center; }
+.belt i.hand { border-radius: 12px; margin-right: 6px; }
+.belt i.none { background: none; border: 3px dashed var(--gold); opacity: .55; }
+.belt canvas { width: 38px; height: 38px; }
+.belt span { margin-left: auto; font-weight: 800; font-size: 15px; color: var(--gold); white-space: nowrap; }
+.stuffs.packing { grid-template-columns: repeat(3, 1fr); }
+.packing .stuff { min-height: 62px; align-content: center; }
+.sheet:has(.packing) .about { min-height: 4.2em; }
+@media (max-height: 659px) {
+  .sheet:has(.mates) .belt { padding-block: 3px; }
+  .sheet:has(.mates) .belt i { width: 36px; height: 36px; }
+  .sheet:has(.mates) .belt canvas { width: 30px; height: 30px; }
+  .sheet:has(.packing) { grid-template-columns: 1fr 1fr; font-size: 16px; line-height: 1.25; }
+  .sheet:has(.packing) > * { grid-column: 1 / -1; }
+  .sheet:has(.packing) > .btn { grid-column: auto; min-height: 48px; }
+  .sheet:has(.packing) .about { min-height: 3.8em; }
+}
+/* And on a narrow one */
 @media (max-width: 374px) {
   .panel:has(.picks) { padding-left: 8px; padding-right: 8px; }
   .sheet:has(.picks) { padding-left: 12px; padding-right: 12px; }

@@ -19,7 +19,7 @@ const EVENTS: Partial<Record<Event['t'], [Sound, number]>> = {
   // Wren's gadgets
   wound: ['reel', 0.5], spilled: ['marbles', 0.45], slipped: ['marbles', 0.7], slurped: ['slurp', 0.45],
   // Cumin. He only barks when zombies can hear it, so spotting Moose is all breath
-  charge: ['woof', 1], flattened: ['hit', 0.8], nervous: ['whine', 0.8],
+  charge: ['woof', 1], flattened: ['hit', 0.8], tipped: ['bump', 0.8], nervous: ['whine', 0.8],
   launched: ['spin', 0.8], bowled: ['hit', 0.8], tangled: ['snap', 0.3], woof: ['woof', 1], chase: ['pant', 0.9], follows: ['pant', 0.7], bored: ['pant', 0.7], soothed: ['pant', 0.6], joined: ['pant', 1],
 };
 const VOICES: Sound[] = ['bite', 'snarl', 'groan']; // one a turn, the first of these
@@ -53,6 +53,7 @@ export function turnSounds(r: Raid, a: Act, from: Spot, ev: Event[]): Cue[] {
     if (e.t === 'woke' && lit(r, e.at)) add('groan', 0.8, e.at);
     if (e.t === 'told' && e.by === 'cumin' && e.real.length) add('whine', 0.8);
     if (e.t === 'sprung' && e.kind === 'chain') add('snap', 0.9, e.at);
+    if (e.t === 'shoved' && r.kit?.poles) continue; // without a sound, but for the flop
     const own = EVENTS[e.t];
     if (own) add(own[0], own[1], e.at);
   }

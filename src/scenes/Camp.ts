@@ -11,6 +11,7 @@ import { helmetOn, jobsDone, nextRepair, type Fitting } from '../rules/bike.ts';
 import { openFriend, paintBubble } from '../friends.ts';
 import { tripHead } from '../hud.ts';
 import { BY_DAY, BY_NIGHT, IN_BASKET, MOOSE } from '../moose.ts';
+import { wearBelt } from '../pack.ts';
 import { playCall } from '../radio.ts';
 import { paintPegged } from '../postcard-art.ts';
 import { openPostcards } from '../postcards.ts';
@@ -196,6 +197,7 @@ export class Camp extends Phaser.Scene {
     make('hero', 44, 56, (g) => {
       g.translate(22, 32);
       paintHero(g, trip.look);
+      wearBelt(g, trip);
     });
     this.moose = this.cumin = this.wren = this.bench = null;
     this.rest = 'open';

@@ -40,6 +40,8 @@ const HEAR_SAW = 99; // everywhere
 export const SAW_TURNS = 8; // how long the big saw runs
 export const SAW_LOADS = 2; // how often it can be started
 export const PRY = 2; // turns it takes to open a sealed crate
+/** What a shove with the trekking poles does: this many steps back, and flat for this many turns, without a sound. */
+export const POLES = { back: 2, flat: 4 };
 export const HEAR_ASLEEP = 3; // however loud it is, sleepers farther off than this sleep on
 export const WARNING = 5; // turns between knowing that another one is coming, and where, and it getting there
 const BREATHER = 3; // turns in a hiding place that give a heart back, once for each place
@@ -57,7 +59,7 @@ export type Zombie = {
   lured: boolean; // hurrying to a bottle, the saw or an alarm clock, and hardly looking anywhere else
   braced: number; // until this turn, a shove won't move it
   knows: boolean; // it saw you get into your hiding place
-  flat?: true; // Cumin ran into it, and it's down for as long as it's stunned
+  flat?: true; // Cumin ran into it, or it slipped, or the poles sent it over, and it's down for as long as it's stunned
   hat?: true; // a hard hat, which takes the worst of the first hit
   figure?: true; // it stood among the wax ones, in costume
   held?: number; // turns it's stuck in a chain: it can't walk, but it sees, and bites whoever is beside it
@@ -69,8 +71,9 @@ export type Zombie = {
 /** What you bring on top of what every raid starts with: more bottles, more hits in the bat, more room in the bag, more hearts.
  *  `light`: how many steps farther your flashlight or lamp reaches. `coat`: hearts from the storm coat, on top of `hearts`. `rod`: casts of the fishing rod. `heads`: fish heads, to toss.
  *  `quiet`: Wren has wrapped the bat, so nothing hears a hit. `alarm`, `marbles` and `soup`: how many of those gadgets (src/rules/gadgets.ts).
+ *  `poles`: they're in your hand instead of the bat. `dark`: your light stayed home, so at night you see only the tiles beside you.
  *  Raids without them leave them out. */
-export type Kit = { bottles: number; hits: number; room: number; hearts: number; light?: number; coat?: number; rod?: number; heads?: number; quiet?: number } & Partial<Record<Gadget, number>>;
+export type Kit = { bottles: number; hits: number; room: number; hearts: number; light?: number; coat?: number; rod?: number; heads?: number; quiet?: number; poles?: number; dark?: number } & Partial<Record<Gadget, number>>;
 /** `tier`: how hard it is, 0 to 2. It goes up as you make it out of raids. No `kit` means nothing extra, and no `site` means the gas station.
  *  `moose`: how far you've got with him (src/rules/moose.ts). Without it he isn't there.
  *  `crank`: the drawbridge's crank is still here to find, in the sawmill's office.
@@ -128,6 +131,7 @@ export type Event =
   | { t: 'unsafe'; at: Spot; why: 'zombie' | 'noise' | 'far' } // Moose won't go to him, or the count waits
   | { t: 'calmer'; at: Spot; n: number }
   | { t: 'charge'; at: Spot; way: Spot[] } // Cumin, along on a raid: where from, and every tile he runs over
+  | { t: 'tipped'; id: number; at: Spot } // over it goes, with the poles: where it lies
   | { t: 'flattened'; id: number; at: Spot } // where he hit it
   | { t: 'aside' | 'eased'; at: Spot } // a sea lion gets out of his way, and he has calmed down
   | { t: 'nervous'; at: Spot; n: 1 | 2 }
@@ -339,7 +343,7 @@ function build(setup: Setup, n: number): Raid {
   if (setup.crank && name === 'sawmill') finds[dice(setup.seed, 'crank').pick(where('b'))].unshift('crank');
   const { kit } = setup;
   const hearts = HEARTS + (kit?.hearts ?? 0) + (kit?.coat ?? 0);
-  const r: Raid = { ...setup, tiles, finds, bare: [], zombies: [], nextId: 1, at: start, hp: hearts - (setup.hungry ? 1 : 0), hearts, bag: [], room: BAG + (kit?.room ?? 0), bottles: FREE_BOTTLES + (kit?.bottles ?? 0), heads: kit?.heads ?? 0, casts: kit?.rod ?? 0, bat: BAT_HITS + (kit?.hits ?? 0), fuse: false, key: false, power: false, rest: 0, rested: [], turn: 0, over: null, loose: [], saw: 0, loads: SAW_LOADS, drops: [], gotCrank: false, cat: null, lions: [], figures: [], pal: null, dog: null, hound: null, rollers: [], traps: [], held: 0, tvs: [], gadgets: { ...noGadgets(), alarm: kit?.alarm ?? 0, marbles: kit?.marbles ?? 0, soup: kit?.soup ?? 0 }, clocks: [], marbles: [], maker: null, coming: null };
+  const r: Raid = { ...setup, tiles, finds, bare: [], zombies: [], nextId: 1, at: start, hp: hearts - (setup.hungry ? 1 : 0), hearts, bag: [], room: BAG + (kit?.room ?? 0), bottles: FREE_BOTTLES + (kit?.bottles ?? 0), heads: kit?.heads ?? 0, casts: kit?.rod ?? 0, bat: kit?.poles ? 0 : BAT_HITS + (kit?.hits ?? 0), fuse: false, key: false, power: false, rest: 0, rested: [], turn: 0, over: null, loose: [], saw: 0, loads: SAW_LOADS, drops: [], gotCrank: false, cat: null, lions: [], figures: [], pal: null, dog: null, hound: null, rollers: [], traps: [], held: 0, tvs: [], gadgets: { ...noGadgets(), alarm: kit?.alarm ?? 0, marbles: kit?.marbles ?? 0, soup: kit?.soup ?? 0 }, clocks: [], marbles: [], maker: null, coming: null };
   // Who's there. The stock room is only guarded once you know your way around
   const inStock = new Set(where('.').filter((i) => !toward(r, spot(i), start)));
   // Once everyone else is in place
@@ -609,7 +613,7 @@ export function lit(r: Raid, s: Spot) {
   if (!r.night) return true;
   if (r.power && s.y < SITES[r.site ?? 'gas'].inside) return true;
   if (r.tvs.length && glows(r, s)) return true;
-  return Math.hypot(s.x - r.at.x, s.y - r.at.y) <= 3.7 + (r.kit?.light ?? 0) && clearLine(r, r.at, s);
+  return Math.hypot(s.x - r.at.x, s.y - r.at.y) <= (r.kit?.dark ? 1.5 : 3.7 + (r.kit?.light ?? 0)) && clearLine(r, r.at, s);
 }
 export const canThrow = (r: Raid, s: Spot) =>
   r.bottles > 0 && !r.over && onBoard(s) && seeOver(tileAt(r, s)) && !['~', 'M', 'A', 'Y'].includes(tileAt(r, s)) && !same(s, r.at) && Math.hypot(s.x - r.at.x, s.y - r.at.y) <= THROW_RANGE && clearLine(r, r.at, s);
@@ -679,15 +683,25 @@ function bash(r: Raid, z: Zombie, d: Dir, ev: Event[]) {
     if (!r.bat) ev.push({ t: 'batbroke', at: r.at });
   } else ev.push({ t: 'shoved', id: z.id, at: z.at });
   if (z.hp > 0) {
-    const to = go(z.at, d);
-    if (!z.held && open(tileAt(r, to)) && !at(r, to) && !standing(r, to) && (armed || r.turn >= z.braced)) z.at = to;
-    if (!armed && r.turn >= z.braced) z.braced = r.turn + 8; // it won't fall for that twice
+    const free = (s: Spot) => open(tileAt(r, s)) && !at(r, s) && !standing(r, s);
+    const falls = !armed && r.turn >= z.braced;
+    const poles = !!r.kit?.poles;
+    // Two steps with the poles, unless the first has something waiting on the floor
+    if (!z.held && (armed || falls))
+      for (let n = poles ? POLES.back : 1; n && free(go(z.at, d)); n--) {
+        z.at = go(z.at, d);
+        if (trapAt(r, z.at) || r.marbles.includes(idx(z.at))) break;
+      }
+    if (falls) z.braced = r.turn + 8; // it won't fall for that twice
     z.stun = armed ? 3 : z.flat ? z.stun : 0; // a shove only buys distance, unless it's down already
-    if (unaware && !z.flat) Object.assign(z, { mood: 'chase', goal: r.at, timer: 3, knows: false, lured: false });
+    if (falls && poles && !z.flat) {
+      flatten(z, POLES.flat);
+      ev.push({ t: 'tipped', id: z.id, at: z.at });
+    } else if (unaware && !z.flat) Object.assign(z, { mood: 'chase', goal: r.at, timer: 3, knows: false, lured: false });
   }
   const { echo } = SITES[r.site ?? 'gas'];
   const size = !unaware || z.hp > 0 ? HEAR_FIGHT : echo;
-  if (size && !(armed && r.kit?.quiet)) noise(r, r.at, size, 'fight', ev); // wrapped, it's silent, even on the hit that breaks it
+  if (size && !(armed && r.kit?.quiet) && !r.kit?.poles) noise(r, r.at, size, 'fight', ev); // wrapped, it's silent, even on the hit that breaks it
   if (z.hp > 0) treads(r, z, ev); // you can knock one into a trap
 }
 

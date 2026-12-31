@@ -722,6 +722,20 @@ export const GOODS: Record<Ware, (g: Ctx, p: Palette) => void> = {
     g.restore();
     line(g, p.ink, 2.6, () => { g.moveTo(23, 10); g.lineTo(23, 20); g.bezierCurveTo(23, 29, 12, 28, 13, 19); }); // the hook
   },
+  poles(g, p) {
+    // Two of them, crossed
+    for (const s of [-1, 1]) {
+      g.save();
+      g.rotate(0.42 * s);
+      line(g, p.metal, 4, () => { g.moveTo(0, -20); g.lineTo(0, 30); });
+      line(g, s > 0 ? p.red : p.teal, 5, () => { g.moveTo(0, -20); g.lineTo(0, 2); });
+      box(g, p.ink, -4, -33, 8, 16, 3.5); // the grip
+      line(g, p.ink, 2, () => { g.moveTo(3, -29); g.bezierCurveTo(13, -28, 11, -14, 3, -18); }); // its strap
+      oval(g, p.ink, 0, 24, 7.5, 2.8); // the basket
+      line(g, p.ink, 2.5, () => { g.moveTo(0, 26); g.lineTo(0, 34); });
+      g.restore();
+    }
+  },
   lamp(g, p) {
     for (const s of [-1, 1]) poly(g, 'rgba(255,207,115,.6)', 8 * s, -9, 33 * s, -20, 33 * s, 16, 8 * s, 5); // its beams
     line(g, p.ink, 3.5, () => { g.moveTo(-10, -24); g.bezierCurveTo(-10, -37, 10, -37, 10, -24); });

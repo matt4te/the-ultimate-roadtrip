@@ -12,6 +12,7 @@ import { HEROES, PARTS, readLook } from './rules/look.ts';
 import { WON_OVER } from './rules/moose.ts';
 import { GRADES, LIST, RIDDEN } from './rules/wren.ts';
 import { isAct } from './rules/raid.ts';
+import { LOOPS, MAX_LOOPS } from './rules/pack.ts';
 import { SPECIAL } from './rules/shop.ts';
 import { SITES, type Site } from './rules/sites.ts';
 import { TIPS } from './rules/tips.ts';
@@ -56,6 +57,16 @@ function practiceTrip() {
   t.better = BETTER.filter((b) => q.get('better')?.split(',').includes(b));
   if (t.better.includes('rod')) t.gear = GEAR.filter((g) => g === 'rod' || t.gear.includes(g));
   t.gifted = q.has('gifted');
+  // `&pack=poles,light,rod`: the belt is made, and that's your last pick, by day and by night. You own what you name. `&pack` alone: the belt, and nothing picked yet
+  if (q.has('pack')) {
+    const named = q.get('pack')!.split(',');
+    const loops = LOOPS.filter((id) => named.includes(id)).slice(0, MAX_LOOPS);
+    t.gear = GEAR.filter((g) => t.gear.includes(g) || (['coat', 'rod', 'poles'].includes(g) && named.includes(g)));
+    if (loops.includes('bottles')) t.bottles ||= 1;
+    for (const g of GADGETS) if (loops.includes(g)) t.gadgets[g] ||= 1;
+    const pick = named[0] ? { hand: named.includes('poles') ? ('poles' as const) : ('bat' as const), loops } : null;
+    t.pack = { day: pick, night: pick };
+  }
   t.crates = n('crates');
   if (q.has('looked')) t.looked = [...SPECIAL]; // nothing in the shops is new to you
   t.rested = q.has('rested');

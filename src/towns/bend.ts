@@ -185,6 +185,10 @@ export const BEND: TownLook = {
         "“The slow walkers are out again. Terrible posture. But you can't fault the distance.”",
       ],
     },
+    fresh: {
+      day: '“Trekking poles! Fresh in! Well, I found them. On a mountain. Next to a very empty tent.”',
+      night: '“Trekking poles! They poke, they lean, and they never complain. My three favorite things.”',
+    },
     pitch: {
       food: { name: 'Food', line: '“Trail mix! I already ate the chocolate ones. That part is called the trail tax.”' },
       bottle: { name: 'Bottle', line: '“Throw it, and they all hike over to look. For some of them, it\'s the highlight of the day.”' },
@@ -193,6 +197,7 @@ export const BEND: TownLook = {
       coat: { name: 'Storm coat', line: "“One extra heart, every raid. There's no bad weather, only bad coats! And bites.”" },
       rod: { name: 'Fishing rod', line: '“Hooks things from three steps away, three times a raid. I once caught a sign. I let it go.”' },
       lamp: { name: 'Lighthouse lamp', line: '“You see two steps farther at night. A flashlight does one. The moths will adore you.”', dark: "“You see two steps farther at night. I don't take it out by day. The sun gets jealous.”" },
+      poles: { name: 'Trekking poles', line: '“They go in your hand, not a bat. One poke, and it lies down. No noise! No hard feelings!”' },
       swap: { name: 'Swap a part', line: '“Two scrap for it. First rule of the trail: if you don\'t need it, don\'t carry it.”' },
     },
     swapNeeded: '“Two scrap for it. But you still need that one. Second rule: if you need it, carry it.”',
@@ -206,11 +211,12 @@ export const BEND: TownLook = {
       noParts: '“No parts on you? Good! Light feet! When you do have one, it\'s worth two scrap.”',
     },
     about: {
-      bat: { about: 'It went up three mountains as a walking stick. Halfway down the third, it was needed for something else.', note: 'Every raid: 15 hits instead of 10' },
+      bat: { about: 'It went up three mountains as a walking stick. Halfway down the third, it was needed for something else.', note: 'In your hand: 15 hits instead of 10' },
       bag: { about: 'It has a strap for every part of you, and one more that nobody has ever worked out.', note: 'Every raid: 6 slots in your bag instead of 5' },
-      coat: { about: 'Tested on a mountain, in a blizzard, by a man who was having a lovely time.', note: 'Every raid: one extra heart, the yellow one' },
-      rod: { about: 'It folds up so small that he has lost it four times. He found it with his foot each time.', note: 'Every raid: 3 casts, up to 3 steps away. High shelves and vending machines too, for no heart' },
-      lamp: { about: 'He lit his tent with it once. Two people knocked, and asked if there were any rooms.', note: 'Night raids: you see 2 steps farther' },
+      coat: { about: 'Tested on a mountain, in a blizzard, by a man who was having a lovely time.', note: 'In a loop on your belt: one extra heart, the yellow one' },
+      rod: { about: 'It folds up so small that he has lost it four times. He found it with his foot each time.', note: 'In a loop on your belt: 3 casts, up to 3 steps away. High shelves and vending machines too, for no heart' },
+      lamp: { about: 'He lit his tent with it once. Two people knocked, and asked if there were any rooms.', note: 'In a loop on your belt: you see 2 steps farther at night' },
+      poles: { about: 'He walked four hundred miles with these. Then he sat down, and has been in a very good mood since.', note: 'In your hand instead of the bat: a shove sends a zombie 2 steps back and flat for 4 turns, silently' },
     },
   },
   wreck: {

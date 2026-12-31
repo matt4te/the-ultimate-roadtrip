@@ -4,6 +4,8 @@ import { GOODS, grain, paintArm, paintEyes, paintGap, paintHero, paintBlade, pai
 import { openBackup } from '../backup.ts';
 import { GADGET_ART, paintPouch, paintSpill } from '../bench-art.ts';
 import { itemCard } from '../item-card.ts';
+import { wearBelt } from '../pack.ts';
+import { POLING } from '../talks/pack.ts';
 import { BOOK, paintHigh, paintRolling, SHELVES } from '../bookstore.ts';
 import { CARTS, CHALK, LINO, paintBench, paintCart, paintLocker, paintLoose, paintRack, paintTrap, TRAPS } from '../workshop.ts';
 import { CARPET, GLOW, paintCounter, paintReturns, paintTapes, paintTv, VIDEO } from '../video.ts';
@@ -134,6 +136,7 @@ export class Raid extends Phaser.Scene {
   private put: Phaser.GameObjects.GameObject[] = []; // alarm clocks and marbles on the floor
   private pouch = false; // you're looking at what Wren made, in place of the usual buttons
   private chats = 0; // what the clerk has said
+  private tips = 0; // how many the poles have sent over
   private rainBar: HTMLElement | null = null;
   private wren: { img: Phaser.GameObjects.Image; mark: Phaser.GameObjects.Text; line: Phaser.GameObjects.Graphics } | null = null;
   private hearts!: HTMLElement;
@@ -376,6 +379,7 @@ export class Raid extends Phaser.Scene {
     make('r-hero', 44, 56, (g) => {
       g.translate(22, 32);
       paintHero(g, theTrip()!.look);
+      wearBelt(g, theTrip()!);
     });
     for (const kind of ['', '-back', '-asleep', '-boss', '-boss-back', '-hat', '-hat-back'])
       make(`r-zombie${kind}`, 48, 56, (g) => {
@@ -1131,9 +1135,9 @@ export class Raid extends Phaser.Scene {
 
   private dock() {
     const { r, p } = this;
-    this.hearts.replaceChildren(...Array.from({ length: r.hearts }, (_, i) => el('i', { class: `${i < (r.kit?.coat ?? 0) ? 'coat' : ''} ${i < r.hp ? '' : 'gone'}` })), el('b', { text: `${r.bat ? `Bat ${r.bat}` : 'Bat broken'}${r.key ? ' · Key' : ''}${r.gotCrank ? ' · Crank' : ''}${r.held ? ` · Chained ${r.held}` : ''}${r.saw ? ` · Saw ${r.saw}` : ''}${this.catNote()}` }));
+    this.hearts.replaceChildren(...Array.from({ length: r.hearts }, (_, i) => el('i', { class: `${i < (r.kit?.coat ?? 0) ? 'coat' : ''} ${i < r.hp ? '' : 'gone'}` })), el('b', { text: `${r.kit?.poles ? 'Poles' : r.bat ? `Bat ${r.bat}` : 'Bat broken'}${r.key ? ' · Key' : ''}${r.gotCrank ? ' · Crank' : ''}${r.held ? ` · Chained ${r.held}` : ''}${r.saw ? ` · Saw ${r.saw}` : ''}${this.catNote()}` }));
     this.hearts.setAttribute('role', 'img');
-    this.hearts.setAttribute('aria-label', `${r.hp} of ${r.hearts} hearts. ${r.bat ? `The bat has ${r.bat} hits left` : 'The bat is broken'}${r.key ? `. You have the key to the ${this.locked}` : ''}${r.gotCrank ? '. You have the crank' : ''}${r.held ? `. A chain holds you for ${r.held} more turns` : ''}${r.saw ? `. The saw runs for ${r.saw} more turns` : ''}`);
+    this.hearts.setAttribute('aria-label', `${r.hp} of ${r.hearts} hearts. ${r.kit?.poles ? 'You have the trekking poles' : r.bat ? `The bat has ${r.bat} hits left` : 'The bat is broken'}${r.key ? `. You have the key to the ${this.locked}` : ''}${r.gotCrank ? '. You have the crank' : ''}${r.held ? `. A chain holds you for ${r.held} more turns` : ''}${r.saw ? `. The saw runs for ${r.saw} more turns` : ''}`);
     const sky = rain(r);
     if (sky && this.rainBar) {
       const now = r.turn % (DRIZZLE + POUR);
@@ -1787,6 +1791,8 @@ export class Raid extends Phaser.Scene {
       else if (e.t === 'clerk') lines.push(VIDEO.CLERK[this.chats++ % VIDEO.CLERK.length]);
       else if (e.t === 'killed') this.float(e.at, 'Down'), lines.push(ev.some((o) => o.t === 'noise' && o.from !== 'saw' && o.from !== 'alarm' && o.from !== 'bark') ? (woke ? 'Down.' : 'Down. The fight made some noise.') : drowned ? 'Down. The rain drowned it out.' : 'Down, and nothing heard it.');
       else if (e.t === 'bashed') lines.push('A solid hit. One more should do it.');
+      else if (e.t === 'tipped') this.float(e.at, 'Flop', '#ffd98a'), lines.push(POLING.TIPPED[this.tips++ % POLING.TIPPED.length]);
+      else if (e.t === 'shoved' && r.kit?.poles) ev.some((o) => o.t === 'tipped') || lines.push(POLING.WISE);
       else if (e.t === 'shoved') lines.push('Your bat is broken. A shove buys you a step, once.');
       else if (e.t === 'batbroke') lines.push('Your bat breaks!');
       else if (e.t === 'found') {

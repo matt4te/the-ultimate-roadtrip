@@ -7,6 +7,7 @@ import { FISH_HEADS } from '../moose.ts';
 import { YOURS } from '../rules/cumin.ts';
 import { itemCard } from '../item-card.ts';
 import { pickMate } from '../mates.ts';
+import { beltRow, openPack, paintBelt, wearBelt } from '../pack.ts';
 import { openMilestones } from '../milestones.ts';
 import { pickMenu } from '../pick-menu.ts';
 import { standInLine } from '../queue.ts';
@@ -20,8 +21,10 @@ import { goalsDone, hasOpened, milestones, roadOpen as goalsMet } from '../rules
 import { scavenge, underTheSeats } from '../rules/scavenge.ts';
 import { buy, HEADS, hearOf, inCrate, isGear, knows, newGoods, OWN, stockOf, SWAP_SCRAP, WARES, wareState, type Prize, type Ware } from '../rules/shop.ts';
 import { turns } from '../rules/street.ts';
-import { RAID_FOOD, setOut, usesBatteries, type Trip } from '../rules/trip.ts';
-import { atRoadOut } from '../practice.ts';
+import { hasPick, needsBelt, packs, pickOf } from '../rules/pack.ts';
+import type { Site } from '../rules/sites.ts';
+import { mateOf, RAID_FOOD, setOut, usesBatteries, type Trip } from '../rules/trip.ts';
+import { askedForBelt, atRoadOut } from '../practice.ts';
 import { change, saveTrip, savingFails, theTrip } from '../save.ts';
 import { openStall, stallNow, type Stall } from '../stall.ts';
 import { showTip } from '../tips.ts';
@@ -29,7 +32,8 @@ import { readouts, type Readouts } from '../readouts.ts';
 import { lookOf, type Fitter, type Lounger, type ShutGarage, type Slot, type TownLook } from '../towns/index.ts';
 import { ambience, music, play } from '../sound.ts';
 import { bringing } from '../talks/bench.ts';
-import { onCard } from '../wren.ts';
+import { BELT_CARD, CLANKING, CLANKS, PACK } from '../talks/pack.ts';
+import { onCard, speak } from '../wren.ts';
 import { RIDDEN } from '../rules/wren.ts';
 import { button, el, panel, panelOpen, screenSize, setNight, show, tapSpot } from '../ui.ts';
 
@@ -155,11 +159,7 @@ export class Town extends Phaser.Scene {
       this.tweens.add({ targets: glow, alpha: 0.5, duration: 1400, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
     }
 
-    if (this.textures.exists('walker')) this.textures.remove('walker');
-    this.textures.addCanvas('walker', sheet(44, 56, 1.9 * k, (g) => {
-      g.translate(22, 32);
-      paintHero(g, trip.look);
-    }));
+    this.dress();
     this.hero = this.add.image(w / 2, at(0.9), 'walker');
     this.sortHero();
     const lions: { road: HTMLElement[]; on: HTMLElement[] } = { road: [], on: [] };
@@ -224,6 +224,64 @@ export class Town extends Phaser.Scene {
     }), ...lions.on, ...sells, this.top.all);
     if (!look.road.ready) this.openRoad(); // if Moose was the last milestone, that happened on a raid
     if (wantsTip(trip, 'town')) showTip('town');
+    if (askedForBelt && needsBelt(trip)) this.clank(() => this.pack('video'));
+  }
+
+  /** You, as you walk the street, with your belt on once you have it. */
+  private dress() {
+    const trip = theTrip()!;
+    if (this.textures.exists('walker')) this.textures.remove('walker');
+    this.textures.addCanvas('walker', sheet(44, 56, 1.9 * this.size, (g) => {
+      g.translate(22, 32);
+      paintHero(g, trip.look);
+      wearBelt(g, trip);
+    }));
+  }
+
+  /** Off to a raid. */
+  private leave(site: Site) {
+    saveTrip(setOut(theTrip()!, site));
+    this.scene.start('raid');
+  }
+  /** Pick what comes along first. */
+  private pack(site: Site) {
+    openPack(() => this.leave(site), () => this.redress());
+  }
+  private redress() {
+    this.dress();
+    this.hero.setTexture('walker');
+  }
+
+  /** Before your first raid in Bend: you walk down the street with everything on you, and it's loud. Moose has had enough, and Wren makes you a belt. Closing the game halfway means seeing it again. */
+  private clank(onDone: () => void) {
+    const trip = theTrip()!;
+    this.fading = true;
+    this.top.calm();
+    this.say('You bring everything you own. All of it.');
+    const { x: toX, y: toY } = { x: this.scale.width / 2 - 40, y: this.scale.height * 0.6 };
+    const { height: h, width: w } = this.scale;
+    this.tweens.killTweensOf(this.hero);
+    this.hero.setPosition(w / 2, h * 0.9).setFlipX(false);
+    this.sortHero();
+    CLANKS.forEach((word, i) => this.time.delayedCall(250 + i * 420, () => {
+      const part = (i + 1) / CLANKS.length;
+      play('clank', { vol: 0.5 + (i % 2) * 0.3 });
+      this.tweens.add({ targets: this.hero, x: w / 2 + (toX - w / 2) * part, y: h * 0.9 + (toY - h * 0.9) * part, angle: i % 2 ? 7 : -7, duration: 300, ease: 'Sine.out', onUpdate: () => this.sortHero() });
+      const side = i % 2 ? 1 : -1;
+      const text = this.add.text(this.hero.x + side * 70 * this.size, this.hero.y - 40 * this.size, word, { fontFamily: 'Jost', fontStyle: '800', fontSize: `${Math.round(Math.max(26 * this.size, 56))}px`, color: '#ffd98a', stroke: '#3a2438', strokeThickness: 12 }).setOrigin(0.5).setAngle(side * 10).setDepth(3);
+      this.tweens.add({ targets: text, y: text.y - 60 * this.size, alpha: { from: 1, to: 0 }, delay: 260, duration: 700, onComplete: () => text.destroy() });
+    }));
+    this.time.delayedCall(500 + CLANKS.length * 420, () => {
+      this.hero.setAngle(0);
+      this.fading = false;
+      const night = isNight(trip.half);
+      speak('Clank', CLANKING[mateOf(trip)], night, () => {
+        change({ pack: { day: null, night: null } });
+        this.redress();
+        this.say('Your belt is on, and you walk without a sound.');
+        itemCard({ ...BELT_CARD, paint: paintBelt }, night, onDone);
+      }, 'Put it on');
+    });
   }
 
   /** You tapped somebody in the street, and they have something to say. `stir`: what happens to them, instead of a hop. */
@@ -445,12 +503,20 @@ export class Town extends Phaser.Scene {
         wrens ? el('p', { text: wrens }) : null,
         trip.rested ? el('p', { text: "You're rested: one extra heart." }) : null,
         usesBatteries(trip) ? el('p', { text: 'Fresh batteries are in: you see farther.' }) : null,
-        ...bringing(trip).map((text) => el('p', { text })),
+        ...(packs(trip) ? [] : bringing(trip)).map((text) => el('p', { text })),
+        packs(trip) && hasPick(trip) && night && !pickOf(trip).loops.includes('light') ? el('p', { text: PACK.DARK }) : null,
         bait),
+      packs(trip) && hasPick(trip) ? beltRow(trip, () => {
+        shut();
+        this.pack(site);
+      }) : null,
       who,
-      button('Go', () => {
-        saveTrip(setOut(theTrip()!, site));
-        this.scene.start('raid');
+      button(packs(trip) && !hasPick(trip) ? 'Pack' : 'Go', () => {
+        const t = theTrip()!;
+        if (!needsBelt(t) && (!packs(t) || hasPick(t))) return this.leave(site);
+        shut();
+        if (needsBelt(t)) this.clank(() => this.pack(site));
+        else this.pack(site);
       }), button('Not now', () => shut(), 'plain'));
   }
 
