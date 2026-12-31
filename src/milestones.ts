@@ -26,7 +26,7 @@ const HINTS: Record<Goal, (t: Trip) => string> = {
   mechanic: (t) => (t.wren ? wrenHint(t) : 'The garage in town is shut. Whoever ran it took the good tools.'),
   sidecar: (t) => (t.fitted.includes('sidecar') ? "Wren's bike is bolted to it. She says it's your car that is the sidecar." : t.wren === RIDDEN ? `Wren wants to bolt her bike to it. See her at camp, with ${FITTINGS.sidecar.parts} parts.` : 'It got you this far, noisily. First, find someone who can fix things.'),
   // What she wants it for stays a surprise
-  kettle: () => "A big copper one, in the brewery's back room. Wren wants it, and won't say why.",
+  kettle: (t) => t.kettle ? "It's at camp, behind the car. Wren has already hugged it." : "A big copper one, in the brewery's back room. Wren wants it, and won't say why.",
   fuel: () => 'The needle is on E, and nobody here sells fuel. Wren says it is under control.',
   // That it won't start stays a surprise
   newcar: () => "It's in the barn, under a sheet. Wren says some of it is missing, and so is the key.",

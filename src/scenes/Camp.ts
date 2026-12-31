@@ -2,6 +2,7 @@
 import Phaser from 'phaser';
 import { grain, paintHero, paintMoose, paintMooseAsleep, paintMooseInBasket, paintTarp, sheet } from '../art.ts';
 import { ON_BOOK, paintBookFlat } from '../bookstore.ts';
+import { ON_KETTLE, paintKettleAtCamp } from '../brewery.ts';
 import { openBench } from '../bench.ts';
 import { paintWorkbench } from '../bench-art.ts';
 import { lightFire, paintFirePit } from '../campfire.ts';
@@ -64,6 +65,8 @@ export class Camp extends Phaser.Scene {
   private wren: Spot | null = null; // where Wren has put her toolbox, once she has moved in
   private bench: Spot | null = null; // and her workbench, from Bend on
   private benches = 0; // how often you've been to that
+  private kettle: Spot | null = null; // the copper kettle, from Bend's brewery
+  private bongs = 0; // what's been said about it
   private benchMade = () => {}; // shows what's new after it
   private rest: Rest = 'open';
   private asleep = false; // he's on the book from Portland
@@ -199,6 +202,12 @@ export class Camp extends Phaser.Scene {
       paintHero(g, trip.look);
       wearBelt(g, trip);
     });
+    this.kettle = trip.kettle && this.place.back ? this.place.back : null;
+    if (this.kettle) {
+      make('kettle', 66, 70, (g) => (g.translate(33, 42), paintKettleAtCamp(g, p)));
+      const s = this.middle(this.kettle);
+      keep('car', this.add.image(s.x, s.y, 'kettle').setOrigin(0.5, 42 / 70).setDepth(this.kettle.y));
+    }
     this.moose = this.cumin = this.wren = this.bench = null;
     this.rest = 'open';
     this.book = null;
@@ -541,11 +550,12 @@ export class Camp extends Phaser.Scene {
     const onBook = !onMoose && !!this.book && walked.at.x === this.book.x && walked.at.y === this.book.y;
     const onWren = !!this.wren && walked.at.x === this.wren.x && walked.at.y === this.wren.y;
     const onBench = !!this.bench && walked.at.x === this.bench.x && walked.at.y === this.bench.y;
-    const at = onMoose || onCumin || onBook || onWren || onBench ? from : walked.at;
+    const onKettle = !!this.kettle && walked.at.x === this.kettle.x && walked.at.y === this.kettle.y && !(from.x === this.kettle.x && from.y === this.kettle.y);
+    const at = onMoose || onCumin || onBook || onWren || onBench || onKettle ? from : walked.at;
     const { hit } = walked;
     if (d === 'E' || d === 'W') this.hero.setFlipX(d === 'W');
     this.busy = true;
-    if (hit || onMoose || onCumin || onBook || onWren || onBench) {
+    if (hit || onMoose || onCumin || onBook || onWren || onBench || onKettle) {
       this.swipes.release(); // one bump for each swipe
       const m = this.middle(from);
       const reach = this.tile * 0.16;
@@ -556,6 +566,7 @@ export class Camp extends Phaser.Scene {
       else if (onWren) this.wrenTalks();
       else if (onBench) this.toBench();
       else if (onBook) this.say(ON_BOOK.alone);
+      else if (onKettle) this.bong();
       else if (isUsable(hit)) this.use(hit, { x: from.x + STEP[d].x, y: from.y + STEP[d].y });
       return;
     }
@@ -595,6 +606,7 @@ export class Camp extends Phaser.Scene {
     if (this.wren && off(this.wren) < this.tile * 0.5) return this.wrenTalks();
     if (this.bench && off(this.bench) < this.tile * 0.5) return this.toBench();
     if (this.book && off(this.book) < this.tile * 0.5) return this.say(ON_BOOK.alone); // with him on it, he has answered already
+    if (this.kettle && off(this.kettle) < this.tile * 0.5) return this.bong();
     for (const thing of ['sign', 'tent', 'radio'] as const) {
       const i = cells.indexOf(thing);
       if (off({ x: i % w, y: Math.floor(i / w) }) < this.tile * 0.8) return this.use(thing);
@@ -610,6 +622,12 @@ export class Camp extends Phaser.Scene {
     this.swipes.release();
     play(isNight(theTrip()!.half) ? 'whine' : 'woof', { vol: 0.6, gap: 0.9 });
     openFriend('cumin', CUMIN, lines[this.barked++ % lines.length], () => this.scene.restart({ news: `Cumin: ${lines[this.barked++ % lines.length]}` }));
+  }
+
+  private bong() {
+    const lines = ON_KETTLE[isNight(theTrip()!.half) ? 'night' : 'day'];
+    play('bong', { vol: 0.5, gap: 0.5 });
+    this.say(lines[this.bongs++ % lines.length]);
   }
 
   private toBench(): void {

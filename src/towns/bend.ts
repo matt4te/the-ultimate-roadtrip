@@ -80,7 +80,7 @@ export const BEND: TownLook = {
   street: {
     road: { name: 'Road out', tall: 58, wide: 130, paint: paintRoundRoad },
     raid1: { name: 'Video store', tall: 150, wide: 196, paint: paintVideoStore, raid: 'video' },
-    raid2: { name: 'Brewery', tall: 138, wide: 200, paint: paintBrewery, shut: 'The brewery is boarded up, for now. Something inside goes “glug”. Something else goes “hrrrgh”.' },
+    raid2: { name: 'Brewery', tall: 138, wide: 200, paint: paintBrewery, raid: 'brewery' },
     garage: { name: 'Gas pumps', tall: 116, wide: 190, paint: paintPumps },
     shop: { name: 'Shop', tall: 142, wide: 196, paint: paintOutfitter },
     camp: { name: 'Camp', tall: 100, wide: 184, paint: paintRiverGate },

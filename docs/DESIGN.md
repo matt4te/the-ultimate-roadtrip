@@ -315,7 +315,7 @@ Bend's two upgrades: bat + scrap makes your hits quiet, and rod + part gives one
 - **How it's introduced:** a short scene before that first raid. With everything on, you clank at every step, and Moose has had enough. Wren makes you a belt with 3 loops, and from then on you wear it, at camp, in the street and on raids. If Cumin comes along, or nobody, Moose complains from camp. The words, in `src/talks/pack.ts`, are first drafts.
 - A 4th loop can be a reward in a later town.
 
-**Bend, the fifth town: bring your own trick.** Designed with Matt on 2026-12-30. Its ride, its camp, Dad's first call, its street and the video store are built, on practice links only. The rest isn't. Until now each place had a trick of its own. Here you start bringing yours.
+**Bend, the fifth town: bring your own trick.** Designed with Matt on 2026-12-30. Its ride, its camp, Dad's first call, its street and both raids are built, on practice links only. The rest isn't. Until now each place had a trick of its own. Here you start bringing yours.
 - **The ride:** past the snowy mountain, and then the forest stops all at once and it's sagebrush and big sky. The needle drops the whole way. Moose has noticed, and nobody wants to say it.
 - **The camp** is by the river, because that's where the car stopped: it dies, and rolls the last stretch. Inner tubes lie on the bank, and Cumin sleeps in one. Wren's workbench goes up here. It's running before your first raid in Bend, so that when packing starts, the 3 loops are already a choice between good things. Wren gives you the scrap and the part for your first alarm clock, so everyone can make something, even if they arrive with nothing.
 - **The street** is wide and bright, with snowy peaks behind. Someone has stuck googly eyes on every sculpture, as really happened there in 2024. At night it's all stars, and the eyes shine.
@@ -412,9 +412,11 @@ Burns' two upgrades: bag + string is a drawstring, and the first bite of each ra
 - **Where the garage usually is:** gas pumps, dry, with a sign to wait for the attendant.
 - **The road out:** the zombies are already going around the last roundabout.
 
-**Still open in Bend.** All the words. How many taps a raid has, and how long the foam lasts. Which town brings things for camp, the 4th loop, and each new material after fuel.
+**Still open in Bend.** All the words. Which town brings things for camp, the 4th loop, and each new material after fuel.
 
 **The video store's numbers and words** (built on a practice link, for Matt to try). Agreed: 3 TVs a raid, and a tape runs 8 turns. Rewinding one takes 3 turns beside the TV and makes a little noise, and then it plays again, as often as you like. Proposed: walking into a TV turns it on, and zombies within 8 steps come. On their way they notice nobody, and in their seats only whoever is between them and the screen. When the tape ends they stay seated for 6 turns, in case there's a sequel, but they see you again. Parts are only in the two returns bins, 1 by day and 2 by night, with a zombie beside each. The clerk's joke: everybody has a late fee, yours is $4,380.50, and they can waive the 50 cents. All the words, in `src/video.ts`, are first drafts. Nothing shows at camp afterwards, on purpose.
+
+**The brewery's numbers and words** (built on a practice link, for Matt to try). Agreed: 3 taps a raid, each spreads for 4 turns, and then the foam stays for 8. Proposed: a tap works once, and opening it makes no noise. A foam bottle covers your tile and the 8 around it for 6 turns. Until the still is built, the kettle stands behind the car at camp, and goes BONG if you walk into it. Three layouts, with the back room across the top, in a corner or in the middle. All the words, in `src/brewery.ts` and `src/talks/bench.ts`, are first drafts.
 
 **Ideas from other games, the details** (Claude's, not agreed). 2 or 3 favors a town, tried in Portland first, and "the first raid" meaning the first in each town. All the postcards are on Dad's fridge in the finale.
 

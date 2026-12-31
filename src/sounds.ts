@@ -401,6 +401,22 @@ function slurp(o: Out) {
   tone(o, { f: 420, to: 210, type: 'triangle', at: 0.56, len: 0.09, vol: 0.35 }); // and down it goes
 }
 
+/** A tap opened on far too much pressure: a clunk, a long hiss, and a glug or two. */
+function fizz(o: Out) {
+  tone(o, { f: 210, to: 120, type: 'triangle', len: 0.08, vol: 0.4, attack: 0.001 });
+  puff(o, { f: 5200, to: 2400, q: 0.5, at: 0.04, len: 0.8, vol: 0.7, attack: 0.03 });
+  for (let i = 0; i < 5; i++) tone(o, { f: rnd(170, 240), to: rnd(320, 420), at: 0.16 + i * 0.13, len: 0.08, vol: 0.16 });
+}
+/** A big copper kettle, bumped into. */
+function bong(o: Out) {
+  for (const [k, part] of [[1, 1], [2.32, 0.5], [3.9, 0.25], [5.6, 0.12]]) tone(o, { f: 147 * k, len: 1.3 / Math.sqrt(k), vol: 0.4 * part, attack: 0.002 });
+  puff(o, { f: 900, q: 1, len: 0.03, vol: 0.4, attack: 0.001 });
+}
+/** Bubbles, one after another, going out. */
+function pop(o: Out) {
+  for (let i = 0; i < 12; i++) tone(o, { f: rnd(600, 1300), to: rnd(1400, 2200), at: i * 0.045 + rnd(0, 0.02), len: 0.018, vol: 0.2 * (1 - i / 15), attack: 0.001 });
+}
+
 /** A switch, the glass coming alive, and three notes of somebody's jingle. */
 function tvOn(o: Out) {
   puff(o, { f: 2600, q: 2, len: 0.03, vol: 0.8, attack: 0.001 });
@@ -458,7 +474,7 @@ export const SOUNDS = {
   bottle: (o: Out) => bottle(o, { shards: 26, spread: 0.55, low: 0.9 }),
   bark: (o: Out) => bark(o, { times: 4, gap: 0.27, pitch: 330, breath: 0.25 }),
   cans, creak, power, whistle, topple, crackle, woof, whine, pant,
-  gulls, shutter, parks, sputter, door, shopbell, beep, chomp, hiss: catHiss, yowl, horn, truck, log, crush, clank, trundle, bikeBell, snap, spin, tvOn, tvOff, rewind, alarm, marbles, slurp,
+  gulls, shutter, parks, sputter, door, shopbell, beep, chomp, hiss: catHiss, yowl, horn, truck, log, crush, clank, trundle, bikeBell, snap, spin, tvOn, tvOff, rewind, alarm, marbles, slurp, fizz, pop, bong,
 };
 export type Sound = keyof typeof SOUNDS;
 

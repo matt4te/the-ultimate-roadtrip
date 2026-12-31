@@ -1,7 +1,7 @@
 // Wren's workbench and what comes off it. Pictures are painted around (0, 0), about 60 across, as the shop's goods are.
 import { box, dot, GOODS, line, oval, poly, shape, type Ctx, type Palette } from './art.ts';
 import type { Better } from './rules/bench.ts';
-import type { Gadget } from './rules/gadgets.ts';
+import { GADGETS, type Gadget } from './rules/gadgets.ts';
 
 const TAU = Math.PI * 2;
 const [INK, STEEL, CREAM, RED, TEAL, GOLD] = ['#2f2635', '#aeb6c2', '#fff6dc', '#d9573f', '#3f8a86', '#efb765'];
@@ -73,6 +73,22 @@ export const GADGET_ART: Record<Gadget, (g: Ctx, p: Palette) => void> = {
     box(g, CREAM, -13.6, 5, 27.2, 15, 1);
     shape(g, RED, () => { g.moveTo(0, 18); g.bezierCurveTo(-11, 11, -5, 4, 0, 9); g.bezierCurveTo(5, 4, 11, 11, 0, 18); });
     g.restore();
+  },
+  /** One spray nozzle, one bottle, and it can't wait. */
+  foam(g) {
+    g.save();
+    g.rotate(0.12);
+    box(g, INK, -16, -14, 32, 46, 8);
+    box(g, INK, -8, -25, 16, 14, 3);
+    box(g, '#c98a3a', -13.6, -11.6, 27.2, 41, 6);
+    box(g, '#e8b45a', -13.6, 2, 27.2, 27.4, 6);
+    box(g, STEEL, -5.6, -23, 11.2, 11, 2);
+    line(g, INK, 6, () => { g.moveTo(0, -24); g.lineTo(-13, -27); });
+    line(g, STEEL, 3, () => { g.moveTo(0, -24); g.lineTo(-13, -27); });
+    for (const [x, y, r] of [[-6, 20, 2.4], [5, 12, 2], [2, 23, 1.6], [-4, 9, 1.4]]) dot(g, CREAM, x, y, r);
+    g.restore();
+    for (const [x, y, r] of [[-20, -24, 9], [-10, -31, 7], [-25, -12, 6]]) dot(g, INK, x, y, r + 2);
+    for (const [x, y, r] of [[-20, -24, 9], [-10, -31, 7], [-25, -12, 6]]) dot(g, '#ffffff', x, y, r);
   },
 };
 
@@ -157,7 +173,8 @@ export function paintWorkbench(g: Ctx, p: Palette, night: boolean, have: Record<
   if (have.alarm) put(-17, -20, 0.36, () => GADGET_ART.alarm(g, p));
   if (have.soup) put(-2, -21, 0.36, () => GADGET_ART.soup(g, p));
   if (have.marbles) put(10, -15, 0.3, () => GADGET_ART.marbles(g, p));
-  if (!have.alarm && !have.soup && !have.marbles) {
+  if (have.foam) put(22, -26, 0.34, () => GADGET_ART.foam(g, p));
+  if (!GADGETS.some((id) => have[id])) {
     gear(g, -14, -14, 5, p.gold);
     line(g, p.metal, 2.4, () => { g.moveTo(-3, -12); g.lineTo(9, -14); });
   }

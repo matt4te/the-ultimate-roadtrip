@@ -19,10 +19,9 @@ const MOST = 40;
 const ONE = process.argv[3]; // npm run economy 40 bend: only that town
 TOWNS.forEach(({ name, raids: open, supplies: road }, town) => {
   if (ONE && ONE !== name.toLowerCase()) return;
-  // Bend has only the video store so far, and no raids on its street
-  const raids: readonly Site[] = open.length ? open : ['video'];
+  if (!open.length) return; // no raids there yet
   const supplies = town === 4 ? { ...road, food: road.food + 6 } : road; // what the fuel is brewed from
-  if (town === 4) console.log(`          (Bend: the video store only, which has less food than the brewery will. Both of Wren's upgrades take ${BETTER('scrap')} scrap and ${BETTER('parts')} parts on top)`);
+  if (town === 4) console.log(`          (Bend: 6 food for the fuel are on top of the road's. Both of Wren's upgrades take ${BETTER('scrap')} scrap and ${BETTER('parts')} parts on top)`);
   const at = { parts: [] as number[], food: [] as number[], scrap: [] as number[], shop: [] as number[], left: [] as number[] };
   const per = { parts: 0, food: 0, scrap: 0, home: 0, n: 0 };
   for (let k = 0; k < N; k++) {
@@ -30,7 +29,7 @@ TOWNS.forEach(({ name, raids: open, supplies: road }, town) => {
     const won: Partial<Record<Site, number>> = {};
     const when: Partial<Record<keyof typeof at, number>> = {};
     for (let n = 1; n <= MOST && Object.keys(when).length < 4; n++) {
-      const site = raids[n % raids.length];
+      const site = open[n % open.length];
       const { r } = play(k * 1000 + n, ((n + (n >> 1)) & 1) === 1, 'clumsy', tierFor(won[site] ?? 0, site), site);
       have.food = Math.max(0, have.food - RAID_FOOD);
       per.n++;

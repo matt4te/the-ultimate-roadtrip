@@ -17,6 +17,8 @@ export const BENCH = {
     "“What are we making? Don't say a sandwich.”",
     "“The bench is open. It's always open. It's a table.”",
   ],
+  /** Once you've been to the brewery, for as long as you have none of it. First draft, like the foam bottle's own lines. */
+  FOAM: "“You smell like a brewery. That's IT. That's what was missing. One part, one bottle. Quick.”",
   /** With one thing picked. */
   AND: '“And...?”',
   FULL: "“You've got two. That's all the pockets I trust you with. Use one first.”",
@@ -27,6 +29,7 @@ export const GADGET_WORDS: Record<Gadget, Made & { /** What its button on a raid
   alarm: { name: 'Alarm clock', line: '“Put it down, walk away. Three turns later it screams, and every zombie nearby goes to turn it off.”', said: "“It's set. It's ALWAYS set. Don't shake it.”", use: 'Put the alarm clock down here:' },
   marbles: { name: 'Marbles', line: '“Glass from the bottle, steel from the scrap. The next zombie to step there goes DOWN.”', said: "“I tested them. On myself. That's all I'm saying about that.”", use: 'Spill the marbles here:' },
   soup: { name: 'Soup', line: "“Soup, in a bottle. One heart back, in the middle of a raid. It's beans. It's always beans.”", said: "“Don't ask what's in it. You GAVE me what's in it.”", use: 'Have the soup, for one heart:' },
+  foam: { name: 'Foam bottle', line: '“Shake it, open it, and you\'re GONE. It\'s foam all around you, for six turns. Don\'t sneeze.”', said: "“Don't shake it. You shook it. EVERYBODY shakes it.”", use: 'Open the foam bottle here:' },
 };
 /** `done`: once you have it. `about` and `note`: on its card. */
 export const BETTER_WORDS: Record<Better, { name: string; line: string; done: string; about: string; note: string }> = {
@@ -52,7 +55,7 @@ export const NOT_YET: Record<string, string> = {
 /** On the raid's card in town: the bottles you bring, and what she made. It all has to fit there with everything else, so keep it short. */
 export function bringing({ bottles, gadgets, better }: { bottles: number; gadgets: Record<Gadget, number>; better: Better[] }): string[] {
   const some = (n: number, one: string, more: string) => (n ? [`${n} ${n === 1 ? one : more}`] : []);
-  const things = [...some(bottles, 'extra bottle', 'extra bottles'), ...some(gadgets.alarm, 'clock', 'clocks'), ...some(gadgets.marbles, 'bag of marbles', 'bags of marbles'), ...some(gadgets.soup, 'soup', 'soups')];
+  const things = [...some(bottles, 'extra bottle', 'extra bottles'), ...some(gadgets.alarm, 'clock', 'clocks'), ...some(gadgets.marbles, 'bag of marbles', 'bags of marbles'), ...some(gadgets.soup, 'soup', 'soups'), ...some(gadgets.foam, 'foam bottle', 'foam bottles')];
   const list = things.length > 1 ? `${things.slice(0, -1).join(', ')} and ${things.at(-1)}` : things[0];
   const [bat, rod] = [better.includes('bat'), better.includes('rod')];
   const gear = bat && rod ? 'Quiet bat, 4 casts.' : bat ? 'Your bat is quiet.' : rod ? 'Your rod has 4 casts.' : '';
@@ -62,6 +65,7 @@ export function bringing({ bottles, gadgets, better }: { bottles: number; gadget
 /** On a raid, in the strip. */
 export const ON_RAID = {
   POUCH: 'A clock rings 3 turns after you put it down here. Marbles spill here, for the next zombie. Soup is one heart.',
+  POUCH_FOAM: 'A clock rings 3 turns after you put it down. Marbles trip the next zombie. Soup is one heart. Foam hides you for 6 turns.',
   WOUND: 'Tick. Tick. Tick. It rings in 3 turns. Be somewhere else.',
   RINGING: { heard: 'BRRRING! Zombies who hear it go to look.', quiet: "BRRRING! Nobody near enough to care, so far." },
   DROWNED: "It's ringing its heart out, and nobody can hear it in this rain.",
@@ -70,7 +74,8 @@ export const ON_RAID = {
   SLIPPED: { seen: "Whoops! It's flat on its back. Marbles 1, zombies 0.", dark: 'Out in the dark: a clatter, a thud, and a very long groan.' },
   SLURPED: "Beans, lukewarm. One heart back. Don't tell Wren it's good.",
   /** Why one can't be used. */
-  NONE: { alarm: 'No alarm clocks left.', marbles: 'No marbles left. Well. No marbles left in the bag.', soup: 'No soup left.' } satisfies Record<Gadget, string>,
+  NONE: { alarm: 'No alarm clocks left.', marbles: 'No marbles left. Well. No marbles left in the bag.', soup: 'No soup left.', foam: 'No foam left. You used it all being invisible.' } satisfies Record<Gadget, string>,
+  SQUIRTED: "FWOOSH. You're somewhere in there. They'd have to bump into you.",
   WELL: "You're not hurt. Save the soup for when you're sorry you didn't.",
   HERE: "There's no room for that here. Try the next tile.",
 };

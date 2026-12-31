@@ -3,7 +3,7 @@ import { DAY, GOODS, paintLoot, sheet, type Ctx, type Palette } from './art.ts';
 import { BETTER_ART, GADGET_ART, paintPlan, paintSandwich } from './bench-art.ts';
 import { itemCard } from './item-card.ts';
 import { talk } from './people.ts';
-import { giftWaits, haveOf, isBetter, make, MAX_GADGETS, onBench, pairOf, recipeFor, recipeState, shortOf, takeGift, type Recipe, type Stuff, type Supply } from './rules/bench.ts';
+import { foamNews, giftWaits, haveOf, isBetter, make, MAX_GADGETS, onBench, pairOf, recipeFor, recipeState, shortOf, takeGift, type Recipe, type Stuff, type Supply } from './rules/bench.ts';
 import { isNight } from './rules/camp.ts';
 import type { Trip } from './rules/trip.ts';
 import { saveTrip, theTrip } from './save.ts';
@@ -28,7 +28,7 @@ const count = (id: Supply, n: number, more = '') => `${n}${more} ${ONE[id][n ===
 
 /** What two things make, as it's shown before you agree. */
 function madeOf(t: Trip, a: Stuff, b: Stuff): { name: string; paint: Paint; line: string; have: string; note: string; action: string; recipe: Recipe | null } {
-  const recipe = recipeFor(a, b);
+  const recipe = recipeFor(t, a, b);
   if (!recipe) {
     const pair = pairOf(a, b);
     const sandwich = pair === 'food+parts';
@@ -51,7 +51,7 @@ function madeOf(t: Trip, a: Stuff, b: Stuff): { name: string; paint: Paint; line
 /** `nth`: how often you've been. `onMade`: something was built or given, so what the camp shows is out of date. */
 export function openBench(nth: number, onMade: () => void) {
   const t = theTrip()!;
-  if (!giftWaits(t)) return bench(BENCH.HELLO[nth % BENCH.HELLO.length], [], onMade);
+  if (!giftWaits(t)) return bench(foamNews(t) && !nth ? BENCH.FOAM : BENCH.HELLO[nth % BENCH.HELLO.length], [], onMade);
   speak("Wren's workbench", BENCH.FIRST, isNight(t.half), () => {
     saveTrip(takeGift(theTrip()!));
     onMade();

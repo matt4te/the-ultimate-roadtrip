@@ -1,7 +1,7 @@
 // The places you can raid: their plans, and what sets each apart. How a raid plays is in src/rules/raid.ts, the same for all of them.
 import type { Dir, Spot } from './camp.ts';
 
-export type Site = 'gas' | 'grocery' | 'cannery' | 'sawmill' | 'docks' | 'museum' | 'bookstore' | 'workshop' | 'video';
+export type Site = 'gas' | 'grocery' | 'cannery' | 'sawmill' | 'docks' | 'museum' | 'bookstore' | 'workshop' | 'video' | 'brewery';
 export type Plan = {
   rows: string[]; // 9 wide and 12 tall, the last row being the road (what the letters mean is Tile, in raid.ts)
   den: Spot; // where Moose sleeps by day, until he's won over: in the stock room, if there is one, with a wall above it for his gap
@@ -180,6 +180,25 @@ export const SITES: Record<Site, {
       { // a screen on the pillar in the middle
         den: { x: 1, y: 2 }, tvs: [{ x: 1, y: 1, face: 'E' }, { x: 4, y: 5, face: 'S' }, { x: 7, y: 8, face: 'W' }],
         rows: ['#########', '#I.....Q#', '#.......#', '#.s.#.s.#', '#...#...#', '#.s.I.s.#', '#.......#', '#.......#', '#Q.....I#', '#.s.Y..H#', '##..#..##', 'EEEEEEEEE'],
+      },
+    ],
+  },
+  // Make your own hiding place. Three taps (X), whose foam hides you (src/rules/foam.ts), sacks of grain (O), and the kettle's stand (k) in the back room.
+  // The back room has two ways in, and its shelf comes first from the top: the part is on that one. Two more shelves turn up anywhere in the hall.
+  brewery: {
+    inside: 11, arrive: 'E', late: 0, echo: 0, tough: true,
+    plans: [
+      { // the back room right across, and tanks on either side of the hall
+        den: { x: 1, y: 1 },
+        rows: ['#########', '#O..k..s#', '#.......#', '##.###.##', '#.......#', '#X.s.O.X#', '#.......#', '#..O.s..#', '#.......#', '#H..X..O#', '##..#..##', 'EEEEEEEEE'],
+      },
+      { // the back room in a corner
+        den: { x: 1, y: 1 },
+        rows: ['#########', '#...#.ks#', '#.X.#...#', '#.......#', '#.s.#O..#', '#...##.##', '#.......#', '#X..O..X#', '#...s...#', '#O.....H#', '##..#..##', 'EEEEEEEEE'],
+      },
+      { // the back room in the middle of it all, with a tap by its back door
+        den: { x: 1, y: 1 },
+        rows: ['####X####', '#.......#', '#.##.##.#', '#.#s.k#.#', '#.#O..#.#', '#.##.##.#', '#.......#', '#X.s.O..#', '#......X#', '#H.O..s.#', '##..#..##', 'EEEEEEEEE'],
       },
     ],
   },

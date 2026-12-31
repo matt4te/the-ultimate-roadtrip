@@ -11,7 +11,7 @@ export type Goal = 'moose' | 'bike' | 'car' | 'crank' | 'dog' | 'room' | 'mechan
 /** The game ends here for now: the next town can't be reached. */
 export const endOfTheRoad = (t: Trip) => t.town === LAST_OPEN;
 /** For a town that opens before it can be finished: goals that nothing in the game can do yet. The road stays blocked in a town that asks for one. Bend's and Burns' are here, while they're closed. */
-const LATER: readonly Goal[] = ['kettle', 'fuel', 'newcar'];
+const LATER: readonly Goal[] = ['fuel', 'newcar'];
 export const canFinish = (t: Trip) => !TOWNS[t.town].goals.some((id) => LATER.includes(id));
 
 export const suppliesFor = (t: Trip) => TOWNS[t.town].supplies;
@@ -26,7 +26,8 @@ export function milestones(t: Trip): { id: Goal; n: number; of: number; done: bo
   const along: Record<Goal, [number, number]> = {
     moose: [t.moose, WON_OVER], bike: [t.bike, JOBS.bike.length], car: [t.car, JOBS.car.length], crank: [t.crank ? 1 : 0, 1], dog: [t.cumin, YOURS], room: [t.fitted.includes('seat') ? 1 : 0, 1],
     mechanic: [t.wren, RIDDEN], sidecar: [t.fitted.includes('sidecar') ? 1 : 0, 1],
-    kettle: [0, 1], fuel: [0, 1], newcar: [0, 1], // Bend's and Burns': nothing in the trip counts these yet
+    kettle: [t.kettle ? 1 : 0, 1],
+    fuel: [0, 1], newcar: [0, 1], // Bend's and Burns': nothing in the trip counts these yet
     supplies: [isPacked(t) ? 1 : 0, 1],
   };
   return TOWNS[t.town].goals.map((id) => {

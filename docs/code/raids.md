@@ -120,6 +120,18 @@ Agreed with Matt on 2026-12-30, after he found raids too easy and hearts worth n
 - **Any change to its rules has to raise `RAID_RULES`**, now that it's in a town.
 - Practice links: `&at=raid&site=video`, `&time=night`, `&tier=2`. `&seed=1&did=ENNEE`, then up: a TV that 3 come to. With `N.......` added, then wait: the credits, and up three times rewinds it. `&seed=1&did=ENNEEN....W`, then up: in front of the TV. `&seed=1&did=ENN`, then left: the clerk. `&time=night&seed=1&did=WNNWW`, then up: one at night.
 
+**The brewery**, also in Bend. Rules in `src/rules/foam.ts`, art and words in `src/brewery.ts`.
+- **A tank** (`X`) has a tap, good once. `TAPS` (3) in every plan. Walking into one opens it, which takes a turn and makes no noise. A used one costs nothing to try.
+- **Foam** is in `r.foams`: `rings` has the tiles for each step from the tap, worked out when it opens (`flows()`), so what's shown is what comes. It covers the first ring at once and one more each turn, `SPREAD` (4) in all, then stays `STAYS` (8) turns and sinks at once. It goes round walls and furniture, and stops at the road. The number on the tank is `leftOf()`. `foamTurn()` comes last in a turn.
+- **Hiding:** if you or the zombie is in foam, it only sees the tile in front of it (`veiled()`, in `sees()` and `seesYou()`). So red tiles stay true, and show which way a lump looks. They still hear, and follow what they heard.
+- **The kettle** (`k`, on its stand) is there while `trip.kettle` is false: `setOut()` puts `kettle` in the raid. It takes no room, `r.gotKettle` says you have it, and `comeBack()` only keeps it if you get out. It counts as a win with an empty bag. The rod can't reach it.
+- **What's where:** the first shelf is the back room's, and always has the day's part. The second one by night is on another shelf. Food is in the sacks (`O`), which are low, so you see over them. `moreRacks()` adds two shelves in the hall.
+- `tapsFair()`: each tap covers at least 10 tiles you can reach.
+- Moose isn't there as a stranger. Along on a raid, he and Cumin work as always. Cumin is drawn lower in foam.
+- **The foam bottle** (`gf`) is a foam of one ring: your tile and the 8 around it, not through walls, for `SQUIRT` (6) turns. Not while you're already in foam, or in a hiding place. The recipe has `after: 'brewery'`, so it exists once you've won there. `recipeFor()` takes the trip for that.
+- **Any change to its rules has to raise `RAID_RULES`** once it has shipped.
+- Practice links: `&at=raid&site=brewery&town=bend`, `&time=night`, `&tier=2`. `&foam=2` for foam bottles on any raid, `&foam=0` for only knowing the recipe, `&kettle` for having it home, `&did=...gf` uses a bottle. With `&with=cumin&tier=1&gear=`: `&seed=6&did=ENNENNNENWSWWENEWWNNNWSSSWWNcNWNWS..` has three lumps in the foam.
+
 **Wren**, the teen mechanic, is at the workshop: rules in `src/rules/wren.ts`, words, talks and cards in `src/wren.ts`, art in `src/wren-art.ts`. `trip.wren` is how far you've got: 0 not met, 1 she gave you the list, 2 her overtime is done, 3 (`RIDDEN`) the bike is finished, and she's at your camp ("Wren at camp" in `foundations.md`): a raid begun after that has her as `moved`, and the bench is empty. `setOut()` puts it in the raid as `wren`, and she's `r.maker`. A raid without it has no `maker`.
 - `addWren()` runs once a layout is fair, and moves nothing. On the third visit it finds her line (`lineOut()`), past one cart and one trap at least, that can always be cleared. Without such a line, another layout is tried.
 - **One step a raid**, at the right time of day (`isDue()`): 0 by day, 1 by night, 2 by day. `wrenTurn()` comes after everyone else in a turn, and before `trapsTurn()`. She's in nobody's way, and nothing can hurt her.
@@ -203,7 +215,7 @@ Wren's gadgets and upgrades at the video store, on 2026-12-30, `GEAR=alarm,marbl
 
 A few points either way mean nothing. Bots only use the rod on some things and never plan ahead with a clock, so people should get more out of both. Without any of it, every site plays exactly as before.
 
-`npm run economy 40 bend` stands in the video store for both of Bend's raids until the brewery is there. A raid brings about 0.8 parts and 3.6 scrap, and the town's needs, with 3 parts for the still, take about 7 raids and leave 2 scrap. Both upgrades take 6 scrap and 2 parts on top: another raid or two.
+`npm run economy 40 bend` plays both of Bend's raids, on 2026-12-31. A raid brings about 0.9 parts, 3 food and 3.1 scrap, and the town's needs, with 3 parts for the still and 6 food for the fuel, take about 6 raids and leave 4 scrap. With only the video store it was 7. Both upgrades take 6 scrap and 2 parts on top: another raid or two.
 
 Harder raids, on 2026-12-30, before and after, with `npm run sim 60` for each site. Clumsy bots:
 
@@ -353,5 +365,16 @@ What you pack, on 30 December 2026, at the video store, with `GEAR=poles,coat np
 | Poles, coat, 2 soups, 2 marbles | 53% to 81% | 35% to 68% | 55% to 81% |
 
 So with the bat, three loops are plenty, and Bend's zombies needn't be gentler. The poles are the hard way: bots walk into fights with them, where a person would shove and slip past. `HAND=none` is for bare hands, about 30% home. Bots don't know the dark: they see every zombie, so what a light is worth doesn't show here. With just the bat, all nine sites came out exactly as before packing.
+
+The brewery, on 31 December 2026, with `npm run sim 150 brewery`, `GEAR=poles` and `TAPS=none`. How many get home on tiers 1 and 2, the lowest and highest of day and night. It never plays on tier 0, since Bend is `tough`:
+
+| Hand and taps | Careful | Clumsy | Reckless | Kettle home |
+|---|---|---|---|---|
+| Bat | 95% to 99% | 85% to 98% | 79% to 97% | 49% to 91% |
+| Bat, taps left shut | 96% to 100% | 85% to 97% | the same, they never open one | 49% to 91% |
+| Poles | 52% to 73% | 43% to 63% | 46% to 63% | 22% to 57% |
+| Poles, taps left shut | 51% to 64% | 44% to 59% | the same | 21% to 54% |
+
+They bring home about 4.4 food, 0.6 parts by day and 1.3 by night with the bat. **With the bat, bots do as well without the taps**: careful and clumsy ones get home 95% of the time either way, and are done about 6 turns sooner without. With the poles, taps help the careful ones (67% against 59%) and hardly the clumsy ones (54% against 53%). Nothing you find depends on a tap. With 60 raids each, poles, coat and 2 soups got 30% to 77% home with 2 foam bottles, and 42% to 83% with 2 marbles. Bots see every zombie, so hiding is worth little to them, and whether foam is worth it is for Matt to say. Every other raid came out exactly as before.
 
 **Bots do far better than people.** They know every rule and see every zombie. When they got home about half the time, Matt never did. Trust what he says over these numbers, and use them to compare one version with another.

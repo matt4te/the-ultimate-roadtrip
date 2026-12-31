@@ -12,7 +12,7 @@ function pictureOf(t: Trip, id: Hand | LoopId): Paint {
   if (id === 'bat' || id === 'rod') return t.better.includes(id) ? BETTER_ART[id] : GOODS[id];
   if (id === 'light') return t.gear.includes('lamp') ? GOODS.lamp : GOODS.light;
   if (id === 'bottles') return GOODS.bottle;
-  return id === 'alarm' || id === 'marbles' || id === 'soup' ? GADGET_ART[id] : GOODS[id];
+  return id === 'coat' || id === 'poles' ? GOODS[id] : GADGET_ART[id];
 }
 const art = (t: Trip, id: Hand | LoopId) => {
   const c = sheet(80, 80, 2, (g) => {
@@ -84,7 +84,7 @@ export function wearBelt(g: Ctx, t: Trip) {
   if (!packs(t)) return;
   box(g, '#6b4630', -10, 5.2, 20, 3.4, 1.5);
   box(g, DAY.gold, -1.8, 4.8, 3.6, 4.2, 1);
-  const colors: Record<LoopId, string> = { light: '#ffe7a6', coat: '#f2b632', rod: '#b07b4f', bottles: '#6fb3a4', alarm: '#d9573f', marbles: '#86b8c4', soup: '#e08a4a' };
+  const colors: Record<LoopId, string> = { light: '#ffe7a6', coat: '#f2b632', rod: '#b07b4f', bottles: '#6fb3a4', alarm: '#d9573f', marbles: '#86b8c4', soup: '#e08a4a', foam: '#fff6dc' };
   pickOf(t).loops.forEach((id, i) => {
     dot(g, '#3a2838', [-7.4, 5, 8.6][i], 10, 2.7);
     dot(g, colors[id], [-7.4, 5, 8.6][i], 10, 1.9);

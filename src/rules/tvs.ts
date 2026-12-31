@@ -134,10 +134,10 @@ export function press(r: Raid, t: Tv, ev: Event[]) {
 }
 
 // ---- Setting up shop ----
-/** Two more racks, anywhere on the floor. tvsFair() has the last word. */
-export function moreRacks(tiles: Raid['tiles'], pick: (n: number) => number) {
+/** Two more racks, anywhere on the floor, or two shelves in the brewery's hall. tvsFair() and tapsFair() have the last word. */
+export function moreRacks(tiles: Raid['tiles'], pick: (n: number) => number, from = 2) {
   for (let k = 0; k < 2; k++) {
-    const free = tiles.flatMap((t, i) => (t === '.' && spot(i).y > 1 && spot(i).y < 9 ? [i] : []));
+    const free = tiles.flatMap((t, i) => (t === '.' && spot(i).y >= from && spot(i).y < 9 ? [i] : []));
     tiles[free[pick(free.length)]] = 's';
   }
 }

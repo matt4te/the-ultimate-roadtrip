@@ -16,6 +16,8 @@ const EVENTS: Partial<Record<Event['t'], [Sound, number]>> = {
   clink: ['clank', 0.35],
   bark: ['bark', 1], killed: ['hit', 0.6], bashed: ['hit', 0.8], shoved: ['hit', 0.6], bitten: ['bite', 1], hat: ['bump', 1], reached: ['bottle', 0.3], spotted: ['snarl', 0.8], coming: ['groan', 0.6], lunged: ['snarl', 1], hooked: ['reel', 0.8],
   credits: ['tvOff', 0.7],
+  // Foam, out of a tap or a bottle, and sinking away
+  tapped: ['fizz', 0.9], squirted: ['fizz', 0.6], sunk: ['pop', 0.4],
   // Wren's gadgets
   wound: ['reel', 0.5], spilled: ['marbles', 0.45], slipped: ['marbles', 0.7], slurped: ['slurp', 0.45],
   // Cumin. He only barks when zombies can hear it, so spotting Moose is all breath

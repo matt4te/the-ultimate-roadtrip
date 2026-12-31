@@ -370,7 +370,7 @@ export const paintVideoStore: Paint = (g, p, night) => {
   for (const [x, y, t] of [[52, 1, 0.1], [66, 3, -0.15], [80, 0, 0.3]]) { g.save(); g.translate(x, y); g.rotate(t); box(g, INK, -7, -8, 15, 8, 1); box(g, trim, -4, -6, 9, 3); g.restore(); }
 };
 
-/** Shut for now. It smells of bread, and something in the back is copper. */
+/** It smells of bread, and something in the back is copper. */
 export const paintBrewery: Paint = (g, p, night) => {
   const [brick, dark, trim] = night ? ['#65435c', '#51354c', '#a9a6c6'] : ['#b9654c', '#9c523f', '#fbf0d2'];
   const [tin, tin2] = night ? ['#6c6a92', '#565479'] : ['#c9c3c6', '#a8a0a8'];
@@ -396,13 +396,15 @@ export const paintBrewery: Paint = (g, p, night) => {
   dot(g, night ? '#1d1f3b' : '#56606a', -66, -40, 14.5);
   shape(g, night ? '#b9764f' : '#cf7f4a', () => { g.arc(-66, -34, 9.5, Math.PI, 0); g.lineTo(-57, -28); g.lineTo(-75, -28); });
   box(g, night ? '#b9764f' : '#cf7f4a', -68, -48, 4, 7, 1);
-  // The door, jammed with a barrel and two boards
+  // The door is open, and a little foam has got out
   box(g, trim, -34, -60, 50, 60, 2);
-  box(g, p.trunk, -30, -56, 42, 56, 1);
-  line(g, INK, 1.4, () => { g.moveTo(-9, -56); g.lineTo(-9, 0); });
-  for (const [y, t] of [[-42, 0.16], [-24, -0.12]]) { g.save(); g.translate(-9, y); g.rotate(t); box(g, night ? '#8a7894' : '#e0bd84', -29, -4, 58, 8, 1); for (const x of [-24, 24]) dot(g, INK, x, 0, 1.4); g.restore(); }
+  box(g, night ? '#1d1f3b' : '#3a2838', -30, -56, 42, 56, 1);
+  shape(g, p.trunk, () => { g.moveTo(12, -56); g.lineTo(23, -51); g.lineTo(23, 3); g.lineTo(12, 0); });
+  dot(g, p.gold, 20, -25, 1.6);
+  for (const [x, y, r] of [[-27, -1, 6], [-18, 1, 7.5], [-8, 0, 6], [0, 2, 5], [-22, -7, 5], [-13, -7, 4.5]]) dot(g, night ? '#b9bcd8' : '#ffffff', x, y, r);
+  for (const [x, y] of [[-20, 1], [-10, -3], [-25, -5]]) dot(g, night ? '#8f93b8' : '#c9dbe4', x, y, 1.3);
   const barrel = (x: number, y: number) => { box(g, night ? '#6a4a58' : '#a8693f', x - 12, y - 25, 24, 25, 6); for (const dy of [-20, -7]) box(g, night ? '#3a3350' : '#5b4a5c', x - 12.5, y + dy, 25, 3); };
-  barrel(28, 2);
+  barrel(36, 3);
   barrel(-86, 2);
   barrel(-62, 4);
 };
