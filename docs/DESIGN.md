@@ -383,7 +383,7 @@ Burns' two upgrades: bag + string is a drawstring, and the first bite of each ra
 - **The hitchhiker:** Wren, who is 16, is the only one who understands the sign, and she's the first to say no. While the sky melts, numbers float up and a rainbow bus drives by, and all of it is gone on the next line.
 - **The note on the sheet** says “Gone dancing. Back by nine.” Wren reads it to Dad, and he works out where the key is.
 - **The list of goals** says “Build the new car” at first, so the dead battery stays a surprise. Then it says “Find some power”.
-- **The solar farm** opens once the shopkeeper has told you about it, after the car won't start. Until then the dance hall is the only raid.
+- **The solar farm** (built on practice links; the panel isn't kept yet) opens once the shopkeeper has told you about it, after the car won't start. Until then the dance hall is the only raid.
 - **Charged batteries:** once the panel is up, sleeping through a day charges one set, if you have none. It works like a bought set, for one night raid.
 - **The sidecar's price:** the panel, 5 parts and 10 scrap. The solar farm has plenty of scrap, so it pays for its own quest.
 - **Parts:** about 1 by day and 2 by night at each raid, plus the 2 in the coat check.

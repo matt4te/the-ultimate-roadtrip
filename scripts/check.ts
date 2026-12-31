@@ -16,6 +16,8 @@ import { canFinish, canPack, endOfTheRoad, goalsDone, hasOpened, milestones, pac
 import { play, withWren } from './bot.ts';
 import { EXTRA_CASTS, foamNews, giftWaits, hasBench, make, MAX_GADGETS, onBench, pairOf, recipeFor, RECIPES, recipeState, shortOf, STUFF, takeGift } from '../src/rules/bench.ts';
 import { BREWERY, BREWERY_CARD, KETTLE, ON_KETTLE } from '../src/brewery.ts';
+import { FARM, FARM_CARD, PANEL } from '../src/farm.ts';
+import { afterwards, dozing, inBed, shadeOf, warmOf, wouldMove } from '../src/rules/farm.ts';
 import { covered, flows, foamy, leftOf, next as nextFoam, SPREAD, SQUIRT, STAYS } from '../src/rules/foam.ts';
 import { cantUse, clockAt, GADGETS, noGadgets, RINGS, TICKS } from '../src/rules/gadgets.ts';
 import { BELT_CARD, CLANKING, handLine, loopLine, loopName, PACK, POLING } from '../src/talks/pack.ts';
@@ -253,6 +255,23 @@ for (let seed = 0; seed < 600; seed++) {
     assert(all.filter((f) => f === 'food').length >= 4 && r.zombies.length >= 3 && !r.foams.length);
     assert(!all.includes('kettle'));
     assert.deepEqual(newRaid({ ...setup, kettle: true }).finds[r.tiles.indexOf('k')], ['kettle', 'scrap'], 'the kettle is on its stand, while you need it');
+  } else if (site === 'farm') {
+    const door = r.tiles.indexOf('d');
+    assert.deepEqual([r.racks.length, r.tiles.filter((t) => t === 'w').length, r.tiles.filter((t) => t === 'h').length, all.filter((f) => f === 'parts').length, r.finds[door]], [3, 3, 3, setup.night ? 2 : 1, ['panel', 'scrap']], 'three racks, and the panel in the shed');
+    assert(all.includes('food') && all.filter((f) => f === 'scrap').length >= 5, 'plenty of scrap');
+    const doze = r.zombies.filter((z) => z.bed);
+    assert(doze.every(inBed) && doze.length >= 4 && r.zombies.length > doze.length, 'most of them doze');
+    assert(doze.some((z) => Math.abs(z.at.x - (door % 9)) + Math.abs(z.at.y - Math.floor(door / 9)) <= 2), 'one so near the door that it would notice you there');
+    assert(r.racks.every((k) => (setup.night ? warmOf(r, k).length >= 6 : !k.on && k.panels.length >= 2)) && (!setup.night || r.racks.some((k) => k.on)));
+    // Whoever walks about left out, there's always a quiet way to the shed: a few controls, and nobody notices
+    const quiet = (c: Raid, to: Spot) => {
+      const red = new Set(c.zombies.flatMap((z) => [idx(z.at), ...watched(c, z)]));
+      return !!wayTo(c, c.at, to, (s) => red.has(idx(s)));
+    };
+    let farms: Raid[] = [{ ...r, zombies: doze }];
+    let turns = 0;
+    while (!farms.some((c) => quiet(c, { x: door % 9, y: Math.floor(door / 9) })) && turns++ < 3) farms = farms.flatMap((c) => c.racks.filter((k) => quiet(c, k.at)).map((k) => afterwards(c, k))).filter((c) => !c.night || c.racks.some((k) => k.on));
+    assert(turns <= 3, `raid ${seed}: the shed opens without a fight`);
   } else if (site === 'cannery') {
     const sealed = r.tiles.flatMap((t, i) => (t === 'B' ? [i] : []));
     assert(sealed.length >= 5 && sealed.every((i) => r.finds[i].length === 1), 'something in every crate');
@@ -285,7 +304,7 @@ for (let seed = 0; seed < 600; seed++) {
     if (palHere(r) && !r.over) assert(open(tileAt(r, r.pal!.at)) && !same(r.pal!.at, r.at) && !r.zombies.some((z) => same(z.at, r.pal!.at)), 'Moose has a tile to himself when he is along');
     assert((r.moose ?? 0) - (setup.moose ?? 0) <= 1, 'one step with Moose at most');
     assert.equal(new Set(spots).size, spots.length, `raid ${seed}: nobody shares a tile`);
-    assert([...r.zombies, ...r.lions, ...r.figures].every((z) => open(tileAt(r, z.at))) && r.zombies.every((z) => z.hp > 0));
+    assert([...r.zombies, ...r.lions, ...r.figures].every((z) => open(tileAt(r, z.at)) || tileAt(r, z.at) === 'a') && r.zombies.every((z) => z.hp > 0)); // under a panel, at the solar farm
   }
   assert.deepEqual(replay(setup, acts), r, `raid ${seed}: replays the same`);
 }
@@ -2753,7 +2772,7 @@ for (const [mood, { day, night }] of Object.entries(TUNES))
   const t = ride(bend, BURNS, true)!; // on a practice link
   assert.deepEqual([t.town, t.place, t.packed, t.opened], [BURNS, 'camp', false, false]);
   assert(signWaits(t) && nextCall(t) === goalsCall(BURNS), 'it starts with his call');
-  assert(!canFinish(t) && !roadOpen({ ...t, packed: true }) && canRideBack(t));
+  assert(!canFinish(t) && !roadOpen({ ...t, packed: true }) && !canRideBack(t));
   const code = readCode(makeCode(t))!;
   assert.deepEqual([code.town, code.reached, code.calls[goalsCall(BURNS)]], [LAST_OPEN, LAST_OPEN, undefined], 'a backup code from there is back in the last open town');
   // The barn: the car under its sheet near the middle, on two tiles side by side, the way out clear, and the fire beside it
@@ -2784,10 +2803,11 @@ for (const [mood, { day, night }] of Object.entries(TUNES))
   for (const text of [camp.settle.enter, camp.settle.look!, camp.settle.seen!, camp.settle.camp]) assert(text.length <= 105, `too long: ${text}`);
   // That the new car won't start is a surprise
   for (const text of [...says, JSON.stringify(callFor(goalsCall(BURNS)))]) assert(!/battery|solar|won't start/i.test(text), `gives it away: ${text}`);
-  // Its street, before it has any raids: both places say that they're shut, and nothing opens the road
+  // Its street: only the gate opens, on practice links, and nothing opens the road
   const { street, loungers, hello, road, mechanic, wreck, shop } = LOOKS[BURNS];
-  assert(TOWNS[BURNS].street && !TOWNS[BURNS].raids.length && hasStreet(BURNS) && hasStreet(0), 'a street without raids');
-  for (const { raid, shut } of [street.raid1, street.raid2]) assert(!raid && shut);
+  assert(TOWNS[BURNS].street && hasStreet(BURNS) && hasStreet(0));
+  assert.deepEqual([TOWNS[BURNS].raids, street.raid1.raid, street.raid2.raid], [['farm'], undefined, 'farm'], 'the farm is behind the gate');
+  assert(street.raid1.shut && street.raid2.shut, 'both say that they are shut: on a real trip the gate waits for the car');
   assert(!road.opened && !road.ready, 'nothing opens the road yet');
   assert('nobody' in mechanic, 'Wren does the car, at camp');
   const people = [2, 3].map((half) => loungers!({ ...t, name: M, half }).map((l) => l.person!));
@@ -3172,7 +3192,7 @@ for (const [mood, { day, night }] of Object.entries(TUNES))
     assert.equal(comeBack({ ...wise, gadgets: { ...noGadgets(), foam: 2 }, raid: { ...toBrew.raid!, kit } }, { ...r, over: 'lost' }).gadgets.foam, 1);
   }
   // Whole raids replay the same with all of it, at any site
-  for (const site of ['gas', 'docks', 'museum', 'workshop', 'video', 'brewery'] as const)
+  for (const site of ['gas', 'docks', 'museum', 'workshop', 'video', 'brewery', 'farm'] as const)
     for (let seed = 1; seed <= 8; seed++) {
       const setup = { seed, night: seed % 2 === 1, hungry: false, tier: seed % 3, site, kit: { bottles: 0, hits: 0, room: 0, hearts: 0, foam: 2 }, ...(seed % 3 ? { withCumin: true } : { withMoose: true }) };
       const live = newRaid(setup);
@@ -3191,6 +3211,86 @@ for (const [mood, { day, night }] of Object.entries(TUNES))
   for (const a of TAPPED) for (const b of [MOOSE, CUMIN]) assert(a.length + b.length < 160, `too long together: ${a} ${b}`);
   // What it's for stays a surprise
   for (const text of [...Object.values(lines), ...Object.values(ON_KETTLE).flat(), KETTLE.about, KETTLE.note, BREWERY_CARD.kettle]) assert(!/fuel|still\b|distill|moonshine|ethanol/i.test(text), `gives it away: ${text}`);
+}
+// ---- Burns' solar farm: shade by day, warmth by night ----
+{
+  // One row across, its control on the left, its box on the right, and a second box further down
+  const at = (x: number, y: number) => y * 9 + x;
+  const farm = (night: boolean, more: Partial<Raid> = {}): Raid => {
+    const tiles = Array.from({ length: 108 }, (_, i) => (i >= 99 ? 'E' : ',')) as Raid['tiles'];
+    for (const [x, y, t] of [[1, 4, 'w'], [2, 4, 'a'], [3, 4, 'a'], [4, 4, 'a'], [5, 4, 'h'], [1, 8, 'w'], [2, 8, 'a'], [3, 8, 'a'], [4, 8, 'a'], [5, 8, 'h']] as const) tiles[at(x, y)] = t;
+    const rack = (id: number, y: number, on: boolean) => ({ id, at: { x: 1, y }, panels: [2, 3, 4].map((x) => at(x, y)), box: { x: 5, y }, flat: true, side: 0 as const, on });
+    return { ...empty(), site: 'farm', night, tiles, racks: [rack(0, 4, night), rack(1, 8, night)], at: { x: 0, y: 4 }, zombies: [], ...more };
+  };
+  const dozer = (x: number, y: number, rack = 0) => zombie(x, y, { bed: { x, y }, rack });
+
+  // Dozing, it only notices you right beside it, on any side
+  for (const night of [false, true]) {
+    const r = farm(night, { zombies: [dozer(3, 3)] });
+    assert.deepEqual(watched(r, r.zombies[0]).sort((a, b) => a - b), [at(3, 2), at(2, 3), at(4, 3)]);
+    r.at = { x: 3, y: 1 };
+    assert(!act(r, '.').some((e) => e.t === 'spotted') && act(r, 'S').some((e) => e.t === 'spotted'), 'two steps off is fine, one is not');
+  }
+  // The shade moves over, and they go along: a turn to notice, one under the panels, and there. It says so beforehand
+  {
+    const r = farm(false, { zombies: [dozer(3, 3), dozer(4, 3)] });
+    const [k] = r.racks;
+    assert.deepEqual([shadeOf(k), shadeOf(k, 1)], [[2, 3, 4].map((x) => at(x, 3)), [2, 3, 4].map((x) => at(x, 5))]);
+    const told = wouldMove(r, k);
+    assert.deepEqual([told.map((o) => o.to), k.side, r.zombies[0].at], [[{ x: 3, y: 5 }, { x: 4, y: 5 }], 0, { x: 3, y: 3 }], 'and asking changes nothing');
+    assert.deepEqual(act(r, 'E').map((e) => e.t), ['tilted']);
+    const path = [r.zombies[0].at.y];
+    for (let i = 0; i < 3; i++) act(r, '.'), path.push(r.zombies[0].at.y);
+    assert.deepEqual([path, r.turn, k.side], [[3, 4, 5, 5], 4, 1]);
+    assert(r.zombies.every((z, i) => same(z.at, told[i].to!) && inBed(z)));
+    for (let i = 0; i < 30; i++) act(r, '.');
+    assert(r.zombies.every(inBed), 'and it stays that way');
+  }
+  // A noise gets them up, and once that's over they go back to the shade
+  {
+    const r = farm(false, { zombies: [dozer(3, 3)], at: { x: 8, y: 10 }, bottles: 1 });
+    act(r, `t${at(8, 7)}`);
+    assert(!dozing(r.zombies[0]) && r.zombies[0].mood === 'curious');
+    for (let i = 0; i < 60; i++) act(r, '.');
+    assert(inBed(r.zombies[0]));
+  }
+  // By night: off with one box, and they go to the other. The last one off, and they are up. On again, and they come
+  {
+    const r = farm(true, { zombies: [dozer(5, 3), dozer(6, 3)] });
+    assert(lit(r, { x: 6, y: 9 }) && !lit(r, { x: 8, y: 9 }), 'a box that is on lights up what is around it');
+    const told = wouldMove(r, r.racks[0]);
+    assert(told.length === 2 && told.every((o) => warmOf(r, r.racks[1]).includes(idx(o.to!))));
+    assert.deepEqual(act(r, 'E').map((e) => e.t), ['boxoff']);
+    assert(r.zombies.every((z, i) => same(z.bed!, told[i].to!)));
+    for (let i = 0; i < 20; i++) act(r, '.');
+    assert(r.zombies.every((z) => inBed(z) && z.rack === 1));
+    r.at = { x: 0, y: 8 };
+    assert.deepEqual(wouldMove(r, r.racks[1]).map((o) => o.to), [undefined, undefined]);
+    assert.deepEqual(act(r, 'E').map((e) => e.t), ['boxoff', 'allcold']);
+    assert(!r.zombies.some(dozing), 'with nowhere warm, they are up');
+    assert.deepEqual(act(r, 'E').map((e) => e.t), ['boxon']);
+    assert(r.zombies.every((z) => z.bed && z.rack === 1));
+  }
+  // The panel takes no room, and the rod can't get it
+  {
+    const seed = 3;
+    const r = newRaid({ seed, night: false, hungry: false, tier: 1, site: 'farm', kit: { bottles: 0, hits: 0, room: 0, hearts: 0, rod: 3 } });
+    const door = r.tiles.indexOf('d');
+    r.zombies = [];
+    r.bag = ['parts', 'parts', 'parts', 'parts', 'parts'];
+    r.at = { x: door % 9, y: 3 };
+    r.tiles[door + 18] = ',';
+    assert(!canCast(r, { x: door % 9, y: 0 }));
+    r.at = { x: door % 9, y: 1 };
+    act(r, 'N');
+    assert(r.gotPanel && r.bag.length === 5);
+  }
+  // The words fit, and give nothing away
+  const { HINT, ABOUT, BOX, TILTED, OFF, MOOSE, CUMIN, ...lines } = FARM;
+  const strip = [...Object.values(lines), ...Object.values(HINT), ...Object.values(ABOUT), ...Object.values(BOX), ...TILTED, ...OFF];
+  for (const text of strip) assert(text.length <= 125, `too long: ${text}`);
+  for (const [says, time] of [[TILTED, 'day'], [OFF, 'night']] as const) for (const a of says) for (const b of [MOOSE[time], CUMIN[time]]) assert(a.length + b.length < 160, `too long together: ${a} ${b}`);
+  for (const text of [...strip, ...Object.values(MOOSE), ...Object.values(CUMIN), ...Object.values(FARM_CARD), PANEL.name, PANEL.about, PANEL.note]) assert(!/batter|charg|\bcar\b|radio|won't start|sidecar/i.test(text), `gives it away: ${text}`);
 }
 await others;
 console.log('Rules: all good');

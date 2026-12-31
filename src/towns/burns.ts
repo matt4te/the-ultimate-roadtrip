@@ -1,6 +1,6 @@
 // Burns: sagebrush, flat-topped hills, and a round barn with somebody else's car in it. How it's drawn is in burns-art.ts, and its street in burns-street-art.ts. Its rules are in src/rules/journey.ts.
 // It's still closed: only practice links get here. Matt approved the street's words on 2026-12-31. The camp's and the ride's are first drafts, except the hitchhiker's, which are his own (src/talks/hitchhiker.ts). Words in the strip have to fit at 375 wide.
-// That the new car won't start stays a surprise, so nothing here may hint at its battery. Only the shop may talk about the sun for a living, and nobody mentions the solar farm.
+// That the new car won't start stays a surprise, so nothing here may hint at its battery. Only the shop may talk about the sun for a living, and nobody mentions the solar farm. It's behind the gate: on practice links that's always open, but on a real trip it has to stay shut until the car won't start.
 import { inTurn, isNight } from '../rules/camp.ts';
 import { MINUS } from '../talks/hitchhiker.ts';
 import { paintCar } from './aberdeen-art.ts';
@@ -58,7 +58,7 @@ export const BURNS: TownLook = {
   street: {
     road: { name: 'Road out', tall: 72, wide: 130, paint: paintBillboard },
     raid1: { name: 'Dance hall', tall: 150, wide: 196, paint: paintDanceHall, shut: 'The doors are stuck, for now. Inside, the music never stopped. Neither did the dancing. All those feet, right on the beat.' },
-    raid2: { name: 'Gate', tall: 136, wide: 190, paint: paintNoFence, shut: "A gate, chained twice, with no fence on either side. You could walk around it. Nobody can think of a reason to." },
+    raid2: { name: 'Gate', raid: 'farm', tall: 136, wide: 190, paint: paintNoFence, shut: "A gate, chained twice, with no fence on either side. You could walk around it. Nobody can think of a reason to." },
     garage: { name: 'Ball of string', tall: 116, wide: 190, paint: paintPorch },
     shop: { name: 'Shop', tall: 146, wide: 190, paint: paintBrightSide },
     camp: { name: 'Camp', tall: 106, wide: 184, paint: paintRoundBarn },

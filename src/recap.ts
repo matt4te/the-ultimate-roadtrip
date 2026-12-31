@@ -11,7 +11,7 @@ const count = (n: number, one: string, many: string, good = false) => el('p', { 
 /** `log` is the whole raid, its last act included, and `r` how that left it. */
 export function recapParts(log: RaidLog, r: Raid, trip: Trip): (HTMLElement | null)[] {
   const all = recap(log);
-  const loot = r.bag.length > 0 || !!r.gotCrank || !!r.gotKettle;
+  const loot = r.bag.length > 0 || !!r.gotCrank || !!r.gotKettle || !!r.gotPanel;
   const helped = (r.wren ?? 0) > (log.wren ?? 0) || (!!r.maker?.handed && !log.handed); // a step with Wren, or she has her parts now
   const mood = moodOf(all, r.over === 'left', loot, helped);
   const who = log.withMoose ? 'moose' : log.withCumin ? 'cumin' : null;

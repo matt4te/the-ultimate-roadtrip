@@ -19,7 +19,7 @@ const MOST = 40;
 const ONE = process.argv[3]; // npm run economy 40 bend: only that town
 TOWNS.forEach(({ name, raids: open, supplies: road }, town) => {
   if (ONE && ONE !== name.toLowerCase()) return;
-  if (!open.length) return; // no raids there yet
+  if (!open.length || PARTS[town] === undefined) return; // no raids there yet, or, in Burns, nothing to build with what they bring
   const supplies = town === 4 ? { ...road, food: road.food + 6 } : road; // what the fuel is brewed from
   if (town === 4) console.log(`          (Bend: 6 food for the fuel are on top of the road's. Both of Wren's upgrades take ${BETTER('scrap')} scrap and ${BETTER('parts')} parts on top)`);
   const at = { parts: [] as number[], food: [] as number[], scrap: [] as number[], shop: [] as number[], left: [] as number[] };

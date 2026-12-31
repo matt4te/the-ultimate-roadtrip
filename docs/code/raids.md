@@ -132,6 +132,17 @@ Agreed with Matt on 2026-12-30, after he found raids too easy and hearts worth n
 - **Any change to its rules has to raise `RAID_RULES`** once it has shipped.
 - Practice links: `&at=raid&site=brewery&town=bend`, `&time=night`, `&tier=2`. `&foam=2` for foam bottles on any raid, `&foam=0` for only knowing the recipe, `&kettle` for having it home, `&did=...gf` uses a bottle. With `&with=cumin&tier=1&gear=`: `&seed=6&did=ENNENNNENWSWWENEWWNNNWSSSWWNcNWNWS..` has three lumps in the foam.
 
+**The solar farm**, in Burns. Rules in `src/rules/farm.ts`, art and words in `src/farm.ts`. It's outdoors, and by day its ground is sand.
+- **A rack** is a row of panels (`a`, low) with a control (`w`) at one end and a power box (`h`) at the other. `r.racks` has three in every layout, and a crate stands in for one panel of each. Walking into a control works it, which takes a turn and makes no noise, so it needs no letter in `&did=`. Unlike a TV or a tap it can be worked as often as you like, and it stays that way.
+- **By day** the control turns the rack over (`side`), and its shade lands on the other side (`shadeOf()`). **By night** it switches the box on or off (`on`), and the tiles around a box that's on are warm (`warmOf()`) and lit (`lamps()`).
+- **Dozers** have a `bed`, the tile they lie on. `dozing()` means they have one and are calm, and then they only notice you from the tile right beside them. By day the bed goes over to the other side with the shade: a turn to notice (`drowsy`), one under the panels, and they're there. By night they walk to the nearest free warm tile (`settle()`). With every box off they have no bed, and wander like any other zombie until one is on again. After a noise or a chase they go back to bed.
+- `afterwards()` says who would end up where, and the screen marks it with rings as you stand beside a control or tap it. By night it only shows those you can see.
+- **The panel** is in the shed (`d`, searched from the tile in front). It takes no room, `r.gotPanel` says you have it, and it's there on every raid: the trip doesn't remember it yet. The rod can't reach it. Someone always sleeps by the door, and `farmFair()` checks the layout.
+- **What's where:** the racks' crates have the parts (1 by day, 2 by night) and most of the scrap.
+- Nothing here, on its card or on the street may hint at the dead battery or at what the panel is for. `check.ts` looks for the words. The gate is open on practice links; on a real trip it has to stay shut until the car won't start.
+- **Any change to its rules has to raise `RAID_RULES`** once it has shipped.
+- Practice links: `&at=raid&site=farm&town=burns`, `&time=night`, `&tier=2`. `&seed=0&did=NNWWW`, then up, works the first control, by day or by night. `&time=night&seed=0&did=NNWWWWNNNNNNNESSSSES`, then down, turns off the last box. `&seed=0&with=moose&tier=1&did=NWWWNEEEENEESWWWWWWWWNNNNNNEEENNEEESSS....NEW.EWEW....E...E.....EEEEEENNWW`, then up: the panel.
+
 **Wren**, the teen mechanic, is at the workshop: rules in `src/rules/wren.ts`, words, talks and cards in `src/wren.ts`, art in `src/wren-art.ts`. `trip.wren` is how far you've got: 0 not met, 1 she gave you the list, 2 her overtime is done, 3 (`RIDDEN`) the bike is finished, and she's at your camp ("Wren at camp" in `foundations.md`): a raid begun after that has her as `moved`, and the bench is empty. `setOut()` puts it in the raid as `wren`, and she's `r.maker`. A raid without it has no `maker`.
 - `addWren()` runs once a layout is fair, and moves nothing. On the third visit it finds her line (`lineOut()`), past one cart and one trap at least, that can always be cleared. Without such a line, another layout is tried.
 - **One step a raid**, at the right time of day (`isDue()`): 0 by day, 1 by night, 2 by day. `wrenTurn()` comes after everyone else in a turn, and before `trapsTurn()`. She's in nobody's way, and nothing can hurt her.
@@ -376,5 +387,16 @@ The brewery, on 31 December 2026, with `npm run sim 150 brewery`, `GEAR=poles` a
 | Poles, taps left shut | 51% to 64% | 44% to 59% | the same | 21% to 54% |
 
 They bring home about 4.4 food, 0.6 parts by day and 1.3 by night with the bat. **With the bat, bots do as well without the taps**: careful and clumsy ones get home 95% of the time either way, and are done about 6 turns sooner without. With the poles, taps help the careful ones (67% against 59%) and hardly the clumsy ones (54% against 53%). Nothing you find depends on a tap. With 60 raids each, poles, coat and 2 soups got 30% to 77% home with 2 foam bottles, and 42% to 83% with 2 marbles. Bots see every zombie, so hiding is worth little to them, and whether foam is worth it is for Matt to say. Every other raid came out exactly as before.
+
+The solar farm, on 31 December 2026, with `npm run sim 150 farm`, and 100 raids per case for `GEAR=poles` and `TILT=none`. How many get home on tiers 1 and 2, the lowest and highest of day and night:
+
+| Hand and controls | Careful | Clumsy | Reckless | Panel home (careful) |
+|---|---|---|---|---|
+| Bat | 95% to 100% | 87% to 97% | 53% to 94% | 75% to 91% |
+| Bat, controls left alone | 89% to 100% | 82% to 97% | the same, they never work one | 24% to 47% |
+| Poles | 81% to 97% | 70% to 93% | 47% to 72% | 59% to 77% |
+| Poles, controls left alone | 72% to 93% | 67% to 83% | the same | 2% to 32% |
+
+They bring home about 4.6 scrap, 1 part by day and 1.6 by night with the bat. **Tilting is worth its turn**, unlike Bend's taps: with the bat, careful bots bring the panel home about 9 times in 10 by day with it and 3 in 10 without, and are done 45 turns sooner. By night it's 3 in 4 against 2 in 5. One control per raid is usually enough. At 90 to 115 turns it's longer than Bend's raids (55 to 90). Every other raid came out exactly as before.
 
 **Bots do far better than people.** They know every rule and see every zombie. When they got home about half the time, Matt never did. Trust what he says over these numbers, and use them to compare one version with another.
