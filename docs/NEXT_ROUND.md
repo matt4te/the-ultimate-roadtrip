@@ -1,47 +1,49 @@
 # Handoff for the next round
 
-Written at the end of the tenth round, on 2026-12-31. `ROADMAP.md` is the plan; this is what it doesn't say.
+Written at the end of the eleventh round, on 2026-12-31. `ROADMAP.md` is the plan; this is what it doesn't say.
 
 ## Shipped
-- **Bend's brewery**, on practice links: taps and foam, the copper kettle, and the foam bottle at Wren's bench. Trips now remember the kettle.
-- **Burns' street** by day and by night, on practice links.
+- **Wren's friendship up to level 2**, on real trips.
+- **Driving the rides** to Aberdeen, Astoria and Portland yourself, on real trips. Matt asked for it mid-round.
+- **The title screen** shows the vehicle you have.
+- **Burns' solar farm**, by day and by night, on practice links.
 
 Nothing is unfinished on a branch.
 
 ## What Matt decided
-- **Foam:** 3 taps, each spreads for 4 turns, and then the foam stays for 8.
-- **The ball of string** only talks for now. You get your first piece when string arrives as a material.
-- **Burns' street:** he approved its people, names and words. It's fine that nothing on it changes yet. That was the vibe check's one "no", and string, the raids and the farm will fix it.
+- **Finishing Bend comes before more of Burns:** the still first, then the road out.
+- **Driving:** steering, talk and wind on the way to Astoria are good, and he had the car sped up. He put Aberdeen's and Portland's rides on real trips without playing them first.
+- **The solar farm** went in without changes. That the panel doesn't show at camp yet is on purpose, until the SUV.
+- **Wren's words:** he read 4 of the 13 conversations, and reads the rest in his playtest.
 
 ## The next round
 Two picks that can run together:
-1. **Wren's friendship up to level 2.** Real trips get it straight away, because she joins in Portland. It's designed.
-2. **Burns' solar farm**, with shade and warmth: tilt the panels, and the zombies move with the shade. On practice links.
+1. **The still**, Bend's main milestone: Wren builds it from the kettle and 3 parts, it brews the car's fuel, and Dad calls. It takes the kettle's place at camp, in every town: right now the kettle stands behind the car, in Burns too.
+2. **The ride to Bend, driven yourself.** It needs a trick of its own, which isn't designed: bring Matt a proposal with the picks. Its ending is fixed: the engine dies.
 
-**Who owns what:** the friendship has `src/save.ts`, `src/rules/trip.ts`, `src/rules/friends.ts`, `src/scenes/Camp.ts` and Wren's files. The farm has the raid files, `src/scenes/Town.ts` and Burns' files in `src/towns/`.
+**Who owns what:** the still has `src/save.ts`, `src/rules/trip.ts`, `src/rules/bench.ts`, `src/scenes/Camp.ts`, Dad's calls and Bend's town files, except the `ride` lines. The ride has `src/scenes/Drive.ts`, `src/scenes/Ride.ts`, `src/rules/drive.ts`, `src/rides/` and `src/talks/drive.ts`. Only the still may change saves.
 
-**For the farm's brief:** only the friendship may change saves. So the panel can be found on the raid, but the trip doesn't remember it until the SUV's session. On a real trip the farm only opens after the new car won't start, so its card must not give that away. The street has a chained gate where the farm goes. `hasStreet` in `src/rules/journey.ts` is why Burns has a street without raids.
+**The round after:** the fuel gadgets with the toy car, then the road out, which opens Bend for real trips. They build on the still and on each other.
 
-**The round after:** the still, then the dance hall. The still changes saves and the camp, so it can't go beside the friendship. It takes the kettle's place at camp, in every town: right now the kettle stands behind the car, in Burns too.
+If Matt has played by then, what he found comes first.
 
 ## Still waiting for his playtest
-- **The foam:** is a tap worth a turn? With the bat, bots do as well without. If it isn't, the foam does more, and the zombies don't get tougher. The brewery's words are first drafts.
-- **Packing:** whether the poles are worth it, and the belt scene's words.
+The list is under "Next playtest" in `ROADMAP.md`. Also:
+- **Losing the steering in the puddles** is the riskiest of the three driving tricks, and the easiest to soften.
+- **Packing:** the belt scene's words.
 - **Burns:** the ride and the barn on his phone.
-- **New sounds nobody has judged yet:** the gadgets, the engine dying on the ride to Bend, the TVs and the rewinding, the kettle. Also the rolling shelves, the rides, the music and the traps.
-- **Words:** Bend's ride, camp and street, and the clerk's late fee.
-- **The end of Portland on a real trip.** The bots have the parts after 7 raids and the food after 8. If that's a grind, Wren's bike goes to 1 and 2 parts first.
-- **Wren's visits:** whether 12 turns of overtime is tense or just long, and whether the workshop raid is too easy.
-- **Hard nights** at the sawmill and the museum: if they're unfair, the hard hat goes first.
-- **Hearts and vending machines, Aberdeen's grind, and the rod, lamp and fish heads:** worth it? This also decides the barking at the docks.
-- **Text over the early animations:** still there on a new trip?
+- **New sounds nobody has judged yet:** the gadgets, the engine dying on the ride to Bend, the TVs and the rewinding, the kettle, the rolling shelves, the music, the traps, the hum at the solar farm, and driving's gusts and hedges.
+- **Words:** the brewery's, and Bend's ride, camp and street.
+- **Hearts and vending machines, Aberdeen's grind, and the rod, lamp and fish heads:** worth it?
 
 ## Watch out for
+- **`npm run economy` doesn't count what you find while driving.** A perfect ride is 2 food and 3 scrap, about one raid less in the next town.
 - **Bend takes about 6 raids** for everything it asks, brewing included, with 4 scrap to spare. The workbench's upgrades come on top. Check again once the still is in.
 - **Burns' foil blanket** may be too strong together with the quiet bat.
 
 ## Coordinating
-- Messages reach a busy session late, sometimes only when its turn ends. The Burns session waited on an answer it already had. Give the edits you can foresee in the brief: a new raid always needs its title, its words and its notes on the raid card in `src/scenes/Town.ts`.
-- Questions with the exact lines in them got a quick yes. Keep asking for that.
-- Older sessions' previews held ports 5174 to 5176 and 5178. Look for free ones before writing the briefs. The entry in `.claude/launch.json` isn't committed.
+- **Start every session before the round check.** While Matt works from his phone, the app refuses to start a session as long as a scheduled check is running, or when his message arrives in the middle of a turn. To add one mid-round, delete the check, end the turn, and let him ask again in a new message.
+- **`npm run ship` stops at any uncommitted change,** also in `.claude/launch.json`. Sessions have to put that file back first.
+- **Checking a branch before Matt's yes saves a wait:** the session can then ship as soon as he gives it, if nothing has changed since.
+- Sessions' previews used ports 5174 to 5176 and 5178 to 5181. Look for free ones before writing the briefs.
 - Files synced by iCloud can make a dev server reload in the middle of a test. A build served from outside the folder doesn't.

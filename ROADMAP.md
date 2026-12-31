@@ -114,6 +114,9 @@ What waits for Matt to play it, gathered from the sections above and below.
 - [ ] Portland on a real trip, now to the end: the line at the food cart, the bookstore, the warning before another zombie, Wren's three visits, the sidecar, and the road out. Whether the parts are a grind: bots have them after 7 raids, and the road's food after 8. Whether 12 turns of overtime feels tense or just long, whether her lines sound like her, and whether the workshop is too easy: bots got home 87 to 100% of the time before she was in it
 - [ ] The trekking poles, in Bend: are they ever worth taking instead of the bat? Bots get home with only the poles in 41 to 74% of raids at the video store. If they're too weak, zombies stay down longer than 4 turns first
 - [ ] The brewery's foam, in Bend: is a tap worth a turn? With the bat, bots get home 95% of the time with or without the taps. With only the poles, careful ones do in 67% of raids with foam and 59% without. If it isn't, the foam does more, and the zombies don't get tougher
+- [ ] Driving, on a new trip: how it feels to lose the steering in the puddles on the way to Aberdeen, and to follow the gap between the hedges on the way to Portland. A perfect ride saves about one raid in the next town. If that's too much, there's less to find
+- [ ] The solar farm, in Burns: does a raid feel too long, and is moving the zombies worth a turn? If it drags, the rows of panels come closer to the road before any zombies go
+- [ ] Wren's friendship: nine of her 13 conversations, her lines for food and scrap, and the names of her levels are first drafts
 - [ ] Then decide whether "Rethink how raids play" should come sooner. Not before
 
 ## Small additions
@@ -129,6 +132,7 @@ Any time, beside bigger work. The first three came from comparing the game with 
 - [x] After you hand Wren her parts and come home with an empty bag, Moose's word at the end of the raid still complains about the loot
 - [x] Moose's long last line on Astoria's road out fits on the narrowest phones (320 px wide). Measured, nothing to change
 - [x] The card for a raid scrolled on shorter phones (375 x 667) with everything on it at once
+- [x] The title screen shows the vehicle you have now, with its repairs and whoever has joined you. Without a trip it's still the van
 - [ ] Dad mentions on the radio that the lady who names the stars has met you, on Bend's street at night
 
 ## Fourth town
@@ -147,8 +151,8 @@ Portland, where Wren the teen mechanic is. Designed with Matt on 2026-12-30 (det
 - [x] The road out, where Wren pulls the right bike from the heap, and Portland's postcard
 - [x] The book from the bookstore at camp, with Moose asleep on it
 - [x] Design Wren's friendship with Matt: her levels and stories
-- [ ] Wren's friendship up to level 2: about 12 conversations, the car work in the same panel, a plate of food, a point when she builds something, scrap she leaves you, and the story about Kevin
-- [ ] Her first scene, once level 2 is in: she asks Cumin for a wrench
+- [x] Wren's friendship up to level 2: about 12 conversations, the car work in the same panel, a plate of food, a point when she builds something, scrap she leaves you, and the story about Kevin
+- [ ] Her first scene, now that level 2 is in: she asks Cumin for a wrench
 
 ## Fifth town
 Bend, where crafting starts: bring your own trick. Designed with Matt on 2026-12-30 (details in `docs/DESIGN.md`). On practice links only, until its road out is done.
@@ -161,9 +165,10 @@ Bend, where crafting starts: bring your own trick. Designed with Matt on 2026-12
 - [x] The first raid: the video store, “Kindly Rewind”, where TVs hold zombies' attention until the tape runs out
 - [x] The second raid: the brewery, with foam to hide in, and the kettle in the back room. Then the foam bottle at the bench
 - [ ] The still, on its bike trailer: brew the fuel, the main milestone. Dad's second call, and fuel as a material. The still takes the kettle's place at camp, in every town
+- [ ] The ride to Bend, driven yourself like the three before it, with a trick of its own. Before Bend opens
 - [ ] The fuel gadgets, the bottle rocket and the toy car, and the shop's bear bell
 - [ ] The road out, where a toy car leads the zombies off the roundabout. Bend's postcard, and opening the road from Portland. Then check the whole town with `npm run economy`
-- [ ] Wren's friendship at level 3, after level 2 is built: the big rig story, the gadgets she leaves you, and talks about Bend and the workbench. Then her second scene, where Moose sits on the tool she needs
+- [ ] Wren's friendship at level 3: the big rig story, the gadgets she leaves you, and talks about Bend and the workbench. Then her second scene, where Moose sits on the tool she needs
 - [ ] After the video store: an overdue tape at camp, with a late fee that keeps growing
 
 ## Sixth town
@@ -171,10 +176,11 @@ Burns: everyone wants to be comfortable. By day the zombies look for shade, and 
 - [x] Design it with Matt
 - [x] The ride there, with the hitchhiker nobody lets in and the card that introduces hitchhikers, its camp in the round barn, and Dad's first call
 - [x] Its street by day and night: the solar saleswoman's shop, the town poet, the lady with the last ice cube, the ball of string, and the haystack to search. The shop also needs words for the trekking poles, which it sells to anyone who skipped them
-- [ ] Shade and warmth, and the solar farm: tilt the panels, and the zombies move with the shade
+- [x] Shade and warmth, and the solar farm: tilt the panels, and the zombies move with the shade. Practice links only, and the trip doesn't remember the panel yet
 - [ ] The dance hall: do the zombies' line dance, and they take you for one of them
-- [ ] The SUV, which Wren builds from the hatchback, its dead battery, Dad's radio going quiet, and the solar sidecar that fixes both. All your equipment moves over
+- [ ] The SUV, which Wren builds from the hatchback, its dead battery, Dad's radio going quiet, and the solar sidecar that fixes both. All your equipment moves over. The trip starts to remember the panel here, a raid that brings home nothing but the panel has to count as won (`comeBack` in `src/rules/trip.ts`), and on a real trip the farm's gate stays shut until the car won't start
 - [ ] String, its material: its gadgets and two upgrades. And the shop's foil blanket and solar tile. The bots check whether the blanket is too strong
+- [ ] The ride to Burns, driven yourself, with a trick of its own. The hitchhiker stays in it
 - [ ] The road out, where you wait for the billboard's shade to move. Burns' postcard, the bots' check of the whole town, and opening the road from Bend
 - [ ] Once Matt has played it: decide with him where the minivan comes, and where new companions join. The SUV holds four friends, and the fifth joins in Durango (11), before the minivan in Amarillo (13)
 
@@ -184,7 +190,8 @@ From Matt on 2026-12-29, and settled with him on 2026-12-30. Details in `docs/JO
 - [x] Supplies for the road stop going up after Portland, at 16 food and 12 scrap. A town can ask for more as its own gimmick, if it also gives you a way to earn it
 - [ ] Stopover towns, among the 30: short stops with one small challenge for the team you already have, such as a strange landmark or car trouble. No raid and no new character needed. Decide which towns, what it takes to leave one (Claude suggests little or nothing), and how they differ from wildcard towns. Claude suggests Twin Falls (8) first, then Macon (26) and Waycross (28)
   - [ ] Later on, one can be a hard fight, once fighting is in the game, or a hitchhiker who rides along for a while
-- [ ] Something to play on the rides: a minigame, choices at road stops, or something else.
+- [x] Something to play on the rides: you drive there yourself. Hold to drive, slide to steer, lift to stop. In for Aberdeen (puddles), Astoria (wind on the bridge) and Portland (hedges)
+- [ ] Every later ride is one you drive, with a trick of its own
 - [x] Design crafting (towns 5 to 10)
   - [x] Packing for a raid, from Bend on: one hand and 3 loops
   - [ ] In each of towns 6 to 10: one new material, and at least two new upgrades
