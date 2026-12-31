@@ -319,7 +319,7 @@ Bend's two upgrades: bat + scrap makes your hits quiet, and rod + part gives one
 **Crafting, packing and Bend, the details** (Claude's, not agreed).
 - Every number and price, to check with the bots before Matt plays. With only 3 things packed, raids get harder than before, so Bend's zombies may have to start gentler.
 - You can keep 2 of each gadget. Like bought bottles, those you didn't use come home, won or lost.
-- Built, for Matt to try: every gadget is used where you stand and takes a turn. The alarm clock rings for 6 turns and is heard 9 steps off, like a bottle, also by zombies who are after you. The quiet bat takes 6 scrap, and the rod's extra cast 2 parts. Agreed with Matt on 2026-12-30: both prices, and that every gadget you own comes along until packing is there. All of Wren's words at the bench are first drafts, in `src/talks/bench.ts`.
+- Built, for Matt to try: every gadget is used where you stand and takes a turn. The alarm clock rings for 6 turns and is heard 9 steps off, like a bottle, also by zombies who are after you. The quiet bat takes 6 scrap, and the rod's extra cast 2 parts. Agreed with Matt on 2026-12-30: both prices, and that every gadget you own comes along until packing is there. Wren's words at the bench, in `src/talks/bench.ts`, are agreed too, after he played it.
 - Prices: trekking poles about 8 scrap, a bear bell about 2.
 - Parts are in both raids, about 1 by day and 2 by night, and the brewery has more food than the video store.
 - The list of goals says “Get the car running”, so the still stays a surprise.

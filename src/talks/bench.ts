@@ -1,4 +1,4 @@
-// What Wren says at her workbench. The rules are in src/rules/bench.ts, the panel in src/bench.ts. All the words are first drafts.
+// What Wren says at her workbench. The rules are in src/rules/bench.ts, the panel in src/bench.ts. Matt has played it and agreed to the words.
 // Everything here stands next to her picture, so keep a line under about 105 characters, or it won't fit on a small phone.
 import type { Better } from '../rules/bench.ts';
 import type { Gadget } from '../rules/gadgets.ts';
