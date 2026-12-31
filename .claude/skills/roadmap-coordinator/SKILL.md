@@ -50,6 +50,8 @@ Put your own `local_…` session id in each brief. `list_sessions` with `linked`
 
 Once they're running, start the round check with `CronCreate`: every 15 minutes, recurring, with a prompt that says to do the "Round check" below. It lasts only as long as this session runs, so if the session was restarted, check with `CronList` and start it again.
 
+Start every session before the round check. While Matt works from his phone, the app refuses to start one as long as a scheduled check is running, or when his message arrived in the middle of a turn. To add a session mid-round, delete the check with `CronDelete`, end your turn, and ask him to say it again in a new message. Start the check again once the session runs.
+
 Give Matt a link to each session and one line on what it's building.
 
 ## 4. Coordinate shipping
@@ -58,6 +60,7 @@ Only one session ships at a time, because every ship pushes to `main` and deploy
 - A session is ready when Matt has approved the feature in that session. It saying so in its report is enough to queue it, but if it's unclear, ask Matt. Never approve for him.
 - Don't collect approvals here or pass them on: sessions don't take his yes from you, and auto mode blocks the ship. The first time you tell him something is ready, link its session and give him the exact words to reply there, such as "Yes, commit it, and ship when the coordinator says it's your turn." If he approves something here anyway, send him to the session the same way.
 - Before giving a turn, check the branch: `git log` and `git diff --stat` against `origin/main`. Look for files outside its brief and overlap with what's still being built. If its report has a "no" from the vibe check that Matt hasn't agreed to, ask him before it ships.
+- Check the work as soon as it's ready to show, before Matt's yes, also when it isn't committed yet. If it's fine and nobody is ahead of it, reserve the turn: tell the session it can commit and ship as soon as Matt says yes there, without asking you again, as long as `main` hasn't moved, no other ship is running, and the code is what you saw. Say that your message isn't his yes. If anything changed, it tells you first.
 - Order: whatever others depend on first, then the smallest. If the save format changed, that one goes before the others.
 - Give the turn with `SendMessage` to the session's `local_…` id. Tell it to take in `main`, build and test again, then run `npm run ship`. If taking in `main` changed how its feature works, it shows Matt again first.
 - The session that wrote the code fixes its own conflicts. Don't merge, rebase or push its branch yourself. If two sessions clash, decide which goes first and tell both what changed.
