@@ -133,6 +133,9 @@ function paintEyesOf(g: Ctx, l: Look) {
   }
 }
 
+const star = (g: Ctx, c: string, x: number, y: number, r: number) =>
+  poly(g, c, ...Array.from({ length: 10 }, (_, i) => { const [a, far] = [(i * TAU) / 10 - TAU / 4, i % 2 ? r * 0.42 : r]; return [x + Math.cos(a) * far, y + Math.sin(a) * far]; }).flat());
+
 function paintLegs(g: Ctx, l: Look) {
   const [pants, c, skin] = [PANTS[l.pants], PANTS_COLORS[l.pantsColor][1], SKINS[l.skin][1]];
   const both = (color: string, y: number, h: number, r = 2) => { for (const x of [-7, 1]) box(g, color, x, y, 6, h, r); };
@@ -184,7 +187,19 @@ function paintShirt(g: Ctx, l: Look) {
       for (const y of [-2.5, 3.5]) box(g, 'rgba(40,20,40,.3)', -13, y, 26, 3);
     }
     if (pattern === 'Heart') heart(g, trim, 0.5, 2.6, 4.2);
-    if (pattern === 'Star') poly(g, trim, ...Array.from({ length: 10 }, (_, i) => { const [a, r] = [(i * TAU) / 10 - TAU / 4, i % 2 ? 2.1 : 5]; return [0.5 + Math.cos(a) * r, 2.6 + Math.sin(a) * r]; }).flat());
+    if (pattern === 'Star') star(g, trim, 0.5, 2.6, 5);
+    if (pattern === 'Sailor collar') {
+      for (const x of [-13, 7]) box(g, trim, x, 3.4, 6, 1.6);
+      poly(g, trim, -9, -6, 10, -6, 7.6, -1.4, 0.5, 4.4, -6.6, -1.4);
+      poly(g, c, -3.6, -6, 4.6, -6, 0.5, 1.4);
+      poly(g, '#3a4a6b', 0.5, 3.6, -3.4, 1.8, -3.4, 6.2);
+      poly(g, '#3a4a6b', 0.5, 3.6, 4.4, 1.8, 4.4, 6.2);
+    }
+    if (pattern === 'Mountains') {
+      dot(g, trim, 5, 0.6, 1.9);
+      poly(g, 'rgba(50,30,60,.75)', -13, 9, -3.4, -0.6, 1.4, 4.4, 4.6, 2, 13, 9, 13, 11, -13, 11);
+      poly(g, '#fff6e6', -3.4, -0.6, -5.8, 1.8, -4, 1.5, -3, 2.5, -1.4, 1.5);
+    }
     if (pattern === 'Tie-dye') {
       const swirl = ['#dd8390', '#efb765', '#3f8a86', '#fff3d2', '#7d5a86', '#efb765', '#3f8a86'];
       swirl.forEach((color, i) => {
@@ -208,7 +223,7 @@ export function paintHero(g: Ctx, l: Look) {
   const [hair, hat, glasses] = [HAIR[l.hair], HATS[l.hat], GLASSES[l.glasses]];
   const [color, skin] = [HAIR_COLORS[l.hairColor][1], SKINS[l.skin][1]];
   // These sit on the hair instead of covering it
-  const bare = hat === 'No hat' || hat === 'Headphones' || hat === 'Flower crown';
+  const bare = hat === 'No hat' || hat === 'Headphones' || hat === 'Flower crown' || hat === 'Rose';
   oval(g, 'rgba(40,25,50,.28)', 0, 19, 14, 4.5);
   // Hair behind the head
   if (hair === 'Long') box(g, color, -11, -16, 22, 21, 7);
@@ -275,6 +290,16 @@ export function paintHero(g: Ctx, l: Look) {
       shape(g, c, () => { g.moveTo(-9, -18); g.lineTo(-7.8, -27.5); g.quadraticCurveTo(-4.5, -32, 0, -28); g.quadraticCurveTo(4.5, -32, 7.8, -27.5); g.lineTo(9, -18); g.closePath(); });
       shape(g, c, () => { g.moveTo(-17.5, -22.5); g.quadraticCurveTo(-10, -18.5, 0, -19); g.quadraticCurveTo(10, -18.5, 17.5, -22.5); g.quadraticCurveTo(12, -14.6, 0, -15); g.quadraticCurveTo(-12, -14.6, -17.5, -22.5); });
       line(g, 'rgba(40,20,40,.45)', 1.8, () => { g.moveTo(-8.3, -20.3); g.quadraticCurveTo(0, -19, 8.3, -20.3); });
+    } else if (hat === 'Rain hat') {
+      top(c, 2);
+      poly(g, c, -10.5, -19.5, 10, -19.5, 15.5, -15.6, 3, -15.4, -9, -12.5, -18, -7);
+      poly(g, 'rgba(40,20,40,.18)', -10.5, -18.5, 10, -18.5, 15.5, -15.6, 3, -15.4, -9, -12.5, -18, -7);
+      line(g, 'rgba(255,240,210,.55)', 1.2, () => { g.moveTo(1, -24); g.quadraticCurveTo(3, -22, 3, -19.6); });
+    } else if (hat === 'Rose') {
+      poly(g, '#5f8a5a', -8, -21, -15, -21.5, -11, -16.5);
+      poly(g, '#5f8a5a', -7, -21, -5, -28, -2.5, -22);
+      dot(g, c, -7.5, -21, 4.2);
+      line(g, 'rgba(40,20,40,.4)', 0.9, () => { g.arc(-7.5, -21, 2.4, 0.4, 4.2); g.moveTo(-6.5, -21); g.arc(-7.5, -21, 1, 0, 3.6); });
     } else if (hat === 'Bandana') {
       poly(g, c, -9, -17, -17, -20, -15.5, -14.5);
       poly(g, c, -9, -16, -15, -11, -11, -9.5);
@@ -310,7 +335,7 @@ export function paintHero(g: Ctx, l: Look) {
     }
     return;
   }
-  if (glasses === 'Heart shades' || glasses === '3D glasses' || glasses === 'Goggles' || glasses === 'Cat-eyes') {
+  if (glasses === 'Heart shades' || glasses === '3D glasses' || glasses === 'Goggles' || glasses === 'Cat-eyes' || glasses === 'Star shades') {
     if (glasses === 'Goggles') {
       box(g, ink, -9.5, -14, 19, 2.6);
       box(g, '#f4ead6', -5.4, -16.6, 14.6, 7.8, 3.6);
@@ -321,6 +346,9 @@ export function paintHero(g: Ctx, l: Look) {
       box(g, '#f4ead6', -5.4, -15.8, 14.4, 7, 1.2);
       box(g, '#d8443c', -4.2, -14.4, 5.3, 4.4, 0.6);
       box(g, '#3f86c4', 2.6, -14.4, 5.3, 4.4, 0.6);
+    } else if (glasses === 'Star shades') {
+      line(g, '#e3a03c', 1.2, () => { g.moveTo(-9.5, -13.6); g.lineTo(6, -13); });
+      for (const x of [-1.8, 5.6]) { star(g, '#e3a03c', x, -12, 4.3); star(g, '#3a2838', x, -12, 2.7); }
     } else if (glasses === 'Heart shades') {
       line(g, '#c93f63', 1.2, () => { g.moveTo(-9.5, -13.6); g.lineTo(8, -13.6); });
       for (const x of [-1.8, 5.6]) heart(g, '#e0486e', x, -12, 3.5);

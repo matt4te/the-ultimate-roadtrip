@@ -29,6 +29,7 @@ import { isNight, isUsable, keepBack, STEP, step, type Camp as Place, type Dir, 
 import { dogSeat, YOURS } from '../rules/cumin.ts';
 import { canTalk, isReady, leftFor } from '../rules/friends.ts';
 import { hasStreet, TOWNS } from '../rules/journey.ts';
+import { PARTS, PIECES } from '../rules/look.ts';
 import { restsAt, seat, WON_OVER, type Rest } from '../rules/moose.ts';
 import { newLoot, wantsTip } from '../rules/tips.ts';
 import { nearness, sawScene, sceneDue, sitBy } from '../rules/together.ts';
@@ -41,6 +42,7 @@ import type { Loop } from '../sounds.ts';
 import { Swipes } from '../swipe.ts';
 import { showLoot, showTip } from '../tips.ts';
 import { lookOf } from '../towns/index.ts';
+import { openMaker } from '../maker.ts';
 import { morning } from '../talks/left.ts';
 import { BENCH } from '../talks/bench.ts';
 import { SCENES } from '../talks/together.ts';
@@ -841,8 +843,22 @@ export class Camp extends Phaser.Scene {
       close();
       openPostcards(trip);
     }, 'gold') : null;
-    if (!rested && !cards) return this.say(hungry);
-    const close = !rested ? panel('Your tent', el('p', { text: hungry }), cards, button('Not now', () => close(), 'plain')) : panel('Your tent', el('p', { text: `${night ? 'Sleep until morning?' : 'Rest until dark?'} It takes ${SLEEP_FOOD} food. You have ${trip.stash.food}.` }),
+    // From the second town on there's a mirror, and each new town adds something to wear
+    const piece = trip.town === trip.reached ? PIECES.find((p) => p.town === trip.town && trip.look[p.part] !== p.at) : undefined;
+    const mirror = trip.reached ? button('Change your look', () => {
+      close();
+      openMaker({
+        title: 'Change your look', look: trip.look, night, reached: trip.reached, fresh: !!piece, go: 'Looking good',
+        done: (look) => {
+          if (PARTS.every((p) => look[p] === trip.look[p])) return;
+          change({ look });
+          this.scene.restart({ news: "Much better. The zombies won't notice, but you will." });
+        },
+      });
+    }, 'gold') : null;
+    const extra = mirror && piece ? el('p', { class: 'note', text: `New by the mirror: ${piece.words}.` }) : null;
+    if (!rested && !cards && !mirror) return this.say(hungry);
+    const close = !rested ? panel('Your tent', el('p', { text: hungry }), cards, extra, mirror, button('Not now', () => close(), 'plain')) : panel('Your tent', el('p', { text: `${night ? 'Sleep until morning?' : 'Rest until dark?'} It takes ${SLEEP_FOOD} food. You have ${trip.stash.food}.` }),
       el('p', { text: trip.rested ? "You're already rested, so this only passes the time." : "You'll be rested: one extra heart on your next raid." }),
       button(night ? 'Sleep until morning' : 'Rest until dark', () => {
         saveTrip(rested);
@@ -850,6 +866,6 @@ export class Camp extends Phaser.Scene {
         this.busy = true;
         this.cameras.main.fadeOut(350, 21, 18, 40);
         this.cameras.main.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => this.scene.restart({ news: morning({ moose: leftFor(rested, 'moose'), cumin: leftFor(rested, 'cumin'), wren: leftFor(rested, 'wren') }, rested.half) }));
-      }), cards, button('Not yet', () => close(), 'plain'));
+      }), cards, extra, mirror, button('Not yet', () => close(), 'plain'));
   }
 }

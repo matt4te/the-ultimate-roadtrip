@@ -36,7 +36,7 @@ function paintTail(g: Ctx, p: Palette, body: string, dark: string, inside: () =>
   box(g, 'rgba(40,20,40,.16)', -48, -24, 96, 14, 7);
 }
 
-/** The back of your shirt. A heart or a star is on the front, so it's plain from here. */
+/** The back of your shirt. A heart, a star or mountains are on the front, so it's plain from here. */
 function shirtBack(g: Ctx, look: Look, x: number, y: number, w: number, h: number, r: number) {
   const [pattern, trim] = [PATTERNS[look.pattern], trimOf(look)];
   box(g, CLOTH[look.shirt][1], x, y, w, h, r);
@@ -50,6 +50,7 @@ function shirtBack(g: Ctx, look: Look, x: number, y: number, w: number, h: numbe
     for (let at = 2; at < w; at += 8) box(g, 'rgba(40,20,40,.3)', x + at, y, 4, h);
     for (let at = 3; at < h; at += 8) box(g, 'rgba(40,20,40,.3)', x, y + at, w, 4);
   }
+  if (pattern === 'Sailor collar') box(g, trim, x + 3.5, y - 2, w - 7, 13, 1);
   if (pattern === 'Tie-dye') {
     const [cx, cy, colors] = [x + w / 2, y + h / 2, ['#dd8390', '#efb765', '#3f8a86', '#fff3d2', '#7d5a86', '#efb765', '#3f8a86']];
     colors.forEach((c, i) => {
@@ -64,7 +65,7 @@ function shirtBack(g: Ctx, look: Look, x: number, y: number, w: number, h: numbe
 function yourBack(g: Ctx, look: Look, x: number, y: number) {
   const [hair, hat] = [HAIR[look.hair], HATS[look.hat]];
   const color = HAIR_COLORS[look.hairColor][1];
-  const bare = hat === 'No hat' || hat === 'Headphones' || hat === 'Flower crown'; // these sit on the hair
+  const bare = hat === 'No hat' || hat === 'Headphones' || hat === 'Flower crown' || hat === 'Rose'; // these sit on the hair
   shirtBack(g, look, x - 12, y + 10, 24, 14, 6);
   box(g, SKINS[look.skin][1], x - 3, y + 4, 6, 8, 2);
   dot(g, hair === 'Mohawk' || hair === 'Buzz cut' ? SKINS[look.skin][1] : color, x, y, 9);
@@ -97,6 +98,14 @@ function yourBack(g: Ctx, look: Look, x: number, y: number) {
     poly(g, c, x - 8, y - 12, x + 8, y - 12, x + 10, y - 3, x - 10, y - 3);
     poly(g, c, x - 10, y - 4, x + 10, y - 4, x + 14.5, y + 1.5, x - 14.5, y + 1.5);
     poly(g, 'rgba(40,20,40,.18)', x - 10, y - 4, x + 10, y - 4, x + 14.5, y + 1.5, x - 14.5, y + 1.5);
+  } else if (hat === 'Rain hat') {
+    dome(c);
+    poly(g, c, x - 10, y - 4, x + 10, y - 4, x + 14, y + 4, x, y + 8, x - 14, y + 4);
+    poly(g, 'rgba(40,20,40,.18)', x - 10, y - 2.5, x + 10, y - 2.5, x + 14, y + 4, x, y + 8, x - 14, y + 4);
+  } else if (hat === 'Rose') {
+    poly(g, '#5f8a5a', x + 7, y - 7, x + 14.5, y - 8, x + 11, y - 3);
+    dot(g, c, x + 7.5, y - 7, 4);
+    line(g, 'rgba(40,20,40,.4)', 0.9, () => g.arc(x + 7.5, y - 7, 2.1, 0.4, 4.4));
   } else if (hat === 'Sun hat') {
     dome('#ecd09a');
     oval(g, '#e2bf80', x, y - 1, 17.5, 3.6);

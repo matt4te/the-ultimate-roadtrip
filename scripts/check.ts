@@ -12,7 +12,7 @@ import { builtYou, canFeed, canGrow, canTalk, closer, feed, headStart, HEATER_PU
 import { CLEAR, COURSES, drive, EDGE, gapAt, inPuddle, isLoot, layRoad, lineAt, REACH, rideMood, setOff, SPEED, talkAt, trickAt, unload, where, windAt } from '../src/rules/drive.ts';
 import { postcard, postcards } from '../src/rules/postcards.ts';
 import { hasStreet, HOME, LAST_OPEN, miles, placeAfter, TOWNS } from '../src/rules/journey.ts';
-import { CHOICES, CLOTH, HAIR, HEROES, offered, PANTS_COLORS, PARTS, readLook, shuffled } from '../src/rules/look.ts';
+import { CHOICES, CLOTH, HAIR, HEROES, offered, PANTS_COLORS, PARTS, PIECES, readLook, shuffled } from '../src/rules/look.ts';
 import { allDone, canFinish, canPack, endOfTheRoad, goalsDone, hasOpened, milestones, pack, roadOpen } from '../src/rules/milestones.ts';
 import { play, withWren } from './bot.ts';
 import { EXTRA_CASTS, foamNews, giftWaits, hasBench, haveOf, make, MAX_GADGETS, onBench, pairOf, recipeFor, RECIPES, recipeState, shortOf, STUFF, takeGift } from '../src/rules/bench.ts';
@@ -164,9 +164,17 @@ assert.deepEqual([HAIR[0], HAIR[5], HAIR[11]], ['Short', 'Bangs', 'Braids'], 'ha
 for (let i = 0; i < 500; i++) {
   const l = shuffled(() => rollLook.next());
   assert(PARTS.every((p) => offered(p).includes(l[p])), 'shuffling gives only what the screen offers');
+  const later = shuffled(() => rollLook.next(), false, 2);
+  assert(PARTS.every((p) => offered(p, 2).includes(later[p])), 'and in the mirror, only pieces of towns you have been to');
   const stranger = shuffled(() => rollLook.next(), true);
   assert.deepEqual(readLook(stranger), stranger, 'and strangers can be drawn too');
 }
+for (const { town, part, at } of PIECES) {
+  assert(town > 0 && at > 0 && TOWNS[town], "each town's piece exists, and none is Forks'");
+  assert(!offered(part, town - 1).includes(at) && offered(part, town).includes(at) && offered(part, TOWNS.length).includes(at), 'a piece comes with its town, and stays');
+  assert.equal(readLook({ ...mine, [part]: at })[part], at, 'and is kept in the save');
+}
+for (const p of PARTS) assert.equal(new Set(offered(p, TOWNS.length)).size, offered(p, TOWNS.length).length, 'nothing is offered twice');
 assert(PARTS.every((p) => CHOICES[p] > 0) && CHOICES.hatColor <= CLOTH.length);
 assert.equal(cleanName('   '), DEFAULT_NAME);
 assert.equal([...cleanName('🐢'.repeat(30))].length, 12);
