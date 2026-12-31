@@ -2,9 +2,11 @@
 // What's said is `ride` in the town's own file (src/towns/), and what goes by is in src/rides/.
 import Phaser from 'phaser';
 import { palette } from '../art.ts';
+import { askedToDrive } from '../practice.ts';
 import { readouts } from '../readouts.ts';
 import { WAYS, type Way } from '../rides/index.ts';
 import { isNight } from '../rules/camp.ts';
+import { COURSES } from '../rules/drive.ts';
 import { TOWNS } from '../rules/journey.ts';
 import { wantsTip } from '../rules/tips.ts';
 import { theTrip } from '../save.ts';
@@ -27,6 +29,7 @@ export class Ride extends Phaser.Scene {
   create() {
     const trip = theTrip();
     if (!trip) return void this.scene.start('title');
+    if (askedToDrive && COURSES[trip.town]) return void this.scene.start('drive');
     const look = lookOf(trip);
     const lines = look.ride ?? [];
     const night = !isNight(trip.half); // it was the other half of the day when you left

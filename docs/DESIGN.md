@@ -107,7 +107,15 @@ By day he sleeps in the stock room, so you have to open it. By night he prowls t
 
 **Vehicles.** Bike, then car, then van, then RV. The vehicle sets the clan's size. Cars, vans and RVs each have several tiers; the vans are a minivan, then a Sprinter.
 
-**The ride between towns.** A short scene to tap through or skip. Not a minigame so far, but Matt wants something to play on the rides again. What that is, a minigame, choices at road stops or something else, is open until we get to it. On the way to Aberdeen you pedal down the coast with Moose in the basket while he and Dad trade a few lines, and it starts dry and ends in rain. It takes half a day. Everything comes along, except that leftover parts become 2 scrap each, so nobody stockpiles parts for the next vehicle.
+**The ride between towns.** A short scene to tap through or skip. On the way to Aberdeen you pedal down the coast with Moose in the basket while he and Dad trade a few lines, and it starts dry and ends in rain. It takes half a day. Everything comes along, except that leftover parts become 2 scrap each, so nobody stockpiles parts for the next vehicle.
+
+**Driving there yourself.** Matt chose a driving minigame for the rides on 2026-12-31, and agreed to this:
+- Hold your thumb down to drive, and slide it to steer. Lift it and the car rolls to a stop, so you can put the phone down at any moment.
+- Dodge potholes, wrecks and wandering zombies, and pick up food and scrap along the way.
+- Failing is cheap: a bump costs some of what you picked up on this ride, and never the car, a friend or your supplies.
+- Each ride has its own trick, such as rain on the coast to Aberdeen, where you pedal the bike with Moose in the basket, or the long bridge to Astoria.
+- The talking stays: Dad and the others chat while you drive, and you can still skip the ride.
+- First the ride to Astoria, on a practice link, to find out whether it's fun. Once he likes it, the rides to Aberdeen and Portland follow, and it's turned on for real trips. Bend's and Burns' rides wait.
 
 **Finding where to camp.** Every new town starts with a short scene of you finding your camp there. In Aberdeen that's where you find the car, and it stands right by your tent from then on.
 
@@ -477,6 +485,14 @@ Burns' two upgrades: bag + string is a drawstring, and the first bite of each ra
 **Aberdeen's words** (built, for Matt to try). All of them, in `src/towns/aberdeen.ts`, are first drafts, and so is its drawbridge, stuck up until the milestones are done.
 
 **Astoria's street** (built; Matt approved it). The hill and its houses are on the left, the river and the docks on the right. Eight sea lions lie in the road, on the docks, on the tour bus or on your car, and all of them move every half-day. The shop's sign says “Fresh Enough”. Tap a sea lion, and it barks at you. The docks and the film museum are open. All the lines are first drafts.
+
+**Driving to Astoria** (built on a practice link, for Matt to try. All of this is Claude's proposal).
+- Seen from behind the car, on a road that winds. About a minute of driving. Each line comes at a point on the road, not after a time, and the road stays clear for two and a half seconds after it.
+- Everything goes by how far you've driven. While the car stands still, so do the zombies and the wind.
+- 4 food and 4 scrap lie on the way. A bump costs one of them, and never more than you've found. Going slowly into something costs nothing.
+- Skipping keeps what you've found so far, and gives nothing more.
+- The trick, on the long green bridge: side wind. Windsocks on the railing show where it blows and which way, and you steer against it. The holes there show the river.
+- Zombies you bump into roll to the side of the road. Moose sums up the ride at the end.
 
 **Astoria's words so far** (built, for Matt to try). The ride, the scene of finding camp and Dad's call follow the lines Matt approved. The other replies, Dad's everyday lines, Moose's lines there and the note that the game stops here for now are first drafts. The road out takes 14 food and 10 scrap for now.
 

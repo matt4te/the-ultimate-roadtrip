@@ -116,6 +116,17 @@ A `Way` can also have `line(along)`, called with each line, 0 at the first and 1
 
 A line's words can be a function of the trip, for what somebody may have skipped, like Moose's heater on the way to Burns. `tip` on a line shows that tutorial card as you go on from it, once in a trip. Burns' ride is `basin.ts`, and its hitchhiker is in `src/hitchhiker-art.ts`, with his words in `src/talks/hitchhiker.ts`: those are Matt's, so don't change them. After a change of screen size every cue so far plays again, so a cue has to stop what the one before it started.
 
+## Driving
+So far only on a practice link: `?at=ride&town=astoria&drive`. `Ride.ts` hands over to `src/scenes/Drive.ts` for a town in `COURSES`. Real trips keep the scene to tap through.
+- **Rules:** `src/rules/drive.ts`. `layRoad()` makes the road from the trip's seed, and `drive()` moves the car on. Everything goes by meters, never by the clock: zombies (`where()`) and wind (`windAt()`) depend only on how far you are, so lifting your thumb stops the world. Keep it that way.
+- **The road goes with the talk:** each line of the town's `ride` has a stretch of its own, clear for the first `CLEAR` meters. `talks` and `bridge` in `COURSES` have to match the lines and their `bridge` cue, which `check.ts` tests, as well as that there's always a way through.
+- **What you find** is only in memory until `bank()` adds it to the trip, once, at the end or on Skip. The trip was saved as arrived before the ride, so a reload on the way leaves you at camp without it. Nothing about driving is in the save.
+- **The thumb:** `src/steer.ts`. It counts from where it went down, and any way of losing the finger lets go. It also keeps the browser's own gestures off the picture.
+- **The picture:** `place()` turns meters ahead and a spot across the road into a place on the screen. The ground is drawn again each frame, and `props` holds everything that stands or lies along it, painted in `src/rides/road-art.ts`. Its scenery is Astoria's only: another ride needs that part of `create()` split off.
+- Words: `src/talks/drive.ts`. The Drive button at the start isn't only for show: a phone allows no sound until a finger lifts, and driving starts with one that stays down.
+- Practice links: `&from=800` starts that many meters on (the rain stops at 640, the bridge starts at 790, its high part at 1000), and `&seed=` keeps the same road.
+- To check it in the preview pane, call the scene's `update(0, 16.67)` in a loop: a hidden pane is far too slow.
+
 ## Postcards
 One for each town you've ridden on from, with your days and raids there and a line from Moose.
 - Rules: `src/rules/postcards.ts`. `trip.stops` holds, for each town before the furthest, the half-day and the raids so far when you rode on. `ride()` adds one, and `postcard()` works out a town's own numbers from its stop and the one before.

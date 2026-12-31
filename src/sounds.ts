@@ -471,6 +471,11 @@ export const SOUNDS = {
     snarl(o, 0.05);
   },
   hit,
+  /** Wind from the side. */
+  gust: (o: Out) => {
+    puff(o, { f: 420, to: 1100, q: 0.6, len: 1.3, vol: 0.7, attack: 0.7 });
+    puff(o, { f: 1000, to: 380, q: 0.6, at: 1.1, len: 1.7, vol: 0.55, attack: 0.15 });
+  },
   bottle: (o: Out) => bottle(o, { shards: 26, spread: 0.55, low: 0.9 }),
   bark: (o: Out) => bark(o, { times: 4, gap: 0.27, pitch: 330, breath: 0.25 }),
   cans, creak, power, whistle, topple, crackle, woof, whine, pant,
