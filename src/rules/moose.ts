@@ -1,7 +1,7 @@
 // Moose the cat, before he's yours: three steps to win him over, at most one on each raid, at any site. And where he sits at camp.
 // How far you've got is trip.moose: 0 not met, 1 glimpsed, 2 took your gift, 3 won over. Rules only, no visuals.
 import { REPAIRS } from './bike.ts';
-import { DIRS, fair, isNight, STEP, thingAt, type Camp, type Spot } from './camp.ts';
+import { behindCar, DIRS, isNight, roomFor, STEP, thingAt, type Camp, type Spot } from './camp.ts';
 import { dice } from './dice.ts';
 import { standing } from './figures.ts';
 import { clearLine, idx, lit, same, spot, steps, takeOut, tileAt, wayTo, type Act, type Event, type Raid } from './raid.ts';
@@ -176,8 +176,7 @@ export function seat(c: Camp, you: Spot, level = 1): Spot | null {
   const [radio, tent] = (['radio', 'tent'] as const).map((t) => c.cells.indexOf(t)).map((i) => ({ x: i % c.w, y: Math.floor(i / c.w) }));
   const way = Math.min(level - 1, 2) / 2; // halfway at level 2, and right by it from level 3
   const [x, y] = [radio.x + (tent.x - radio.x) * way, radio.y + (tent.y - radio.y) * way];
-  const off = (s: Spot) => Math.hypot(s.x - x, s.y - y) + (s.y < y ? 0.2 : 0); // rather beside it or in front than behind
+  const off = (s: Spot) => Math.hypot(s.x - x, s.y - y) + (s.y < y ? 0.2 : 0) + (behindCar(c, s) ? 1 : 0); // rather beside it or in front than behind
   const free = c.cells.map((_, i) => ({ x: i % c.w, y: Math.floor(i / c.w) })).filter((s) => !same(s, you) && !thingAt(c, s)).sort((a, b) => off(a) - off(b));
-  // As if he were a stump: everything else must still be in reach
-  return free.find((s) => fair({ ...c, cells: c.cells.map((t, i) => (i === s.y * c.w + s.x ? 'stump' : t)) })) ?? null;
+  return free.find((s) => roomFor(c, [s])) ?? null;
 }

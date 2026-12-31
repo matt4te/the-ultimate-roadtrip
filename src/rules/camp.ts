@@ -84,11 +84,22 @@ function attempt(seed: number, n: number, town: number): Camp {
 }
 
 /** Every open cell can be reached, and so can everything there is to use. */
-export function fair(c: Camp) {
-  const can = reachable(c);
+export function fair(c: Camp, can = reachable(c)) {
   if (thingAt(c, c.start) || c.cells.some((t, i) => !t && !can.has(i))) return false;
   return c.cells.every((t, i) => !isUsable(t) || DIRS.some((d) => can.has((Math.floor(i / c.w) + STEP[d].y) * c.w + (i % c.w) + STEP[d].x)));
 }
+
+/** Whether everyone in `who` can stand there at once: everything is still in reach, and you can walk up to each of them, and to whatever comes to stand behind the car. Whoever gets a place at camp has to go by this, together with everyone who has one already. */
+export function roomFor(c: Camp, who: readonly Spot[]) {
+  const at = (s: Spot) => s.y * c.w + s.x;
+  const them = who.filter((s) => !isUsable(thingAt(c, s))).map(at); // Moose in the car, or in his basket, is as easy to reach as those are
+  const full = keepBack({ ...c, cells: c.cells.map((t, i) => (!t && them.includes(i) ? 'stump' : t)) });
+  const can = reachable(full);
+  return fair(full, can) && [...who.filter((s) => them.includes(at(s))), ...(c.back ? [c.back] : [])].every((s) => DIRS.some((d) => can.has(at({ x: s.x + STEP[d].x, y: s.y + STEP[d].y }))));
+}
+
+/** Right behind the car, only a head shows. Nobody stands there if there's another place nearly as good. */
+export const behindCar = (c: Camp, s: Spot) => thingAt(c, { x: s.x, y: s.y + 1 }) === 'car';
 
 export function makeCamp(seed: number, town = 0): Camp {
   for (let n = 0; ; n++) {

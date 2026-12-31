@@ -2,7 +2,7 @@
 // How far you've got is trip.wren: 0 not met, 1 she gave you the list, 2 she got her overtime done, 3 she rode it out. Every step is kept, won or lost.
 // From then on she's at your camp, with her tools (benchAt()), and works on the car there: what she adds is in src/rules/bike.ts.
 // Nothing can happen to her. She works at her bench, up on the bike and out of anyone's reach, and rides over everybody's heads. She's in nobody's way.
-import { DIRS, fair, STEP, thingAt, type Camp, type Spot } from './camp.ts';
+import { behindCar, DIRS, roomFor, STEP, thingAt, type Camp, type Spot } from './camp.ts';
 import { idx, noise, open, same, spot, steps, summon, takeOut, tileAt, type Event, type Raid } from './raid.ts';
 import { wayRolling } from './rolling.ts';
 import { trapAt } from './traps.ts';
@@ -186,17 +186,15 @@ export function benchAt(c: Camp, you: Spot, others: readonly Spot[]): Spot {
   const by = all.filter((s) => thingAt(c, s) === (c.cells.includes('car') ? 'car' : 'tent'));
   const near = (s: Spot, list: readonly Spot[]) => Math.min(9, ...list.map((o) => steps(s, o)));
   // Behind the car you'd hardly see her, and she likes some elbow room
-  const off = (s: Spot) => near(s, by) + (s.y < by[0].y ? 2.5 : 0) + (near(s, others) < 2 ? 0.7 : 0);
+  const off = (s: Spot) => near(s, by) + (s.y < by[0].y ? 2.5 : 0) + (behindCar(c, s) ? 1.5 : 0) + (near(s, others) < 2 ? 0.7 : 0);
   const free = all.filter((s) => !same(s, you) && !thingAt(c, s) && !others.some((o) => same(o, s))).sort((a, b) => off(a) - off(b));
   const fits = (s: Spot) => roomFor(c, [s, ...others]);
   // From Bend on, with a free tile next to her for a workbench
   return (c.back && free.find((s) => fits(s) && besideHer(c, you, s, others))) || free.find((s) => fits(s)) || free[0]; // you can't finish the town without her, so she's always somewhere
 }
-/** Whether everything at camp is still in reach with things standing there. */
-const roomFor = (c: Camp, all: readonly Spot[]) => fair({ ...c, cells: c.cells.map((t, i) => (!t && all.some((o) => i === o.y * c.w + o.x) ? 'stump' : t)) });
 /** A free tile right next to her, rather to one side, where you see them both. */
 const besideHer = (c: Camp, you: Spot, her: Spot, others: readonly Spot[]) =>
-  (['E', 'W', 'S', 'N'] as const).map((d) => ({ x: her.x + STEP[d].x, y: her.y + STEP[d].y })).find((s) => !same(s, you) && !thingAt(c, s) && !others.some((o) => same(o, s)) && roomFor(c, [her, s, ...others]));
+  (['E', 'W', 'S', 'N'] as const).map((d) => ({ x: her.x + STEP[d].x, y: her.y + STEP[d].y })).sort((a, b) => Number(behindCar(c, a)) - Number(behindCar(c, b))).find((s) => !same(s, you) && !thingAt(c, s) && !others.some((o) => same(o, s)) && roomFor(c, [her, s, ...others]));
 /** Where her workbench stands: next to her, or on the rare camp without room for that, as near as it goes. */
 export function workbenchAt(c: Camp, you: Spot, her: Spot, others: readonly Spot[]): Spot | null {
   const near = c.cells.map((_, i) => ({ x: i % c.w, y: Math.floor(i / c.w) })).filter((s) => !same(s, you) && !same(s, her) && !thingAt(c, s) && !others.some((o) => same(o, s))).sort((a, b) => steps(a, her) - steps(b, her));

@@ -1,6 +1,6 @@
 // Moose and Cumin at camp: when they have a scene for you, and how near Moose sits. Rules only, no visuals. The scenes are in src/talks/together.ts.
 import { holds } from './calls.ts';
-import { fair, isNight, thingAt, type Camp, type Spot } from './camp.ts';
+import { isNight, roomFor, thingAt, type Camp, type Spot } from './camp.ts';
 import { joined } from './friends.ts';
 import type { Trip } from './trip.ts';
 
@@ -24,6 +24,5 @@ export function sitBy(c: Camp, you: Spot, dog: Spot, usual: Spot, near: number):
   const want = Math.min(4 - near, steps(usual, dog));
   const off = (s: Spot) => Math.abs(steps(s, dog) - want) * 10 + (s.y === dog.y ? 0 : 4 + Math.abs(s.y - dog.y)) + steps(s, usual) * 0.1; // side by side if there's room
   const free = c.cells.map((_, i) => ({ x: i % c.w, y: Math.floor(i / c.w) })).filter((s) => steps(s, you) && steps(s, dog) && !thingAt(c, s)).sort((a, b) => off(a) - off(b));
-  const taken = (s: Spot) => c.cells.map((t, i) => (i === s.y * c.w + s.x || i === dog.y * c.w + dog.x ? 'stump' : t));
-  return free.find((s) => fair({ ...c, cells: taken(s) })) ?? usual;
+  return free.find((s) => roomFor(c, [s, dog])) ?? usual;
 }

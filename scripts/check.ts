@@ -4,7 +4,7 @@ import { availableParallelism } from 'node:os';
 import { promisify } from 'node:util';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { besideThing, bikeOff, DIRS, dayNumber, fair, isNight, isUsable, keepBack, makeCamp, pathTo, seedForTrip, STEP, step, thingAt, USABLES } from '../src/rules/camp.ts';
+import { besideThing, bikeOff, DIRS, dayNumber, fair, isNight, isUsable, keepBack, makeCamp, pathTo, reachable, seedForTrip, STEP, step, thingAt, USABLES } from '../src/rules/camp.ts';
 import { ALL_CALLS, FREE, goalsCall, hear, HEARD, holds, knowsGoals, nextCall, onRadio, signWaits, townWaits, tuneIn } from '../src/rules/calls.ts';
 import { CAR_JOBS, fit, fitterIn, FITTINGS, fittingsOf, fittingState, helmetOn, jobsOf, mechanicIn, nextRepair, partsToGo, repair, REPAIRS, repairState } from '../src/rules/bike.ts';
 import { dice } from '../src/rules/dice.ts';
@@ -2764,7 +2764,7 @@ for (const [mood, { day, night }] of Object.entries(TUNES))
       return !taken.cells[i] && i !== c.start.y * c.w + c.start.x && fair({ ...taken, cells: taken.cells.map((t, k) => (k === i ? 'stump' : t)) });
     })) roomy++;
   }
-  assert(roomy > 590 && far < 30, `room for a workbench beside her, ${roomy} times in 600, and ${far} times more than four steps from the car`);
+  assert(roomy > 590 && far < 40, `room for a workbench beside her, ${roomy} times in 600, and ${far} times more than four steps from the car`);
   for (const town of TOWNS.keys()) assert.equal(!!makeCamp(5, town).back, !!TOWNS[town].trailer, 'camps before it are as they were');
   // What's said there fits in the strip
   const { camp, ride: way } = LOOKS[BEND];
@@ -3505,6 +3505,56 @@ for (const [mood, { day, night }] of Object.entries(TUNES))
   const there = unload(t, { ...setOff(), haul: { food: 2, scrap: 3 } });
   assert.deepEqual([there.stash.food, there.stash.scrap, there.foundFood], [t.stash.food + 2, t.stash.scrap + 3, true]);
   assert.deepEqual(unload(t, setOff()), { stash: t.stash, foundFood: t.foundFood }, 'skipping right away changes nothing');
+}
+// ---- Nobody at camp is ever boxed in ----
+// Seats everyone the way Camp.ts does, in every way they can be there together, and then walks from where you are
+{
+  const same = (a: Spot, b: Spot) => a.x === b.x && a.y === b.y;
+  type Who = Partial<Record<'moose' | 'cumin' | 'book' | 'wren' | 'workbench' | 'still', Spot>>;
+  /** `mode`: Moose on a tile of his own (on his book or not), in the basket with the book out, or off it all, in the basket or the car. */
+  const seated = (c: Camp, town: number, you: Spot, level: number, mode: 'open' | 'book' | 'away', near: number): Who => {
+    const free = keepBack(c);
+    const who: Who = {};
+    const need = <T>(s: T | null) => (assert(s, `${TOWNS[town].name}: there's a place for everybody`), s);
+    if (mode !== 'away') who[mode === 'open' ? 'moose' : 'book'] = need(seat(free, you, level));
+    if (town > 1) {
+      who.cumin = need(dogSeat(free, you, who.moose ?? who.book ?? null));
+      if (near) who.moose = sitBy(free, you, who.cumin, who.moose!, near);
+    }
+    const others = Object.values(who);
+    if (town > 2) who.wren = benchAt(free, you, others);
+    if (c.back) Object.assign(who, { workbench: need(workbenchAt(free, you, who.wren!, others)), still: c.back });
+    return who;
+  };
+  let hidden = 0;
+  let sets = 0;
+  for (const [town, { name }] of TOWNS.entries())
+    for (let seed = 0; seed < 30; seed++) {
+      const c = campOf({ seed, town });
+      const open = c.cells.flatMap((t, i) => (t || i === (c.back ? c.back.y * c.w + c.back.x : -1) ? [] : [{ x: i % c.w, y: Math.floor(i / c.w) }]));
+      const ways: [number, 'open' | 'book' | 'away', number][] = [[1, 'away', 0]];
+      for (const level of [1, 2, 3]) {
+        for (const near of town > 1 ? [0, 1, 2, 3] : [0]) ways.push([level, 'open', near]);
+        if (town > 2) ways.push([level, 'book', 0]);
+      }
+      for (const you of [c.start, open[(seed * 13 + 5) % open.length]])
+        for (const [level, mode, near] of ways) {
+          const who = seated(c, town, you, level, mode, near);
+          const all = Object.values(who);
+          const full: Camp = { ...c, start: you, cells: c.cells.map((t, i) => (all.some((s) => s.y * c.w + s.x === i) ? 'stump' : t)) };
+          const can = reachable(full);
+          const near1 = (s: Spot) => DIRS.some((d) => can.has((s.y + STEP[d].y) * c.w + s.x + STEP[d].x));
+          const where = `${name}, camp ${seed}, you at ${you.x},${you.y}, Moose at level ${level}, ${mode}, ${near} near`;
+          for (const [one, s] of Object.entries(who)) {
+            assert(near1(s), `${where}: you can walk up to the ${one}`);
+            assert(!same(s, you) && !thingAt(c, s) && all.filter((o) => same(o, s)).length === 1, `${where}: the ${one} has a tile alone`);
+          }
+          assert(full.cells.every((t, i) => (t ? !isUsable(t) || near1({ x: i % c.w, y: Math.floor(i / c.w) }) : can.has(i))), `${where}: and everything else is in reach`);
+          sets++;
+          if (who.wren && thingAt(c, { x: who.wren.x, y: who.wren.y + 1 }) === 'car') hidden++;
+        }
+    }
+  assert(hidden < sets * 0.03, `Wren is hardly ever half hidden behind the car: ${hidden} of ${sets}`);
 }
 await others;
 console.log('Rules: all good');

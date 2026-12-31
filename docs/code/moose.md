@@ -47,7 +47,7 @@ Made for every companion: rules in `src/rules/friends.ts`, the panel in `src/fri
 ## At camp
 Once he's back, he doesn't talk until you've heard Dad's call about it (`holds(t, 'moose')`, in `src/rules/calls.ts`).
 
-`seat()` finds a free tile that blocks nothing: by the radio at level 1, halfway to the tent at 2, and by the tent from 3. It isn't part of the camp's layout, so old camps stay as they were. `inBasket()` says when he naps in the bike instead. Once Cumin is there, he gives up the basket and sits nearer and nearer to him: see `cumin-camp.md`.
+`seat()` finds a free tile that blocks nothing and that you can walk up to: by the radio at level 1, halfway to the tent at 2, and by the tent from 3. It isn't part of the camp's layout, so old camps stay as they were. `inBasket()` says when he naps in the bike instead. Once Cumin is there, he gives up the basket and sits nearer and nearer to him: see `cumin-camp.md`.
 
 ## The book from the bookstore
 Once you've won at Portland's bookstore, its book lies at every camp from then on, and Moose sleeps on it. Rules: `src/rules/book.ts`. Drawing and words: `paintBookFlat()` and `ON_BOOK` in `src/bookstore.ts`, and `paintMooseAsleep()` in `src/art.ts`.

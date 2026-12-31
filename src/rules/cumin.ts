@@ -1,7 +1,7 @@
 // Cumin the dog, before he's yours: three steps at the docks, at most one on each raid, and only with Moose along.
 // How far you've got is trip.cumin: 0 not met, 1 chased Moose, 2 sat out the dark with him, 3 yours. Rules only, no visuals.
 // He's in nobody's way: nothing hurts him, zombies take no notice of him, and he slips aside for whoever steps on his tile.
-import { DIRS, fair, STEP, thingAt, type Camp, type Spot } from './camp.ts';
+import { behindCar, DIRS, roomFor, STEP, thingAt, type Camp, type Spot } from './camp.ts';
 import { BARK_NEAR, HEAR_BARK } from './lions.ts';
 import { palHere } from './pal.ts';
 import { idx, noise, open, same, spot, steps, tileAt, wayTo, type Event, type Raid } from './raid.ts';
@@ -198,15 +198,13 @@ export function dogSeat(c: Camp, you: Spot, moose: Spot | null): Spot | null {
   const i = c.cells.indexOf('tent');
   const tent = { x: i % c.w, y: Math.floor(i / c.w) };
   const all = c.cells.map((_, i) => ({ x: i % c.w, y: Math.floor(i / c.w) }));
-  const off = (s: Spot) => Math.abs(Math.hypot(s.x - tent.x, s.y - tent.y) - 2) + (moose && steps(s, moose) < 2 ? 1.5 : 0) + (s.y < tent.y ? 1.2 : 0); // Moose has rules about how near, and in front of the tent there's more light
-  const stump = (s: Spot) => s.y * c.w + s.x;
+  const off = (s: Spot) => Math.abs(Math.hypot(s.x - tent.x, s.y - tent.y) - 2) + (moose && steps(s, moose) < 2 ? 1.5 : 0) + (s.y < tent.y ? 1.2 : 0) + (behindCar(c, s) ? 1 : 0); // Moose has rules about how near, and in front of the tent there's more light
   const free = all.filter((s) => !same(s, you) && !(moose && same(s, moose)) && !thingAt(c, s)).sort((a, b) => off(a) - off(b));
-  const fits = (...who: Spot[]) => fair({ ...c, cells: c.cells.map((t, i) => (!t && who.some((s) => i === stump(s)) ? 'stump' : t)) });
-  const alone = (s: Spot) => fits(s, ...(moose ? [moose] : []));
+  const alone = (s: Spot) => roomFor(c, [s, ...(moose ? [moose] : [])]);
   // With room for someone right beside him, for later on (sitBy() in together.ts)
   const beside = (s: Spot) => [-1, 1].some((dx) => {
     const by = { x: s.x + dx, y: s.y };
-    return !same(by, you) && !thingAt(c, by) && fits(s, by);
+    return !same(by, you) && !thingAt(c, by) && roomFor(c, [s, by]);
   });
   return free.find((s) => alone(s) && beside(s)) ?? free.find(alone) ?? null;
 }
