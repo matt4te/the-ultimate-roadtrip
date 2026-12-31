@@ -6,11 +6,13 @@ import { readouts } from '../readouts.ts';
 import { WAYS, type Way } from '../rides/index.ts';
 import { isNight } from '../rules/camp.ts';
 import { TOWNS } from '../rules/journey.ts';
+import { wantsTip } from '../rules/tips.ts';
 import { theTrip } from '../save.ts';
 import { ambience, music, play } from '../sound.ts';
 import { Swipes } from '../swipe.ts';
+import { showTip } from '../tips.ts';
 import { lookOf } from '../towns/index.ts';
-import { el, setNight, show } from '../ui.ts';
+import { el, panelOpen, setNight, show } from '../ui.ts';
 
 export class Ride extends Phaser.Scene {
   private said = 0; // which line you're on. It's kept if the screen changes size
@@ -41,7 +43,7 @@ export class Ride extends Phaser.Scene {
     let cued = 0;
     this.tell = () => {
       const l = lines[this.said];
-      top.say(l.text(trip.name), { who: l.who === 'You' ? trip.name : l.who });
+      top.say(l.text(trip.name, trip), { who: l.who === 'You' ? trip.name : l.who });
       go.textContent = this.said < lines.length - 1 ? 'Next' : `Into ${TOWNS[trip.town].name}`;
       for (; cued <= this.said; cued++) if (lines[cued].cue) this.way?.cue(lines[cued].cue!);
       this.way?.line?.(this.last ? this.said / this.last : 1);
@@ -72,9 +74,12 @@ export class Ride extends Phaser.Scene {
   }
 
   private next() {
+    if (panelOpen()) return;
     if (this.said >= this.last) return this.arrive();
+    const { tip } = lookOf(theTrip()!).ride![this.said];
     this.said++;
     this.tell();
+    if (tip && wantsTip(theTrip()!, tip)) showTip(tip); // over the line after it
   }
 
   private arrive() {

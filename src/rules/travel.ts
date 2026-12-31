@@ -8,8 +8,8 @@ import { campOf, type Trip } from './trip.ts';
 export const canRideBack = (t: Trip) => t.town > 0 && !TOWNS[t.town].raids.length;
 /** It's next, but it isn't finished, or isn't more than a place on the map yet. */
 export const waitsForTown = (t: Trip, to: number) => to === t.town + 1 && !!placeAfter(t.town) && (!TOWNS[to] || !!TOWNS[to].closed);
-/** `early`: even to a town that's closed, for practice links. */
-export const canRide = (t: Trip, to: number, early = false) => !t.raid && !!TOWNS[to] && (early || !waitsForTown(t, to)) && ((to === t.town + 1 && roadOpen(t)) || (to === t.town - 1 && canRideBack(t)));
+/** `early`: even to a town that's closed, and out of one that can't be finished yet, for practice links. */
+export const canRide = (t: Trip, to: number, early = false) => !t.raid && !!TOWNS[to] && (early || !waitsForTown(t, to)) && ((to === t.town + 1 && (early || roadOpen(t))) || (to === t.town - 1 && canRideBack(t)));
 
 export const RACK_HOLDS = 3;
 /** The parts that stay parts when you move on: only what fits on the roof rack. */

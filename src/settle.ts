@@ -142,6 +142,17 @@ export function settle({ scene, place, tile, p, things, hero, dark, words, compa
     scene.tweens.add({ targets: o, x: scene.scale.width + tile, duration: 9000 });
     scene.tweens.add({ targets: o, y: y + tile * 0.05, angle: { from: -7, to: 7 }, duration: 900, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
   };
+  /** The car under its sheet, with a corner lifted, in place of both its halves. */
+  const lift = (halves: Phaser.GameObjects.Image[]) => {
+    if (scene.textures.exists('peek')) scene.textures.remove('peek');
+    scene.textures.addCanvas('peek', sheet(120, 80, tile / 50, (g) => {
+      g.translate(60, 46);
+      words.peek!(g, p, !!dark);
+    }));
+    const [l, r] = halves;
+    for (const o of halves) o.setVisible(false);
+    return scene.add.image((l.x + r.x) / 2, l.y, 'peek').setOrigin(0.5, 46 / 80).setDepth(l.depth);
+  };
   /** The last of the engine, out of the back. */
   const puff = (n: number) => {
     const o = scene.add.circle(car.x - tile * 1.05, car.y - tile * 0.05, tile * 0.13, 0x4a4350).setDepth(100.2).setAlpha(0.75);
@@ -194,17 +205,23 @@ export function settle({ scene, place, tile, p, things, hero, dark, words, compa
     if (driving && words.look && words.seen) {
       say(words.look);
       tap = tapped();
-      await walk(edge());
+      await walk(words.peek ? nextTo('coverL') : edge());
       await tap;
       if (over) return;
       say(words.seen);
       // A closer look
-      camera.pan(scene.scale.width * 0.56, middle({ x: 0, y: 0 }).y - tile * 0.2, 900, 'Sine.easeInOut');
+      const covered = [...all('coverL'), ...all('coverR')] as Phaser.GameObjects.Image[];
+      const lifted = words.peek && covered.length ? lift(covered) : null;
+      if (lifted) hero.setFlipX(lifted.x < hero.x);
+      if (lifted) camera.pan(lifted.x, lifted.y, 900, 'Sine.easeInOut');
+      else camera.pan(scene.scale.width * 0.56, middle({ x: 0, y: 0 }).y - tile * 0.2, 900, 'Sine.easeInOut');
       camera.zoomTo(1.75, 900, 'Sine.easeInOut');
       const busy = [...(shouts.length ? [scene.time.addEvent({ delay: 260, loop: true, callback: bark })] : []), ...(petals.length ? [scene.time.addEvent({ delay: 210, loop: true, callback: petal })] : [])];
       float();
       await tapped();
       for (const e of busy) e.remove();
+      lifted?.destroy();
+      for (const o of covered) o.setVisible(true);
       if (over) return;
       camera.pan(scene.scale.width / 2, scene.scale.height / 2, 500, 'Sine.easeInOut', true); // even if you tapped before it got there
       camera.zoomTo(1, 500, 'Sine.easeInOut', true);

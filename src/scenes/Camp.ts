@@ -599,6 +599,7 @@ export class Camp extends Phaser.Scene {
     }
     if (this.moose && off(this.moose) < this.tile * 0.8) return this.mooseTalks();
     if (cells.some((c, i) => c === 'car' && off({ x: i % w, y: Math.floor(i / w) }) < this.tile * 0.6)) this.use('car');
+    if (cells.some((c, i) => (c === 'coverL' || c === 'coverR') && off({ x: i % w, y: Math.floor(i / w) }) < this.tile * 0.6)) this.use('coverL');
   }
 
   private cuminTalks() {
@@ -667,6 +668,7 @@ export class Camp extends Phaser.Scene {
     }
     if (thing === 'car' && this.rest === 'car' && at?.x === this.moose?.x && at?.y === this.moose?.y) return this.mooseTalks(); // his end of it
     if (thing === 'car') return this.say(lookOf(trip).camp.car!.about(trip));
+    if (thing === 'coverL' || thing === 'coverR') return this.say(lookOf(trip).camp.covered!(trip));
     if (thing === 'sign') {
       if (signWaits(trip)) return this.pointToRadio(trip.town ? "The radio's crackling. Better hear what Dad has to say before you go." : "The radio's crackling. Better hear who it is before you go.");
       const { closed, raids } = TOWNS[trip.town];

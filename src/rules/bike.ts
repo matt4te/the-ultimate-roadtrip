@@ -29,7 +29,7 @@ export const FITTINGS: Record<Fitting, { name: string; parts: number }> = {
   helmet: { name: "Cumin's helmet", parts: 2 },
 };
 /** Which the mechanic in each town does (from Portland on that's Wren, at camp), in the order of TOWNS. */
-const FITS: readonly (readonly Fitting[])[] = [[], [], ['heater', 'rack', 'seat'], ['sidecar', 'helmet', 'rack'], ['helmet', 'rack']];
+const FITS: readonly (readonly Fitting[])[] = [[], [], ['heater', 'rack', 'seat'], ['sidecar', 'helmet', 'rack'], ['helmet', 'rack'], ['helmet', 'rack']];
 
 /** Each is also the name of its count in the trip. */
 export type Vehicle = 'bike' | 'car';
