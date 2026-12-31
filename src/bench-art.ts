@@ -1,0 +1,172 @@
+// Wren's workbench and what comes off it. Pictures are painted around (0, 0), about 60 across, as the shop's goods are.
+import { box, dot, GOODS, line, oval, poly, shape, type Ctx, type Palette } from './art.ts';
+import type { Better } from './rules/bench.ts';
+import type { Gadget } from './rules/gadgets.ts';
+
+const TAU = Math.PI * 2;
+const [INK, STEEL, CREAM, RED, TEAL, GOLD] = ['#2f2635', '#aeb6c2', '#fff6dc', '#d9573f', '#3f8a86', '#efb765'];
+
+const scaled = (g: Ctx, k: number, paint: () => void) => {
+  g.save();
+  g.scale(k, k);
+  paint();
+  g.restore();
+};
+function gear(g: Ctx, x: number, y: number, r: number, c: string) {
+  g.save();
+  g.translate(x, y);
+  for (let i = 0; i < 8; i++) {
+    g.rotate(TAU / 8);
+    box(g, c, -r * 0.24, -r * 1.35, r * 0.48, r * 0.6, 1);
+  }
+  dot(g, c, 0, 0, r);
+  dot(g, INK, 0, 0, r * 0.4);
+  g.restore();
+}
+/** A marble, with its twist of color. */
+function marble(g: Ctx, x: number, y: number, r: number, c: string) {
+  dot(g, INK, x, y, r + 1.6);
+  dot(g, c, x, y, r);
+  line(g, CREAM, r * 0.32, () => { g.moveTo(x - r * 0.6, y + r * 0.35); g.quadraticCurveTo(x, y - r * 0.5, x + r * 0.6, y + r * 0.2); });
+  dot(g, '#ffffff', x - r * 0.35, y - r * 0.42, r * 0.22);
+}
+
+export const GADGET_ART: Record<Gadget, (g: Ctx, p: Palette) => void> = {
+  /** Two bicycle bells, a can and a bent spoke. */
+  alarm(g) {
+    for (const s of [-1, 1]) {
+      line(g, INK, 5, () => { g.moveTo(11 * s, 19); g.lineTo(18 * s, 29); });
+      g.save();
+      g.translate(15 * s, -20);
+      g.rotate(0.6 * s);
+      shape(g, INK, () => { g.arc(0, 0, 12, Math.PI, 0); g.closePath(); });
+      shape(g, GOLD, () => { g.arc(0, -1, 9.6, Math.PI, 0); g.closePath(); });
+      g.restore();
+    }
+    line(g, INK, 3, () => { g.moveTo(0, -20); g.lineTo(0, -31); });
+    dot(g, INK, 0, -31, 4);
+    dot(g, INK, 0, 3, 25);
+    dot(g, RED, 0, 3, 22.5);
+    dot(g, CREAM, 0, 3, 16.5);
+    for (let i = 0; i < 12; i += 3) dot(g, INK, Math.cos((i * TAU) / 12) * 13, 3 + Math.sin((i * TAU) / 12) * 13, 1.6);
+    line(g, INK, 3.2, () => { g.moveTo(0, -6); g.lineTo(0, 3); g.lineTo(7, 7); });
+    dot(g, RED, 0, 3, 2.4);
+  },
+  marbles(g) {
+    oval(g, 'rgba(47,38,53,.22)', 0, 20, 28, 7);
+    marble(g, -15, 11, 9, TEAL);
+    marble(g, 15, 12, 9, RED);
+    marble(g, 0, -6, 10, GOLD);
+    marble(g, 0, 17, 8, STEEL);
+  },
+  /** The same bottle, and mostly beans. */
+  soup(g) {
+    g.save();
+    g.rotate(0.12);
+    box(g, INK, -7, -33, 14, 20, 3);
+    box(g, INK, -16, -18, 32, 50, 8);
+    box(g, '#8fcabd', -4.6, -26, 9.2, 14, 1);
+    box(g, '#c9a06a', -5, -31, 10, 7, 2);
+    box(g, '#8fcabd', -13.6, -15.6, 27.2, 45, 6);
+    box(g, '#c4643c', -13.6, -7, 27.2, 36.6, 6);
+    for (const [x, y, a] of [[-8, -2, 0.4], [6, 0, -0.5], [-9, 25, -0.3], [7, 24, 0.5]]) oval(g, '#7d3428', x, y, 4, 2.6, a);
+    box(g, CREAM, -13.6, 5, 27.2, 15, 1);
+    shape(g, RED, () => { g.moveTo(0, 18); g.bezierCurveTo(-11, 11, -5, 4, 0, 9); g.bezierCurveTo(5, 4, 11, 11, 0, 18); });
+    g.restore();
+  },
+};
+
+export const BETTER_ART: Record<Better, (g: Ctx, p: Palette) => void> = {
+  /** Wrapped to the tip. Nothing sticks out of it any more. */
+  bat(g, p) {
+    g.save();
+    g.rotate(0.7);
+    shape(g, INK, () => { g.moveTo(-6, 31); g.lineTo(-6, 10); g.bezierCurveTo(-6, 0, -13, -10, -13, -25); g.bezierCurveTo(-13, -41, 13, -41, 13, -25); g.bezierCurveTo(13, -10, 6, 0, 6, 10); g.lineTo(6, 31); });
+    g.beginPath();
+    g.moveTo(-3.6, 30);
+    g.lineTo(-3.6, 10);
+    g.bezierCurveTo(-4, 0, -10.6, -10, -10.6, -25);
+    g.bezierCurveTo(-10.6, -38, 10.6, -38, 10.6, -25);
+    g.bezierCurveTo(10.6, -10, 4, 0, 3.6, 10);
+    g.lineTo(3.6, 30);
+    g.clip();
+    box(g, TEAL, -14, -40, 28, 72);
+    for (let y = -36, i = 0; y < 14; y += 8, i++) line(g, i % 2 ? '#2f6b69' : '#6fb3a4', 3, () => { g.moveTo(-14, y + 5); g.lineTo(14, y - 3); });
+    box(g, p.cloth2, -6, 14, 12, 20);
+    g.restore();
+    line(g, TEAL, 4, () => { g.moveTo(9, 0); g.quadraticCurveTo(20, 4, 17, 14); g.quadraticCurveTo(15, 20, 21, 23); }); // the end of the tape
+  },
+  rod(g, p) {
+    GOODS.rod(g, p);
+    gear(g, -14, 12, 10, GOLD);
+    gear(g, 3, 20, 7, STEEL);
+  },
+};
+
+export function paintSandwich(g: Ctx) {
+  g.save();
+  g.rotate(-0.08);
+  const slice = (y: number, c: string) => { box(g, INK, -29, y - 1.6, 58, 15.2, 7); box(g, '#b87a45', -27, y, 54, 12, 5.5); box(g, c, -27, y, 54, 7.5, 5); };
+  slice(10, '#efcf96');
+  shape(g, '#6d9a70', () => { g.moveTo(-31, 5); for (let i = 0; i < 6; i++) g.quadraticCurveTo(-26 + i * 10.4, i % 2 ? 3 : 14, -20.6 + i * 10.4, 5); g.lineTo(31, 0); g.lineTo(-31, 0); });
+  box(g, RED, -26, -3, 52, 5, 2);
+  slice(-16, '#f6dcaa');
+  g.restore();
+  // Right through the middle, with a nut on it
+  box(g, INK, -5, -32, 10, 60, 2);
+  box(g, STEEL, -3, -30, 6, 56, 1);
+  line(g, '#7f8896', 1.4, () => { for (const y of [22, 25]) { g.moveTo(-3, y); g.lineTo(3, y - 1.6); } });
+  poly(g, INK, -11, -36, 11, -36, 13, -29, 11, -22, -11, -22, -13, -29);
+  poly(g, STEEL, -9.4, -33.8, 9.4, -33.8, 10.8, -29, 9.4, -24.2, -9.4, -24.2, -10.8, -29);
+}
+
+/** What she's still working on: a drawing with a question on it. */
+export function paintPlan(g: Ctx) {
+  g.save();
+  g.rotate(-0.1);
+  box(g, INK, -26, -28, 52, 56, 3);
+  box(g, '#4f7fa8', -24, -26, 48, 52, 2);
+  line(g, 'rgba(255,246,220,.3)', 1.2, () => { for (let i = -16; i < 24; i += 10) { g.moveTo(i, -26); g.lineTo(i, 26); g.moveTo(-24, i); g.lineTo(24, i); } });
+  line(g, CREAM, 6, () => { g.moveTo(-9, -8); g.bezierCurveTo(-9, -23, 13, -22, 10, -7); g.quadraticCurveTo(8, 0, 0, 3); g.lineTo(0, 7); });
+  dot(g, CREAM, 0, 16, 3.8);
+  g.restore();
+}
+
+/** The pouch on your belt, for the button on a raid. */
+export function paintPouch(g: Ctx) {
+  line(g, '#efb765', 5, () => { g.moveTo(-30, -17); g.lineTo(30, -17); });
+  box(g, INK, -23, -21, 46, 46, 11);
+  box(g, '#c98a4b', -20.5, -18.5, 41, 41, 9);
+  shape(g, '#e0a862', () => { g.moveTo(-20.5, -10); g.quadraticCurveTo(-20.5, -18.5, -12, -18.5); g.lineTo(12, -18.5); g.quadraticCurveTo(20.5, -18.5, 20.5, -10); g.quadraticCurveTo(16, 6, 0, 7); g.quadraticCurveTo(-16, 6, -20.5, -10); });
+  gear(g, 0, 4, 6.5, CREAM);
+}
+
+/** At camp: the table from the river, with whatever she has made you on top. Painted around the middle of its tile. */
+export function paintWorkbench(g: Ctx, p: Palette, night: boolean, have: Record<Gadget, number>) {
+  oval(g, p.shade, 2, 21, 26, 6);
+  for (const x of [-21, 15]) box(g, p.trunk, x, -2, 6, 23, 1);
+  line(g, p.trunk, 3, () => { g.moveTo(-18, 13); g.lineTo(18, 13); });
+  box(g, p.trunk, -26, -10, 52, 11, 2);
+  box(g, p.cloth2, -26, -10, 52, 5, 2);
+  line(g, p.trunk, 1.1, () => { g.moveTo(-14, -7.5); g.lineTo(-3, -7.5); g.moveTo(5, -7); g.lineTo(18, -7); });
+  oval(g, p.leaf2, -22, 1.5, 4, 2.4, 0.4); // some river, still on it
+  // A vise at one end
+  box(g, p.metal, 17, -16, 9, 7, 1);
+  line(g, p.metal, 2, () => { g.moveTo(26, -13); g.lineTo(30, -13); g.moveTo(30, -16); g.lineTo(30, -10); });
+  const put = (x: number, y: number, k: number, paint: () => void) => { g.save(); g.translate(x, y); scaled(g, k, paint); g.restore(); };
+  if (have.alarm) put(-17, -20, 0.36, () => GADGET_ART.alarm(g, p));
+  if (have.soup) put(-2, -21, 0.36, () => GADGET_ART.soup(g, p));
+  if (have.marbles) put(10, -15, 0.3, () => GADGET_ART.marbles(g, p));
+  if (!have.alarm && !have.soup && !have.marbles) {
+    gear(g, -14, -14, 5, p.gold);
+    line(g, p.metal, 2.4, () => { g.moveTo(-3, -12); g.lineTo(9, -14); });
+  }
+  if (!night) return;
+  dot(g, 'rgba(255,207,115,.3)', 21, -22, 8);
+  dot(g, '#ffe3a0', 21, -21, 3);
+}
+
+/** On a raid, on the floor: spread out over the tile. */
+export function paintSpill(g: Ctx) {
+  for (const [x, y, r, c] of [[-14, -11, 5, TEAL], [3, -15, 4.4, RED], [15, -4, 5, GOLD], [-4, 0, 4.6, STEEL], [-16, 9, 4.6, GOLD], [6, 12, 5.2, TEAL], [17, 14, 4, RED]] as const) marble(g, x, y, r, c);
+}

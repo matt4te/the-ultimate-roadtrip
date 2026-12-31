@@ -96,7 +96,7 @@ export function tvsPlay(r: Raid) {
 /** Its move: on to its seat, and then it doesn't. */
 export function watch(r: Raid, z: Zombie, walk: (to: Spot) => boolean) {
   if (!same(z.at, z.goal!)) walk(z.goal!);
-  if (same(z.at, z.goal!)) z.face = BACK[r.tvs[z.tv!].face];
+  if (z.goal && same(z.at, z.goal)) z.face = BACK[r.tvs[z.tv!].face]; // no goal: it slipped on the way
 }
 /** Last thing in a turn: the tape runs on. Once it's over they see again, but keep facing the screen for a while. */
 export function tvsTurn(r: Raid, ev: Event[]) {

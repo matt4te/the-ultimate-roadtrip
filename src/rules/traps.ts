@@ -3,6 +3,7 @@
 // None ever takes a heart, and none can keep you: a chain lets go, and whatever a wheel does to you, you end up somewhere you can walk from.
 import { DIRS, STEP, type Dir, type Spot } from './camp.ts';
 import { dice } from './dice.ts';
+import { slip } from './gadgets.ts';
 import { FLAT } from './hound.ts';
 import { canReach, flatten, idx, noise, open, pickUp, same, spot, steps, tileAt, type Event, type Raid, type Zombie } from './raid.ts';
 import { rollerAt, wayRolling } from './rolling.ts';
@@ -79,6 +80,7 @@ export function spring(r: Raid, t: Trap, by: Springer, ev: Event[], z?: Zombie, 
 export function treads(r: Raid, z: Zombie, ev: Event[]) {
   const t = trapAt(r, z.at);
   if (t) spring(r, t, 'zombie', ev, z);
+  slip(r, z, ev); // or on Wren's marbles
 }
 /** Last thing in a turn: nobody is held or down for longer than that because of when in the turn it happened. */
 export function trapsTurn(r: Raid) {

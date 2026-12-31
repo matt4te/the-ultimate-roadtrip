@@ -5,6 +5,7 @@ import { DIRS, STEP, type Dir, type Spot } from './camp.ts';
 import { addCumin, cuminTurn, type Dog } from './cumin.ts';
 import { dice } from './dice.ts';
 import { addFigures, dazeFigure, figureAt, figuresFair, figuresTurn, grabs, hitFigure, lunges, roomy, standing, turnHeads, whistle, WHISTLE_TESTS, type Figure } from './figures.ts';
+import { clocksTurn, clockAt, marblesTurn, noGadgets, slip, use, USE, type Clock, type Gadget } from './gadgets.ts';
 import { addHound, charge, houndTurn, type Hound } from './hound.ts';
 import { addLions, bump, lionAt, lionsFair, lionsTurn, toss, type Lion } from './lions.ts';
 import { addMoose, gift, mooseTurn, type Cat } from './moose.ts';
@@ -16,7 +17,7 @@ import { addTraps, armed, spring, trapAt, trapsFair, trapsTurn, treads, type Spr
 import { glows, inTheWay, moreRacks, press, tvAt, tvsFair, tvsPlay, tvsTurn, watch, watching, type Tv } from './tvs.ts';
 import { addWren, chat, hand, wrenTurn, type Chat, type Maker } from './wren.ts';
 
-export const RAID_RULES = 11;
+export const RAID_RULES = 12;
 export const COLS = 9;
 export const ROWS = 12;
 export const HEARTS = 4;
@@ -53,7 +54,7 @@ export type Zombie = {
   goal: Spot | null; // where it's heading, when curious or chasing
   timer: number; // turns left of looking around, or without seeing you
   stun: number;
-  lured: boolean; // hurrying to a bottle or the saw, and hardly looking anywhere else
+  lured: boolean; // hurrying to a bottle, the saw or an alarm clock, and hardly looking anywhere else
   braced: number; // until this turn, a shove won't move it
   knows: boolean; // it saw you get into your hiding place
   flat?: true; // Cumin ran into it, and it's down for as long as it's stunned
@@ -67,8 +68,9 @@ export type Zombie = {
 };
 /** What you bring on top of what every raid starts with: more bottles, more hits in the bat, more room in the bag, more hearts.
  *  `light`: how many steps farther your flashlight or lamp reaches. `coat`: hearts from the storm coat, on top of `hearts`. `rod`: casts of the fishing rod. `heads`: fish heads, to toss.
+ *  `quiet`: Wren has wrapped the bat, so nothing hears a hit. `alarm`, `marbles` and `soup`: how many of those gadgets (src/rules/gadgets.ts).
  *  Raids without them leave them out. */
-export type Kit = { bottles: number; hits: number; room: number; hearts: number; light?: number; coat?: number; rod?: number; heads?: number };
+export type Kit = { bottles: number; hits: number; room: number; hearts: number; light?: number; coat?: number; rod?: number; heads?: number; quiet?: number } & Partial<Record<Gadget, number>>;
 /** `tier`: how hard it is, 0 to 2. It goes up as you make it out of raids. No `kit` means nothing extra, and no `site` means the gas station.
  *  `moose`: how far you've got with him (src/rules/moose.ts). Without it he isn't there.
  *  `crank`: the drawbridge's crank is still here to find, in the sawmill's office.
@@ -96,10 +98,13 @@ export type Raid = Setup & {
   traps: Trap[]; // at the workshop
   held: number; // turns you're stuck in a chain
   tvs: Tv[]; // at the video store
+  gadgets: Record<Gadget, number>; // what you still have of what Wren made
+  clocks: Clock[]; // alarm clocks you've put down
+  marbles: number[]; // tiles with marbles on them
   maker: Maker | null; // Wren, at the workshop
   coming: { at: Spot; left: number } | null; // another one is on its way: where it comes in, and in how many turns
 };
-type Noise = 'bottle' | 'fight' | 'power' | 'cans' | 'pry' | 'saw' | 'bark' | 'whistle' | 'topple' | 'charge' | 'roll' | 'bell' | 'crash' | 'clang' | 'ring' | 'tv' | 'rewind';
+type Noise = 'bottle' | 'fight' | 'power' | 'cans' | 'pry' | 'saw' | 'bark' | 'whistle' | 'topple' | 'charge' | 'roll' | 'bell' | 'crash' | 'clang' | 'ring' | 'tv' | 'rewind' | 'alarm';
 /** What happened, for the screen to show. */
 export type Event =
   | { t: 'spotted'; id: number; at: Spot; tv?: true } // `tv`: you got between it and the screen
@@ -145,10 +150,12 @@ export type Event =
   | { t: 'chat'; at: Spot; why: Chat }
   | { t: 'playing'; at: Spot; id: number } // a TV: who comes is in the noise after it
   | { t: 'credits' | 'onair' | 'rewinding' | 'rewound' | 'clerk'; at: Spot } // its tape is over, is still running, or is on its way back to the start. And whoever is behind the counter
+  | { t: 'wound' | 'ringing' | 'stopped' | 'spilled' | 'slurped'; at: Spot } // Wren's gadgets: a clock is put down, starts to ring and is done, marbles on the floor, and soup
+  | { t: 'slipped'; id: number; at: Spot } // a zombie, on the marbles
   | { t: 'drowned'; at: Spot; from: Noise } // a noise nobody heard, for the rain
   | { t: 'noise'; at: Spot; size: number; from: Noise; heard: number[] };
-/** A step, a wait, leaving, a food for Moose, sending him into the stock room, giving Wren her parts, a bottle thrown at a tile, food tossed to one, the rod cast at one, a whistle, sending Cumin charging one way, stepping one way and pulling along the shelf behind you, or dropping one thing from a slot of the bag. */
-export type Act = Dir | '.' | 'leave' | 'gift' | 'fetch' | 'hand' | 'whistle' | `t${number}` | `f${number}` | `r${number}` | `d${number}` | `c${Dir}` | `p${Dir}`;
+/** A step, a wait, leaving, a food for Moose, sending him into the stock room, giving Wren her parts, a bottle thrown at a tile, food tossed to one, the rod cast at one, a whistle, sending Cumin charging one way, stepping one way and pulling along the shelf behind you, using a gadget, or dropping one thing from a slot of the bag. */
+export type Act = Dir | '.' | 'leave' | 'gift' | 'fetch' | 'hand' | 'whistle' | `t${number}` | `f${number}` | `r${number}` | `d${number}` | `c${Dir}` | `p${Dir}` | (typeof USE)[Gadget];
 
 // ---- The site ----
 // The plans are in src/rules/sites.ts. The road runs along the bottom: you can leave from anywhere on it.
@@ -332,7 +339,7 @@ function build(setup: Setup, n: number): Raid {
   if (setup.crank && name === 'sawmill') finds[dice(setup.seed, 'crank').pick(where('b'))].unshift('crank');
   const { kit } = setup;
   const hearts = HEARTS + (kit?.hearts ?? 0) + (kit?.coat ?? 0);
-  const r: Raid = { ...setup, tiles, finds, bare: [], zombies: [], nextId: 1, at: start, hp: hearts - (setup.hungry ? 1 : 0), hearts, bag: [], room: BAG + (kit?.room ?? 0), bottles: FREE_BOTTLES + (kit?.bottles ?? 0), heads: kit?.heads ?? 0, casts: kit?.rod ?? 0, bat: BAT_HITS + (kit?.hits ?? 0), fuse: false, key: false, power: false, rest: 0, rested: [], turn: 0, over: null, loose: [], saw: 0, loads: SAW_LOADS, drops: [], gotCrank: false, cat: null, lions: [], figures: [], pal: null, dog: null, hound: null, rollers: [], traps: [], held: 0, tvs: [], maker: null, coming: null };
+  const r: Raid = { ...setup, tiles, finds, bare: [], zombies: [], nextId: 1, at: start, hp: hearts - (setup.hungry ? 1 : 0), hearts, bag: [], room: BAG + (kit?.room ?? 0), bottles: FREE_BOTTLES + (kit?.bottles ?? 0), heads: kit?.heads ?? 0, casts: kit?.rod ?? 0, bat: BAT_HITS + (kit?.hits ?? 0), fuse: false, key: false, power: false, rest: 0, rested: [], turn: 0, over: null, loose: [], saw: 0, loads: SAW_LOADS, drops: [], gotCrank: false, cat: null, lions: [], figures: [], pal: null, dog: null, hound: null, rollers: [], traps: [], held: 0, tvs: [], gadgets: { ...noGadgets(), alarm: kit?.alarm ?? 0, marbles: kit?.marbles ?? 0, soup: kit?.soup ?? 0 }, clocks: [], marbles: [], maker: null, coming: null };
   // Who's there. The stock room is only guarded once you know your way around
   const inStock = new Set(where('.').filter((i) => !toward(r, spot(i), start)));
   // Once everyone else is in place
@@ -616,7 +623,7 @@ export const noise = (r: Raid, at: Spot, size: number, from: Noise, ev: Event[])
   if (pouring(r)) return void ev.push({ t: 'drowned', at, from });
   const heard: number[] = [];
   turnHeads(r, at, from === 'whistle' ? WHISTLE_TESTS : size, ev);
-  const lured = from === 'bottle' || from === 'saw';
+  const lured = from === 'bottle' || from === 'saw' || from === 'alarm';
   for (const z of r.zombies) {
     if (watching(z)) continue; // not now
     const asleep = z.mood === 'asleep';
@@ -679,8 +686,8 @@ function bash(r: Raid, z: Zombie, d: Dir, ev: Event[]) {
     if (unaware && !z.flat) Object.assign(z, { mood: 'chase', goal: r.at, timer: 3, knows: false, lured: false });
   }
   const { echo } = SITES[r.site ?? 'gas'];
-  if (!unaware || z.hp > 0) noise(r, r.at, HEAR_FIGHT, 'fight', ev);
-  else if (echo) noise(r, r.at, echo, 'fight', ev);
+  const size = !unaware || z.hp > 0 ? HEAR_FIGHT : echo;
+  if (size && !(armed && r.kit?.quiet)) noise(r, r.at, size, 'fight', ev); // wrapped, it's silent, even on the hit that breaks it
   if (z.hp > 0) treads(r, z, ev); // you can knock one into a trap
 }
 
@@ -756,7 +763,7 @@ function knock(r: Raid, z: Zombie, ev: Event[]) {
   // Nor on Moose or Cumin, nor on the road while that's where Cumin has to go: the screen marks it
   const friends = [r.pal, r.dog, r.hound, r.cat].flatMap((f) => (f ? [idx(f.at)] : []));
   const goal = r.dog?.mood === 'torn' && !r.dog.done;
-  const free = (i: number) => !friends.includes(i) && !(goal && r.tiles[i] === 'E') && !hideout(r.tiles[i]) && r.tiles[i] !== 'x' && i !== idx(r.at) && !at(r, spot(i)) && !standing(r, spot(i)) && !r.lions.some((l) => same(l.home, spot(i))) && !r.drops.some((d) => d.at === i) && !might.has(i) && !will.has(i) && !trapAt(r, spot(i));
+  const free = (i: number) => !friends.includes(i) && !(goal && r.tiles[i] === 'E') && !hideout(r.tiles[i]) && r.tiles[i] !== 'x' && i !== idx(r.at) && !at(r, spot(i)) && !standing(r, spot(i)) && !r.lions.some((l) => same(l.home, spot(i))) && !r.drops.some((d) => d.at === i) && !might.has(i) && !will.has(i) && !trapAt(r, spot(i)) && !r.marbles.includes(i) && !clockAt(r, spot(i));
   const all = [...flood(r.tiles, [idx(r.at)], () => false)].filter(free).sort((a, b) => a - b);
   const by = (far: number) => all.filter((i) => steps(spot(i), r.at) === far && clearLine(r, r.at, spot(i)));
   const where = [by(2), by(3), by(1), all].find((l) => l.length);
@@ -835,6 +842,7 @@ function yours(r: Raid, a: Act, ev: Event[]): boolean {
   }
   if (a[0] === 'f') return toss(r, spot(Number(a.slice(1))), ev);
   if (a[0] === 'r') return cast(r, spot(Number(a.slice(1))), ev);
+  if (a[0] === 'g') return use(r, (Object.keys(USE) as Gadget[]).find((id) => USE[id] === a)!, ev);
   if (a[0] === 'c') return charge(r, a[1] as Dir, ev);
   if (a[0] === 'p') {
     const m = pulling(r, a[1] as Dir);
@@ -976,7 +984,10 @@ function theirs(r: Raid, z: Zombie, ev: Event[]) {
   }
   if (z.hopes) return;
   if (!z.pace) return void (r.turn % 4 === 0 && (z.face = TURN[z.face]));
-  if (free(go(z.at, z.face))) z.at = go(z.at, z.face);
+  if (free(go(z.at, z.face))) {
+    z.at = go(z.at, z.face);
+    treads(r, z, ev);
+  }
   else if (free(go(z.at, BACK[z.face]))) z.face = BACK[z.face];
   else z.face = TURN[z.face];
 }
@@ -995,7 +1006,8 @@ function arrivals(r: Raid, ev: Event[]) {
     r.nextId++;
     r.zombies.push(z);
     r.coming = null;
-    return void ev.push({ t: 'arrived', id: z.id, at: z.at });
+    ev.push({ t: 'arrived', id: z.id, at: z.at });
+    return slip(r, z, ev); // the road counts too
   }
   const every = r.night ? 40 : 50;
   const due = r.turn + WARNING;
@@ -1024,6 +1036,7 @@ export function act(r: Raid, a: Act): Event[] {
     noise(r, s, HEAR_SAW, 'saw', ev);
     if (!--r.saw) ev.push({ t: 'sawed', at: s });
   }
+  clocksTurn(r, ev);
   tvsPlay(r);
   r.turn++;
   look(r, ev); // what was watched when you stepped
@@ -1042,11 +1055,12 @@ export function act(r: Raid, a: Act): Event[] {
   figuresTurn(r, ev);
   wrenTurn(r, ev);
   trapsTurn(r);
+  marblesTurn(r);
   tvsTurn(r, ev);
   return ev;
 }
 
-const ACT = /^([NESW.]|leave|gift|fetch|hand|whistle|[tfr]\d{1,3}|d\d|[cp][NESW])$/;
+const ACT = /^([NESW.]|leave|gift|fetch|hand|whistle|[tfr]\d{1,3}|d\d|[cp][NESW]|g[ams])$/;
 export const isAct = (a: unknown): a is Act => typeof a === 'string' && ACT.test(a);
 export function replay(setup: Setup, acts: Act[]): Raid {
   const r = newRaid(setup);

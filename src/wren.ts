@@ -178,7 +178,7 @@ export function onCard(t: Trip, night: boolean) {
 }
 
 /** Wren, and anyone else, one bubble at a time. Closing the game halfway only means missing the rest. */
-function speak(title: string, lines: Line[], night: boolean, onClose: () => void, last = 'Go on') {
+export function speak(title: string, lines: Line[], night: boolean, onClose: () => void, last = 'Go on') {
   const rows: Record<Who, ReturnType<typeof talk>> = { wren: talk(WREN, night), moose: talk(MOOSE.person, night), cumin: talk(CUMIN.person, night) };
   const replies = el('div', { class: 'replies' });
   const todo = [...lines];

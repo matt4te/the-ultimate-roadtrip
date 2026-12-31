@@ -1,10 +1,12 @@
 // The one place that touches what the browser keeps. The trip saves itself after every step.
 // On a practice link (?at=camp, ?at=town, ?at=raid, ?at=map, ?at=ride or ?at=intro) it's all held in memory: nothing real is read or changed, except whether sound and music are on.
+import { BETTER, MAX_GADGETS } from './rules/bench.ts';
 import { CAR_JOBS, FITTINGS, REPAIRS, type Fitting } from './rules/bike.ts';
 import { ALL_CALLS, goalsCall, HEARD } from './rules/calls.ts';
 import { thingAt } from './rules/camp.ts';
 import { YOURS } from './rules/cumin.ts';
 import { needed, TOP } from './rules/friends.ts';
+import { GADGETS } from './rules/gadgets.ts';
 import { TOWNS } from './rules/journey.ts';
 import { HEROES, PARTS, readLook } from './rules/look.ts';
 import { WON_OVER } from './rules/moose.ts';
@@ -49,6 +51,11 @@ function practiceTrip() {
   t.heads = Math.min(n('heads'), MAX_HEADS);
   t.batteries = Math.min(n('batteries'), MAX_SETS);
   t.gear = GEAR.filter((g) => q.get('gear')?.split(',').includes(g));
+  // From Wren's workbench: `&alarm=2&marbles=1&soup=1`, `&better=bat,rod`, and `&gifted` once she has given you what the first alarm clock takes
+  for (const g of GADGETS) t.gadgets[g] = Math.min(n(g), MAX_GADGETS);
+  t.better = BETTER.filter((b) => q.get('better')?.split(',').includes(b));
+  if (t.better.includes('rod')) t.gear = GEAR.filter((g) => g === 'rod' || t.gear.includes(g));
+  t.gifted = q.has('gifted');
   t.crates = n('crates');
   if (q.has('looked')) t.looked = [...SPECIAL]; // nothing in the shops is new to you
   t.rested = q.has('rested');
@@ -133,7 +140,7 @@ function practiceTrip() {
   const out = setOut(t, site);
   if (q.has('seed')) out.raid!.seed = n('seed'); // the very raid asked for
   if (q.has('tier')) out.raid!.tier = Math.min(n('tier'), 2);
-  out.raid!.acts = (q.get('did')?.match(/[ftr]\d+|[cp][NESW]|./g) ?? []).map((a) => (a === 'w' ? 'whistle' : a === 'h' ? 'hand' : a)).filter(isAct); // steps already taken, such as `NNE.`, with `w` for a whistle, `h` for giving Wren her parts, `f15` for food tossed to tile 15, `r15` for the rod cast there `cN` for sending Cumin up, and `pS` for backing down with the shelf above you
+  out.raid!.acts = (q.get('did')?.match(/[ftr]\d+|[cp][NESW]|g[ams]|./g) ?? []).map((a) => (a === 'w' ? 'whistle' : a === 'h' ? 'hand' : a)).filter(isAct); // steps already taken, such as `NNE.`, with `w` for a whistle, `h` for giving Wren her parts, `f15` for food tossed to tile 15, `r15` for the rod cast there `cN` for sending Cumin up, and `pS` for backing down with the shelf above you, and `ga`, `gm` and `gs` for the alarm clock, the marbles and the soup
   return out;
 }
 

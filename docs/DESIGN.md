@@ -265,7 +265,7 @@ Built. Matt decided the details on 2026-12-30:
 - **Later in development:** raid twists, two companions on one raid, packing the trunk as a puzzle, a daily raid, a sticker on the car for each town, and a reminder to copy the backup code.
 - **Not in this game:** companions dying, real-world timers, random bad luck, and an undo button.
 
-**Crafting: put any two things together.** Designed with Matt on 2026-12-30, and not built yet. It starts in Bend and grows until Moab (10).
+**Crafting: put any two things together.** Designed with Matt on 2026-12-30. What Wren has from the start is built, on practice links, for Matt to try: the alarm clock, marbles, soup, the sandwich and Bend's two upgrades. The rest isn't. It starts in Bend and grows until Moab (10).
 - **Who:** you pick two things at Wren's workbench at camp, and she builds it, with an opinion. You see what it makes before you agree, and it's ready at once.
 - **From what:** food, scrap, a part or a bottle, one of each. Every town from 5 to 10 adds one new material, which opens new pairs. Bend's is the fuel you brew.
 - **What:** gadgets, which are used up on a raid, and better versions of gear you own, which last.
@@ -319,6 +319,7 @@ Bend's two upgrades: bat + scrap makes your hits quiet, and rod + part gives one
 **Crafting, packing and Bend, the details** (Claude's, not agreed).
 - Every number and price, to check with the bots before Matt plays. With only 3 things packed, raids get harder than before, so Bend's zombies may have to start gentler.
 - You can keep 2 of each gadget. Like bought bottles, those you didn't use come home, won or lost.
+- Built, for Matt to try: every gadget is used where you stand and takes a turn. The alarm clock rings for 6 turns and is heard 9 steps off, like a bottle, also by zombies who are after you. The quiet bat takes 6 scrap, and the rod's extra cast 2 parts. Agreed with Matt on 2026-12-30: both prices, and that every gadget you own comes along until packing is there. All of Wren's words at the bench are first drafts, in `src/talks/bench.ts`.
 - Prices: trekking poles about 8 scrap, a bear bell about 2.
 - Parts are in both raids, about 1 by day and 2 by night, and the brewery has more food than the video store.
 - The list of goals says “Get the car running”, so the still stays a surprise.

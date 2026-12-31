@@ -82,6 +82,15 @@ She moves in once `trip.wren` is `RIDDEN` (3), and is the mechanic from then on.
 - **On the road out:** the car waits there with her on it (`road.clears`), and in `Heap.ts` she gets down from it and back up. The map draws her riding too, and so does Portland's postcard, which always has the sidecar, and the helmet if he has it now.
 - Practice links: `?at=camp&town=portland&wren=3&grade=A&parts=8` (`A-`, `see`, or no grade, and then she asks), `&call=wren` for Dad's call, `&fitted=sidecar,helmet` for having them.
 
+## Wren's workbench
+At every camp from Bend on where she works out of the trailer (`hasBench()`): pick two things, see what they make, and she builds it.
+- **Rules:** `src/rules/bench.ts`. A pair is a line in `RECIPES`, a gadget (one of each, up to `MAX_GADGETS`) or a better version of your gear. A new material goes in `Stuff`, `STUFF`, `haveOf()` and what `make()` takes. What gadgets do on a raid is in `raids.md`.
+- **In the trip:** `gadgets` (how many of each), `better` (which gear is the better version: it takes the old one's place, so `gear` doesn't change) and `gifted` (she has given you the scrap and the part for the first alarm clock). All are missing from older saves. `kitOf()` is the only place that says what comes along, so packing goes there.
+- **Words:** `src/talks/bench.ts`. Every pair that makes nothing needs a line in `NOT_YET`: the check says which is missing, and which lines are too long to stand beside her at 320 wide.
+- **Panel and pictures:** `src/bench.ts` and `src/bench-art.ts`. The panel stays open after a gadget, and an upgrade gets a card. A second tap within 400 ms doesn't build another.
+- **At camp:** `workbenchAt()` in `src/rules/wren.ts` finds its tile, next to her nearly always, and never the one behind the car. What you own lies on it. After building, `benchMade()` in `Camp.ts` redraws only the bench and the header, since starting the scene again could move everybody.
+- Practice links: `?at=camp&town=bend&scrap=12&parts=6&bottles=3&gear=rod` starts with her present, and `&gifted` is after it. `&alarm=2&marbles=1&soup=1` for gadgets, `&better=bat,rod` for upgrades (that gives you the rod as well). They work with `at=raid` too.
+
 ## Travelling
 - `ride()` in `src/rules/travel.ts` takes you to the next town, from its map. It takes half a day, and everything comes along except parts, which turn into scrap: they don't fit the next vehicle. With the roof rack, `partsKept()` of them stay parts. The map says which. The rack is Astoria's, or Wren's if you skipped it there. A practice link shows it at work: `?at=map&town=aberdeen&fitted=rack&parts=5`.
 - While a town has no `raids`, `canRideBack()` lets you return to the one before, so nobody is stuck without parts. **Giving Aberdeen raids ends that by itself.** Someone back in Forks by then can still ride forward.

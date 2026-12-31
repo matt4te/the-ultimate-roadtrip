@@ -374,6 +374,33 @@ function clank(o: Out) {
   for (const [f, part] of [[2637, 1], [5320, 0.4]]) tone(o, { f, at: 0.24, len: 0.6, vol: 0.1 * part, attack: 0.001 });
 }
 
+/** Two bicycle bells and a hammer that means it. */
+function alarm(o: Out) {
+  for (let i = 0; i < 17; i++) {
+    const at = i * 0.043;
+    for (const [k, part] of [[1, 1], [2.41, 0.6], [3.9, 0.35]]) tone(o, { f: (i % 2 ? 1720 : 1460) * k * rnd(0.995, 1.005), at, len: i === 16 ? 0.4 : 0.09, vol: 0.2 * part, attack: 0.001 });
+    puff(o, { f: 3100, q: 1.5, at, len: 0.012, vol: 0.35, attack: 0.001 });
+  }
+}
+/** Glass on a hard floor, bouncing less and less. */
+function marbles(o: Out) {
+  for (let m = 0; m < 6; m++) {
+    const f = rnd(2300, 3700);
+    let at = m * rnd(0.01, 0.05);
+    for (let gap = rnd(0.12, 0.17), v = 0.24; gap > 0.02; gap *= 0.66, v *= 0.72) {
+      tone(o, { f, at, len: 0.035, vol: v, attack: 0.001 });
+      tone(o, { f: f * 0.31, type: 'triangle', at, len: 0.02, vol: v * 0.7, attack: 0.001 });
+      at += gap;
+    }
+  }
+}
+/** Soup, out of a bottle, without manners. */
+function slurp(o: Out) {
+  puff(o, { f: 700, to: 2400, q: 3, len: 0.42, vol: 0.9, attack: 0.05 });
+  for (let i = 0; i < 9; i++) tone(o, { f: rnd(420, 700), to: rnd(800, 1200), at: 0.03 + i * 0.042, len: 0.035, vol: 0.12 });
+  tone(o, { f: 420, to: 210, type: 'triangle', at: 0.56, len: 0.09, vol: 0.35 }); // and down it goes
+}
+
 /** A switch, the glass coming alive, and three notes of somebody's jingle. */
 function tvOn(o: Out) {
   puff(o, { f: 2600, q: 2, len: 0.03, vol: 0.8, attack: 0.001 });
@@ -431,7 +458,7 @@ export const SOUNDS = {
   bottle: (o: Out) => bottle(o, { shards: 26, spread: 0.55, low: 0.9 }),
   bark: (o: Out) => bark(o, { times: 4, gap: 0.27, pitch: 330, breath: 0.25 }),
   cans, creak, power, whistle, topple, crackle, woof, whine, pant,
-  gulls, shutter, parks, sputter, door, shopbell, beep, chomp, hiss: catHiss, yowl, horn, truck, log, crush, clank, trundle, bikeBell, snap, spin, tvOn, tvOff, rewind,
+  gulls, shutter, parks, sputter, door, shopbell, beep, chomp, hiss: catHiss, yowl, horn, truck, log, crush, clank, trundle, bikeBell, snap, spin, tvOn, tvOff, rewind, alarm, marbles, slurp,
 };
 export type Sound = keyof typeof SOUNDS;
 

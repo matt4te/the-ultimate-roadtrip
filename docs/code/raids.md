@@ -16,8 +16,13 @@ Every raid starts with 3 free bottles, a fresh 10-hit bat and a bag for 5. `kit`
 - The free bottles go first. Bought ones you didn't throw come home with you, won or lost. Found ones stay behind.
 - **The fishing rod**: rules in `src/rules/rod.ts`. The act `r75` casts at tile 75, `CASTS` times a raid (`r.casts`). It takes the first thing from anywhere you could search, 2 or 3 steps off (`REACH`), or from the boat adrift, with nothing tall in between. It's silent, takes a turn, and goes over water, zombies and sea lions. With nothing there, or no room in the bag, it costs neither a turn nor a cast. Not into sealed crates or cells. Out of a vending machine it takes the whole pair, from 1 to 3 steps off, for one cast and no heart, even on your last one (`pulled`). It needs room for both. **Changing its rules now raises `RAID_RULES`.**
 - **Fish heads**: `r.heads`. What you don't toss comes home, won or lost, like bought bottles.
+- **Wren's gadgets** (`src/rules/gadgets.ts`): `alarm`, `marbles` and `soup` in the kit, and what's left in `r.gadgets`. The acts are `ga`, `gm` and `gs`. Each is used where you stand and takes a turn. Not in a hiding place, nor on a tile that already has one, and no soup at full hearts: that costs nothing. Unused ones come home, won or lost. **Changing their rules raises `RAID_RULES`.**
+  - The alarm clock rings on the third turn after, for `RINGS` (6) turns, `HEAR_ALARM` (9) steps far. It works like a bottle: they hurry, hardly look around, and even one that's after you goes, unless it's right beside you. A downpour drowns it out, and Moose doesn't get up for it.
+  - Marbles put the next zombie on that tile flat for `FLAT` turns, however it got there, and it forgets what it was up to. So anything that moves a zombie has to go through `treads()` or call `slip()`, and mustn't count on `z.goal` afterwards. You can walk over them.
+  - On screen they're behind one button at the end of the bag, the pouch. It swaps the buttons below for the gadgets and Back, so there's never a third row.
+- **Her upgrades**: `quiet` in the kit (no hit with the bat makes a noise, but a shove still does) and one more in `rod`.
 - **Batteries** (`trip.batteries`, up to `MAX_SETS`): on a night raid one set goes in by itself, whatever light you have, also the one you start with. `setOut()` takes it from the trip, adds it to the kit's `light` and marks the raid with `batteries`, so a raid that's called off gives it back. It's gone however the raid ends. A day raid takes none. Nothing in `raid.ts` knows about them.
-- Practice links: `&batteries=2`. `&bottles=2&heads=4&gear=bat,bag,light,coat,rod,lamp`. `&did=NNE.` starts a raid with those steps taken, so it needs a `&seed`, and only holds for the current rules. In it, `f81` is food tossed to tile 81, `t81` a bottle, `r81` the rod, and `pS` pulls a shelf down.
+- Practice links: `&batteries=2`. `&bottles=2&heads=4&gear=bat,bag,light,coat,rod,lamp`. `&did=NNE.` starts a raid with those steps taken, so it needs a `&seed`, and only holds for the current rules. In it, `ga`, `gm` and `gs` are Wren's gadgets, `f81` is food tossed to tile 81, `t81` a bottle, `r81` the rod, and `pS` pulls a shelf down.
 
 ## A turn
 1. You act. A step, a wait, a throw, a hit, or finding something takes a turn. Dropping things, bumping into walls, and searching something empty don't.
@@ -180,6 +185,24 @@ While aiming, `Swipes.tapsOnly` makes a finger that slides count as a tap where 
 He turns up at every site until he's won over, and after that he can come along: see `moose.md`.
 
 ## Balance
+Wren's gadgets and upgrades at the video store, on 2026-12-30, `GEAR=alarm,marbles,soup npm run sim 60 video` and so on. The average of all but the easiest day:
+
+| What they bring | Careful home, hearts left | Clumsy | Reckless |
+|---|---|---|---|
+| Nothing | 96%, 2.6 | 95%, 2.5 | 85%, 2.5 |
+| 2 alarm clocks | 98%, 2.9 | 95%, 2.6 | 85%, 2.5 |
+| 2 marbles | 99%, 2.7 | 95%, 2.6 | 85%, 2.5 |
+| 2 soups | 98%, 3.1 | 98%, 3.0 | 91%, 3.1 |
+| All three | 99%, 3.2 | 98%, 3.1 | 92%, 3.0 |
+| The quiet bat | 99%, 2.8 | 95%, 2.5 | 90%, 2.6 |
+| The rod, 3 casts | 99%, 3.4 | 96%, 3.1 | 86%, 2.5 |
+| The rod, 4 casts | 99%, 3.4 | 96%, 3.1 | 88%, 2.7 |
+| All of it | 100%, 3.7 | 99%, 3.6 | 95%, 3.2 |
+
+A few points either way mean nothing. Bots only use the rod on some things and never plan ahead with a clock, so people should get more out of both. Without any of it, every site plays exactly as before.
+
+`npm run economy 40 bend` stands in the video store for both of Bend's raids until the brewery is there. A raid brings about 0.8 parts and 3.6 scrap, and the town's needs, with 3 parts for the still, take about 7 raids and leave 2 scrap. Both upgrades take 6 scrap and 2 parts on top: another raid or two.
+
 Harder raids, on 2026-12-30, before and after, with `npm run sim 60` for each site. Clumsy bots:
 
 | Before → after | Gets home, easiest day | Gets home, hardest night | Hearts left, easiest day | Hearts left, hardest night |

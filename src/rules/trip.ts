@@ -1,9 +1,11 @@
 // A trip: everything that's saved. Also how saves are read, and the backup code. No browser code here (src/save.ts has that).
+import { BETTER, EXTRA_CASTS, MAX_GADGETS, type Better } from './bench.ts';
 import { CAR_JOBS, FITTINGS, REPAIRS, type Fitting } from './bike.ts';
 import { goalsCall, readCalls, type Calls } from './calls.ts';
 import { makeCamp, thingAt, withFire, type Camp, type Spot } from './camp.ts';
 import { YOURS } from './cumin.ts';
 import { closer, COMPANIONS, joined, leftFor, newFriend, readFriend, type Companion, type Friend } from './friends.ts';
+import { GADGETS, noGadgets, type Gadget } from './gadgets.ts';
 import { LAST_OPEN, TOWNS } from './journey.ts';
 import { readLook, type Look } from './look.ts';
 import { WON_OVER } from './moose.ts';
@@ -40,6 +42,9 @@ export type Trip = {
   heads: number; // fish heads you own, from Astoria's shop
   batteries: number; // sets of them, from Portland's street. Each lasts one night raid, and goes in by itself
   gear: Gear[]; // upgrades that last
+  better: Better[]; // which of your gear Wren has made a better version of (src/rules/bench.ts)
+  gadgets: Record<Gadget, number>; // what she has made you to use up on raids (src/rules/gadgets.ts). All of them come along, for as long as you don't pack
+  gifted: boolean; // she has given you what the first alarm clock takes
   crates: number; // how many unmarked crates you've opened, which decides what's in the next (src/rules/shop.ts)
   looked: Ware[]; // the towns' own goods you've heard about in a shop, so they aren't marked as new any more (src/rules/shop.ts)
   rested: boolean; // you've slept since your last raid, which gives the next one an extra heart
@@ -82,7 +87,7 @@ const whole = (n: unknown, below = Number.MAX_SAFE_INTEGER) => (Number.isInteger
 
 /** `look`: its parts, or the number of a ready-made one. */
 export function newTrip(look: Look | number, name: string, seed: number): Trip {
-  return { v: 2, look: readLook(look), name: cleanName(name), seed, half: 0, town: 0, reached: 0, stops: [], at: makeCamp(seed).start, place: 'camp', stash: { food: 3, scrap: 0, parts: 0 }, bike: 0, car: 0, fitted: [], crank: false, packed: false, opened: false, bottles: 0, heads: 0, batteries: 0, gear: [], crates: 0, looked: [], rested: false, wins: 0, won: {}, raids: 0, raid: null, moose: 0, cumin: 0, wren: 0, handed: false, grade: null, mate: 'moose', calls: {}, tuned: 0, tips: [], foundFood: false, scenes: [], friends: { moose: newFriend(), cumin: newFriend() } };
+  return { v: 2, look: readLook(look), name: cleanName(name), seed, half: 0, town: 0, reached: 0, stops: [], at: makeCamp(seed).start, place: 'camp', stash: { food: 3, scrap: 0, parts: 0 }, bike: 0, car: 0, fitted: [], crank: false, packed: false, opened: false, bottles: 0, heads: 0, batteries: 0, gear: [], better: [], gadgets: noGadgets(), gifted: false, crates: 0, looked: [], rested: false, wins: 0, won: {}, raids: 0, raid: null, moose: 0, cumin: 0, wren: 0, handed: false, grade: null, mate: 'moose', calls: {}, tuned: 0, tips: [], foundFood: false, scenes: [], friends: { moose: newFriend(), cumin: newFriend() } };
 }
 
 /** The camp you're at, or that belongs to the town you're in. */
@@ -116,6 +121,10 @@ export function readTrip(raw: unknown): Trip | null {
   trip.heads = whole(t.heads, MAX_HEADS + 1); // missing from saves before Astoria's shop had goods of its own
   trip.batteries = whole(t.batteries, MAX_SETS + 1); // missing from saves before Portland's battery seller
   if (Array.isArray(t.gear)) trip.gear = GEAR.filter((g) => t.gear!.includes(g));
+  // Missing from saves before Wren's workbench, like the next two
+  if (Array.isArray(t.better)) trip.better = BETTER.filter((b) => t.better!.includes(b) && (b !== 'rod' || trip.gear.includes('rod')));
+  for (const g of GADGETS) trip.gadgets[g] = whole(t.gadgets?.[g], MAX_GADGETS + 1);
+  trip.gifted = t.gifted === true && !early; // from a practice link, she still has it for you once you're really there
   trip.crates = whole(t.crates); // missing from saves before Aberdeen sold them
   if (Array.isArray(t.looked)) trip.looked = SPECIAL.filter((id) => t.looked!.includes(id)); // missing from saves before goods were marked as new: they're pointed out once
   trip.rested = t.rested === true; // missing from saves before sleep gave a heart
@@ -159,7 +168,7 @@ export function readTrip(raw: unknown): Trip | null {
       if (log.kit) {
         trip.raid.kit = { bottles: whole(log.kit.bottles), hits: whole(log.kit.hits), room: whole(log.kit.room), hearts: whole(log.kit.hearts) };
         // Only in raids you took them on
-        for (const k of ['light', 'coat', 'rod', 'heads'] as const) if (whole(log.kit[k])) trip.raid.kit[k] = whole(log.kit[k]);
+        for (const k of ['light', 'coat', 'rod', 'heads', 'quiet', ...GADGETS] as const) if (whole(log.kit[k])) trip.raid.kit[k] = whole(log.kit[k]);
       }
       // Missing from raids begun before Moose: he isn't in those, so they play out as they did
       if (log.moose !== undefined) trip.raid.moose = whole(log.moose, WON_OVER + 1);
@@ -199,8 +208,8 @@ export const usesBatteries = (t: Trip) => t.half % 2 === 1 && t.batteries > 0;
 /** How many steps farther you see at night. The lamp replaces the flashlight: they don't add up. Batteries go in either, or in the light everybody starts with. */
 const lightOf = (t: Trip) => (t.gear.includes('lamp') ? 2 : t.gear.includes('light') ? 1 : 0) + (usesBatteries(t) ? 1 : 0);
 
-/** What your things add to a raid. The bat is as good as new every time. */
-export const kitOf = (t: Trip): Kit => ({ bottles: t.bottles, hits: t.gear.includes('bat') ? 5 : 0, room: t.gear.includes('bag') ? 1 : 0, hearts: t.rested ? 1 : 0, ...(lightOf(t) ? { light: lightOf(t) } : {}), ...(t.gear.includes('coat') ? { coat: 1 } : {}), ...(t.gear.includes('rod') ? { rod: CASTS } : {}), ...(t.heads ? { heads: t.heads } : {}) });
+/** What your things add to a raid. The bat is as good as new every time. This is the only place that says what comes along: once you pack for a raid, leave out here what stays behind. */
+export const kitOf = (t: Trip): Kit => ({ bottles: t.bottles, hits: t.gear.includes('bat') ? 5 : 0, room: t.gear.includes('bag') ? 1 : 0, hearts: t.rested ? 1 : 0, ...(lightOf(t) ? { light: lightOf(t) } : {}), ...(t.gear.includes('coat') ? { coat: 1 } : {}), ...(t.gear.includes('rod') ? { rod: CASTS + (t.better.includes('rod') ? EXTRA_CASTS : 0) } : {}), ...(t.heads ? { heads: t.heads } : {}), ...(t.better.includes('bat') ? { quiet: 1 } : {}), ...Object.fromEntries(GADGETS.filter((g) => t.gadgets[g]).map((g) => [g, t.gadgets[g]])) });
 
 /** Who could come along on a raid by now, and nobody last. Empty until Moose is won over: there's nothing to pick. */
 export const matesOf = (t: Trip): Mate[] => (t.moose < WON_OVER ? [] : MATES.filter((m) => m !== 'cumin' || t.cumin >= YOURS));
@@ -222,7 +231,7 @@ export function setOut(t: Trip, site: Site = 'gas'): Trip {
 export const openRaid = (log: RaidLog) => replay(log, log.acts);
 
 /** Half a day later. If you left on your feet you're in town with the haul. If not, you wake up at camp without it.
- *  Either way you keep the bought bottles you didn't throw, and the fish heads you didn't toss. The free bottles go first.
+ *  Either way you keep the bought bottles you didn't throw, the fish heads you didn't toss, and Wren's gadgets you didn't use. The free bottles go first.
  *  And however it went, Moose, Cumin and Wren remember, and going together brings you closer. Parts you didn't get to give her come home, and she keeps those you did. */
 export function comeBack(t: Trip, r: Raid): Trip {
   const stash = { ...t.stash };
@@ -232,7 +241,7 @@ export function comeBack(t: Trip, r: Raid): Trip {
   const wins = winsAt(t, site) + (r.over === 'left' && r.bag.length ? 1 : 0);
   const mate = t.raid?.withMoose ? 'moose' : t.raid?.withCumin ? 'cumin' : null;
   const together = mate && joined(t, mate) ? closer(t, mate, 1) : t;
-  return { ...together, ...(site === 'gas' ? { wins } : wins ? { won: { ...t.won, [site]: wins } } : {}), stash, foundFood: t.foundFood || stash.food > t.stash.food, crank: t.crank || (r.over === 'left' && !!r.gotCrank), bottles: Math.min(t.bottles, r.bottles), heads: Math.min(t.heads, r.heads), moose: Math.max(t.moose, r.moose ?? 0), cumin: Math.max(t.cumin, r.cumin ?? 0), wren: Math.max(t.wren, r.wren ?? 0), handed: r.maker?.handed ?? t.handed, raid: null, place: r.over === 'left' ? 'town' : 'camp', half: t.half + 1 };
+  return { ...together, ...(site === 'gas' ? { wins } : wins ? { won: { ...t.won, [site]: wins } } : {}), stash, foundFood: t.foundFood || stash.food > t.stash.food, crank: t.crank || (r.over === 'left' && !!r.gotCrank), bottles: Math.min(t.bottles, r.bottles), heads: Math.min(t.heads, r.heads), gadgets: { alarm: Math.min(t.gadgets.alarm, r.gadgets.alarm), marbles: Math.min(t.gadgets.marbles, r.gadgets.marbles), soup: Math.min(t.gadgets.soup, r.gadgets.soup) }, moose: Math.max(t.moose, r.moose ?? 0), cumin: Math.max(t.cumin, r.cumin ?? 0), wren: Math.max(t.wren, r.wren ?? 0), handed: r.maker?.handed ?? t.handed, raid: null, place: r.over === 'left' ? 'town' : 'camp', half: t.half + 1 };
 }
 
 // ---- The backup code: the trip as text, with a checksum so half a code is refused ----

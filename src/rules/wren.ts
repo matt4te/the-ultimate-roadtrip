@@ -188,12 +188,17 @@ export function benchAt(c: Camp, you: Spot, others: readonly Spot[]): Spot {
   // Behind the car you'd hardly see her, and she likes some elbow room
   const off = (s: Spot) => near(s, by) + (s.y < by[0].y ? 2.5 : 0) + (near(s, others) < 2 ? 0.7 : 0);
   const free = all.filter((s) => !same(s, you) && !thingAt(c, s) && !others.some((o) => same(o, s))).sort((a, b) => off(a) - off(b));
-  const taken = (...at: Spot[]) => c.cells.map((t, i) => (!t && [...at, ...others].some((o) => i === o.y * c.w + o.x) ? 'stump' : t));
-  const fits = (...at: Spot[]) => fair({ ...c, cells: taken(...at) });
+  const fits = (s: Spot) => roomFor(c, [s, ...others]);
   // From Bend on, with a free tile next to her for a workbench
-  const roomy = (s: Spot) => DIRS.some((d) => {
-    const by = { x: s.x + STEP[d].x, y: s.y + STEP[d].y };
-    return !same(by, you) && !thingAt(c, by) && !others.some((o) => same(o, by)) && fits(s, by);
-  });
-  return (c.back && free.find((s) => fits(s) && roomy(s))) || free.find((s) => fits(s)) || free[0]; // you can't finish the town without her, so she's always somewhere
+  return (c.back && free.find((s) => fits(s) && besideHer(c, you, s, others))) || free.find((s) => fits(s)) || free[0]; // you can't finish the town without her, so she's always somewhere
+}
+/** Whether everything at camp is still in reach with things standing there. */
+const roomFor = (c: Camp, all: readonly Spot[]) => fair({ ...c, cells: c.cells.map((t, i) => (!t && all.some((o) => i === o.y * c.w + o.x) ? 'stump' : t)) });
+/** A free tile right next to her, rather to one side, where you see them both. */
+const besideHer = (c: Camp, you: Spot, her: Spot, others: readonly Spot[]) =>
+  (['E', 'W', 'S', 'N'] as const).map((d) => ({ x: her.x + STEP[d].x, y: her.y + STEP[d].y })).find((s) => !same(s, you) && !thingAt(c, s) && !others.some((o) => same(o, s)) && roomFor(c, [her, s, ...others]));
+/** Where her workbench stands: next to her, or on the rare camp without room for that, as near as it goes. */
+export function workbenchAt(c: Camp, you: Spot, her: Spot, others: readonly Spot[]): Spot | null {
+  const near = c.cells.map((_, i) => ({ x: i % c.w, y: Math.floor(i / c.w) })).filter((s) => !same(s, you) && !same(s, her) && !thingAt(c, s) && !others.some((o) => same(o, s))).sort((a, b) => steps(a, her) - steps(b, her));
+  return besideHer(c, you, her, others) ?? near.find((s) => roomFor(c, [her, s, ...others])) ?? null;
 }

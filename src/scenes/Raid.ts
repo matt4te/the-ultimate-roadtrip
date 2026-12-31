@@ -2,6 +2,7 @@
 import Phaser from 'phaser';
 import { GOODS, grain, paintArm, paintEyes, paintGap, paintHero, paintBlade, paintCrank, paintJagged, paintLoot, paintMoose, paintMooseInPack, paintShape, paintTile, paintZombie, sheet, type Palette } from '../art.ts';
 import { openBackup } from '../backup.ts';
+import { GADGET_ART, paintPouch, paintSpill } from '../bench-art.ts';
 import { itemCard } from '../item-card.ts';
 import { BOOK, paintHigh, paintRolling, SHELVES } from '../bookstore.ts';
 import { CARTS, CHALK, LINO, paintBench, paintCart, paintLocker, paintLoose, paintRack, paintTrap, TRAPS } from '../workshop.ts';
@@ -16,6 +17,7 @@ import { addRain } from '../rain.ts';
 import { canFetch, FETCH, hasGap, inPack, palHere, senses } from '../rules/pal.ts';
 import { dayNumber, DIRS, STEP, type Dir, type Spot } from '../rules/camp.ts';
 import { act, BAG, behindGlass, canThrow, comer, fitsAll, clearLine, COLS, DRIZZLE, HEAR_ASLEEP, hiding, idx, lit, POUR, pouring, rain, ROWS, same, searchable, spot, STACK, stacks, tileAt, upHigh, watched, type Act, type Event, type Loot, type Raid as State, type Tile, type Zombie } from '../rules/raid.ts';
+import { cantUse, GADGETS, USE, type Gadget } from '../rules/gadgets.ts';
 import { canCharge, canRun, houndHere, lane } from '../rules/hound.ts';
 import { grabs, standing, WHISTLE_TESTS, type Figure } from '../rules/figures.ts';
 import { baits, canToss, MEAL, touchy } from '../rules/lions.ts';
@@ -34,6 +36,7 @@ import { raidLoops, turnSounds } from '../raid-sounds.ts';
 import { ambience, goOn, music, play, playAll } from '../sound.ts';
 import { soundSwitch } from '../hud.ts';
 import { COSTUMES, paintBars, paintFigure, paintSeaLion } from '../towns/astoria-art.ts';
+import { GADGET_WORDS, ON_RAID as BENCH_ON_RAID } from '../talks/bench.ts';
 import { lookOf } from '../towns/index.ts';
 import { change, practising, saveTrip, theTrip, whereYouAre } from '../save.ts';
 import { Swipes } from '../swipe.ts';
@@ -128,6 +131,8 @@ export class Raid extends Phaser.Scene {
   private coming: Phaser.GameObjects.GameObject[] = []; // another one on its way: where, and in how many turns
   private tvs = new Map<number, { img: Phaser.GameObjects.Image; mark: Phaser.GameObjects.Text }>();
   private beams: Phaser.GameObjects.Rectangle[] = []; // the light in front of a screen that's on, and where somebody is about to look at it from
+  private put: Phaser.GameObjects.GameObject[] = []; // alarm clocks and marbles on the floor
+  private pouch = false; // you're looking at what Wren made, in place of the usual buttons
   private chats = 0; // what the clerk has said
   private rainBar: HTMLElement | null = null;
   private wren: { img: Phaser.GameObjects.Image; mark: Phaser.GameObjects.Text; line: Phaser.GameObjects.Graphics } | null = null;
@@ -155,6 +160,8 @@ export class Raid extends Phaser.Scene {
     this.traps.clear();
     this.tvs.clear();
     this.beams = [];
+    this.put = [];
+    this.pouch = false;
     this.coming = [];
     this.chalk = null;
     this.minded = null;
@@ -194,7 +201,7 @@ export class Raid extends Phaser.Scene {
     this.row = el('div', { class: 'row' });
     this.rainBar = rain(r) && el('div', { class: 'rain' });
     this.top = readouts(head, this.rainBar);
-    this.acts = this.site === 'docks' || this.site === 'museum' || r.rollers.length || r.hound || r.kit?.rod ? el('div', { class: 'row acts' }) : null;
+    this.acts = this.site === 'docks' || this.site === 'museum' || r.rollers.length || r.hound || r.kit?.rod || GADGETS.some((g) => r.kit?.[g]) ? el('div', { class: 'row acts' }) : null;
     const dock = el('div', { class: 'dock' }, this.row, this.acts);
     show(this.top.all, dock);
     this.dock();
@@ -335,6 +342,8 @@ export class Raid extends Phaser.Scene {
     if (r.tvs.length)
       for (const way of ['front', 'side'] as const)
         for (const how of ['ready', 'on', 'ended'] as const) make(`r-tv-${way}-${how}`, 66, 76, (g) => (g.translate(33, 46), paintTv(g, p, way, how)));
+    if (r.kit?.alarm) make('r-clock', 44, 44, (g) => (g.translate(22, 23), g.scale(0.62, 0.62), GADGET_ART.alarm(g, p)));
+    if (r.kit?.marbles) make('r-marbles', 50, 50, (g) => (g.translate(25, 25), paintSpill(g)));
     if (r.maker) {
       // The bench without its sheet, and the bike as far as it's done
       for (const bare of [false, true])
@@ -684,6 +693,39 @@ export class Raid extends Phaser.Scene {
     }
     this.say(VIDEO.ABOUT[tv.left ? 'on' : tv.ended ? 'ended' : 'ready']);
   }
+  /** Wren's gadgets on the floor. They show in the dark too: you put them there. A clock says how long until it rings, and then for how long it still will. */
+  private showGadgets() {
+    const { r, tile: t } = this;
+    for (const o of this.put) this.tweens.killTweensOf(o), o.destroy();
+    this.put = r.marbles.map((i) => {
+      const m = this.middle(spot(i));
+      return this.add.image(m.x, m.y, 'r-marbles').setDepth(lit(r, spot(i)) ? 0.4 : 50.6);
+    });
+    for (const { at, left, rings } of r.clocks) {
+      const m = this.middle(at);
+      const pic = this.add.image(m.x, m.y + t * 0.08, 'r-clock').setDepth(lit(r, at) ? 1.45 + at.y : 50.8);
+      if (!left) this.tweens.add({ targets: pic, angle: { from: -13, to: 13 }, duration: 60, yoyo: true, repeat: -1 });
+      const n = this.add.text(m.x + t * 0.3, m.y - t * 0.3, String(left || rings), { fontFamily: 'Jost', fontStyle: '800', fontSize: `${t * 0.44}px`, color: left ? '#fff6dc' : '#ffd98a', stroke: '#2f2635', strokeThickness: t * 0.1 }).setOrigin(0.5).setDepth(61);
+      this.put.push(pic, n);
+    }
+  }
+  /** Opens or shuts the pouch: its buttons take the place of the usual ones. */
+  private openPouch(open: boolean) {
+    if (this.busy || panelOpen()) return;
+    if (this.aiming) this.aim(null);
+    this.pouch = open;
+    this.forget();
+    this.top.calm();
+    if (open) this.say(BENCH_ON_RAID.POUCH);
+    this.dock();
+  }
+  /** Uses one, or says why not. */
+  private useGadget(id: Gadget) {
+    if (this.busy || panelOpen()) return;
+    const why = cantUse(this.r, id);
+    if (!why) return this.play(USE[id]);
+    this.say(why === 'none' ? BENCH_ON_RAID.NONE[id] : why === 'well' ? BENCH_ON_RAID.WELL : BENCH_ON_RAID.HERE);
+  }
   private forget() {
     for (const o of this.shown) this.tweens.killTweensOf(o), o.destroy();
     this.shown = [];
@@ -1019,6 +1061,7 @@ export class Raid extends Phaser.Scene {
     this.showRolling(ms);
     this.showTraps();
     this.showTvs();
+    this.showGadgets();
     if (this.blade && !!r.saw !== this.blade.visible) {
       const { blade } = this;
       blade.setVisible(!!r.saw);
@@ -1115,6 +1158,19 @@ export class Raid extends Phaser.Scene {
     toss.setAttribute('aria-pressed', String(this.aiming === 'bottle'));
     this.row.classList.toggle('full', r.room > BAG);
     if (!this.acts) return this.row.replaceChildren(...bag, wait, toss);
+    const made = GADGETS.filter((g) => r.kit?.[g]);
+    if (made.length) {
+      const n = made.reduce((sum, g) => sum + r.gadgets[g], 0);
+      const b = el('button', { class: `slot pouch${n ? '' : ' dim'}`, label: this.pouch ? 'Close the pouch' : `Wren's gadgets: ${n} left`, click: () => this.openPouch(!this.pouch) }, sheet(34, 34, 3, (g) => (g.translate(17, 18), g.scale(0.55, 0.55), paintPouch(g))), el('b', { text: String(n) }));
+      b.setAttribute('aria-pressed', String(this.pouch));
+      bag.push(b);
+    }
+    if (this.pouch) {
+      this.row.replaceChildren(...bag);
+      this.acts.classList.remove('five');
+      const short = { alarm: 'Clock', marbles: 'Marbles', soup: 'Soup' };
+      return this.acts.replaceChildren(...made.map((g) => el('button', { class: `do gadget${cantUse(r, g) ? ' dim' : ''}`, text: `${short[g]} ${r.gadgets[g]}`, label: `${GADGET_WORDS[g].use} ${r.gadgets[g]} left`, click: () => this.useGadget(g) })), el('button', { class: 'do wait', text: 'Back', click: () => this.openPouch(false) }));
+    }
     const runs = r.hound?.runs ?? 0;
     const dog = r.hound && el('button', { class: `do dog${canCharge(r) ? '' : ' dim'}`, text: this.aiming === 'charge' ? 'Cancel' : r.night && runs ? 'Cumin' : `Cumin ${runs}`, label: this.aiming === 'charge' ? 'Cancel the charge' : `Send Cumin charging${r.night ? ', for one food' : ''}: ${runs} left`, click: () => this.aim(this.aiming === 'charge' ? null : 'charge') });
     dog?.setAttribute('aria-pressed', String(this.aiming === 'charge'));
@@ -1275,6 +1331,7 @@ export class Raid extends Phaser.Scene {
 
   private aim(what: 'bottle' | 'food' | 'rod' | 'charge' | null) {
     if (this.busy || panelOpen()) return;
+    this.pouch = false;
     this.top.calm();
     this.forget();
     this.aiming = what === 'bottle' && !this.r.bottles ? null : what;
@@ -1390,6 +1447,7 @@ export class Raid extends Phaser.Scene {
   private play(a: Act) {
     if (this.busy || panelOpen()) return;
     if (this.aiming) this.aim(null);
+    this.pouch = false;
     this.top.calm();
     this.forget();
     const { r } = this;
@@ -1401,7 +1459,7 @@ export class Raid extends Phaser.Scene {
     if (r.over) saveTrip(comeBack({ ...theTrip()!, raid: this.log }, r));
     else change({ raid: { ...this.log, acts: [...this.log.acts] } });
 
-    const quiet = ev.every((e) => e.t === 'arrived' || (e.t === 'bark' && !e.you) || (e.t === 'noise' && e.from === 'bark' && !ev.some((o) => o.t === 'bark' && o.you)) || e.t === 'munch' || (e.t === 'worked' && !AT_SCHOOL.WORKED[e.n]) || (e.t === 'noise' && (e.from === 'clang' || e.from === 'ring')) || e.t === 'fed' || e.t === 'woof' || e.t === 'follows' || (e.t === 'told' && !e.real.length) || ((e.t === 'noise' || e.t === 'drowned') && e.from === 'saw')) && r.at !== from;
+    const quiet = ev.every((e) => e.t === 'arrived' || (e.t === 'bark' && !e.you) || (e.t === 'noise' && e.from === 'bark' && !ev.some((o) => o.t === 'bark' && o.you)) || e.t === 'munch' || (e.t === 'worked' && !AT_SCHOOL.WORKED[e.n]) || (e.t === 'noise' && (e.from === 'clang' || e.from === 'ring')) || e.t === 'fed' || e.t === 'woof' || e.t === 'follows' || (e.t === 'told' && !e.real.length) || ((e.t === 'noise' || e.t === 'drowned') && (e.from === 'saw' || (e.from === 'alarm' && !ev.some((o) => o.t === 'ringing'))))) && r.at !== from;
     if (!quiet) this.swipes.release();
     if (ev.some((e) => e.t === 'spotted' || e.t === 'bitten')) this.holding = null; // you need to run, not drag it along
     this.busy = true;
@@ -1555,8 +1613,8 @@ export class Raid extends Phaser.Scene {
     const { r } = this;
     const lines: string[] = [];
     const alarms = { tv: VIDEO.BLOCKED, bitten: r.hp > 0 ? 'Bitten! It needs a moment: get away, or hit back.' : 'Bitten!', spotted: 'Spotted! Break its line of sight, hide, or fight.', lunged: "That one isn't wax! Step away or hit it, before it bites." };
-    const drowned = ev.some((e) => e.t === 'drowned' && e.from !== 'saw');
-    const heard = ev.some((e) => e.t === 'noise' && e.from !== 'saw' && e.from !== 'bark' && e.heard.length);
+    const drowned = ev.some((e) => e.t === 'drowned' && e.from !== 'saw' && e.from !== 'alarm');
+    const heard = ev.some((e) => e.t === 'noise' && e.from !== 'saw' && e.from !== 'alarm' && e.from !== 'bark' && e.heard.length);
     const woke = ev.filter((e) => e.t === 'woke').length;
     for (const e of ev) {
       if (e.t === 'noise') {
@@ -1573,13 +1631,16 @@ export class Raid extends Phaser.Scene {
           for (const z of near) this.float(z.at, 'Huh?');
           lines.push(`${this.heads(ev)}${e.heard.length ? ` ${e.heard.length === 1 ? 'Something is' : `${e.heard.length} are`} coming to look.` : ''}`);
         } else if (e.from === 'topple') ev.some((o) => o.t === 'charge') || lines.push(`CRASH! It was wax.${ev.some((o) => o.t === 'told' && o.real.length) ? ` But ${this.heads(ev).toLowerCase()}` : ''}${e.heard.length ? ' Something heard that.' : ''}`);
-        else if (woke && e.from !== 'charge') lines.push(`${e.from === 'bottle' ? 'Crash!' : 'Thump!'} That woke ${woke === 1 ? 'one' : woke}.`);
+        else if (e.from === 'alarm') {
+          for (const z of near) if (!z.lured || ev.some((o) => o.t === 'ringing')) this.float(z.at, 'Huh?');
+        } else if (woke && e.from !== 'charge') lines.push(`${e.from === 'bottle' ? 'Crash!' : 'Thump!'} That woke ${woke === 1 ? 'one' : woke}.`);
         else if (e.from === 'bottle') {
           for (const z of near) this.float(z.at, 'Huh?');
           lines.push(near.length ? `Crash! ${near.length === 1 ? 'One goes' : `${near.length} go`} to look. Slip past while they're busy.` : ev.some((o) => o.t === 'told') ? `Crash! ${this.heads(ev)}` : e.heard.length ? 'Crash! Something you can\'t see heard that.' : 'Crash! But nothing could hear it or get to it.');
         }
       } else if (e.t === 'drowned') {
         if (e.from === 'bottle') lines.push('It breaks, somewhere in all that rain. Nobody heard it.');
+        else if (e.from === 'alarm' && ev.some((o) => o.t === 'ringing')) lines.push(BENCH_ON_RAID.DROWNED);
       } else if (e.t === 'bark') {
         // Who set it off flashes, so it's plain whose fault it was
         this.float(e.at, 'ARF! ARF!', '#ffd98a');
@@ -1667,6 +1728,12 @@ export class Raid extends Phaser.Scene {
       else if (e.t === 'ducked') this.float(e.at, 'HEAD!', '#ffd98a'), lines.push(AT_SCHOOL.DUCKED);
       else if (e.t === 'overtime') this.float(e.at, 'Done!', '#ffd98a');
       else if (e.t === 'ridden') this.float(e.at, 'WOOO!', '#ffd98a');
+      else if (e.t === 'wound') this.float(e.at, 'Tick', '#ffd98a'), lines.push(BENCH_ON_RAID.WOUND);
+      else if (e.t === 'ringing') this.float(e.at, 'BRRRING!', '#ffd98a'), ev.some((o) => o.t === 'drowned' && o.from === 'alarm') || lines.push(BENCH_ON_RAID.RINGING[ev.some((o) => o.t === 'noise' && o.from === 'alarm' && o.heard.length) ? 'heard' : 'quiet']);
+      else if (e.t === 'stopped') lines.push(BENCH_ON_RAID.STOPPED);
+      else if (e.t === 'spilled') lines.push(BENCH_ON_RAID.SPILLED);
+      else if (e.t === 'slurped') this.float(r.at, '+1 heart', '#ffd98a'), lines.push(BENCH_ON_RAID.SLURPED);
+      else if (e.t === 'slipped') this.float(e.at, 'WHOOPS!', '#ffd98a'), lines.push(BENCH_ON_RAID.SLIPPED[senses(r, e.at) ? 'seen' : 'dark']);
       else if (e.t === 'chat') this.say(AT_SCHOOL.CHAT[e.why]);
       else if (e.t === 'joined') this.float(e.at, '♥', '#ffd98a'), lines.unshift(AT_DOCKS.HERE);
       else if (e.t === 'sawing') {
@@ -1718,7 +1785,7 @@ export class Raid extends Phaser.Scene {
       else if (e.t === 'rewinding') lines.push(VIDEO.REWINDING[tvAt(r, e.at)!.wound - 1]);
       else if (e.t === 'rewound') this.float(e.at, 'Clunk', '#bfe6ff'), lines.push(VIDEO.REWOUND);
       else if (e.t === 'clerk') lines.push(VIDEO.CLERK[this.chats++ % VIDEO.CLERK.length]);
-      else if (e.t === 'killed') this.float(e.at, 'Down'), lines.push(ev.some((o) => o.t === 'noise' && o.from !== 'saw' && o.from !== 'bark') ? (woke ? 'Down.' : 'Down. The fight made some noise.') : drowned ? 'Down. The rain drowned it out.' : 'Down, and nothing heard it.');
+      else if (e.t === 'killed') this.float(e.at, 'Down'), lines.push(ev.some((o) => o.t === 'noise' && o.from !== 'saw' && o.from !== 'alarm' && o.from !== 'bark') ? (woke ? 'Down.' : 'Down. The fight made some noise.') : drowned ? 'Down. The rain drowned it out.' : 'Down, and nothing heard it.');
       else if (e.t === 'bashed') lines.push('A solid hit. One more should do it.');
       else if (e.t === 'shoved') lines.push('Your bat is broken. A shove buys you a step, once.');
       else if (e.t === 'batbroke') lines.push('Your bat breaks!');

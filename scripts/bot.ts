@@ -7,6 +7,8 @@ import { dice } from '../src/rules/dice.ts';
 import { act, behindGlass, COLS, comer, fits, fitsAll, flood, HEARTS, idx, newRaid, pouring, rain, SAW_TURNS, same, searchable, spot, tileAt, watched, wayTo, type Act, type Loot, type Raid, type Setup } from '../src/rules/raid.ts';
 import { baits, canToss, lionAt, touchy } from '../src/rules/lions.ts';
 import { figureAt, grabs, WHISTLE_TESTS } from '../src/rules/figures.ts';
+import { EXTRA_CASTS, MAX_GADGETS } from '../src/rules/bench.ts';
+import { cantUse, GADGETS, HEAR_ALARM, USE } from '../src/rules/gadgets.ts';
 import { canCharge, canRun, lane } from '../src/rules/hound.ts';
 import { canFetch } from '../src/rules/pal.ts';
 import { canCast, CASTS } from '../src/rules/rod.ts';
@@ -25,8 +27,9 @@ const CUMIN = process.env.CUMIN;
 const WREN = process.env.WREN;
 
 // GEAR=rod,heads,lamp: what they bring. They cast at the boat adrift, at high shelves, at the vending machine even on their last heart, and at what they can't safely walk up to (reckless ones at whatever they see).
+// And what Wren makes: quiet (the wrapped bat), rod4 (one more cast), and two each of alarm, marbles and soup. They eat when hurt with nobody near, drop marbles for whoever is after them, and set a clock when every safe way is shut.
 const GEAR = (process.env.GEAR ?? '').split(',');
-const kit = { bottles: 0, hits: 0, room: 0, hearts: 0, ...(GEAR.includes('lamp') ? { light: 2 } : GEAR.includes('light') ? { light: 1 } : {}), ...(GEAR.includes('rod') ? { rod: CASTS } : {}), ...(GEAR.includes('heads') ? { heads: MAX_HEADS } : {}) };
+const kit = { bottles: 0, hits: 0, room: 0, hearts: 0, ...(GEAR.includes('lamp') ? { light: 2 } : GEAR.includes('light') ? { light: 1 } : {}), ...(GEAR.includes('rod4') ? { rod: CASTS + EXTRA_CASTS } : GEAR.includes('rod') ? { rod: CASTS } : {}), ...(GEAR.includes('heads') ? { heads: MAX_HEADS } : {}), ...(GEAR.includes('quiet') ? { quiet: 1 } : {}), ...Object.fromEntries(GADGETS.filter((g) => GEAR.includes(g)).map((g) => [g, MAX_GADGETS])) };
 
 const setupOf = (seed: number, night: boolean, tier: number, site: Site): Setup => ({ seed, night, hungry: false, tier, site, ...(process.env.GEAR ? { kit } : {}), ...(MOOSE ? { withMoose: true } : {}), ...(CUMIN === 'along' ? { withCumin: true } : CUMIN && site === 'docks' ? { cumin: Number(CUMIN) } : {}), ...(WREN && site === 'workshop' ? withWren(Number(WREN), night) : {}) });
 export const withWren = (wren: number, night: boolean) => ({ wren, ...(isDue(wren, night) ? { parcel: LIST } : {}) });
@@ -79,9 +82,12 @@ function choose(r: Raid, careful: boolean): Act {
   const zAt = new Map(r.zombies.map((z) => [idx(z.at), z]));
   const foe = DIRS.map((d) => [d, r.zombies.find((z) => same(z.at, step(r.at, d)))] as const).find(([, z]) => z && z.mood !== 'asleep');
   if (foe && r.bat && (foe[1]!.mood === 'chase' || careful)) return foe[0];
+  const after = r.zombies.filter((z) => z.mood === 'chase' && !z.stun).map((z) => apart(z.at, r.at));
+  if (r.hp <= Math.max(1, r.hearts - 2) && !after.some((n) => n < 4) && !cantUse(r, 'soup')) return USE.soup;
+  if (after.some((n) => n === 2 || n === 3) && !cantUse(r, 'marbles')) return USE.marbles;
   const hers = forWren(r, careful);
   if (hers) return hers;
-  const bad = new Set(careful ? [...r.zombies.flatMap((z) => watched(r, z)), ...r.tiles.flatMap((t, i) => (t === 'x' ? [i] : [])), ...touchy(r), ...grabs(r).might, ...grabs(r).will, ...armed(r), ...onScreen(r), ...(r.coming && r.coming.left <= 2 ? [idx(r.coming.at), ...watched(r, comer(r)!)] : [])] : []);
+  const bad = new Set(careful ? [...r.zombies.flatMap((z) => watched(r, z)), ...r.tiles.flatMap((t, i) => (t === 'x' ? [i] : [])), ...touchy(r), ...grabs(r).might, ...grabs(r).will, ...armed(r), ...onScreen(r), ...r.clocks.flatMap((c) => r.tiles.flatMap((_, i) => (apart(spot(i), c.at) <= 2 ? [i] : []))), ...(r.coming && r.coming.left <= 2 ? [idx(r.coming.at), ...watched(r, comer(r)!)] : [])] : []);
   const done = r.turn > 160 || (grab && r.pal!.sent && !r.pal!.has) || !LOOT.some((l) => fits(r, l)) || (careful && r.hp === 1);
   const goals = new Set<number>();
   if (!done && r.pal && !r.pal.sent) r.tiles.forEach((t, i) => (t === 'D' || t === 'K' || ((t === 'B' || t === 'A') && r.finds[i]?.length)) && goals.add(i));
@@ -126,6 +132,7 @@ function choose(r: Raid, careful: boolean): Act {
       goals.add(idx(best.t.at));
     }
   }
+  if (careful && !done && !grab && goals.size && !r.clocks.length && !cantUse(r, 'alarm') && !safe() && r.zombies.filter((z) => z.mood !== 'asleep' && apart(z.at, r.at) <= HEAR_ALARM).length > 1) return USE.alarm;
   // Whoever is sitting there hasn't heard a thing
   if (careful && !done && !grab && r.bat > 2 && process.env.TAPES !== 'peace') for (const z of r.zombies) if (seated(z) && r.tvs[z.tv!].left > 3) goals.add(idx(z.at));
   // Then the manager, for his key: careful ones come at him from behind, since they keep out of his sight
