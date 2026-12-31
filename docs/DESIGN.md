@@ -308,7 +308,7 @@ Bend's two upgrades: bat + scrap makes your hits quiet, and rod + part gives one
 
 **Brewing the fuel.** The copper kettle is in the brewery's back room. It takes no room in your bag, and if you lose the raid it's back there. Wren builds a still at camp from the kettle and 3 parts. It takes 6 food, and bubbles until the next half-day, which fills the car. The 6 food is Bend's own extra, and the brewery's sacks of grain are the way to earn it. After that, 2 food makes 2 jars of fuel for gadgets, at every camp. The still rides along on a little bike trailer behind the car, puffing away, and moves to every later vehicle. The road never asks for fuel again, unless a town makes that its gimmick.
 
-**The last video store: don't stand in front of the TV.** It goes by a made-up name. Turn on a TV, and every zombie who hears it comes to watch, and sees nothing but the screen until the tape runs out. A countdown shows when. Walk between them and the screen, and they notice you. At night the screens also light up the room. A clerk is still behind the counter, charging late fees.
+**The last video store: don't stand in front of the TV.** It's called “Kindly Rewind”. Turn on a TV, and every zombie who hears it comes to watch, and sees nothing but the screen until the tape runs out. A countdown shows when. Walk between them and the screen, and they notice you. At night the screens also light up the room. A clerk is still behind the counter, charging late fees.
 
 **The brewery: make your own hiding place.** Open a tap, and foam spreads across the floor, a bit more each turn, and you see where it's going. In the foam, zombies only notice you if they're right beside you, and you see them as moving lumps. After a while it sinks away. Cumin is in it up to his ears.
 
@@ -322,7 +322,7 @@ Bend's two upgrades: bat + scrap makes your hits quiet, and rod + part gives one
 - The list of goals says “Get the car running”, so the still stays a surprise.
 - Snack tins fit Boise (7), where companion raids start, and chili fits the heat in Burns (6).
 
-**Still open in Bend.** All the words. The video store's name. Who's on the street at night. How many tapes and taps a raid has, and how long they last. Which town brings things for camp, the 4th spot, and each new material after fuel.
+**Still open in Bend.** All the words. Who's on the street at night. How many tapes and taps a raid has, and how long they last. Which town brings things for camp, the 4th spot, and each new material after fuel.
 
 **Ideas from other games, the details** (Claude's, not agreed). 2 or 3 favors a town, tried in Portland first, and "the first raid" meaning the first in each town. All the postcards are on Dad's fridge in the finale.
 

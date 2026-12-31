@@ -111,7 +111,7 @@ What waits for Matt to play it, gathered from the sections above and below.
 - [x] The bookstore: Matt played it and liked it, so the school workshop can use the same moving
 - [ ] Check the hardest nights again once Matt has played them, at the sawmill and the film museum. If they feel unfair, the hard hat goes first
 - [ ] Make barking matter at the docks: bots that ignore it still bring home the most food. Matt plays it first, now that there are fish heads, then decides how much harsher
-- [ ] Portland on a real trip: the line at the food cart, the bookstore, the warning before another zombie, and Wren's three visits. Whether 12 turns of overtime feels tense or just long, whether her lines sound like her, and whether the workshop is too easy: bots got home 87 to 100% of the time before she was in it
+- [ ] Portland on a real trip, now to the end: the line at the food cart, the bookstore, the warning before another zombie, Wren's three visits, the sidecar, and the road out. Whether the parts are a grind: bots have them after 7 raids, and the road's food after 8. Whether 12 turns of overtime feels tense or just long, whether her lines sound like her, and whether the workshop is too easy: bots got home 87 to 100% of the time before she was in it
 - [ ] Then decide whether "Rethink how raids play" should come sooner. Not before
 
 ## Small additions
@@ -122,11 +122,13 @@ Any time, beside bigger work. The first three came from comparing the game with 
 - [x] On the narrowest phones (320 px wide), the shop, the mechanics' menus and the map's bottom strip fit
 - [x] In the bookstore and the workshop, standing in the middle of the entrance no longer stops the next zombie from coming
 - [x] Portland's two night traders each keep their own place in their lines
-- [ ] After a visit to Wren with an empty bag, the end of the raid says “Back in town with nothing but your skin”. It should mention her instead
-- [ ] On very short phones, the school's card in town scrolls when you bring a lot along
+- [x] After a visit to Wren with an empty bag, the end of the raid mentions her
+- [x] On very short phones, the school's card in town fits without scrolling
+- [ ] After you hand Wren her parts and come home with an empty bag, Moose's word at the end of the raid still complains about the loot
+- [ ] Moose's long last line on Astoria's road out is probably cut off on the narrowest phones (320 px wide). Measure it first
 
 ## Fourth town
-Portland, where Wren the teen mechanic is. Designed with Matt on 2026-12-30 (details in `docs/DESIGN.md`). Real trips can go there since 2026-12-30, and win Wren over, but can't finish it until she works on the car.
+Portland, where Wren the teen mechanic is. Designed with Matt on 2026-12-30 (details in `docs/DESIGN.md`). Real trips can go there and finish it since 2026-12-30. Favors, batteries and Wren on raids are still to come.
 - [x] Design it with Matt
 - [x] The ride there, its camp in the rose garden, and Dad's first call, on practice links only
 - [x] The first raid: the bookstore, with shelves to push and pull, and high shelves for the fishing rod. Practice links only
@@ -136,10 +138,24 @@ Portland, where Wren the teen mechanic is. Designed with Matt on 2026-12-30 (det
 - [ ] Batteries, from the seller who's there at night: your light reaches farther for one night raid
 - [x] The second raid: the school's bike workshop, with traps you can see, lure zombies into, and push things onto
 - [x] Winning Wren over at the workshop in three visits, and grading her bike. The main milestone. The workshop is open on Portland's street
-- [ ] Wren moves from the workshop to camp, as the mechanic: the sidecar, which is a milestone, Cumin's helmet, and the roof rack if you skipped it. Dad's second call
+- [x] Wren moves from the workshop to camp, as the mechanic: the sidecar, which is a milestone, Cumin's helmet, and the roof rack if you skipped it. Dad's second call
 - [ ] Wren on raids: she gets dead machines running
-- [ ] The road out, where Wren pulls the right bike from the heap. Portland then needs its postcard: a picture and a line from Moose
+- [x] The road out, where Wren pulls the right bike from the heap, and Portland's postcard
 - [x] The book from the bookstore at camp, with Moose asleep on it
+- [ ] Wren's friendship: her levels and stories. To be designed. For now she has everyday lines
+
+## Fifth town
+Bend, where crafting starts: bring your own trick. Designed with Matt on 2026-12-30 (details in `docs/DESIGN.md`). On practice links only, until its road out is done.
+- [x] Design it with Matt, with crafting and packing
+- [ ] The ride there, its camp by the river, where the car rolls to a stop, and Dad's first call
+- [ ] Its street by day and night: the hiker's shop with the trekking poles, and the flip-flop lost and found
+- [ ] Wren's workbench: put two things together. The alarm clock, marbles, soup, the sandwich joke, and the first two upgrades (a quiet bat, one more cast)
+- [ ] Packing: you bring 3 things on a raid, with the clanking scene that introduces it. Run the bots before and after, because raids get harder
+- [ ] The first raid: the video store, “Kindly Rewind”, where TVs hold zombies' attention until the tape runs out
+- [ ] The second raid: the brewery, with foam to hide in, and the kettle in the back room. Then the foam bottle at the bench
+- [ ] The still, on its bike trailer: brew the fuel, the main milestone. Dad's second call, and fuel as a material
+- [ ] The fuel gadgets, the bottle rocket and the toy car, and the shop's bear bell
+- [ ] The road out, where a toy car leads the zombies off the roundabout. Bend's postcard, and opening the road from Portland. Then check the whole town with `npm run economy`
 
 ## The shape of the journey
 From Matt on 2026-12-29, and settled with him on 2026-12-30. Details in `docs/JOURNEY.md`. Portland, in the section above, is a raiding town and comes before all of these.
@@ -148,8 +164,12 @@ From Matt on 2026-12-29, and settled with him on 2026-12-30. Details in `docs/JO
 - [ ] Stopover towns, among the 30: short stops with one small challenge for the team you already have, such as a strange landmark or car trouble. No raid and no new character needed. Decide which towns, what it takes to leave one (Claude suggests little or nothing), and how they differ from wildcard towns. Claude suggests Twin Falls (8) first, then Macon (26) and Waycross (28)
   - [ ] Later on, one can be a hard fight, once fighting is in the game, or a hitchhiker who rides along for a while
 - [ ] Something to play on the rides: a minigame, choices at road stops, or something else.
-- [ ] Design crafting (towns 5 to 10)
-  - [ ] Packing for a raid: you pick a few pieces of gear instead of bringing it all. Decide where it starts and how it's introduced. Claude suggests Bend (5), where crafting starts
+- [x] Design crafting (towns 5 to 10)
+  - [x] Packing for a raid: 3 things, from Bend on
+  - [ ] In each of towns 6 to 10: one new material, and at least two new upgrades
+  - [ ] From Burns on: the snack tin, the fire can and chili
+  - [ ] Things for camp, made at the bench. Decide in which town they start
+  - [ ] A 4th spot when packing, as a reward in a later town
 - [ ] Design fighting (towns 10 to 15)
 - [ ] Design farming (towns 15 to 20)
 - [ ] Wildcard towns: design the first, Branson (16), and decide on the later ones. A different direction and loop, with its own intro and mini games, and no raids
