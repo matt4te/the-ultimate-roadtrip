@@ -15,12 +15,11 @@ Every town has a new idea of its own, so the raids don't blur together. Moving o
 | 3 | Astoria, OR | Sea lions, which bark at anyone close and draw zombies. Companion: **Cumin the dog** | Win Cumin over |
 | 4 | Portland, OR | Moving things around. Companion: **Wren, the teen mechanic**. A small night market | Rescue Wren |
 | 5 | Bend, OR | Crafting: put any two things together. Packing: you bring 3 things on a raid | Brew your own fuel |
-| 6 | Burns, OR | Desert heat: water runs down in day raids | Build the sedan |
-| | **Old sedan** (4) | | |
+| 6 | Burns, OR | Comfort: zombies want shade by day and warmth by night | Build the SUV and get it running on solar power |
+| | **White SUV** (4) | | |
 | 7 | Boise, ID | Companion: **the raccoon**. Companion raids | Catch the raccoon |
 | 8 | Twin Falls, ID | Bridges and drops: shove enemies off | Repair the bridge |
-| 9 | Salt Lake City, UT | To be designed: the weapon store moved to town 10 or later | Build the station wagon |
-| | **Station wagon** (5) | | |
+| 9 | Salt Lake City, UT | To be designed: the weapon store moved to town 10 or later | Open: there's no station wagon anymore |
 | 10 | Moab, UT | Canyon mazes, echoes that carry noise | Open the canyon road |
 | 11 | Durango, CO | Companion: **the nurse**. Snow and footprints | Get the clinic running |
 | 12 | Roswell, NM | Military base: lasers and keycards | Get into the base |
@@ -64,7 +63,7 @@ From Matt on 2026-12-29, and settled with him on 2026-12-30. Crafting is designe
 Where a town or a companion doesn't fit its stretch, it can move or change.
 - **Portland (4)** stays a raiding town. Wren, the teen mechanic you rescue there, leads into crafting.
 - **Bend (5)** starts crafting: you brew your own fuel, instead of taking it back from raiders. The still comes along from then on, on a trailer behind whatever you drive. Packing for a raid starts here too.
-- **Burns (6)** is where Wren has to build something that keeps the car's battery charged: a solar panel on the sidecar, which is also the sidecar's upgrade (Matt, 2026-12-30). The still already covers the fuel.
+- **Burns (6)** is where you build the SUV and find its battery dead. Wren puts a solar panel on the sidecar, which keeps the car charged from then on and is also the sidecar's upgrade (Matt, 2026-12-30). The still already covers the fuel. Its material is string. Designed: see `docs/DESIGN.md`.
 - **Raiders and the weapon store** come at town 10 or later, where fighting starts. Which towns isn't decided.
 - **The farm** is planter boxes on the Sprinter's roof, from Tulsa (15), so it travels with you.
 
@@ -77,7 +76,8 @@ A wildcard town is a big, rare change of direction with an intro and mini games 
 **Still open** (Claude's notes, not decided):
 - Which towns are stopovers, and how many: about a third was the suggestion. Twin Falls (8) could be the first, since its milestone is already repairing a bridge. Macon (26) and Waycross (28) also fit, with no new companion or vehicle.
 - What it takes to leave a stopover. Little or nothing would be best, since there's hardly a way to earn supplies there.
-- Salt Lake City (9) needs a new idea of its own.
+- Salt Lake City (9) needs a new idea of its own, and a new milestone, now that the SUV has replaced both the sedan and the station wagon.
+- Where the minivan comes, and where the new companions join. Matt will decide after playing Burns. The SUV holds four friends, and the fifth joins in Durango (11), before the minivan in Amarillo (13).
 - Whether Branson's scammers and its con artist fit a wildcard town, or move.
 - Fits already: Twin Falls' bridge repair (8) for crafting, and Roswell (12) and Dodge City's raider boss (14) for fighting.
 - Other first stops in a new vehicle, where a later wildcard could go: Vicksburg (19), with its riverboat, looks best, then Birmingham (22) and Macon (26).
