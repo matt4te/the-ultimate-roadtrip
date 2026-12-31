@@ -296,7 +296,7 @@ Bend's two upgrades: bat + scrap makes your hits quiet, and rod + part gives one
 - **How it's introduced:** a short scene before that first raid. With everything on, you clank at every step, and Moose has had enough. Wren makes you a belt with 3 loops.
 - A 4th spot can be a reward in a later town.
 
-**Bend, the fifth town: bring your own trick.** Designed with Matt on 2026-12-30. Its ride, its camp and Dad's first call are built, on practice links only. The rest isn't. Until now each place had a trick of its own. Here you start bringing yours.
+**Bend, the fifth town: bring your own trick.** Designed with Matt on 2026-12-30. Its ride, its camp, Dad's first call, its street and the video store are built, on practice links only. The rest isn't. Until now each place had a trick of its own. Here you start bringing yours.
 - **The ride:** past the snowy mountain, and then the forest stops all at once and it's sagebrush and big sky. The needle drops the whole way. Moose has noticed, and nobody wants to say it.
 - **The camp** is by the river, because that's where the car stopped: it dies, and rolls the last stretch. Inner tubes lie on the bank, and Cumin sleeps in one. Wren's workbench goes up here. It's running before your first raid in Bend, so that when packing starts, the 3 spots are already a choice between good things. Wren gives you the scrap and the part for your first alarm clock, so everyone can make something, even if they arrive with nothing.
 - **The street** is wide and bright, with snowy peaks behind. Someone has stuck googly eyes on every sculpture, as really happened there in 2024. At night it's all stars, and the eyes shine.
@@ -325,7 +325,15 @@ Bend's two upgrades: bat + scrap makes your hits quiet, and rod + part gives one
 - The list of goals says “Get the car running”, so the still stays a surprise.
 - Snack tins fit Boise (7), where companion raids start, and chili fits the heat in Burns (6).
 
-**Still open in Bend.** All the words. Who's on the street at night. How many taps a raid has, and how long the foam lasts. Which town brings things for camp, the 4th spot, and each new material after fuel.
+**Bend's street** (built on practice links). Matt chose to keep both people at night, on 2026-12-30. All the words are first drafts, and so is the rest:
+- **At night** (agreed): the lady from Dad's radio, who names the stars after her cats, in a lawn chair with her radio. She knows who you are, because Dad talks about you, and she named a star after you. And somebody on a ladder who is putting up the googly eyes, and denies it. They sell nothing.
+- **By day:** somebody in an inner tube in the middle of the road, waiting for the river.
+- **The sculptures:** a deer, a ball called Doug, a salmon and a knot. Tap one and its eyes roll.
+- **The shop** is called “Leave No Trace”. The poles and the bear bell come later.
+- **Where the garage usually is:** gas pumps, dry, with a sign to wait for the attendant.
+- **The road out:** the zombies are already going around the last roundabout.
+
+**Still open in Bend.** All the words. How many taps a raid has, and how long the foam lasts. Which town brings things for camp, the 4th spot, and each new material after fuel.
 
 **The video store's numbers and words** (built on a practice link, for Matt to try). Agreed: 3 TVs a raid, and a tape runs 8 turns. Rewinding one takes 3 turns beside the TV and makes a little noise, and then it plays again, as often as you like. Proposed: walking into a TV turns it on, and zombies within 8 steps come. On their way they notice nobody, and in their seats only whoever is between them and the screen. When the tape ends they stay seated for 6 turns, in case there's a sequel, but they see you again. Parts are only in the two returns bins, 1 by day and 2 by night, with a zombie beside each. The clerk's joke: everybody has a late fee, yours is $4,380.50, and they can waive the 50 cents. All the words, in `src/video.ts`, are first drafts. Nothing shows at camp afterwards, on purpose.
 
