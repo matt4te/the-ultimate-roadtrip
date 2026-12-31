@@ -1,6 +1,11 @@
 // What's said about driving to the next town (src/scenes/Drive.ts). All first drafts. What's said on the way is `ride` in the town's file.
 export const HOW_TO = {
-  first: 'Hold your thumb down to drive, and slide it to steer. Lift it, and the car stops. Bumps shake things out, so go around.',
+  /** By the town it goes to. */
+  first: {
+    1: "Hold your thumb down to ride, slide to steer, lift to stop. Bumps shake things out. In a puddle the bike won't steer: line up first.",
+    2: 'Hold your thumb down to drive, and slide it to steer. Lift it, and the car stops. Bumps shake things out, so go around.',
+    3: 'Hold your thumb down to drive, slide to steer, lift to stop. Bumps shake things out. Where hedges close in, follow the gap.',
+  } as Partial<Record<number, string>>,
   hint: 'Hold here to drive, and slide to steer',
   stopped: 'Parked. Hold to drive on',
 };

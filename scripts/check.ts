@@ -9,7 +9,7 @@ import { ALL_CALLS, FREE, goalsCall, hear, HEARD, holds, knowsGoals, nextCall, o
 import { CAR_JOBS, fit, fitterIn, FITTINGS, fittingsOf, fittingState, helmetOn, jobsOf, mechanicIn, nextRepair, partsToGo, repair, REPAIRS, repairState } from '../src/rules/bike.ts';
 import { dice } from '../src/rules/dice.ts';
 import { builtYou, canFeed, canGrow, canTalk, closer, feed, headStart, HEATER_PUSH, HELMET_PUSH, isReady, leftFor, levelUp, LIKED, needed, newFriend, nextTalk, readFriend, talked, TOP, type Friend } from '../src/rules/friends.ts';
-import { bridgeAt, CLEAR, COURSES, drive, EDGE, isLoot, layRoad, lineAt, REACH, rideMood, setOff, SPEED, talkAt, unload, where, windAt } from '../src/rules/drive.ts';
+import { CLEAR, COURSES, drive, EDGE, gapAt, inPuddle, isLoot, layRoad, lineAt, REACH, rideMood, setOff, SPEED, talkAt, trickAt, unload, where, windAt } from '../src/rules/drive.ts';
 import { postcard, postcards } from '../src/rules/postcards.ts';
 import { hasStreet, HOME, LAST_OPEN, miles, placeAfter, TOWNS } from '../src/rules/journey.ts';
 import { CHOICES, CLOTH, HEROES, PARTS, readLook, shuffled } from '../src/rules/look.ts';
@@ -3300,8 +3300,7 @@ for (const [mood, { day, night }] of Object.entries(TUNES))
     // The talk and the road go together
     const lines = LOOKS[Number(to)].ride!;
     assert.equal(course!.talks, lines.length, `the road to ${TOWNS[Number(to)].name} has a stretch for each line`);
-    const cue = lines.findIndex((l) => l.cue === 'bridge');
-    assert.equal(course!.bridge, cue < 0 ? null : cue);
+    assert.equal(course!.from, lines.findIndex((l) => l.cue === { wind: 'bridge', puddles: 'rain', hedges: 'city' }[course!.trick]), 'the trick starts with its line');
     for (let seed = 0; seed < 300; seed++) {
       const road = layRoad(seed, course!);
       assert.deepEqual(layRoad(seed, course!), road, 'the same seed, the same road');
@@ -3309,15 +3308,24 @@ for (const [mood, { day, night }] of Object.entries(TUNES))
       assert.equal(road.things.filter((t) => t.kind === 'food').length, course!.food);
       assert.equal(road.things.filter((t) => t.kind === 'scrap').length, course!.scrap);
       for (const t of road.things) assert(t.at - lineAt(talkAt(road, t.at)) >= CLEAR, 'time to read each line first');
-      for (const g of road.gusts) assert(g.from > bridgeAt(road) && !road.things.some((t) => !isLoot(t.kind) && t.at > g.from && t.at < g.from + 14), 'the wind only blows on the bridge, and you have a moment to feel it');
+      for (const g of road.gusts) assert(g.from > trickAt(road) && !road.things.some((t) => !isLoot(t.kind) && t.at > g.from && t.at < g.from + 14), 'the wind only blows on the bridge, and you have a moment to feel it');
+
+      assert.deepEqual([road.gusts, road.puddles, road.hedges].map((l) => l.length > 0), ['wind', 'puddles', 'hedges'].map((t) => t === course!.trick), 'each ride has its own trick');
+      for (const p of road.puddles) assert(p.from - lineAt(talkAt(road, p.from)) >= CLEAR && !road.things.some((t) => !isLoot(t.kind) && t.at > p.from - 25 && t.at < p.from), 'time to line up');
+      for (const h of road.hedges) {
+        assert(h.from - lineAt(talkAt(road, h.from)) >= CLEAR);
+        assert(road.things.every((t) => t.at < h.from || t.at > h.to || (isLoot(t.kind) && Math.abs(t.x - gapAt(road, t.at)!.x) < 0.01)), 'only finds in the gap');
+      }
 
       // There's a way through without a bump, for somebody who looks two seconds ahead and is no faster than a thumb
       const d = setOff();
       while (!d.over) {
-        const next = road.things.slice(d.met).filter((t) => t.at < d.at + 2 * SPEED);
-        const row = next.filter((t) => !isLoot(t.kind) && t.at - next[0].at < 5);
+        const next = road.things.slice(d.met).filter((t) => !isLoot(t.kind) && t.at < d.at + 2 * SPEED);
+        const row = next.filter((t) => t.at - next[0].at < 5);
         const free = [...Array(33).keys()].map((i) => (i - 16) * 0.05).filter((x) => row.every((t) => Math.abs(t.x - x) > REACH[t.kind] + 0.06));
-        const goal = free.sort((a, b) => Math.abs(a - d.x) - Math.abs(b - d.x))[0] ?? d.x;
+        let goal = free.sort((a, b) => Math.abs(a - d.x) - Math.abs(b - d.x))[0] ?? d.x;
+        const gap = gapAt(road, d.at + 7);
+        if (gap) goal = gap.x;
         drive(d, road, 50, true, Math.max(-0.1, Math.min(0.1, goal - windAt(road, d.at) - d.aim)));
         assert(Math.abs(d.x) <= EDGE + 1e-9, 'it stays on the road');
       }
@@ -3352,6 +3360,23 @@ for (const [mood, { day, night }] of Object.entries(TUNES))
   assert.equal(where(z, z.at), z.x);
   // Slowly into something costs nothing
   const n = road.things.findIndex((t) => t.kind === 'wreck');
+  // In a puddle your steering does next to nothing, and it works again after
+  const wet = layRoad(3, COURSES[1]!);
+  const p = wet.puddles[0];
+  const rider = { ...setOff(), at: p.from + 0.1, speed: 1, met: wet.things.length };
+  while (inPuddle(wet, rider.at)) drive(rider, wet, 16, true, 0.1);
+  assert(Math.abs(rider.x) < 0.2 && Math.abs(rider.aim - rider.x) < 0.4, `straight on: ${rider.x}`);
+  // Leaning into a hedge costs one thing, then nothing for a while, and never puts you outside the gap
+  const green = layRoad(3, COURSES[3]!);
+  const h = green.hedges[0];
+  const car = { ...setOff(), at: h.from + 30, speed: 1, met: green.things.length, haul: { food: 2, scrap: 0 } };
+  let bumps = 0;
+  while (car.at < h.from + 60) {
+    bumps += drive(car, green, 16, true, 0.1).filter((e) => e.t === 'bump').length;
+    const gap = gapAt(green, car.at)!;
+    assert(Math.abs(car.x - gap.x) <= gap.half + 1e-9);
+  }
+  assert.deepEqual([bumps, car.haul.food], [1, 1]);
   const slow = { ...setOff(), at: road.things[n].at - 0.5, x: road.things[n].x, aim: road.things[n].x, met: n, haul: { food: 2, scrap: 0 } };
   assert.equal(drive(slow, road, 250, true)[0]?.t, 'gentle');
   assert.deepEqual([slow.bumps, slow.haul.food], [0, 2]);

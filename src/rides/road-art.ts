@@ -1,6 +1,11 @@
 // What's on the road while you drive (src/scenes/Drive.ts), seen from behind the car. Each stands on y = 0, or lies around it.
 import { box, dot, line, mooseHead, oval, poly, shape, type Ctx, type Palette } from '../art.ts';
 import { CLOTH, HAIR, HAIR_COLORS, HATS, SKINS, type Look } from '../rules/look.ts';
+import { cuminHead } from '../cumin-art.ts';
+import { helmetOn } from '../rules/bike.ts';
+import { YOURS } from '../rules/cumin.ts';
+import { dice } from '../rules/dice.ts';
+import type { Trip } from '../rules/trip.ts';
 import { GREEN } from '../towns/astoria-art.ts';
 
 export function words(g: Ctx, text: string, x: number, y: number, size: number, color: string) {
@@ -29,33 +34,80 @@ function paintTail(g: Ctx, p: Palette, body: string, dark: string, inside: () =>
   box(g, 'rgba(40,20,40,.16)', -48, -24, 96, 14, 7);
 }
 
-/** Yours, with the bike on the back. `looks`: Moose has turned round to look at you. */
-export function paintBehind(g: Ctx, p: Palette, look: Look, night: boolean, looks: boolean) {
-  paintTail(g, p, '#d08a3e', night ? '#8d6a4a' : '#f2d9a8', () => {
-    // You, at the wheel
-    const [hair, hat] = [HAIR[look.hair], HATS[look.hat]];
-    const color = HAIR_COLORS[look.hairColor][1];
-    box(g, CLOTH[look.shirt][1], -29, -52, 24, 14, 6);
-    box(g, SKINS[look.skin][1], -20, -58, 6, 8, 2);
-    dot(g, hair === 'Mohawk' || hair === 'Buzz cut' ? SKINS[look.skin][1] : color, -17, -62, 9);
-    if (hair === 'Mohawk') box(g, color, -19.5, -76, 5, 18, 2);
-    if (hair === 'Long' || hair === 'Bob') box(g, color, -26, -63, 18, 15, 4);
-    if (hair === 'Ponytail') oval(g, color, -17, -54, 3.4, 8);
-    if (hair === 'Bun') dot(g, color, -17, -72, 5);
-    if (hair === 'Puffs') for (const s of [-1, 1]) dot(g, color, -17 + s * 9, -68, 5);
-    if (hair === 'Braids') for (const s of [-1, 1]) box(g, color, -17 + s * 7 - 2, -60, 4, 14, 2);
-    if (hat !== 'No hat') shape(g, CLOTH[look.hatColor][1], () => g.arc(-17, -63, 9.6, Math.PI, 0));
-    // And Moose, in the front
+/** Your head and shoulders from behind, with your head around (x, y). */
+function yourBack(g: Ctx, look: Look, x: number, y: number) {
+  const [hair, hat] = [HAIR[look.hair], HATS[look.hat]];
+  const color = HAIR_COLORS[look.hairColor][1];
+  box(g, CLOTH[look.shirt][1], x - 12, y + 10, 24, 14, 6);
+  box(g, SKINS[look.skin][1], x - 3, y + 4, 6, 8, 2);
+  dot(g, hair === 'Mohawk' || hair === 'Buzz cut' ? SKINS[look.skin][1] : color, x, y, 9);
+  if (hair === 'Mohawk') box(g, color, x - 2.5, y - 14, 5, 18, 2);
+  if (hair === 'Long' || hair === 'Bob') box(g, color, x - 9, y - 1, 18, 15, 4);
+  if (hair === 'Ponytail') oval(g, color, x, y + 8, 3.4, 8);
+  if (hair === 'Bun') dot(g, color, x, y - 10, 5);
+  if (hair === 'Puffs') for (const s of [-1, 1]) dot(g, color, x + s * 9, y - 6, 5);
+  if (hair === 'Braids') for (const s of [-1, 1]) box(g, color, x + s * 7 - 2, y + 2, 4, 14, 2);
+  if (hat !== 'No hat') shape(g, CLOTH[look.hatColor][1], () => g.arc(x, y - 1, 9.6, Math.PI, 0));
+}
+/** Moose's head from behind, or his face. */
+function mooseBack(g: Ctx, x: number, y: number, size: number, looks: boolean) {
+  g.save();
+  g.translate(x, y);
+  g.scale(size, size);
+  if (looks) mooseHead(g, false);
+  else {
+    for (const s of [-1, 1]) poly(g, '#9c7350', s * 11, -3, s * 11.5, -18, s * 2.5, -9);
+    oval(g, '#9c7350', 0, 0, 12, 10.5);
+    line(g, '#4d382f', 1.8, () => { for (const x of [-5, 0, 5]) { g.moveTo(x, -9); g.lineTo(x * 0.9, -2); } });
+  }
+  g.restore();
+}
+
+/** You on the bike from behind, 100 tall, with Moose in the basket: he looks past you. `looks`: he has turned round. `step`: which foot is down. */
+export function paintBikeBehind(g: Ctx, p: Palette, look: Look, night: boolean, looks: boolean, step: 1 | -1) {
+  oval(g, p.shade, 0, 0, 26, 5);
+  mooseBack(g, 19, -68, 0.82, looks);
+  box(g, p.gold, 6, -60, 26, 10, 3); // the edge of the basket
+  line(g, p.ink, 4, () => { g.moveTo(-23, -56); g.lineTo(23, -56); });
+  box(g, p.ink, -3.5, -36, 7, 36, 3.5);
+  for (const s of [-1, 1] as const) {
+    const down = s === step ? 0 : -9;
+    box(g, '#3b4a63', s * 8 - 4, -44, 8, 32 + down, 3);
+    box(g, p.ink, s * 9 - 5, -14 + down, 10, 6, 2.5);
+  }
+  line(g, CLOTH[look.shirt][1], 7, () => { for (const s of [-1, 1]) { g.moveTo(s * 10, -68); g.lineTo(s * 20, -58); } });
+  for (const s of [-1, 1]) dot(g, SKINS[look.skin][1], s * 21, -57, 3.6);
+  box(g, CLOTH[look.shirt][1], -12, -74, 24, 33, 8);
+  box(g, 'rgba(40,20,40,.14)', -12, -50, 24, 9, 4);
+  yourBack(g, look, 0, -84);
+  box(g, p.metal, -13, -40, 26, 4, 2); // the rack
+  box(g, p.red, -4, -34, 8, 6, 2);
+  if (night) dot(g, 'rgba(255,90,60,.35)', 0, -31, 11);
+}
+
+/** Yours, with the bike on the back, what's been added to it, and Cumin's head out of the window once he's with you. `looks`: Moose has turned round to look at you. */
+export function paintBehind(g: Ctx, p: Palette, trip: Trip, night: boolean, looks: boolean) {
+  const { look, fitted } = trip;
+  if (trip.cumin >= YOURS) {
     g.save();
-    g.translate(16, -56);
-    g.scale(0.92, 0.92);
-    if (looks) mooseHead(g, false);
+    g.translate(-49, -64);
+    g.rotate(-0.12);
+    if (looks) cuminHead(g, night ? 'scared' : 'happy', helmetOn(trip));
     else {
-      for (const s of [-1, 1]) poly(g, '#9c7350', s * 11, -3, s * 11.5, -18, s * 2.5, -9);
-      oval(g, '#9c7350', 0, 0, 12, 10.5);
-      line(g, '#4d382f', 1.8, () => { for (const x of [-5, 0, 5]) { g.moveTo(x, -9); g.lineTo(x * 0.9, -2); } });
+      for (const s of [-1, 1]) oval(g, '#8a5a34', s * 13, -2, 5, 9, s * -0.3);
+      oval(g, helmetOn(trip) ? p.gold : '#c99258', 0, -2, 12.5, 12);
+      if (!helmetOn(trip)) line(g, '#8a5a34', 3, () => { g.moveTo(0, -13); g.lineTo(0, 3); });
     }
     g.restore();
+  }
+  if (fitted.includes('rack')) {
+    line(g, p.ink, 3, () => { g.moveTo(-27, -87); g.lineTo(27, -87); });
+    box(g, p.teal, -24, -99, 26, 11, 3);
+    box(g, p.red, 4, -97, 19, 9, 3);
+  }
+  paintTail(g, p, '#d08a3e', night ? '#8d6a4a' : '#f2d9a8', () => {
+    yourBack(g, look, -17, -62);
+    mooseBack(g, 16, -56, 0.92, looks);
   });
   for (const [x, y, r] of [[-40, -38, 4], [38, -16, 5], [30, -80, 3], [-12, -14, 3.5]]) dot(g, '#8d4a35', x, y, r);
   box(g, p.metal, -50, -16, 100, 8, 3);
@@ -155,4 +207,42 @@ export function paintSign(g: Ctx, p: Palette, night: boolean, top: string, below
   const ink = color === p.gold ? p.ink : '#fff6dc';
   words(g, top, 0, -93, 21, ink);
   words(g, below, 0, -70, 16, ink);
+}
+
+/** A rock in the sea, with a hopeful tree, about 400 tall. */
+export function paintStack(g: Ctx, p: Palette) {
+  poly(g, p.near, -180, 0, -140, -210, -60, -320, 60, -290, 130, -170, 180, 0);
+  poly(g, p.mid, -180, 0, -140, -210, -60, -320, -40, -180, -90, 0);
+  box(g, 'rgba(255,246,220,.55)', -195, -8, 390, 12, 6);
+  poly(g, p.leaf, -45, -300, -5, -470, 38, -290);
+}
+
+/** A house with a porch, about 400 tall. `kind`: which of three. */
+export function paintHouse(g: Ctx, p: Palette, night: boolean, kind: number) {
+  const wall = (night ? ['#37506b', '#4a4a70', '#3a5a5e'] : ['#e6b45e', '#7fa6b0', '#cf7f63'])[kind];
+  const [roof, trim, glass] = night ? ['#1b2c48', '#7f93a4', '#132339'] : ['#6b5560', '#fbf0d2', '#56606a'];
+  const lit = night && kind !== 1 ? '#ffcf73' : glass;
+  box(g, wall, -145, -280, 290, 280);
+  poly(g, roof, -180, -264, 0, -420, 180, -264);
+  box(g, lit, -27, -350, 54, 50, 4);
+  for (const x of [-115, 51]) { box(g, trim, x - 7, -247, 78, 88, 4); box(g, x < 0 ? lit : glass, x, -240, 64, 74, 3); }
+  poly(g, roof, -171, -118, -141, -154, 141, -154, 171, -118);
+  for (const x of [-153, -57, 39, 135]) box(g, trim, x, -118, 14, 118);
+  box(g, trim, -27, -102, 54, 102, 3);
+  for (let x = -170; x < 170; x += 22) dot(g, x % 4 ? p.leaf : p.leaf2, x, -8, 22); // the garden, coming in
+}
+
+/** A piece of hedge, 700 by 330, growing in from the right: its rounded end is at x = 20, and it stands on y = 320. `flower` paints a rose. */
+export function paintHedge(g: Ctx, p: Palette, night: boolean, seed: number, flower: ((x: number, y: number, size: number, color: number) => void) | null) {
+  const d = dice(seed, 'hedge');
+  box(g, p.shade, 24, 306, 670, 18, 9);
+  box(g, p.edge, 34, 90, 666, 226, 60);
+  for (let x = 70; x < 690; x += 50) dot(g, p.edge, x, 96 + d.next() * 22, 46);
+  for (let i = 0; i < 230; i++) {
+    const [x, r] = [50 + d.next() * 640, 11 + d.next() * 15];
+    dot(g, i % 5 < 3 ? p.leaf : p.leaf2, x, 72 + (x < 90 ? 30 : 0) + d.next() * (x < 90 ? 190 : 226), r);
+  }
+  // Its end is lighter, so the gap is easy to see
+  line(g, night ? '#8fc0a0' : '#cfe08a', 7, () => { g.moveTo(78, 88); g.quadraticCurveTo(26, 120, 30, 200); g.lineTo(32, 300); });
+  if (flower) for (let i = 0; i < 17; i++) flower(60 + d.next() * 610, 80 + d.next() * 210, 15 + d.next() * 13, d.below(4));
 }

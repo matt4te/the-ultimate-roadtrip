@@ -187,7 +187,7 @@ export function parked(g: Ctx, p: Palette, x: number, y: number, size: number, c
 }
 
 /** A street tree standing on (x, y), about 100 wide and 150 tall: round, and overdue for a trim. */
-function tree(g: Ctx, p: Palette, x: number, y: number, s: number, seed: string) {
+export function tree(g: Ctx, p: Palette, x: number, y: number, s: number, seed: string) {
   box(g, p.trunk, x - 5 * s, y - 70 * s, 10 * s, 70 * s, 2);
   for (const [dx, dy, r] of [[-27, -80, 24], [27, -78, 25], [0, -110, 32], [-13, -76, 23], [15, -96, 26]]) dot(g, p.leaf, x + dx * s, y + dy * s, r * s);
   const d = dice(2, seed);

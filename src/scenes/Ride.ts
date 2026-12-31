@@ -1,8 +1,8 @@
-// The ride to a new town, the first time: a short scene to tap through or skip. You've already arrived, as far as the save knows.
+// The ride to a new town, the first time. Where there's a course (src/rules/drive.ts) you drive there yourself, in Drive.ts. Elsewhere it's a short scene to tap through or skip. You've already arrived, as far as the save knows.
 // What's said is `ride` in the town's own file (src/towns/), and what goes by is in src/rides/.
 import Phaser from 'phaser';
 import { palette } from '../art.ts';
-import { askedToDrive } from '../practice.ts';
+import { askedToTap } from '../practice.ts';
 import { readouts } from '../readouts.ts';
 import { WAYS, type Way } from '../rides/index.ts';
 import { isNight } from '../rules/camp.ts';
@@ -29,7 +29,7 @@ export class Ride extends Phaser.Scene {
   create() {
     const trip = theTrip();
     if (!trip) return void this.scene.start('title');
-    if (askedToDrive && COURSES[trip.town]) return void this.scene.start('drive');
+    if (!askedToTap && COURSES[trip.town]) return void this.scene.start('drive');
     const look = lookOf(trip);
     const lines = look.ride ?? [];
     const night = !isNight(trip.half); // it was the other half of the day when you left

@@ -115,7 +115,7 @@ By day he sleeps in the stock room, so you have to open it. By night he prowls t
 - Failing is cheap: a bump costs some of what you picked up on this ride, and never the car, a friend or your supplies.
 - Each ride has its own trick, such as rain on the coast to Aberdeen, where you pedal the bike with Moose in the basket, or the long bridge to Astoria.
 - The talking stays: Dad and the others chat while you drive, and you can still skip the ride.
-- First the ride to Astoria, on a practice link, to find out whether it's fun. Once he likes it, the rides to Aberdeen and Portland follow, and it's turned on for real trips. Bend's and Burns' rides wait.
+- The ride to Astoria came first, on a practice link. Once he liked it, the rides to Aberdeen and Portland followed, and he had all three turned on for real trips on 2026-12-31. Bend's and Burns' rides wait.
 
 **Finding where to camp.** Every new town starts with a short scene of you finding your camp there. In Aberdeen that's where you find the car, and it stands right by your tent from then on.
 
@@ -486,13 +486,17 @@ Burns' two upgrades: bag + string is a drawstring, and the first bite of each ra
 
 **Astoria's street** (built; Matt approved it). The hill and its houses are on the left, the river and the docks on the right. Eight sea lions lie in the road, on the docks, on the tour bus or on your car, and all of them move every half-day. The shop's sign says “Fresh Enough”. Tap a sea lion, and it barks at you. The docks and the film museum are open. All the lines are first drafts.
 
-**Driving to Astoria** (built on a practice link. Matt tried it: the steering and the talk are fine, the wind is fun, and it was too slow and too long, so the car goes half again as fast. The rest is Claude's proposal).
+**Driving to Astoria** (built, and on real trips. Matt tried it: the steering and the talk are fine, the wind is fun, and it was too slow and too long, so the car goes half again as fast. The rest is Claude's proposal).
 - Seen from behind the car, on a road that winds. About three quarters of a minute of driving. Each line comes at a point on the road, not after a time, and the road stays clear for over a second and a half after it.
 - Everything goes by how far you've driven. While the car stands still, so do the zombies and the wind.
-- 4 food and 4 scrap lie on the way. A bump costs one of them, and never more than you've found. Going slowly into something costs nothing.
+- 2 food and 3 scrap lie on the way, on every ride: about what one raid brings home. A bump costs one of them, and never more than you've found. Going slowly into something costs nothing.
 - Skipping keeps what you've found so far, and gives nothing more.
 - The trick, on the long green bridge: side wind. Windsocks on the railing show where it blows and which way, and you steer against it. The holes there show the river.
 - Zombies you bump into roll to the side of the road. Moose sums up the ride at the end.
+
+**Driving to Aberdeen and Portland** (built, and on real trips, for Matt to try. He asked for both on 2026-12-31, after trying the ride to Astoria; the tricks and all the numbers are Claude's proposal). Same rules, length and speed as Astoria.
+- **Aberdeen, by bike:** the sea on the right, pines on the left, you on the bike with Moose in the basket. Its trick starts with the rain: puddles right across the road. In one the bike goes straight on whatever you do, and there's only one way past what stands in it, so line up first. What you can pick up between two puddles lies in the lane that's free in the next.
+- **Portland, by car:** off the green bridge, past the snowy mountain, and into the overgrown city, with Cumin's head out of the window. Its trick starts with the city: hedges have grown over the road from both sides, and you follow the gap as it winds. Brushing one costs like a bump and turns you back. The last ones have roses.
 
 **Astoria's words so far** (built, for Matt to try). The ride, the scene of finding camp and Dad's call follow the lines Matt approved. The other replies, Dad's everyday lines, Moose's lines there and the note that the game stops here for now are first drafts. The road out takes 14 food and 10 scrap for now.
 

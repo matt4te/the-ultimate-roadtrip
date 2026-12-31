@@ -1,23 +1,20 @@
 // Driving to a new town, seen from behind the car: hold a thumb down to drive, slide it to steer. The rules are in src/rules/drive.ts, and what's on the road is painted in src/rides/road-art.ts.
 // You've already arrived, as far as the save knows. What you found goes into it once, at the end or when you skip the rest.
 import Phaser from 'phaser';
-import { dot, grain, paintLoot, paintZombie, pine, poly, sheet, type Palette } from '../art.ts';
+import { paintLoot, paintZombie, sheet } from '../art.ts';
 import { face } from '../mates.ts';
 import { driveFrom } from '../practice.ts';
 import { addRain } from '../rain.ts';
 import { readouts, type Readouts } from '../readouts.ts';
-import { paintBehind, paintFind, paintFrame, paintGate, paintHole, paintSign, paintSock, paintWreck } from '../rides/road-art.ts';
+import { paintFind, paintHole, paintWreck } from '../rides/road-art.ts';
+import { ROUTES, type Prop, type Route } from '../rides/routes.ts';
 import { isNight } from '../rules/camp.ts';
-import { dice } from '../rules/dice.ts';
-import { bridgeAt, COURSES, drive, isLoot, layRoad, lineAt, rideMood, setOff, START, talkAt, unload, where, windAt, type Drive as Driving, type Road } from '../rules/drive.ts';
+import { COURSES, drive, inPuddle, isLoot, layRoad, lineAt, rideMood, setOff, START, talkAt, unload, where, windAt, type Drive as Driving, type Road } from '../rules/drive.ts';
 import { TOWNS } from '../rules/journey.ts';
 import { change, theTrip } from '../save.ts';
 import { ambience, goOn, music, play } from '../sound.ts';
-import type { Loop } from '../sounds.ts';
 import { Thumb } from '../steer.ts';
 import { AFTER_DRIVE, HOW_TO } from '../talks/drive.ts';
-import { wetPalette } from '../towns/aberdeen-art.ts';
-import { GREEN, hillPalette } from '../towns/astoria-art.ts';
 import { lookOf } from '../towns/index.ts';
 import { button, el, panel, panelOpen, setNight, show } from '../ui.ts';
 
@@ -27,21 +24,10 @@ const GAIN = 1.5; // how much farther the car goes to the side than your thumb
 const BAND = 7; // meters to each stripe of the ground
 const STANDING = 1000; // the car's place in the pile. What's ahead is under it, and what you've passed is over it
 
-const smooth = (from: number, to: number, v: number) => {
-  const k = Math.max(0, Math.min(1, (v - from) / (to - from)));
-  return k * k * (3 - 2 * k);
-};
-const hex = (c: string) => Phaser.Display.Color.HexStringToColor(c);
-const mix = (a: string, b: string, k: number) => {
-  const [x, y] = [hex(a), hex(b)];
-  const m = (p: number, q: number) => Math.round(p + (q - p) * k);
-  return (m(x.red, y.red) << 16) | (m(x.green, y.green) << 8) | m(x.blue, y.blue);
-};
+const hex = (c: string) => parseInt(c.slice(1), 16);
 /** The road winds. How far to the side it is at `z`, in halves of its width. */
 const winding = (z: number) => 5 * Math.sin(z / 95) + 1.6 * Math.sin(z / 41 + 1);
 const leaning = (z: number) => (5 / 95) * Math.cos(z / 95) + (1.6 / 41) * Math.cos(z / 41 + 1);
-
-type Prop = { pic: Phaser.GameObjects.Image; at: number; x: number; size: number; under?: boolean; n?: number; way?: number };
 
 export class Drive extends Phaser.Scene {
   // Kept if the screen changes size
@@ -103,7 +89,7 @@ export class Drive extends Phaser.Scene {
     else {
       skip.style.visibility = 'hidden';
       hint.style.display = 'none';
-      this.top.say(HOW_TO.first);
+      this.top.say(HOW_TO.first[trip.town]!);
     }
 
     // ---- Where everything is on the screen ----
@@ -114,7 +100,6 @@ export class Drive extends Phaser.Scene {
     const horizon = words + (feet - words) * 0.24;
     const NEAR = DEEP * ((feet - horizon) / (h - horizon) - 1) - 0.5; // how far behind the car's wheels the screen ends
     const R = Math.min(w * 0.46, (feet - horizon) * 0.62); // half of the road, at the car
-    const [wet, sun] = [wetPalette(night), hillPalette(night)];
     const paint = (key: string, c: HTMLCanvasElement) => {
       if (this.textures.exists(key)) this.textures.remove(key);
       this.textures.addCanvas(key, c);
@@ -124,33 +109,6 @@ export class Drive extends Phaser.Scene {
       const n = lines.findIndex((l) => l.cue === what);
       return n < 0 ? Infinity : lineAt(n);
     };
-    const [dry, bridge] = [cue('dry'), bridgeAt(road)];
-    const RIVER = 118; // the end of the drawbridge
-
-    // ---- Behind it all ----
-    const wide = w * 1.5;
-    const back = (key: string, p: Palette) => this.add.image(w / 2, 0, paint(key, sheet(wide, horizon + 4, 1, (g) => {
-      p.sky.forEach((c, i) => {
-        g.fillStyle = c;
-        g.fillRect(0, (horizon * i) / 5.4, wide, horizon);
-      });
-      const r = dice(7, 'stars');
-      if (night && p === sun) for (let i = 0; i < 110; i++) dot(g, `rgba(255,255,255,${0.3 + r.next() * 0.6})`, r.next() * wide, r.next() * horizon * 0.8, 1.2 + r.next() * 2.4);
-      const [x, y] = [wide * 0.56, horizon - R * 0.3];
-      dot(g, p.halo, x, y, R * 0.44);
-      dot(g, p.orb, x, y, R * 0.32);
-      const hills = (c: string, tall: number, step: number, off: number) => {
-        const pts = [0, horizon + 4];
-        for (let i = 0; i * step <= wide + step; i++) pts.push(i * step, horizon - tall * (0.45 + 0.55 * Math.abs(Math.sin(i * 2.1 + off))));
-        poly(g, c, ...pts, wide + step, horizon + 4);
-      };
-      hills(p.far, R * 0.24, wide / 9, 0.4);
-      hills(p.mid, R * 0.12, wide / 14, 1.7);
-      grain(g, wide, horizon);
-    }))).setOrigin(0.5, 0);
-    const gray = back('drive-gray', wet);
-    const bright = back('drive-bright', sun);
-    const ground = this.add.graphics().setDepth(1);
 
     // ---- What stands along the road, and lies on it ----
     const props: Prop[] = [];
@@ -160,54 +118,30 @@ export class Drive extends Phaser.Scene {
       props.push(prop);
       return prop;
     };
-    const tree = (key: string, c: string, trunk: string) => paint(key, sheet(400, 700, 1, (g) => {
-      poly(g, trunk, 190, 700, 193, 560, 207, 560, 210, 700);
-      pine(g, c, 200, 664, 650);
-    }));
-    const TREES = [wet, sun].map((p, i) => [p.leaf, p.leaf2].map((c, k) => tree(`drive-tree-${i}${k}`, c, p.trunk)));
-    const r = dice(trip.seed, 'trees');
-    const woods = Math.min(bridge, road.long) - 6;
-    for (let z = RIVER + 8; z < woods; z += 8) for (const s of [-1, 1]) for (const row of [0, 1]) {
-      if (r.next() < 0.18) continue;
-      add(TREES[z > dry ? 1 : 0][r.below(2)], z + r.next() * 6, s * (1.42 + row * 1.1 + r.next() * 0.8), (0.85 + r.next() * 0.6) * (R / 497)).pic.setOrigin(0.5, 0.985);
-    }
     const PX = R / 497; // everything's drawn for a road this wide
-    const gate = paint('drive-gate', sheet(1300, 1120, 0.8, (g) => (g.translate(650, 1115), paintGate(g, wet, night, 520))));
-    for (const z of [24, RIVER - 6]) add(gate, z, 0, PX / 0.8).pic.setOrigin(0.5, 1115 / 1120);
-    if (bridge < Infinity) {
-      const frame = paint('drive-frame', sheet(1160, 1510, 0.8, (g) => (g.translate(580, 1505), paintFrame(g, night, 510))));
-      for (let z = lineAt(road.talks - 2) + 60; z < road.long + FAR; z += 26) add(frame, z, 0, PX / 0.8).pic.setOrigin(0.5, 1505 / 1510);
-      const sock = [false, true].map((blown) => paint(`drive-sock-${blown}`, sheet(230, 180, 2, (g) => (g.translate(115, 176), paintSock(g, sun, blown)))));
-      for (let z = bridge + 26, i = 0; z < road.long; z += 24, i++) {
-        const wind = windAt(road, z + 10);
-        add(sock[wind ? 1 : 0], z, i % 2 ? 1.16 : -1.16, PX * 1.15).pic.setOrigin(0.5, 176 / 180).setFlipX(wind < 0);
-      }
-    }
-    const sign = (key: string, z: number, x: number, p: Palette, a: string, b: string, long: number, c?: string) => add(paint(key, sheet(long + 8, 116, 2.4, (g) => (g.translate(long / 2 + 4, 114), paintSign(g, p, night, a, b, long, c)))), z, x, PX * 1.15).pic.setOrigin(0.5, 114 / 116);
-    sign('drive-sign-1', RIVER + 50, 1.65, wet, 'ASTORIA', 'EVENTUALLY', 150);
-    if (bridge < Infinity) {
-      sign('drive-sign-2', bridge - 14, -1.6, sun, 'BRIDGE', '4 MILES', 130);
-      sign('drive-sign-3', bridge + 38, 1.6, sun, 'SIDE WIND', 'HOLD YOUR HATS', 170, sun.gold);
-    }
+    const wide = w * 1.5;
+    const route = ROUTES[trip.town]!({ scene: this, road, trip, night, R, PX, horizon, wide, far: FAR, paint, add, cue });
+    const ground = this.add.graphics().setDepth(1);
 
-    const HOLES = [false, true].map((through) => paint(`drive-hole-${through}`, sheet(112, 40, 3, (g) => (g.translate(56, 20), paintHole(g, through ? sun : wet, through)))));
-    const WRECKS = [0, 1, 2].map((k) => paint(`drive-wreck-${k}`, sheet(130, 104, 3, (g) => (g.translate(65, 94), paintWreck(g, wet, k)))));
-    const ZOMBIE = paint('drive-zombie', sheet(50, 56, 6, (g) => (g.translate(23, 30), paintZombie(g, sun, false))));
+    const p = route.colors(road.long);
+    const [near, end] = [route.colors(0), p];
+    const HOLES = [near, end].flatMap((c, i) => [false, true].map((through) => paint(`drive-hole-${i}-${through}`, sheet(112, 40, 3, (g) => (g.translate(56, 20), paintHole(g, c, through))))));
+    const WRECKS = [0, 1, 2].map((k) => paint(`drive-wreck-${k}`, sheet(130, 104, 3, (g) => (g.translate(65, 94), paintWreck(g, near, k)))));
+    const ZOMBIE = paint('drive-zombie', sheet(50, 56, 6, (g) => (g.translate(23, 30), paintZombie(g, p, false))));
     const FINDS = { food: '', scrap: '' };
-    for (const what of ['food', 'scrap'] as const) FINDS[what] = paint(`drive-${what}`, sheet(52, 52, 4, (g) => (g.translate(26, 26), paintFind(g, sun, () => paintLoot(g, what, sun)))));
+    for (const what of ['food', 'scrap'] as const) FINDS[what] = paint(`drive-${what}`, sheet(52, 52, 4, (g) => (g.translate(26, 26), paintFind(g, p, () => paintLoot(g, what, p)))));
     road.things.forEach((t, n) => {
       if (n < d.met) return;
-      if (t.kind === 'hole') add(HOLES[t.at > bridge ? 1 : 0], t.at, t.x, (PX * 200) / 336, { n, under: true });
+      if (t.kind === 'hole') add(HOLES[(route.colors(t.at) === near ? 0 : 2) + (route.through(t.at) ? 1 : 0)], t.at, t.x, (PX * 200) / 336, { n, under: true });
       else if (t.kind === 'wreck') add(WRECKS[n % 3], t.at, t.x, (PX * 245) / 300, { n }).pic.setOrigin(0.5, 94 / 104);
       else if (t.kind === 'zombie') add(ZOMBIE, t.at, t.x, (PX * 230) / 300, { n, way: Math.sign(t.drift) }).pic.setOrigin(0.46, 49 / 56).setFlipX(t.drift < 0);
       else add(FINDS[t.kind], t.at, t.x, (PX * 150) / 208, { n }).pic.setOrigin(0.5, 1.15);
     });
 
     // ---- The car ----
-    const CAR = (PX * 270) / 100;
     const car = this.add.container(w / 2, feet).setDepth(STANDING);
-    const tails = [false, true].map((looks) => this.add.image(0, 0, paint(`drive-car-${looks}`, sheet(120, 100, CAR * 1.1, (g) => (g.translate(60, 90), paintBehind(g, sun, trip.look, night, looks))))).setOrigin(0.5, 0.9).setScale(1 / 1.1));
-    car.add(tails);
+    const you = route.you.pics.map((key) => this.add.image(0, 0, key).setOrigin(0.5, route.you.foot).setScale(route.you.size));
+    car.add(you);
     let glance = 0; // for how long Moose keeps looking back, in ms
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -222,10 +156,8 @@ export class Drive extends Phaser.Scene {
     };
 
     this.draw = () => {
-      const under = smooth(dry - 30, dry + 30, d.at);
-      bright.setAlpha(under);
-      gray.x = bright.x = w / 2 - leaning(d.at) * wide * 1.1;
-      rain.setAlpha(1 - smooth(dry - 20, dry + 8, d.at));
+      for (const { pic, alpha } of route.skies) pic.setAlpha(alpha(d.at)).setX(w / 2 - leaning(d.at) * wide * 1.1);
+      rain.setAlpha(route.rain(d.at));
 
       // The ground, from the far end to right behind you
       ground.clear();
@@ -239,34 +171,52 @@ export class Drive extends Phaser.Scene {
       for (let i = first; i >= last; i--) {
         const [far, near] = [place((i + 1) * BAND, 0), place(Math.max(i * BAND, d.at + NEAR), 0)];
         const z = i * BAND;
-        const k = smooth(dry - 20, dry + 60, z);
-        const water = z < RIVER || z >= bridge;
-        const p = z > dry ? sun : wet;
-        ground.fillStyle(water ? mix(wet.teal, sun.teal, k) : i % 2 ? mix(wet.floor, sun.floor, k) : mix(wet.floor2, sun.floor2, k));
+        const c = route.stripe(z, i % 2 !== 0);
         const top = i === first ? horizon : far.y; // what's too far off to draw is all one color
-        ground.fillRect(0, top, w, near.y - top + 1);
-        if (water && i !== first) for (const [n, way] of [[3, -1], [5, 1]]) {
-          // The light on the river
-          ground.fillStyle(night ? hex(p.orb).color : 0xfbe3a0, 0.4);
+        const [land, sea] = c.land;
+        if (land === sea) ground.fillStyle(hex(land)).fillRect(0, top, w, near.y - top + 1);
+        else {
+          // Split down the middle of the road, which is painted over it
+          ground.fillStyle(hex(land)).fillRect(0, top, w, near.y - top + 1).fillStyle(hex(sea));
+          four(i === first ? near.x + w * 0.3 : far.x, w * 1.4, top, near.x, w * 1.4, near.y + 1);
+        }
+        if (i !== first) for (const [n, way] of [[3, -1], [5, 1]]) {
+          if (!c.water[way < 0 ? 0 : 1]) continue;
+          // The light on the water
+          ground.fillStyle(hex(c.glint), 0.4);
           ground.fillRect(far.x + (way * (1.9 + ((i * n) % 7) * 0.5) - 0.3) * R * far.s, far.y, 0.6 * R * far.s, 0.03 * R * far.s);
         }
-        const steel = z >= bridge ? hex(GREEN[night ? 'night' : 'day']).color : hex(wet.metal).color;
-        if (water) quad(steel, far, near, -1.14, 1.14);
-        else quad(mix(wet.leaf2, sun.leaf2, k), far, near, -1.09, 1.09);
-        quad(mix(wet.road, sun.road, k), far, near, -1, 1);
-        const paintwork = mix(wet.line, sun.line, k);
+        quad(hex(c.edge), far, near, -c.edgeAt, c.edgeAt);
+        quad(hex(c.road), far, near, -1, 1);
+        const paintwork = hex(c.line);
         for (const s of [-1, 1]) quad(paintwork, far, near, s * 0.95 - 0.014, s * 0.95 + 0.014);
         if (i % 2) for (const s of [-0.32, 0.32]) quad(paintwork, far, near, s - 0.012, s + 0.012, 0.75);
-        if (water) {
-          // The railing, seen from the road
-          for (const s of [-1, 1]) {
-            const [a, b] = [far.x + s * 1.12 * R * far.s, near.x + s * 1.12 * R * near.s];
-            const [up, bar] = [0.24 * R, 0.05 * R];
-            ground.fillStyle(steel);
-            const [a1, a2, b1, b2] = [far.y - up * far.s, far.y - (up - bar) * far.s, near.y - up * near.s, near.y - (up - bar) * near.s];
-            ground.fillTriangle(a, a1, b, b1, b, b2).fillTriangle(a, a1, b, b2, a, a2);
-            ground.fillRect(b - 0.02 * R * near.s, near.y - up * near.s, 0.04 * R * near.s, up * near.s);
+        // The railing, seen from the road
+        for (const [n, s] of [-1, 1].entries()) {
+          if (!c.rails[n]) continue;
+          const [a, b] = [far.x + s * 1.12 * R * far.s, near.x + s * 1.12 * R * near.s];
+          const [up, bar] = [0.24 * R, 0.05 * R];
+          ground.fillStyle(hex(c.steel));
+          const [a1, a2, b1, b2] = [far.y - up * far.s, far.y - (up - bar) * far.s, near.y - up * near.s, near.y - (up - bar) * near.s];
+          ground.fillTriangle(a, a1, b, b1, b, b2).fillTriangle(a, a1, b, b2, a, a2);
+          ground.fillRect(b - 0.02 * R * near.s, near.y - up * near.s, 0.04 * R * near.s, up * near.s);
+        }
+      }
+      // Water all the way across, narrower at both ends
+      for (const o of road.puddles) {
+        if (o.from > d.at + FAR || o.to < d.at + NEAR) continue;
+        const PARTS = 8;
+        const half = (k: number) => 0.97 * Math.min(1, 0.55 + Math.sin((k / PARTS) * Math.PI) * 0.9);
+        for (let k = PARTS - 1; k >= 0; k--) {
+          const [z1, z2] = [k, k + 1].map((v) => Math.max(d.at + NEAR, o.from + ((o.to - o.from) * v) / PARTS));
+          if (z2 <= d.at + NEAR) continue;
+          const [a, b] = [place(z2, 0), place(z1, 0)];
+          for (const [color, more, alpha] of [[night ? 0x8fa0cc : 0xe9eee6, 0.03, 0.9], [night ? 0x46538a : 0x86aab4, 0, 1]]) {
+            ground.fillStyle(color, alpha);
+            const [l, m] = [half(k + 1) + more, half(k) + more];
+            four(a.x - l * R * a.s, a.x + l * R * a.s, a.y, b.x - m * R * b.s, b.x + m * R * b.s, b.y);
           }
+          ground.fillStyle(0xffffff, 0.35).fillRect(b.x + (((k * 5) % 7) / 7 - 0.7) * R * b.s, (a.y + b.y) / 2, 0.45 * R * b.s, 0.018 * R * b.s);
         }
       }
       if (night) {
@@ -290,8 +240,8 @@ export class Drive extends Phaser.Scene {
 
       const lean = d.aim + windAt(road, d.at) - d.x;
       car.setPosition(w / 2 + d.x * 0.7 * R, feet - (still ? 0 : Math.abs(Math.sin(this.clock / 85)) * 5 * d.speed) - hop.up).setAngle(Math.max(-5, Math.min(5, lean * 9)));
-      tails[1].setVisible(glance > 0);
-      tails[0].setVisible(glance <= 0);
+      const pic = glance > 0 ? you.length - 1 : Math.floor(d.at / 9) % (you.length - 1); // a push on the pedals every 9 meters
+      you.forEach((o, i) => o.setVisible(i === pic));
       const wind = windAt(road, d.at);
       for (const line of streaks) {
         const at = ((line.getData('at') + this.clock * Math.sign(wind || 1) * 1.5) % 1400 + 1400) % 1400;
@@ -312,7 +262,7 @@ export class Drive extends Phaser.Scene {
       this.tweens.add({ targets: pic, ...to, angle: turn, duration: 520, ease: 'Quad.easeOut', onComplete: () => pic.destroy() });
       return pic;
     };
-    let windy = false;
+    let [windy, wet] = [false, false];
     this.happen = (ms, slide) => {
       const was = d.speed;
       for (const e of drive(d, road, ms, this.thumb.held && this.going && !panelOpen(), (slide * u * GAIN) / (0.7 * R))) {
@@ -323,8 +273,8 @@ export class Drive extends Phaser.Scene {
           play('pop', { vol: 0.7 });
           count();
         } else if (e.t === 'bump' || e.t === 'gentle') {
-          const { kind } = road.things[e.n];
-          const o = propOf(e.n);
+          const kind = e.n === null ? 'hedge' : road.things[e.n].kind;
+          const o = e.n === null ? null : propOf(e.n);
           // Nobody gets hurt: it sits down at the side of the road for a while
           if (o && kind === 'zombie') fly(o, { x: car.x + (o.pic.x < car.x ? -1 : 1) * R * 1.5, y: feet - 120 * PX }, o.pic.x < car.x ? -200 : 200);
           if (e.t === 'gentle') {
@@ -332,7 +282,7 @@ export class Drive extends Phaser.Scene {
             continue;
           }
           glance = 1500;
-          play(kind === 'wreck' ? 'clank' : kind === 'zombie' ? 'groan' : 'bump', { vol: 0.9 });
+          play(kind === 'hedge' ? 'rustle' : kind === 'wreck' ? 'clank' : kind === 'zombie' ? 'groan' : 'bump', { vol: 0.9 });
           play('hit', { vol: 0.5 });
           float(e.lost ? `-1 ${e.lost}` : 'Bump!', '#ff9d7a');
           if (!still) {
@@ -357,13 +307,24 @@ export class Drive extends Phaser.Scene {
         this.top.say(l.text(trip.name, trip), { who: l.who === 'You' ? trip.name : l.who });
         if (l.who === 'Dad') play('crackle', { vol: 0.45 }); // he's on the radio
         if (l.who === 'Moose') glance = 2600;
-        if (n === road.talks - 1) for (const [at, vol] of [[0.5, 0.2], [2.6, 0.28], [5, 0.34]]) play('bark', { at, vol, gap: 0 }); // what's that noise?
+        if (lines[n].cue === undefined && trip.town === 2 && n === road.talks - 1) for (const [at, vol] of [[0.5, 0.2], [2.6, 0.28], [5, 0.34]]) play('bark', { at, vol, gap: 0 }); // what's that noise?
       }
       const wind = !!windAt(road, d.at);
       if (wind && !windy) play('gust', { vol: 0.8 });
       windy = wind;
-      if (!!was !== !!d.speed || !this.loops) this.around(dry, bridge);
-      else if (this.clock % 500 < ms) this.around(dry, bridge);
+      const splashing = inPuddle(road, d.at) && d.speed > 0.2;
+      if (splashing && !wet) {
+        play('splash', { vol: 0.5 });
+        for (let i = 0; i < 12; i++) {
+          const way = i % 2 ? 1 : -1;
+          const drop = this.add.circle(car.x + way * 60 * PX, feet, (10 + (i % 4) * 5) * PX, night ? 0x9fb0dc : 0xe9f3f1).setDepth(STANDING + 1);
+          this.tweens.add({ targets: drop, x: drop.x + way * (60 + i * 26) * PX, duration: 520 });
+          this.tweens.add({ targets: drop, y: feet - (90 + (i % 5) * 45) * PX, duration: 220, ease: 'Quad.easeOut', yoyo: true, onComplete: () => drop.destroy() });
+        }
+      }
+      wet = splashing;
+      if (!!was !== !!d.speed || !this.loops) this.around(route);
+      else if (this.clock % 500 < ms) this.around(route);
     };
 
     ambience(this, []);
@@ -381,9 +342,8 @@ export class Drive extends Phaser.Scene {
   private happen: (ms: number, slide: number) => void = () => {};
 
   /** What you hear while it moves. Parked, it's only the rain. */
-  private around(dry: number, bridge: number) {
-    const { at, speed } = this.d;
-    const loops: Loop[] = [...(speed ? ['engine' as const] : []), ...(at < dry ? ['drizzle' as const] : []), ...(at >= bridge && speed ? ['seams' as const] : [])];
+  private around(route: Route) {
+    const loops = route.loops(this.d.at, this.d.speed > 0);
     if (`${loops} ` === this.loops) return;
     this.loops = `${loops} `;
     goOn(loops);
@@ -408,8 +368,8 @@ export class Drive extends Phaser.Scene {
   private finish() {
     this.bank();
     goOn([]);
-    play('parks', { vol: 0.6 });
     const trip = theTrip()!;
+    play(trip.town === 1 ? 'gravel' : 'parks', { vol: 0.6 });
     const { haul, bumps } = this.d;
     const tell = (n: number, what: string, good = false) => el('p', { class: good ? 'good' : '' }, el('strong', { text: `${n} ` }), el('span', { text: what }));
     const close = panel(`Into ${TOWNS[trip.town].name}`,

@@ -476,6 +476,11 @@ export const SOUNDS = {
     puff(o, { f: 420, to: 1100, q: 0.6, len: 1.3, vol: 0.7, attack: 0.7 });
     puff(o, { f: 1000, to: 380, q: 0.6, at: 1.1, len: 1.7, vol: 0.55, attack: 0.15 });
   },
+  /** Into a hedge, and out again. */
+  rustle: (o: Out) => {
+    for (let i = 0; i < 16; i++) puff(o, { f: rnd(1800, 5200), q: 1.4, at: Math.random() * 0.38, len: rnd(0.03, 0.08), vol: rnd(0.2, 0.55) });
+    puff(o, { f: 900, to: 500, q: 0.7, len: 0.3, vol: 0.35, attack: 0.03 });
+  },
   bottle: (o: Out) => bottle(o, { shards: 26, spread: 0.55, low: 0.9 }),
   bark: (o: Out) => bark(o, { times: 4, gap: 0.27, pitch: 330, breath: 0.25 }),
   cans, creak, power, whistle, topple, crackle, woof, whine, pant,
