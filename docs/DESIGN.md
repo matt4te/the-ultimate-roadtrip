@@ -324,6 +324,8 @@ Bend's two upgrades: bat + scrap makes your hits quiet, and rod + part gives one
 
 **Still open in Bend.** All the words. Who's on the street at night. How many tapes and taps a raid has, and how long they last. Which town brings things for camp, the 4th spot, and each new material after fuel.
 
+**The video store's numbers and words** (built on a practice link, for Matt to try). Agreed: 3 TVs a raid, and a tape runs 8 turns. Rewinding one takes 3 turns beside the TV and makes a little noise, and then it plays again, as often as you like. Proposed: walking into a TV turns it on, and zombies within 8 steps come. On their way they notice nobody, and in their seats only whoever is between them and the screen. When the tape ends they stay seated for 6 turns, in case there's a sequel, but they see you again. Parts are only in the two returns bins, 1 by day and 2 by night, with a zombie beside each. The clerk's joke: everybody has a late fee, yours is $4,380.50, and they can waive the 50 cents. All the words, in `src/video.ts`, are first drafts. Nothing shows at camp afterwards, on purpose.
+
 **Ideas from other games, the details** (Claude's, not agreed). 2 or 3 favors a town, tried in Portland first, and "the first raid" meaning the first in each town. All the postcards are on Dad's fridge in the finale.
 
 **The cannery's numbers and words** (built, for Matt to try). 8 turns of drizzle, then 4 of downpour. A crate takes 2 turns to pry open, heard 6 steps off. 2 zombies by day and 3 by night, with more as you win. Parts are only in the crates, 1 by day and 2 by night, with now and then one more. Moose can slip into one crate, once, without a sound. If waiting for the rain gets dull, the drizzle gets shorter first.

@@ -12,6 +12,7 @@ import { canFetch } from '../src/rules/pal.ts';
 import { canCast, CASTS } from '../src/rules/rod.ts';
 import { pushing, wayRolling } from '../src/rules/rolling.ts';
 import { armed, guardOf, rollOnto, trapAt, type Springer } from '../src/rules/traps.ts';
+import { beam, before, seated, tvAt, watching, wouldWatch } from '../src/rules/tvs.ts';
 import { LOOT, MAX_HEADS } from '../src/rules/trip.ts';
 import { canHand, inHerWay, isDue, KEEP_OFF, lineLeft, LIST } from '../src/rules/wren.ts';
 import { SITES, type Site } from '../src/rules/sites.ts';
@@ -59,6 +60,14 @@ function forWren(r: Raid, careful: boolean): Act | null {
   return way?.[0] ? (way[0].length === 1 && pushing(r, way[0] as Dir) === 'zombie' ? '.' : way[0]) : '.';
 }
 
+/** Where not to be while a tape plays: between them and the screen, and once it's nearly over, anywhere they'd see from their seats, or right beside them. */
+function onScreen(r: Raid) {
+  return r.zombies.filter(watching).flatMap((z) => {
+    const over = r.tvs[z.tv!].left <= 4 ? r.tiles.flatMap((_, i) => (apart(spot(i), z.at) <= 1 ? [i] : [])).concat(watched(r, { ...z, mood: 'calm', lured: false })) : [];
+    return [...beam(r, z).map(idx), ...over];
+  });
+}
+
 function choose(r: Raid, careful: boolean): Act {
   if (canFetch(r)) return 'fetch';
   const grab = MOOSE === 'grab' && !!r.pal;
@@ -72,7 +81,7 @@ function choose(r: Raid, careful: boolean): Act {
   if (foe && r.bat && (foe[1]!.mood === 'chase' || careful)) return foe[0];
   const hers = forWren(r, careful);
   if (hers) return hers;
-  const bad = new Set(careful ? [...r.zombies.flatMap((z) => watched(r, z)), ...r.tiles.flatMap((t, i) => (t === 'x' ? [i] : [])), ...touchy(r), ...grabs(r).might, ...grabs(r).will, ...armed(r), ...(r.coming && r.coming.left <= 2 ? [idx(r.coming.at), ...watched(r, comer(r)!)] : [])] : []);
+  const bad = new Set(careful ? [...r.zombies.flatMap((z) => watched(r, z)), ...r.tiles.flatMap((t, i) => (t === 'x' ? [i] : [])), ...touchy(r), ...grabs(r).might, ...grabs(r).will, ...armed(r), ...onScreen(r), ...(r.coming && r.coming.left <= 2 ? [idx(r.coming.at), ...watched(r, comer(r)!)] : [])] : []);
   const done = r.turn > 160 || (grab && r.pal!.sent && !r.pal!.has) || !LOOT.some((l) => fits(r, l)) || (careful && r.hp === 1);
   const goals = new Set<number>();
   if (!done && r.pal && !r.pal.sent) r.tiles.forEach((t, i) => (t === 'D' || t === 'K' || ((t === 'B' || t === 'A') && r.finds[i]?.length)) && goals.add(i));
@@ -107,6 +116,18 @@ function choose(r: Raid, careful: boolean): Act {
     goals.clear();
     goals.add(r.tiles.indexOf('L'));
   }
+  // With zombies in the way of everything, a TV that would hold two or more, from beside or behind it. Careful ones only rewind a tape once every one has run out (TAPES=once: never. TAPES=eager: they turn one on whenever they can. TAPES=none: they leave them off. TAPES=peace: they don't hit whoever is watching)
+  const tapes = r.tvs.filter((t) => !t.ended);
+  const safe = () => [...goals].some((i) => wayTo(r, r.at, spot(i), (s) => bad.has(idx(s)) || zAt.has(idx(s))));
+  if (careful && !done && !grab && goals.size && r.tvs.length && process.env.TAPES !== 'none' && (process.env.TAPES === 'eager' || !safe()) && !r.tvs.some((t) => t.left)) {
+    const best = (tapes.length || process.env.TAPES === 'once' ? tapes : r.tvs).map((t) => ({ t, n: wouldWatch(r, t).length })).filter((o) => o.n > 1).sort((a, b) => b.n - a.n || apart(a.t.at, r.at) - apart(b.t.at, r.at))[0];
+    if (best) {
+      goals.clear();
+      goals.add(idx(best.t.at));
+    }
+  }
+  // Whoever is sitting there hasn't heard a thing
+  if (careful && !done && !grab && r.bat > 2 && process.env.TAPES !== 'peace') for (const z of r.zombies) if (seated(z) && r.tvs[z.tv!].left > 3) goals.add(idx(z.at));
   // Then the manager, for his key: careful ones come at him from behind, since they keep out of his sight
   const boss = r.zombies.find((z) => z.rounds);
   if (!done && !grab && !goals.size && boss && r.bat > 1) goals.add(idx(boss.at));
@@ -141,6 +162,7 @@ function choose(r: Raid, careful: boolean): Act {
           // At a sealed crate, careful ones wait for the downpour
           if (t === 'L' && goals.has(idx(n)) && !first && (pouring(r) || rain(r)!.left < SAW_TURNS - 2)) return '.';
           if (t === 'P' && d !== 'N') continue; // they open from the front
+          if (t === 'I' && before(tvAt(r, n)!, s)) continue; // or they'd be in the way at once
           if (goals.has(idx(n))) return careful && !grab && !first && t === 'B' && !pouring(r) ? '.' : (first ?? d);
           if (!['.', ',', 'E', 'c', 'H', 'x'].includes(t) || seen.has(idx(n)) || (!through && zAt.has(idx(n))) || lionAt(r, n) || figureAt(r, n) || (avoid && bad.has(idx(n)))) continue;
           seen.add(idx(n));
@@ -165,7 +187,7 @@ function choose(r: Raid, careful: boolean): Act {
     }
     const clear = avoid && runs.find((o) => o.hits.length);
     if (clear) return `c${clear.d}`;
-    if (avoid && dice(r.seed, `w${r.turn}`).next() < 0.75) return '.';
+    if (avoid && dice(r.seed, `w${r.turn}`).next() < (r.tvs.some((t) => t.left) ? 0.95 : 0.75)) return '.';
   }
   return foe ? foe[0] : '.';
 }

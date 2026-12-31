@@ -25,6 +25,7 @@ import { buy, CRATES, HEADS, inCrate, hearOf, isGear, knows, newGoods, OWN, stoc
 import { canCast, CASTS } from '../src/rules/rod.ts';
 import { HEAR_ROLL, OPPOSITE, pulling, pushing, rollerAt, wayRolling } from '../src/rules/rolling.ts';
 import { armed, guardOf, trapAt } from '../src/rules/traps.ts';
+import { beam, front, HEAR_TV, HOPES, REWIND, seated, seats, TAPE, tvAt, watching } from '../src/rules/tvs.ts';
 import { SITES, type Site } from '../src/rules/sites.ts';
 import { asleepOnBook, hasBook } from '../src/rules/book.ts';
 import { lying, turns } from '../src/rules/street.ts';
@@ -227,6 +228,15 @@ for (let seed = 0; seed < 600; seed++) {
     const round = r.tiles.map((t, i) => (armed(r).has(i) || t === 'P' ? '#' : t)) as Raid['tiles'];
     assert(canReach({ tiles: round, at: r.at }), 'and a way to all the rest without stepping in one');
     assert(r.rollers.length >= 2 && r.zombies.length >= 3 && r.tiles.includes('Z'));
+  } else if (site === 'video') {
+    for (const [i, f] of Object.entries(r.finds)) assert(r.tiles[Number(i)] === 'Q' || !f.includes('parts'), 'parts are only in the returns bins');
+    assert.deepEqual([r.tvs.length, r.tiles.filter((t) => t === 'I').length, r.tiles.filter((t) => t === 'Q').length, all.filter((f) => f === 'parts').length], [3, 3, 2, setup.night ? 2 : 1], 'three TVs, and the parts');
+    assert(all.includes('food') && r.zombies.length >= 3 && !r.zombies.some(watching));
+    const walk = flood(r.tiles, [idx(r.at)], () => false);
+    for (const t of r.tvs) {
+      const by = DIRS.map((d) => ({ x: t.at.x + STEP[d].x, y: t.at.y + STEP[d].y })).filter((s) => walk.has(idx(s)));
+      assert(tileAt(r, t.at) === 'I' && !t.left && seats(r, t).length >= 5 && by.some((s) => !front(r, t).includes(idx(s))), 'room for a crowd, and a side to turn it on from');
+    }
   } else if (site === 'cannery') {
     const sealed = r.tiles.flatMap((t, i) => (t === 'B' ? [i] : []));
     assert(sealed.length >= 5 && sealed.every((i) => r.finds[i].length === 1), 'something in every crate');
@@ -811,6 +821,121 @@ assert(act(r, '.').some((e) => e.t === 'bark' && e.dog && !e.you), 'it barks for
     const alone = { ...structuredClone(r), zombies: [], held: 0 };
     assert([...flood(alone.tiles, [idx(alone.at)], () => false)].some((i) => alone.tiles[i] === 'E') || wayRolling(alone, (s) => tileAt(alone, s) === 'E'), 'and there is a way out');
   }
+}
+
+// ---- The video store: TVs hold their attention until the tape runs out ----
+{
+  // One TV at the top, its screen facing down, and you beside it
+  const shop = (zombies: Raid['zombies'], more: Partial<Raid> = {}): Raid => {
+    const o: Raid = { ...empty(), site: 'video', tiles: Array(108).fill('.'), zombies, at: { x: 3, y: 1 }, ...more };
+    o.tiles[idx({ x: 4, y: 1 })] = 'I';
+    o.tvs = [{ id: 0, at: { x: 4, y: 1 }, face: 'S', left: 0, ended: false, wound: 0 }];
+    return o;
+  };
+  const far = { face: 'E' as const, pace: false };
+  // They come, take a seat and see nothing else, for as long as it says
+  let r = shop([zombie(1, 5, far), zombie(7, 5, { ...far, id: 2 }), zombie(8, 11, { ...far, id: 3 })]);
+  let ev = act(r, 'E');
+  assert(ev.some((e) => e.t === 'playing') && ev.some((e) => e.t === 'noise' && e.from === 'tv' && e.size === HEAR_TV && e.heard.join() === '1,2'), 'whoever hears it');
+  assert.deepEqual([r.tvs[0].left, r.turn], [TAPE, 1]);
+  assert.deepEqual(act(r, 'E').map((e) => e.t), ['onair'], 'touching it again does nothing');
+  assert.equal(r.turn, 1);
+  const goals = r.zombies.slice(0, 2).map((z) => idx(z.goal!));
+  let turns = 0;
+  for (; r.tvs[0].left; turns++) {
+    ev = act(r, '.');
+    assert(!ev.some((e) => e.t === 'spotted') && r.zombies[2].mood === 'calm');
+  }
+  assert.equal(turns, TAPE, 'you get as many turns as it says');
+  assert(ev.some((e) => e.t === 'credits') && r.tvs[0].ended);
+  assert.deepEqual(r.zombies.slice(0, 2).map((z) => idx(z.at)), goals, 'each in the seat it set out for');
+  assert(r.zombies.slice(0, 2).every((z) => z.mood === 'calm' && z.hopes === HOPES && z.face === 'N' && z.tv === undefined && seats(r, r.tvs[0]).includes(idx(z.at))), 'and there they stay for a bit');
+  r.at = { x: 0, y: 9 }; // beside the TV, they'd see you again
+  for (let i = 0; i < HOPES; i++) assert(r.zombies.slice(0, 2).every((z, k) => idx(z.at) === goals[k] && z.face === 'N')), act(r, '.');
+  assert(r.zombies.slice(0, 2).every((z) => !z.hopes));
+
+  // In front of the TV. Right beside one, or behind it, is fine
+  const sat = (at: { x: number; y: number }, more: Partial<Raid['zombies'][number]> = {}) => {
+    const o = shop([zombie(4, 4, { mood: 'curious', goal: { x: 4, y: 4 }, lured: true, tv: 0, ...more })], { at });
+    o.tvs[0].left = 5;
+    return o;
+  };
+  for (const [x, y, d] of [[3, 3, 'E'], [5, 2, 'W']] as const) {
+    r = sat({ x, y });
+    assert(beam(r, r.zombies[0]).map(idx).join() === '31,22' || beam(r, r.zombies[0]).length === 2);
+    ev = act(r, d);
+    assert(ev.some((e) => e.t === 'spotted' && e.tv) && r.zombies[0].mood === 'chase' && r.zombies[0].tv === undefined, 'in the way');
+    act(r, '.');
+    assert.equal(r.zombies[0].mood, 'chase', "and it isn't fooled again while it's after you");
+  }
+  for (const [x, y, d] of [[3, 5, 'E'], [2, 4, 'E'], [6, 3, 'W']] as const) {
+    r = sat({ x, y });
+    assert(!act(r, d).some((e) => e.t === 'spotted') && watching(r.zombies[0]), 'not in the way');
+  }
+  r = sat({ x: 4, y: 5 });
+  assert(act(r, 'N').some((e) => e.t === 'killed') && !r.zombies.length, 'nor does it see a bat coming');
+  // Red shows exactly that, and nothing while it's still on its way
+  r = sat({ x: 0, y: 9 });
+  assert.deepEqual(watched(r, r.zombies[0]).sort(), beam(r, r.zombies[0]).map(idx).sort());
+  r = sat({ x: 0, y: 9 }, { goal: { x: 4, y: 3 } });
+  assert(!seated(r.zombies[0]) && !watched(r, r.zombies[0]).length);
+  // No bottle gets it out of its seat. Cumin does, and then it goes back
+  r = sat({ x: 6, y: 6 });
+  act(r, `t${idx({ x: 8, y: 6 })}`);
+  assert(seated(r.zombies[0]));
+  r = sat({ x: 4, y: 7 }, {});
+  r.hound = { at: { x: 4, y: 8 }, runs: 2, out: false, nerves: 0 };
+  r.tvs[0].left = 9;
+  act(r, 'cN');
+  assert(r.zombies[0].flat && !watching(r.zombies[0]));
+  for (let i = 0; i < 6; i++) act(r, '.');
+  assert(watching(r.zombies[0]), 'back to it');
+  // One that's after you falls for it, unless it's right beside you
+  r = shop([zombie(3, 5, { mood: 'chase', goal: { x: 3, y: 1 }, timer: 3 })]);
+  act(r, 'E');
+  assert(watching(r.zombies[0]));
+  r = shop([zombie(3, 2, { mood: 'chase', goal: { x: 3, y: 1 }, timer: 3 })]);
+  act(r, 'E');
+  assert.equal(r.zombies[0].mood, 'chase');
+  // Rewinding: turns beside it, heard close by, and then it plays again
+  r = shop([]);
+  r.tvs[0].ended = true;
+  const said = Array.from({ length: REWIND + 1 }, () => act(r, 'E')[0].t);
+  assert.deepEqual(said, [...Array(REWIND - 1).fill('rewinding'), 'rewound', 'playing']);
+  assert.deepEqual([r.turn, r.tvs[0].left], [REWIND + 1, TAPE]);
+  // It lights up every seat by night, and only while it's on
+  r = sat({ x: 0, y: 9 });
+  r.night = true;
+  assert(seats(r, r.tvs[0]).every((i) => lit(r, spot(i))));
+  r.tvs[0].left = 0;
+  assert(!seats(r, r.tvs[0]).some((i) => lit(r, spot(i))));
+  // Moose isn't scared of a TV
+  r = shop([], { pal: { at: { x: 3, y: 2 }, gone: 0, away: 0, sent: false, has: null } });
+  act(r, 'E');
+  assert(palHere(r));
+  // The clerk takes no turn, and nobody throws a bottle at the counter
+  r = shop([]);
+  r.tiles[idx({ x: 2, y: 1 })] = 'Y';
+  assert.deepEqual([act(r, 'W').map((e) => e.t), r.turn, act(r, `t${idx({ x: 2, y: 1 })}`), r.bottles], [['clerk'], 0, [], 3]);
+  // In real layouts, pressing everything: a tape never runs longer, no two share a seat, and nobody is left staring at one that's off
+  let full = 0;
+  for (let seed = 0; seed < 150; seed++) {
+    const r = newRaid({ seed, night: seed % 2 === 1, hungry: false, tier: seed % 3, site: 'video', ...(seed % 3 ? { withCumin: true } : { withMoose: true }) });
+    const d = dice(seed, 'zap');
+    for (let i = 0; i < 120; i++) {
+      Object.assign(r, { hp: 4, over: null });
+      const tv = DIRS.find((w) => tvAt(r, { x: r.at.x + STEP[w].x, y: r.at.y + STEP[w].y }));
+      const to = d.pick(r.tvs);
+      act(r, tv && d.next() < 0.6 ? tv : d.next() < 0.6 ? (wayTo(r, r.at, to.at) ?? '.') : d.pick(DIRS));
+      const sat = r.zombies.filter(watching);
+      assert(r.tvs.every((t) => t.left <= TAPE && t.wound < REWIND) && sat.every((z) => r.tvs[z.tv!].left > 0));
+      assert(r.zombies.every((z) => z.tv === undefined || watching(z)));
+      const there = sat.filter(seated);
+      assert(there.every((z) => seats(r, r.tvs[z.tv!]).includes(idx(z.at))));
+      full = Math.max(full, there.length);
+    }
+  }
+  assert(full >= 4, `a full house now and then, not ${full} at most`);
 }
 
 const HEARD_ALL = Object.fromEntries(ALL_CALLS.map((id) => [id, HEARD]));

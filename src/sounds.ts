@@ -365,6 +365,26 @@ function clank(o: Out) {
   for (const [f, part] of [[2637, 1], [5320, 0.4]]) tone(o, { f, at: 0.24, len: 0.6, vol: 0.1 * part, attack: 0.001 });
 }
 
+/** A switch, the glass coming alive, and three notes of somebody's jingle. */
+function tvOn(o: Out) {
+  puff(o, { f: 2600, q: 2, len: 0.03, vol: 0.8, attack: 0.001 });
+  tone(o, { f: 320, to: 1900, at: 0.04, len: 0.16, vol: 0.06, attack: 0.04 });
+  puff(o, { f: 3800, q: 0.6, at: 0.08, len: 0.3, vol: 0.18, attack: 0.05 });
+  for (const [i, f] of [523, 659, 988].entries()) for (const [k, part] of [[1, 1], [2.01, 0.3]]) tone(o, { f: f * k, type: 'triangle', at: 0.26 + i * 0.13, len: i === 2 ? 0.5 : 0.18, vol: 0.2 * part, attack: 0.006 });
+}
+/** The picture shrinks to a dot. */
+function tvOff(o: Out) {
+  puff(o, { f: 1900, q: 2, len: 0.03, vol: 0.7, attack: 0.001 });
+  tone(o, { f: 1500, to: 260, at: 0.02, len: 0.32, vol: 0.12 });
+}
+/** The tape runs back, faster and faster. */
+function rewind(o: Out) {
+  const p = rnd(0.95, 1.05);
+  tone(o, { f: 380 * p, to: 940 * p, type: 'sawtooth', len: 0.55, vol: 0.08, attack: 0.08 });
+  for (let i = 0; i < 16; i++) puff(o, { f: 1700 + i * 60, q: 3, at: 0.02 + 0.54 * (i / 16) ** 0.8, len: 0.02, vol: 0.75, attack: 0.001 });
+  puff(o, { f: 900, to: 500, at: 0.58, len: 0.05, vol: 0.9 });
+}
+
 /** To add one: a line here, then `play('its name')`. See docs/code/sound.md. */
 export const SOUNDS = {
   tap: (o: Out) => {
@@ -402,7 +422,7 @@ export const SOUNDS = {
   bottle: (o: Out) => bottle(o, { shards: 26, spread: 0.55, low: 0.9 }),
   bark: (o: Out) => bark(o, { times: 4, gap: 0.27, pitch: 330, breath: 0.25 }),
   cans, creak, power, whistle, topple, crackle, woof, whine, pant,
-  gulls, shutter, parks, door, shopbell, beep, chomp, hiss: catHiss, yowl, horn, truck, log, crush, clank, trundle, bikeBell, snap, spin,
+  gulls, shutter, parks, door, shopbell, beep, chomp, hiss: catHiss, yowl, horn, truck, log, crush, clank, trundle, bikeBell, snap, spin, tvOn, tvOff, rewind,
 };
 export type Sound = keyof typeof SOUNDS;
 
@@ -507,6 +527,22 @@ export const LOOPS = {
         d[(start + i) % n] += (Math.sin(t * 118) * 0.6 + Math.sin(t * 330) * 0.35 + (Math.random() * 2 - 1) * 0.3) * Math.exp(-i / 900) * Math.min(1, i / 40) * 0.6;
       }
     }
+  }) },
+  // Somebody talking on TV in the next room, and a tune under it. No words, only their ups and downs
+  tv: { vol: 0.11, make: () => loop(4.8, (d, n) => {
+    wash(d, 0.3, 0.12);
+    const note = (at: number, len: number, f: number, v: number, talk: boolean) => {
+      const start = Math.round(at * RATE);
+      const size = Math.round(len * RATE);
+      for (let i = 0; i < size; i++) {
+        const t = (i / RATE) * Math.PI * 2;
+        const shape = Math.sin((i / size) * Math.PI);
+        const bend = f * (1 + (talk ? 0.12 * Math.sin((i / size) * Math.PI) : 0));
+        d[(start + i) % n] += (Math.sin(t * bend) * 0.5 + Math.sin(t * bend * 3) * (talk ? 0.45 : 0.1) + Math.sin(t * bend * 5) * (talk ? 0.2 : 0)) * shape * v;
+      }
+    };
+    for (const [k, f] of [190, 215, 180, 170, 0, 205, 240, 200, 165, 0, 185, 225, 210, 175, 160, 0].entries()) if (f) note(k * 0.3 + 0.03, 0.22, f, 0.6, true);
+    for (const [k, f] of [523, 659, 784, 659, 587, 698, 880, 698].entries()) note(k * 0.6, 0.5, f, 0.16, false);
   }) },
   // A summer night, as if nothing had happened
   crickets: { vol: 0.1, make: () => loop(4, (d, n) => {

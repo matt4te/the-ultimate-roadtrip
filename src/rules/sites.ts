@@ -1,12 +1,13 @@
 // The places you can raid: their plans, and what sets each apart. How a raid plays is in src/rules/raid.ts, the same for all of them.
-import type { Spot } from './camp.ts';
+import type { Dir, Spot } from './camp.ts';
 
-export type Site = 'gas' | 'grocery' | 'cannery' | 'sawmill' | 'docks' | 'museum' | 'bookstore' | 'workshop';
+export type Site = 'gas' | 'grocery' | 'cannery' | 'sawmill' | 'docks' | 'museum' | 'bookstore' | 'workshop' | 'video';
 export type Plan = {
   rows: string[]; // 9 wide and 12 tall, the last row being the road (what the letters mean is Tile, in raid.ts)
   den: Spot; // where Moose sleeps by day, until he's won over: in the stock room, if there is one, with a wall above it for his gap
   post?: Spot; // at the docks: in the water beside a plank, for Moose to go up (src/rules/cumin.ts)
   nook?: Spot; // and Cumin's crates, the same way, with planks on two sides or more
+  tvs?: (Spot & { face: Dir })[]; // at the video store: each TV, and which way its screen points (src/rules/tvs.ts)
   rounds?: Spot[]; // the manager walks from each of these to the next, over and over
 };
 export const SITES: Record<Site, {
@@ -160,6 +161,25 @@ export const SITES: Record<Site, {
       { // an alcove at the back, and storage on either side
         den: { x: 1, y: 1 },
         rows: ['#########', '#.......#', '#.#sZs#.#', '#.......#', '#..U.U..#', '#.......#', '##.....##', '#..s.s..#', '#.......#', '#.s...H.#', '##..#..##', 'EEEEEEEEE'],
+      },
+    ],
+  },
+  // Don't stand in front of the TV. Three of them (I), each with room for a crowd in front (src/rules/tvs.ts), and the parts in the returns bins (Q), away from the screens.
+  // Two more racks turn up anywhere that leaves a way round. The clerk is at the counter (Y).
+  video: {
+    inside: 11, arrive: 'E', late: 0, echo: 0, tough: true,
+    plans: [
+      { // one big room, with a screen on three of its walls
+        den: { x: 1, y: 2 }, tvs: [{ x: 4, y: 1, face: 'S' }, { x: 1, y: 6, face: 'E' }, { x: 7, y: 8, face: 'W' }],
+        rows: ['#########', '#Q..I..Q#', '#.......#', '#.s...s.#', '#.......#', '#.....s.#', '#I......#', '#.......#', '#..s...I#', '#Y.....H#', '##..#..##', 'EEEEEEEEE'],
+      },
+      { // new releases in front, the classics behind
+        den: { x: 1, y: 1 }, tvs: [{ x: 4, y: 1, face: 'S' }, { x: 1, y: 7, face: 'E' }, { x: 7, y: 8, face: 'W' }],
+        rows: ['#########', '#...I...#', '#Q.....Q#', '#.......#', '#.s...s.#', '#.......#', '##..#..##', '#I......#', '#......I#', '#H.sY...#', '##..#..##', 'EEEEEEEEE'],
+      },
+      { // a screen on the pillar in the middle
+        den: { x: 1, y: 2 }, tvs: [{ x: 1, y: 1, face: 'E' }, { x: 4, y: 5, face: 'S' }, { x: 7, y: 8, face: 'W' }],
+        rows: ['#########', '#I.....Q#', '#.......#', '#.s.#.s.#', '#...#...#', '#.s.I.s.#', '#.......#', '#.......#', '#Q.....I#', '#.s.Y..H#', '##..#..##', 'EEEEEEEEE'],
       },
     ],
   },
