@@ -182,6 +182,40 @@ export const GOALS: readonly Call[] = [
     ],
     tip: 'Dad wants you to find a mechanic. This list is in the menu, too',
   },
+  // The kettle, but not what for: he doesn't know either, and Wren won't say
+  {
+    lines: [
+      {
+        line: "“Your dot stopped. It's in a river. Are you in a river?”",
+        replies: [
+          { say: '“Next to a river.”', back: ["“NEXT to it. Okay. Okay. That's my pen. I drew the river too wide. I'm sitting back down.”"] },
+          { say: '“Only the dog is.”', back: ['“Oh, the potato\'s fine. He\'s mostly sea lion. ...And the rest of you? Dry? Good.”'] },
+          { say: "“It's a very nice river.”", back: ["“That's not a NO, {name}! ...Next to it? Say ‘next to it’ first! Always say that part first!”"] },
+        ],
+      },
+      {
+        line: "“So why there? People don't just stop. I've driven a lot of people a lot of places. There's always a reason.”",
+        replies: [
+          { say: '“We liked the view.”', back: ['“Uh-huh. I\'ve ‘liked the view’. I liked it for two hours, till the tow truck came. What\'s the needle say?”'] },
+          { say: '“The car picked it.”', back: ['“The CAR picked it. ...{name}. What does the little needle say?”'] },
+          { say: '“Moose, do you want to say it?”', back: [{ moose: "“FINALLY. It's on E. It's been on E since the freaking MOUNTAIN. Nobody would freaking even LOOK.”" }] },
+        ],
+      },
+      "“Empty. Okay. That's okay. But nobody out there has fuel to sell, {name}. I've been asking since you hit the trees.”",
+      'Wren leans over your shoulder. “Ask him about a kettle. A BIG one. Don\'t ask me why. It\'s under control.”',
+      {
+        line: '“A kettle? There\'s a brewery in Bend. They say there\'s a copper one in the back, big as a bathtub. ...Why?”',
+        replies: [
+          { say: "“She won't tell us.”", back: ["“Ask her if it's safe. ...No. Don't ask her. I heard the ‘under control’. I know that ‘under control’.”"] },
+          { say: '“Tea, I hope.”', back: ["“That's a LOT of tea. ...Save me a cup.”"] },
+          { say: "“She's drawing on a napkin.”", back: ['“Oh no. I built a whole deck off a napkin once. You remember the deck. You remember the DAY of the deck.”'] },
+        ],
+      },
+      '“So find that kettle, get the car running, and pack plenty. It\'s a long, dry way to anywhere from there.”',
+      "“And {name}? If you have to break down, do it by a river. That's good breaking down. I couldn't have done it better.”",
+    ],
+    tip: 'Dad knows where there is a kettle. This list is in the menu, too',
+  },
 ];
 
 export const callFor = (id: CallId): Call => (id === 'hello' ? HELLO : id === 'moose' ? MOOSE_BACK : id === 'dog' ? DOG : id === 'wren' ? WREN_JOINED : GOALS[Number(id.slice(4))]);

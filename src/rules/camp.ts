@@ -7,7 +7,7 @@ export type Spot = { x: number; y: number };
 export type Thing = 'tree' | 'rock' | 'stump' | 'water' | 'tent' | 'bike' | 'radio' | 'sign' | 'car' | 'fire'; // a car takes two tiles, side by side. The fire is only lit at night
 /** What you use by walking into it. */
 export type Usable = 'tent' | 'bike' | 'radio' | 'sign' | 'car';
-export type Camp = { w: number; h: number; cells: (Thing | null)[]; start: Spot };
+export type Camp = { w: number; h: number; cells: (Thing | null)[]; start: Spot; /** Behind the car, where a town has a `trailer`: you can walk there, but nothing and nobody else may take it, and it can be filled without cutting anything off. */ back?: Spot };
 
 export const STEP: Record<Dir, Spot> = { N: { x: 0, y: -1 }, E: { x: 1, y: 0 }, S: { x: 0, y: 1 }, W: { x: -1, y: 0 } };
 export const DIRS: Dir[] = ['N', 'E', 'S', 'W'];
@@ -102,31 +102,46 @@ export function makeCamp(seed: number, town = 0): Camp {
       return inward >= 0 && !(y === H - 1 && (x === 0 || x === W - 1)) && can.has(inward) ? [i] : [];
     });
     c.cells[dice(seed, named('sign', town)).pick(edge)] = 'sign';
-    if (TOWNS[town].vehicle !== 'bike') parkCar(c);
+    if (TOWNS[town].trailer) {
+      if (parkCar(c, true) > 2.3) continue; // with the trailer it takes three tiles, and this one had no room for those near the tent
+    } else if (TOWNS[town].vehicle !== 'bike') parkCar(c);
     if (town) parkBike(c); // Forks' camps stay as they are: see seedForTrip()
     return c;
   }
 }
 
-/** Puts something as near to the tent as there's room for, in place of a rock or two if need be. After everything else, so the rest of a camp stays as it was. `wide`: how many tiles it takes, side by side. */
-function byTent(c: Camp, thing: Thing, wide: number) {
+/** Puts something as near to the tent as there's room for, in place of a rock or two if need be. After everything else, so the rest of a camp stays as it was. `wide`: how many tiles it takes, side by side. `trailer`: and one more behind it, which is kept free. Gives back how far off it ended up. */
+function byTent(c: Camp, thing: Thing, wide: number, trailer = false) {
   const tent = c.cells.indexOf('tent');
   const [tx, ty] = [tent % W, Math.floor(tent / W)];
   const tiles = (i: number) => Array.from({ length: wide }, (_, n) => i + n);
   const spots: { i: number; off: number }[] = [];
   for (let y = 1; y < H - 1; y++)
-    for (let x = 1; x < W - wide; x++) {
+    for (let x = trailer ? 2 : 1; x < W - wide; x++) {
       const i = y * W + x;
-      const free = tiles(i).every((k) => !isUsable(c.cells[k]) && k !== c.start.y * W + c.start.x);
+      const free = [...tiles(i), ...(trailer ? [i - 1] : [])].every((k) => !isUsable(c.cells[k]) && k !== c.start.y * W + c.start.x) && !(c.back && tiles(i).includes(c.back.y * W + c.back.x));
       if (free) spots.push({ i, off: Math.min(...tiles(x).map((k) => Math.hypot(k - tx, y - ty))) + (y === ty ? 0 : 0.2) }); // rather in line with it
     }
-  for (const { i } of spots.sort((a, b) => a.off - b.off)) {
+  for (const { i, off } of spots.sort((a, b) => a.off - b.off)) {
     const cells = c.cells.map((t, k) => (tiles(i).includes(k) ? thing : t));
-    if (fair({ ...c, cells })) return void (c.cells = cells);
+    if (trailer) {
+      cells[i - 1] = null;
+      const back = { x: (i % W) - 1, y: Math.floor(i / W) };
+      if (fair({ ...c, cells }) && fair(keepBack({ ...c, cells, back }))) {
+        Object.assign(c, { cells, back });
+        return off;
+      }
+    } else if (fair({ ...c, cells }) && fair(keepBack({ ...c, cells }))) {
+      c.cells = cells;
+      return off;
+    }
   }
+  return Infinity;
 }
-/** The car you found. */
-const parkCar = (c: Camp) => byTent(c, 'car', 2);
+/** The camp with that spot taken, for finding anything or anybody a place. */
+export const keepBack = (c: Camp): Camp => (c.back ? { ...c, cells: c.cells.map((t, i) => (i === c.back!.y * c.w + c.back!.x ? 'stump' : t)) } : c);
+/** The car you found, facing right. */
+const parkCar = (c: Camp, trailer = false) => byTent(c, 'car', 2, trailer);
 /** The bike, from wherever it was. Someone may have a save standing on its new tile: readTrip() puts them back at the start, and from there everything is in reach. */
 function parkBike(c: Camp) {
   c.cells[c.cells.indexOf('bike')] = null;
@@ -140,14 +155,14 @@ export function withFire(c: Camp): Camp {
   const [tx, ty] = [tent % c.w, Math.floor(tent / c.w)];
   const spots = c.cells.flatMap((t, i) => {
     const [x, y] = [i % c.w, Math.floor(i / c.w)];
-    if (t || (x === c.start.x && y === c.start.y)) return [];
+    if (t || (x === c.back?.x && y === c.back.y) || (x === c.start.x && y === c.start.y)) return [];
     const far = Math.hypot(x - tx, y - ty);
     // At a corner of the tent is best: right beside it is where you walk up to it
     return [{ i, off: Math.abs(far - 1.5) + (y < ty ? 0.8 : y === ty ? 0.3 : 0) }];
   });
   for (const { i } of spots.sort((a, b) => a.off - b.off)) {
     const lit = { ...c, cells: c.cells.map((t, k) => (k === i ? 'fire' as const : t)) };
-    if (fair(lit)) return lit;
+    if (fair(lit) && fair(keepBack(lit))) return lit;
   }
   return c;
 }

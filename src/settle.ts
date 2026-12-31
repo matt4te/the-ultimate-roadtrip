@@ -1,6 +1,7 @@
 // Finding where to camp, the first time you're in a town: you walk in, find the car if there's one here, and set up. Or you drive in, and look at the view.
 // It plays on the camp's own board, so a new town only needs its lines (`settle` in its file in src/towns/).
 import type Phaser from 'phaser';
+import { play as sound } from './sound.ts';
 import { line, oval, poly, sheet, type Palette } from './art.ts';
 import { besideThing, pathTo, thingAt, DIRS, STEP, type Camp, type Spot, type Thing } from './rules/camp.ts';
 import type { TownLook } from './towns/index.ts';
@@ -9,7 +10,7 @@ const STEP_MS = 190;
 type Pic = Phaser.GameObjects.Image | Phaser.GameObjects.Arc;
 export type Settling = { tap: () => void; skip: () => void };
 
-export function settle({ scene, place, tile, p, things, hero, dark, words, companions, keepOff, carries, middle, say, setUp, done }: {
+export function settle({ scene, place, tile, p, things, hero, dark, words, companions, riding, keepOff, carries, middle, say, setUp, done }: {
   scene: Phaser.Scene;
   place: Camp;
   tile: number;
@@ -20,6 +21,8 @@ export function settle({ scene, place, tile, p, things, hero, dark, words, compa
   words: TownLook['camp']['settle'];
   /** Whoever walks in behind you, in that order: the texture, and how far down it their feet are. */
   companions: { key: string; foot: number }[];
+  /** The car with somebody up on it, for driving in: its texture, and how far down it the car's own middle is. */
+  riding: { key: string; foot: number } | null;
   /** Where they'll sit, so you don't end up there. */
   keepOff: Spot[];
   /** You walk in with the bike on your back. */
@@ -110,7 +113,7 @@ export function settle({ scene, place, tile, p, things, hero, dark, words, compa
   /** The free tile nearest to the middle of the top, where the view is. */
   const edge = () => place.cells.map((_, i) => ({ x: i % place.w, y: Math.floor(i / place.w) }))
     .filter((s) => !thingAt(place, s) && pathTo(place, at, s)).sort((a, b) => a.y * 3 + Math.abs(a.x - 4) - (b.y * 3 + Math.abs(b.x - 4)))[0] ?? at;
-  const { shouts = [], petals = [] } = words;
+  const { shouts = [], petals = [], adrift } = words;
   const bark = () => {
     const [x, y] = [scene.scale.width * (0.38 + Math.random() * 0.36), middle({ x: 0, y: 0 }).y - tile * (0.1 + Math.random() * 1.1)];
     const word = scene.add.text(x, y, shouts[Math.floor(Math.random() * shouts.length)], { fontFamily: 'Jost, sans-serif', fontStyle: '800', fontSize: `${Math.round(tile * 0.24)}px`, color: '#fff6dc', stroke: '#2f2635', strokeThickness: tile * 0.06 })
@@ -123,6 +126,26 @@ export function settle({ scene, place, tile, p, things, hero, dark, words, compa
     const o = scene.add.ellipse(x, y, tile * 0.13, tile * 0.08, petals[Math.floor(Math.random() * petals.length)]).setDepth(103).setAngle(Math.random() * 180);
     scene.tweens.add({ targets: o, x: x - tile * (0.3 + Math.random()), y: y + tile * (3 + Math.random() * 2), angle: '+=260', duration: 3200 + Math.random() * 1200, ease: 'Sine.in', onComplete: () => o.destroy() });
     scene.tweens.add({ targets: o, alpha: 0, delay: 2500, duration: 600 });
+  };
+
+  /** Down the river, just under the view's foot, from one side to the other. */
+  const float = () => {
+    if (!adrift) return;
+    if (scene.textures.exists('adrift')) scene.textures.remove('adrift');
+    scene.textures.addCanvas('adrift', sheet(34, 20, tile / 50, (g) => {
+      g.translate(17, 10);
+      adrift(g);
+    }));
+    const y = middle({ x: 0, y: 0 }).y - tile * 0.42;
+    const o = scene.add.image(scene.scale.width * 0.22, y, 'adrift').setDepth(101).setAlpha(0);
+    scene.tweens.add({ targets: o, alpha: 1, duration: 500 });
+    scene.tweens.add({ targets: o, x: scene.scale.width + tile, duration: 9000 });
+    scene.tweens.add({ targets: o, y: y + tile * 0.05, angle: { from: -7, to: 7 }, duration: 900, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
+  };
+  /** The last of the engine, out of the back. */
+  const puff = (n: number) => {
+    const o = scene.add.circle(car.x - tile * 1.05, car.y - tile * 0.05, tile * 0.13, 0x4a4350).setDepth(100.2).setAlpha(0.75);
+    scene.tweens.add({ targets: o, x: o.x - tile * (0.3 + n * 0.12), y: o.y - tile * (0.5 + n * 0.22), scale: 2.4, alpha: 0, duration: 1100, ease: 'Quad.easeOut', onComplete: () => o.destroy() });
   };
 
   /** Up out of nothing, one after the other. */
@@ -138,12 +161,30 @@ export function settle({ scene, place, tile, p, things, hero, dark, words, compa
     if (driving) {
       const [x, y] = [car.x, car.y];
       const depth = car.depth;
+      const own = [car.texture.key, car.originY] as const;
+      if (riding) car.setTexture(riding.key).setOrigin(car.originX, riding.foot);
       car.setDepth(99).setX(-tile * 2);
       dark?.setPosition(car.x, y);
-      if (dark) scene.tweens.add({ targets: dark, x, duration: 1500, ease: 'Quad.easeOut' });
-      scene.tweens.add({ targets: car, y: y - tile * 0.07, duration: 110, yoyo: true, repeat: 6 });
-      await move(car, { x, duration: 1500, ease: 'Quad.easeOut' });
+      const drive = (to: number, duration: number, ease: string) => {
+        if (dark) scene.tweens.add({ targets: dark, x: to, duration, ease });
+        return move(car, { x: to, duration, ease });
+      };
+      if (words.dies) {
+        // The engine gives up a good way short, and the rest it does by itself, without a sound
+        const short = Math.max(tile * 0.9, x - tile * 3.2);
+        sound('sputter', { vol: 0.7 });
+        scene.tweens.add({ targets: car, y: y - tile * 0.09, duration: 75, yoyo: true, repeat: 7 });
+        for (const n of [0, 1, 2]) scene.time.delayedCall(420 + n * 260, () => over || puff(n));
+        await drive(short, 1250, 'Quad.easeOut');
+        if (over) return;
+        car.setY(y);
+        await drive(x, 3400, 'Sine.easeInOut');
+      } else {
+        scene.tweens.add({ targets: car, y: y - tile * 0.07, duration: 110, yoyo: true, repeat: 6 });
+        await drive(x, 1500, 'Quad.easeOut');
+      }
       if (over) return;
+      car.setTexture(own[0]).setOrigin(car.originX, own[1]);
       car.setPosition(x, y).setDepth(depth);
       hero.setVisible(true).setFlipX(car.x < hero.x);
       dark?.setPosition(hero.x, hero.y);
@@ -161,6 +202,7 @@ export function settle({ scene, place, tile, p, things, hero, dark, words, compa
       camera.pan(scene.scale.width * 0.56, middle({ x: 0, y: 0 }).y - tile * 0.2, 900, 'Sine.easeInOut');
       camera.zoomTo(1.75, 900, 'Sine.easeInOut');
       const busy = [...(shouts.length ? [scene.time.addEvent({ delay: 260, loop: true, callback: bark })] : []), ...(petals.length ? [scene.time.addEvent({ delay: 210, loop: true, callback: petal })] : [])];
+      float();
       await tapped();
       for (const e of busy) e.remove();
       if (over) return;

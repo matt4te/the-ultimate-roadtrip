@@ -188,6 +188,12 @@ export function benchAt(c: Camp, you: Spot, others: readonly Spot[]): Spot {
   // Behind the car you'd hardly see her, and she likes some elbow room
   const off = (s: Spot) => near(s, by) + (s.y < by[0].y ? 2.5 : 0) + (near(s, others) < 2 ? 0.7 : 0);
   const free = all.filter((s) => !same(s, you) && !thingAt(c, s) && !others.some((o) => same(o, s))).sort((a, b) => off(a) - off(b));
-  const taken = (s: Spot) => c.cells.map((t, i) => (!t && [s, ...others].some((o) => i === o.y * c.w + o.x) ? 'stump' : t));
-  return free.find((s) => fair({ ...c, cells: taken(s) })) ?? free[0]; // you can't finish the town without her, so she's always somewhere
+  const taken = (...at: Spot[]) => c.cells.map((t, i) => (!t && [...at, ...others].some((o) => i === o.y * c.w + o.x) ? 'stump' : t));
+  const fits = (...at: Spot[]) => fair({ ...c, cells: taken(...at) });
+  // From Bend on, with a free tile next to her for a workbench
+  const roomy = (s: Spot) => DIRS.some((d) => {
+    const by = { x: s.x + STEP[d].x, y: s.y + STEP[d].y };
+    return !same(by, you) && !thingAt(c, by) && !others.some((o) => same(o, by)) && fits(s, by);
+  });
+  return (c.back && free.find((s) => fits(s) && roomy(s))) || free.find((s) => fits(s)) || free[0]; // you can't finish the town without her, so she's always somewhere
 }

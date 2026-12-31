@@ -44,6 +44,7 @@ export class Ride extends Phaser.Scene {
       top.say(l.text(trip.name), { who: l.who === 'You' ? trip.name : l.who });
       go.textContent = this.said < lines.length - 1 ? 'Next' : `Into ${TOWNS[trip.town].name}`;
       for (; cued <= this.said; cued++) if (lines[cued].cue) this.way?.cue(lines[cued].cue!);
+      this.way?.line?.(this.last ? this.said / this.last : 1);
       if (l.who === 'Dad') play('crackle', { vol: 0.45 }); // he's on the radio
       if (this.said === this.last) this.way?.last?.();
     };
@@ -56,7 +57,7 @@ export class Ride extends Phaser.Scene {
     const foot = dock.getBoundingClientRect().top * u;
     const road = Math.round(foot - Math.min(330, h * 0.17));
     this.cameras.main.setBackgroundColor(palette(night).road);
-    this.way = WAYS[trip.town](this, trip, night, road);
+    this.way = WAYS[trip.town](this, trip, night, road, (top.space().top + 10) * u);
     ambience(this, [...this.way.loops]);
 
     const swipes = new Swipes(document.querySelector<HTMLElement>('#game')!, () => {}, () => this.next());

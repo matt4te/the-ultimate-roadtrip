@@ -1,16 +1,13 @@
 // By car, to Portland: off the long green bridge, away from the river and through the trees, into a city that nobody has mown.
 import Phaser from 'phaser';
-import { box, dot, grain, line, paintBike, paintHero, paintMoose, pine, poly, sheet, type Ctx } from '../art.ts';
-import { cuminHead } from '../cumin-art.ts';
+import { box, dot, grain, line, paintBike, pine, poly, sheet, type Ctx } from '../art.ts';
 import { dice } from '../rules/dice.ts';
 import { goOn, play } from '../sound.ts';
-import { paintCar } from '../towns/aberdeen-art.ts';
 import { GREEN, hillPalette } from '../towns/astoria-art.ts';
 import { greenPalette, rose } from '../towns/portland-art.ts';
+import { carload } from './car.ts';
 import type { Way } from './index.ts';
 
-const CAR = 7.4; // how big it's drawn
-const HUB = 9.5 * CAR;
 const W = 1440; // each strip repeats after this
 const FAST = 0.6; // how fast the road goes by, in pixels a millisecond
 const ON_BRIDGE = 3800; // how long you're still on it, in milliseconds
@@ -144,45 +141,7 @@ export const city: Way = (scene, trip, night, road) => {
   }
 
   // ---- The car: you at the wheel, Moose in the passenger seat, and Cumin on his bed, with his head out of the window ----
-  const rider = scene.add.container(w * 0.5, deck + 118);
-  rider.add(scene.add.image(0, 0, paint('driving', sheet(140, 90, CAR, (g) => {
-    g.translate(70, 78);
-    // The bike, on the back, over the end of the bed
-    box(g, p.ink, -67, -48, 5, 34, 2.5);
-    box(g, p.red, -65, -44, 5, 5, 1);
-    line(g, p.metal, 2.2, () => { g.moveTo(-50, -16); g.lineTo(-66, -16); g.moveTo(-46, -40); g.lineTo(-66, -40); });
-    paintCar(g, p, 4, trip.fitted, () => {
-      if (night) box(g, 'rgba(255,190,90,.45)', -41, -52, 62, 19);
-      g.save();
-      g.beginPath();
-      g.moveTo(-13, -34); g.lineTo(-13, -51); g.lineTo(5, -51); g.lineTo(19, -34);
-      g.closePath();
-      g.clip();
-      g.save();
-      g.translate(-5, -31);
-      g.scale(0.78, 0.78);
-      paintHero(g, trip.look);
-      g.restore();
-      g.translate(7.5, -34);
-      g.scale(0.62, 0.62);
-      paintMoose(g);
-      g.restore();
-    });
-  }))).setOrigin(70 / 140, 78 / 90));
-  const hub = paint('hub', sheet(11, 11, CAR, (g) => {
-    dot(g, p.rock2, 5.5, 5.5, 5);
-    dot(g, p.metal, 5.5, 5.5, 2);
-    for (let i = 0; i < 4; i++) dot(g, p.metal, 5.5 + Math.cos(i * 1.571) * 3.4, 5.5 + Math.sin(i * 1.571) * 3.4, 0.7);
-  }));
-  const wheels = [-30, 31].map((x) => scene.add.image(x * CAR, -9.5 * CAR, hub));
-  rider.add(wheels);
-  const dog = scene.add.image(-28.5 * CAR, -42 * CAR, paint('dog-head', sheet(44, 44, CAR * 0.78, (g) => {
-    g.translate(22, 20);
-    cuminHead(g, night ? 'scared' : 'happy');
-  }))).setOrigin(0.5, 20 / 44);
-  rider.add(dog);
-  scene.tweens.add({ targets: dog, y: dog.y - 9, angle: { from: -5, to: 4 }, duration: 520, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
-  scene.tweens.add({ targets: rider, y: rider.y - 5, duration: 170, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
+  const { roll } = carload(scene, paint, trip, night, p, w * 0.5, deck + 118);
 
   // In this order. Whichever is on comes in, and the ones before it make way
   const order = [girders, woods, streets, hedges];
@@ -214,7 +173,7 @@ export const city: Way = (scene, trip, night, road) => {
         else s.pic.tilePositionX = (s.pic.tilePositionX + by) % W;
         if (!leaving && s.pic.x < 0) s.pic.x = 0;
       }
-      for (const s of wheels) s.rotation += step / HUB;
+      roll(step);
     },
   };
 };

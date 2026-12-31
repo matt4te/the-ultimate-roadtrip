@@ -80,7 +80,7 @@ function practiceTrip() {
     t.raids = stop(from).raids;
   }
   if (askedFor && askedFor !== 'intro') Object.assign(t, { bike: REPAIRS.length, moose: WON_OVER, packed: true, opened: true, ...(from > 0 ? { car: CAR_JOBS.length, crank: true } : {}), ...(from > 1 ? { cumin: YOURS, fitted: [...new Set<Fitting>([...t.fitted, 'seat'])] } : {}) });
-  if (from > 2 && (askedFor || q.get('at') === 'road')) Object.assign(t, { wren: RIDDEN, handed: false, grade: t.grade ?? 'A', fitted: [...new Set<Fitting>([...t.fitted, 'sidecar'])] }); // the road out of Portland takes it
+  if (from > 3 || (from > 2 && (askedFor || q.get('at') === 'road'))) Object.assign(t, { wren: RIDDEN, handed: false, grade: t.grade ?? 'A', fitted: [...new Set<Fitting>([...t.fitted, 'sidecar'])] }); // the road out of Portland takes it
   if (q.has('friend')) {
     t.moose = WON_OVER;
     const level = Math.min(Math.max(n('friend'), 1), TOP);
