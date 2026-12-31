@@ -18,7 +18,7 @@ In build order. Each section should become small commits that can be tested on a
 - [x] Phaser 4, portrait, and the poster look in day and night colors
 - [x] Title screen with a build number, to see whether the phone has the latest version
 - [x] Touch controls: swipe to step, tap for buttons
-- [x] New game: pick a look, boy or girl, and a name
+- [x] New game: make your hero, always a girl, and pick a name
 - [x] Versioned saves that go through one file, with a backup code
 - [x] Seeded randomness, so any raid can be replayed
 - [x] Practice links that jump to any point in the game and save nothing
@@ -106,7 +106,7 @@ Astoria, where Cumin the dog is. Designed with Matt on 2026-12-28 (details in `d
 
 ## Next playtest
 What waits for Matt to play it, gathered from the sections above and below.
-- [ ] The first camp after making your hero showed up off the top of the screen. Fixed for the phone's keyboard, waiting for Matt to confirm on his phone
+- [x] The first camp after making your hero showed up off the top of the screen. Matt checked it on his phone on 2026-12-31
 - [ ] In the early animations, the text box covered what's going on, and the picture sat too high. It looks right in the preview, so it may be the same keyboard bug. Matt looks again in his next playtest
 - [x] The bookstore: Matt played it and liked it, so the school workshop can use the same moving
 - [ ] Check the hardest nights again once Matt has played them, at the sawmill and the film museum. If they feel unfair, the hard hat goes first
@@ -117,6 +117,8 @@ What waits for Matt to play it, gathered from the sections above and below.
 - [ ] Driving, on a new trip: how it feels to lose the steering in the puddles on the way to Aberdeen, and to follow the gap between the hedges on the way to Portland. A perfect ride saves about one raid in the next town. If that's too much, there's less to find
 - [ ] The solar farm, in Burns: does a raid feel too long, and is moving the zombies worth a turn? If it drags, the rows of panels come closer to the road before any zombies go
 - [ ] Wren's friendship: nine of her 13 conversations, her lines for food and scrap, and the names of her levels are first drafts
+- [ ] The still, in Bend: its new sounds (the glug, the bubbling, the engine starting), and everyone's lines about it, which are first drafts
+- [ ] The tumbleweeds on the way to Bend, on a real trip once Bend opens
 - [ ] Then decide whether "Rethink how raids play" should come sooner. Not before
 
 ## Small additions
@@ -133,6 +135,10 @@ Any time, beside bigger work. The first three came from comparing the game with 
 - [x] Moose's long last line on Astoria's road out fits on the narrowest phones (320 px wide). Measured, nothing to change
 - [x] The card for a raid scrolled on shorter phones (375 x 667) with everything on it at once
 - [x] The title screen shows the vehicle you have now, with its repairs and whoever has joined you. Without a trip it's still the van
+- [x] Making your hero is a screen of its own: she stands big at the top, with six tabs below, a face, and many more things to choose
+- [x] A mirror in your tent, from Aberdeen on: change anything about her for free. Each town adds something to wear, so far up to Burns
+- [x] Nobody at camp is ever boxed in: you can always walk up to everyone, the workbench, the book and the still. A test checks it on every build
+- [ ] The still shows behind the car on the rides, the map and the title screen. Best before Bend opens
 - [ ] Dad mentions on the radio that the lady who names the stars has met you, on Bend's street at night
 
 ## Fourth town
@@ -164,10 +170,10 @@ Bend, where crafting starts: bring your own trick. Designed with Matt on 2026-12
 - [x] The trekking poles in the hiker's shop: the other thing for your hand, so together with packing or right after it
 - [x] The first raid: the video store, “Kindly Rewind”, where TVs hold zombies' attention until the tape runs out
 - [x] The second raid: the brewery, with foam to hide in, and the kettle in the back room. Then the foam bottle at the bench
-- [ ] The still, on its bike trailer: brew the fuel, the main milestone. Dad's second call, and fuel as a material. The still takes the kettle's place at camp, in every town
-- [ ] The ride to Bend, driven yourself like the three before it, with a trick of its own. Before Bend opens
+- [x] The still, on its bike trailer: brew the fuel, the main milestone. Dad's second call, and fuel as a material. The still takes the kettle's place at camp, in every town
+- [x] The ride to Bend, driven yourself like the three before it. Its trick: tumbleweeds bounce across the road, so you steer for where one just was
 - [ ] The fuel gadgets, the bottle rocket and the toy car, and the shop's bear bell
-- [ ] The road out, where a toy car leads the zombies off the roundabout. Bend's postcard, and opening the road from Portland. Then check the whole town with `npm run economy`
+- [ ] The road out, where a toy car leads the zombies off the roundabout. Bend's postcard, and opening the road from Portland, which includes taking `noRoad` off Bend in `src/rules/journey.ts`. Then check the whole town with `npm run economy`
 - [ ] Wren's friendship at level 3: the big rig story, the gadgets she leaves you, and talks about Bend and the workbench. Then her second scene, where Moose sits on the tool she needs
 - [ ] After the video store: an overdue tape at camp, with a late fee that keeps growing
 
@@ -192,13 +198,14 @@ From Matt on 2026-12-29, and settled with him on 2026-12-30. Details in `docs/JO
   - [ ] Later on, one can be a hard fight, once fighting is in the game, or a hitchhiker who rides along for a while
 - [x] Something to play on the rides: you drive there yourself. Hold to drive, slide to steer, lift to stop. In for Aberdeen (puddles), Astoria (wind on the bridge) and Portland (hedges)
 - [ ] Every later ride is one you drive, with a trick of its own
+- [ ] Every new town from Boise on adds one thing to wear at the mirror (`PIECES` in `src/rules/look.ts`)
 - [x] Design crafting (towns 5 to 10)
   - [x] Packing for a raid, from Bend on: one hand and 3 loops
   - [ ] In each of towns 6 to 10: one new material, and at least two new upgrades
   - [ ] From Burns on: the snack tin, the fire can and chili
   - [ ] Things for camp, made at the bench. Decide in which town they start
   - [ ] A 4th loop when packing, as a reward in a later town
-- [ ] Salt Lake City (9) needs an idea and a milestone of its own, now that the station wagon is gone
+- [ ] Salt Lake City (9): design it with Matt. It's the fashion and design town, with the cult of beige and their feud with the fashion shop owner. It still needs a milestone
 - [ ] All equipment moves from car to car, always
 - [ ] Memphis (18) needs its own take on music, because Burns' dance hall comes close
 - [ ] Design fighting (towns 10 to 15)

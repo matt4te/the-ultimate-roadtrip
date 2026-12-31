@@ -48,7 +48,7 @@ Once he agrees, start one session per pick with `mcp__ccd_session__start_session
 
 Put your own `local_…` session id in each brief. `list_sessions` with `linked` shows it as `startedBy` once a session has started, so if you don't know it yet, send it to them right after.
 
-Once they're running, start the round check with `CronCreate`: every 15 minutes, recurring, with a prompt that says to do the "Round check" below. It lasts only as long as this session runs, so if the session was restarted, check with `CronList` and start it again.
+Once they're running, start the round check with `CronCreate`: every 30 minutes (Matt's choice, 2026-12-31), recurring, with a prompt that says to do the "Round check" below. It's a safety net: the sessions' own messages keep the round moving, so every brief needs the rule about `SendMessage`, and your id. The check lasts only as long as this session runs, so if the session was restarted, look with `CronList` and start it again.
 
 Start every session before the round check. While Matt works from his phone, the app refuses to start one as long as a scheduled check is running, or when his message arrived in the middle of a turn. To add a session mid-round, delete the check with `CronDelete`, end your turn, and ask him to say it again in a new message. Start the check again once the session runs.
 
@@ -71,13 +71,22 @@ Only one session ships at a time, because every ship pushes to `main` and deploy
 - Shipping the first version doesn't finish a session. Matt often asks it for more, and each new version goes through all of this again: his approval, your check of the branch, and a shipping turn.
 
 ### Round check
-What the scheduled check does, each time:
+What the scheduled check does, and what you do whenever anything else wakes you:
 1. `list_sessions` with `linked`, then the end of the transcript of any session that has stopped since the last look. Fetch `origin/main`, and check its last deploy.
 2. Move things along: check the branch of a session that's ready and give it its turn, or confirm what landed and give the next one.
-3. Tell Matt only what's new and matters to him: something is live, something is ready to play, or a question or approval is waiting for him, with a link to the session. Tell him about each only once.
+3. Tell Matt only what's new and matters to him: something is live, something is ready to play, or a question or approval is waiting for him, with a link to the session. Tell him about each only once, apart from the list in "What's waiting for Matt".
 4. If nothing changed, say so in a few words and stop.
 
 Delete the check with `CronDelete` when the round closes.
+
+### What's waiting for Matt
+He's often away for a while, and may only read your last message. So when something new needs him while he still hasn't answered something earlier, from any session, write one message that covers all of it:
+- Start with how many things are waiting, such as "3 things need you".
+- Then a numbered list, the one that holds up the most first. For each: what he has to do, in a line, with the link to its session, what to open or play, and the exact words to reply if it's an approval.
+- Look at each session first, and leave out what he has answered there in the meantime.
+- It has to make sense by itself, without your earlier messages.
+
+If nothing new needs him, don't repeat the list.
 
 ### Is a session complete?
 Check all of these for every session, each time one reports and again before you call the round done. Its report alone isn't enough, and neither is having finished its first brief:
