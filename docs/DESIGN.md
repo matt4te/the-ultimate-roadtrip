@@ -288,17 +288,18 @@ Built. Matt decided the details on 2026-12-30:
 
 Bend's two upgrades: bat + scrap makes your hits quiet, and rod + part gives one more cast.
 
-**Packing: you bring 3 things.** Designed with Matt on 2026-12-30, and not built yet. It starts with your first raid in Bend.
-- Gear and gadgets share the 3 spots. The game remembers your last pick.
-- An upgrade is the thing itself, not something on top: you own one bat, in its best version, and it takes one spot. The same goes for your light, the storm coat, the fishing rod and the trekking poles.
+**Packing: one hand and 3 loops.** Designed with Matt on 2026-12-30, and not built yet. It starts with your first raid in Bend.
+- Your hand holds the bat or the trekking poles, never both (Matt, 2026-12-30). Without a bat, raids are so much harder that it would have taken one of the 3 spots nearly every time.
+- Everything else, gear and gadgets, shares the 3 loops on your belt. The game remembers your last pick.
+- An upgrade is the thing itself, not something on top: you own one bat, in its best version. Your light, the storm coat and the fishing rod take one loop each.
 - What you leave behind, you really go without. With no bat you can only shove. With no light at night you see just the tiles beside you, so Moose is worth bringing. By day the light can stay home.
 - The bag, in its best version, the 3 free bottles and one companion always come along, and don't count.
 - **How it's introduced:** a short scene before that first raid. With everything on, you clank at every step, and Moose has had enough. Wren makes you a belt with 3 loops.
-- A 4th spot can be a reward in a later town.
+- A 4th loop can be a reward in a later town.
 
 **Bend, the fifth town: bring your own trick.** Designed with Matt on 2026-12-30. Its ride, its camp, Dad's first call, its street and the video store are built, on practice links only. The rest isn't. Until now each place had a trick of its own. Here you start bringing yours.
 - **The ride:** past the snowy mountain, and then the forest stops all at once and it's sagebrush and big sky. The needle drops the whole way. Moose has noticed, and nobody wants to say it.
-- **The camp** is by the river, because that's where the car stopped: it dies, and rolls the last stretch. Inner tubes lie on the bank, and Cumin sleeps in one. Wren's workbench goes up here. It's running before your first raid in Bend, so that when packing starts, the 3 spots are already a choice between good things. Wren gives you the scrap and the part for your first alarm clock, so everyone can make something, even if they arrive with nothing.
+- **The camp** is by the river, because that's where the car stopped: it dies, and rolls the last stretch. Inner tubes lie on the bank, and Cumin sleeps in one. Wren's workbench goes up here. It's running before your first raid in Bend, so that when packing starts, the 3 loops are already a choice between good things. Wren gives you the scrap and the part for your first alarm clock, so everyone can make something, even if they arrive with nothing.
 - **The street** is wide and bright, with snowy peaks behind. Someone has stuck googly eyes on every sculpture, as really happened there in 2024. At night it's all stars, and the eyes shine.
 - **The shopkeeper** has an outdoor store. He treats the apocalypse as a very long hike, and is having a wonderful time.
 - **What he sells:** trekking poles, gear that lasts, with which a shove sends a zombie two steps back instead of one. Each zombie still falls for it only once in 8 turns, and you only shove without a bat, or with a broken one. And a bear bell, the ready-made gadget: clip it on a zombie from behind, and the others follow him around.
@@ -377,7 +378,7 @@ Burns' two upgrades: bag + string is a drawstring, and the first bite of each ra
 **Still open after Burns.** Where the minivan comes, and where the new companions join. Matt wants to decide that after he has played Burns. The SUV holds four friends, and the fifth, the nurse, joins in Durango (11), so on the current list a bigger car has to come before then. Claude suggests the minivan in Salt Lake City (9), and armor for it in Amarillo (13).
 
 **Crafting, packing and Bend, the details** (Claude's, not agreed).
-- Every number and price, to check with the bots before Matt plays. With only 3 things packed, raids get harder than before, so Bend's zombies may have to start gentler.
+- Every number and price, to check with the bots before Matt plays. With so little packed, raids get harder than before, so Bend's zombies may have to start gentler.
 - You can keep 2 of each gadget. Like bought bottles, those you didn't use come home, won or lost.
 - Built, for Matt to try: every gadget is used where you stand and takes a turn. The alarm clock rings for 6 turns and is heard 9 steps off, like a bottle, also by zombies who are after you. The quiet bat takes 6 scrap, and the rod's extra cast 2 parts. Agreed with Matt on 2026-12-30: both prices, and that every gadget you own comes along until packing is there. Wren's words at the bench, in `src/talks/bench.ts`, are agreed too, after he played it.
 - Prices: trekking poles about 8 scrap, a bear bell about 2.
@@ -392,7 +393,7 @@ Burns' two upgrades: bag + string is a drawstring, and the first bite of each ra
 - **Where the garage usually is:** gas pumps, dry, with a sign to wait for the attendant.
 - **The road out:** the zombies are already going around the last roundabout.
 
-**Still open in Bend.** All the words. How many taps a raid has, and how long the foam lasts. Which town brings things for camp, the 4th spot, and each new material after fuel.
+**Still open in Bend.** All the words. How many taps a raid has, and how long the foam lasts. Which town brings things for camp, the 4th loop, and each new material after fuel.
 
 **The video store's numbers and words** (built on a practice link, for Matt to try). Agreed: 3 TVs a raid, and a tape runs 8 turns. Rewinding one takes 3 turns beside the TV and makes a little noise, and then it plays again, as often as you like. Proposed: walking into a TV turns it on, and zombies within 8 steps come. On their way they notice nobody, and in their seats only whoever is between them and the screen. When the tape ends they stay seated for 6 turns, in case there's a sequel, but they see you again. Parts are only in the two returns bins, 1 by day and 2 by night, with a zombie beside each. The clerk's joke: everybody has a late fee, yours is $4,380.50, and they can waive the 50 cents. All the words, in `src/video.ts`, are first drafts. Nothing shows at camp afterwards, on purpose.
 

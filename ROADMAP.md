@@ -126,7 +126,8 @@ Any time, beside bigger work. The first three came from comparing the game with 
 - [x] On very short phones, the school's card in town fits without scrolling
 - [x] After you hand Wren her parts and come home with an empty bag, Moose's word at the end of the raid still complains about the loot
 - [x] Moose's long last line on Astoria's road out fits on the narrowest phones (320 px wide). Measured, nothing to change
-- [ ] The card for a raid scrolls on shorter phones (375 x 667) when everything is on it at once: a night's rest, bottles, batteries and Wren's parts
+- [x] The card for a raid scrolled on shorter phones (375 x 667) with everything on it at once
+- [ ] Dad mentions on the radio that the lady who names the stars has met you, on Bend's street at night
 
 ## Fourth town
 Portland, where Wren the teen mechanic is. Designed with Matt on 2026-12-30 (details in `docs/DESIGN.md`). Real trips can go there and finish it since 2026-12-30. Favors and Wren on raids are still to come.
@@ -149,9 +150,10 @@ Portland, where Wren the teen mechanic is. Designed with Matt on 2026-12-30 (det
 Bend, where crafting starts: bring your own trick. Designed with Matt on 2026-12-30 (details in `docs/DESIGN.md`). On practice links only, until its road out is done.
 - [x] Design it with Matt, with crafting and packing
 - [x] The ride there, its camp by the river, where the car rolls to a stop, and Dad's first call
-- [ ] Its street by day and night: the hiker's shop with the trekking poles, and the flip-flop lost and found. The video store goes on it, with its card in town
-- [ ] Wren's workbench, running before the first raid in Bend: put two things together. She gives you the scrap and the part for your first alarm clock. The alarm clock, marbles, soup, the sandwich joke, and the first two upgrades (a quiet bat, one more cast)
-- [ ] Packing: you bring 3 things on a raid, with the clanking scene that introduces it. Decide with Matt about the bat first: without it, raids are hard everywhere, so it would take one of the 3 spots nearly every time. Run the bots before and after, because raids get harder, and check the video store's balance again
+- [x] Its street by day and night: the hiker's shop, the flip-flop lost and found, two people at night, and the video store with its card
+- [x] Wren's workbench, running before the first raid in Bend: put two things together. She gives you the scrap and the part for your first alarm clock. The alarm clock, marbles, soup, the sandwich joke, and the first two upgrades (a quiet bat, one more cast)
+- [ ] Packing: one hand, for the bat or the trekking poles, and a belt with 3 loops for everything else, with the clanking scene that introduces it. Run the bots before and after, because raids get harder, and check the video store's balance again
+- [ ] The trekking poles in the hiker's shop: the other thing for your hand, so together with packing or right after it
 - [x] The first raid: the video store, “Kindly Rewind”, where TVs hold zombies' attention until the tape runs out
 - [ ] The second raid: the brewery, with foam to hide in, and the kettle in the back room. Then the foam bottle at the bench
 - [ ] The still, on its bike trailer: brew the fuel, the main milestone. Dad's second call, and fuel as a material
@@ -160,10 +162,16 @@ Bend, where crafting starts: bring your own trick. Designed with Matt on 2026-12
 - [ ] After the video store: an overdue tape at camp, with a late fee that keeps growing
 
 ## Sixth town
-Burns, in the desert heat, where you build the sedan. Not designed yet. The first two ideas are Matt's, from 2026-12-30.
-- [ ] Design it with Matt: its street, people, two raids and milestones, how the heat works, the sedan, its material and at least two upgrades
-- [ ] The solar sidecar: the car's battery dies, and Wren has to build something that keeps it charged. A panel on the sidecar, which is also the sidecar's upgrade. The still already covers the fuel. Open: whether it's a milestone, and whether it also recharges your light for a night raid now and then
-- [ ] On the ride there, a hitchhiker (a living person) whom everyone in the car agrees not to let in. Afterwards, a card introduces hitchhikers. It comes before the hitchhiker who rides along, below
+Burns: everyone wants to be comfortable. By day the zombies look for shade, and by night for warmth. Designed with Matt on 2026-12-30 (details in `docs/DESIGN.md`). In build order, one session each. The two raids can be built side by side once the street is in, if they agree who edits the shared raid files. The SUV needs both.
+- [x] Design it with Matt
+- [ ] The ride there, with the hitchhiker nobody lets in and the card that introduces hitchhikers, its camp in the round barn, and Dad's first call
+- [ ] Its street by day and night: the solar saleswoman's shop, the town poet, the lady with the last ice cube, the ball of string, and the haystack to search
+- [ ] Shade and warmth, and the solar farm: tilt the panels, and the zombies move with the shade
+- [ ] The dance hall: do the zombies' line dance, and they take you for one of them
+- [ ] The SUV, which Wren builds from the hatchback, its dead battery, Dad's radio going quiet, and the solar sidecar that fixes both. All your equipment moves over
+- [ ] String, its material: its gadgets and two upgrades. And the shop's foil blanket and solar tile. The bots check whether the blanket is too strong
+- [ ] The road out, where you wait for the billboard's shade to move. Burns' postcard, the bots' check of the whole town, and opening the road from Bend
+- [ ] Once Matt has played it: decide with him where the minivan comes, and where new companions join. The SUV holds four friends, and the fifth joins in Durango (11), before the minivan in Amarillo (13)
 
 ## The shape of the journey
 From Matt on 2026-12-29, and settled with him on 2026-12-30. Details in `docs/JOURNEY.md`. Portland, in the section above, is a raiding town and comes before all of these.
@@ -173,11 +181,14 @@ From Matt on 2026-12-29, and settled with him on 2026-12-30. Details in `docs/JO
   - [ ] Later on, one can be a hard fight, once fighting is in the game, or a hitchhiker who rides along for a while
 - [ ] Something to play on the rides: a minigame, choices at road stops, or something else.
 - [x] Design crafting (towns 5 to 10)
-  - [x] Packing for a raid: 3 things, from Bend on
+  - [x] Packing for a raid, from Bend on: one hand and 3 loops
   - [ ] In each of towns 6 to 10: one new material, and at least two new upgrades
   - [ ] From Burns on: the snack tin, the fire can and chili
   - [ ] Things for camp, made at the bench. Decide in which town they start
-  - [ ] A 4th spot when packing, as a reward in a later town
+  - [ ] A 4th loop when packing, as a reward in a later town
+- [ ] Salt Lake City (9) needs an idea and a milestone of its own, now that the station wagon is gone
+- [ ] All equipment moves from car to car, always
+- [ ] Memphis (18) needs its own take on music, because Burns' dance hall comes close
 - [ ] Design fighting (towns 10 to 15)
 - [ ] Design farming (towns 15 to 20)
 - [ ] Wildcard towns: design the first, Branson (16), and decide on the later ones. A different direction and loop, with its own intro and mini games, and no raids

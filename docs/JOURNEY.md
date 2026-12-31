@@ -14,7 +14,7 @@ Every town has a new idea of its own, so the raids don't blur together. Moving o
 | | **Rusty hatchback** (3) | | |
 | 3 | Astoria, OR | Sea lions, which bark at anyone close and draw zombies. Companion: **Cumin the dog** | Win Cumin over |
 | 4 | Portland, OR | Moving things around. Companion: **Wren, the teen mechanic**. A small night market | Rescue Wren |
-| 5 | Bend, OR | Crafting: put any two things together. Packing: you bring 3 things on a raid | Brew your own fuel |
+| 5 | Bend, OR | Crafting: put any two things together. Packing: one hand and 3 loops on a raid | Brew your own fuel |
 | 6 | Burns, OR | Comfort: zombies want shade by day and warmth by night | Build the SUV and get it running on solar power |
 | | **White SUV** (4) | | |
 | 7 | Boise, ID | Companion: **the raccoon**. Companion raids | Catch the raccoon |
