@@ -334,3 +334,51 @@ export const CART_COOK: Person = {
     }
   },
 };
+
+/** The one asleep in the hammock by day, in the same hat. She tests every battery on her tongue. */
+export const BATTERY_SELLER: Person = {
+  name: 'The Battery Cellar',
+  paint(g, p) {
+    const [skin, shade, hair, straw, band] = ['#b97a56', '#9c6243', '#4a2b3a', '#efb765', '#d08f3f'];
+    // Her racks: batteries on their sides, like good bottles
+    box(g, '#5a3a4a', -52, -62, 104, 124);
+    for (const [row, y] of [-46, -24, -2].entries()) {
+      box(g, '#7a5058', -52, y + 9, 104, 3);
+      for (const [i, x] of [-43, -27, 27, 43].entries()) {
+        dot(g, [p.red, p.gold, p.teal][(row + i) % 3], x, y, 7);
+        dot(g, p.metal, x, y, 2.8);
+      }
+    }
+    // A teal wrap, and a medal for tasting
+    box(g, '#3f8a86', -44, 28, 88, 50, 22);
+    poly(g, '#2f6f6c', -20, 28, 20, 28, 0, 52);
+    box(g, shade, -9, 14, 18, 18, 6);
+    line(g, p.gold, 2.4, () => { g.moveTo(-14, 28); g.quadraticCurveTo(0, 50, 14, 28); });
+    // Long hair, under the hat
+    shape(g, hair, () => { g.moveTo(-26, -24); g.bezierCurveTo(-34, 6, -33, 28, -22, 36); g.lineTo(22, 36); g.bezierCurveTo(33, 28, 34, 6, 26, -24); });
+    box(g, shade, -9, 14, 18, 18, 6);
+    box(g, skin, -23, -36, 46, 56, 22);
+    oval(g, band, 0, -29, 41, 8);
+    shape(g, straw, () => { g.moveTo(-23, -30); g.bezierCurveTo(-23, -62, 23, -62, 23, -30); g.quadraticCurveTo(0, -24, -23, -30); });
+    line(g, p.red, 4.5, () => { g.moveTo(-22.5, -34); g.quadraticCurveTo(0, -28, 22.5, -34); });
+    oval(g, shade, 0, -2, 4.4, 4);
+    for (const s of [-1, 1]) dot(g, 'rgba(217,87,63,.3)', 14 * s, 3, 4.4);
+    // One eye shut, the other on you
+    line(g, p.ink, 2.4, () => { g.moveTo(-15, -11); g.quadraticCurveTo(-10, -7, -5, -11); });
+    dot(g, '#fff6dc', 10, -10, 4.6);
+    dot(g, p.ink, 10, -10, 2.7);
+    line(g, hair, 2.8, () => { g.moveTo(-16, -18); g.quadraticCurveTo(-10, -20, -5, -17); g.moveTo(5, -20); g.quadraticCurveTo(11, -24, 16, -19); });
+    // The tongue, and tonight's battery on it
+    oval(g, '#6b2b34', 0, 9, 7, 3.6);
+    oval(g, '#e07f7a', 1, 13, 4.6, 5.4);
+    g.save();
+    g.translate(6, 16);
+    g.rotate(0.5);
+    box(g, p.metal, -2, -4, 4, 6, 1);
+    box(g, p.gold, -5, 0, 10, 8, 1.5);
+    box(g, p.ink, -5, 7, 10, 19, 2);
+    g.restore();
+    dot(g, skin, 19, 36, 7.5);
+    for (const [x, y] of [[13, 31], [12, 36]]) dot(g, skin, x, y, 3.6);
+  },
+};

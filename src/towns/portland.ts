@@ -4,13 +4,14 @@
 import { poly } from '../art.ts';
 import { HEARD } from '../rules/calls.ts';
 import { inTurn, isNight } from '../rules/camp.ts';
-import { CART_COOK } from '../people.ts';
+import { BATTERY_SELLER, CART_COOK } from '../people.ts';
 import { CAR_JOBS } from '../rules/bike.ts';
 import type { Trip } from '../rules/trip.ts';
+import type { Stall } from '../stall.ts';
 import { paintCar } from './aberdeen-art.ts';
 import type { Lounger, TownLook } from './index.ts';
 import {
-  greenPalette, HEDGES, paintBeyond, paintBikeHeap, paintBookstore, paintFoodCart, paintFreeBox, paintGarden, paintGardenGate, paintGardenThing, paintGreenCity, paintLeafyStreet, paintMittenTrader, paintNapper, paintQueue, paintRecordTrader, paintSchool, paintShutGarage, paintStringLights, parked, PETALS,
+  greenPalette, HEDGES, paintBatterySeller, paintBeyond, paintBikeHeap, paintBookstore, paintFoodCart, paintFreeBox, paintGarden, paintGardenGate, paintGardenThing, paintGreenCity, paintLeafyStreet, paintMittenTrader, paintNapper, paintQueue, paintRecordTrader, paintSchool, paintShutGarage, paintStringLights, parked, PETALS,
 } from './portland-art.ts';
 
 /** Half asleep by day, and by night a few traders. */
@@ -27,8 +28,27 @@ const about = (t: Trip): Lounger[] => isNight(t.half) ? [
   { x: 0.62, y: 0.62, paint: paintNapper, person: { name: 'Somebody asleep', tall: 32, says: [
     'Asleep in a hammock, with a sign: “BACK AT NIGHT”. You believe it.',
     '“Mmf. Five more hours,” says the hat.',
+    '“...Zingy,” mumbles the hat. “With a long... finish...”',
   ] } },
 ];
+
+/** The battery seller, at night, right where the hammock is by day. */
+export const BATTERY_CELLAR: Stall = {
+  id: 'batteries', sign: 'Batteries', who: BATTERY_SELLER, x: 0.62, y: 0.62, tall: 48, paint: paintBatterySeller,
+  name: 'Batteries',
+  line: '“You see one step farther, for one night raid. Bold. Coppery. With a long finish.”',
+  full: '“Three sets? That is a cellar. Open one! One step farther, for one night raid.”',
+  hello: [
+    '“Shh. ...Nine volts. Young, and a bit loud. I would serve it with a smoke alarm.”',
+    '“This one is from a TV remote. Barely touched. Somebody was very sure of their channel.”',
+    '“I have not felt my tongue since April. That is how you know I am good.”',
+  ],
+  sold: [
+    '“It goes in by itself, on your next night raid. Do not shake it. It bruises the zinc.”',
+    '“Lay it down somewhere dark. ...You are GOING somewhere dark? Perfect.”',
+  ],
+  have: (n) => `${n} ${n === 1 ? 'set' : 'sets'} of batteries`,
+};
 
 export const PORTLAND: TownLook = {
   state: 'Oregon',
