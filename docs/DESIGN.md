@@ -240,6 +240,22 @@ Built. Matt decided the details on 2026-12-30:
 - Moose has something to say about the sidecar, and Cumin about his helmet, once each.
 - Dad's second call: you answer three times. He asks whether she eats, and how old she is, and then whether anybody knows where she is. She has no dot, so he draws a bird. The card is “Two dots, a potato and a bird”. Only the road out waits for it.
 
+**Wren's friendship: how much she lets you touch.** Designed with Matt on 2026-12-30, not built yet. It works as Moose's does: five levels, one new conversation each half-day with three replies, and it never goes down. The first thing she ever told you was “Don't touch that”, so her levels are about her tools. She's a kid you look out for, and it's never romantic.
+- **Her voice is flat and practical** (Matt). She cares a lot, but only ever about wrenches, and there's no big sad secret in her stories. She watches the road for a big rig to strip for parts. Whether there's more to that stays open: “We will find out later.” So no line may explain it, or hint at someone she's waiting for.
+- **Kevin** is ostensibly the name of her favorite tool (Matt). She talks about him as if he were a person.
+
+| Level | Opens in | Her story |
+|---|---|---|
+| 1. Don't touch anything | Portland | None: it's how she starts |
+| 2. Hold the flashlight | Portland | Why it says WREN on everything: one wrench went missing |
+| 3. Borrow a wrench | Bend | The big rig, and the list of what she'd take. The horn is on it first, and also third |
+| 4. Touch anything | A later town | You put a tool back in the wrong place, and she leaves it there |
+| 5. Your own wrench | A later town | A wrench turns up, and she paints your name on it. The paint runs out halfway, so Cumin was right about that all along |
+
+- **What brings her closer,** each once a half-day: a conversation, more so if she likes your reply; a plate of food, which she sits down for, as Dad asked; and having her build something, at the workbench or on the car. Building takes the place of raids, because she can't come on those yet.
+- **What she gives you:** from level 2 she sometimes leaves you scrap, and from level 3 now and then a gadget she was “only testing”.
+- **What you see at camp:** at level 4 a second stool stands at her bench, and at level 5 your wrench hangs there.
+
 **What parts are for in Portland.** Wren's bike comes first, because nobody can work on the car until she joins. After that she works on it at camp. There's no rebuild here: the next car is the SUV, in Burns. The sidecar is needed to move on. A bike helmet for Cumin isn't: it's a present that brings him closer, as the heater did for Moose, and he wears it from then on. The roof rack is there for anyone who skipped it in Astoria.
 
 **Batteries.** Cheap, sold in Portland at night. Your flashlight or lamp reaches farther for one night raid. Built, and approved by Matt on 2026-12-30. A set costs 2 scrap and adds 1 step.
@@ -493,4 +509,49 @@ Burns' two upgrades: bag + string is a drawstring, and the first bite of each ra
 
 **Portland's numbers.** The tall bike takes 2 parts and then 2 more (built: the bots have those after 4 raids, and the food after 8). The sidecar takes 3, Cumin's helmet 2 and the roof rack 3, so 7 are needed and 12 do everything. The bots have those 7 after 7 raids, and the food for the road still takes 8, so it isn't a grind, and the bike stays at 2 and 2. The helmet is worth 7 points of Cumin's friendship, half of what his third level takes. The workshop has about 2 parts by day and 3 by night, and the bookstore a few. Batteries cost about 2 scrap. Check it all with the bots before Matt plays.
 
-**Still open in Portland.** How many traps. Wren's friendship, her levels and her stories. All the words.
+**Wren's friendship, the details** (Claude's, for Matt to try once it's built). All the words are first drafts.
+- **Numbers:** a conversation is 1 point, or 2 for the reply she likes. A plate of food costs 1 food and is 1 point, and so is something she built. The levels take 8, 14, 18 and 22, as Moose's do. Without building anything, her second level takes 3 or 4 half-days.
+- **What she leaves:** from level 2, scrap about one sleep in four. From level 3, one time in three it's an alarm clock or marbles instead, and scrap if you have two of those already. From level 4, one sleep in two, and it can be a part.
+- **What she likes in a reply:** being taken seriously, or argued with. She can't stand being called cute, or being told she's right too fast.
+- **Tapping her** opens the talk, like the others, with a button for work on the car while there's any to do. The workbench keeps its own tap. Her everyday lines stay, as what she says once you've talked. A story that's ready shows a "!", but the sidecar goes first.
+- **To start with:** about 12 conversations, with one of their own for Portland, Bend, the workbench and each thing she builds on the car. In Burns, one about the solar sidecar.
+- **To build it:** she becomes a third `Companion` in `src/rules/friends.ts`, once `trip.wren` is `RIDDEN`. New for her are the point for building, which needs its own half-day in the save, and gadgets as something she leaves. Levels 4 and 5 stay shut until their towns are picked and their stories written.
+- **Kevin, as proposed here,** is the 10 mm wrench that went missing in March. That fits the three lines about him already in the game: the lockers full of his stuff, the noise in the car that's named after him, and what he said about the mountains, which she'll tell him “if I see him”.
+
+Her story at level 2, “Hold the flashlight”:
+1. “Forty-eight wrenches. I count them at night. It's not a problem, it's inventory.” (*How many today?* / *That's a lot of wrenches.*)
+2. “Forty-seven. Kevin's missing. He's a ten. It's ALWAYS the ten. Everything on earth is held together by tens.” (*Kevin is a wrench?* / *Where did he go?*)
+3. “He's the BEST wrench. I put him down in March, for one second. ONE. I've checked the box. I've checked the box's box.” (*And then?* / *Poor Kevin.*)
+4. “So I painted my name on the other forty-seven. And then on the paint. Nobody's lost one since. I mean me.” (*Can I help look?* / *It works.*)
+5. “You can hold the flashlight. It's not a wrench. We're not there yet. Point it where I'm LOOKING.” (*Like this?*)
+
+Her story at level 3, “Borrow a wrench”:
+1. “I'm not watching the road. I'm watching the road for a BIG RIG. That's different. That's shopping.” (*What for?* / *Where would we put it?*)
+2. “Parts. I've got a list. The horn. The mirrors. The horn. The seat, it BOUNCES.” (*You said horn twice.* / *It bounces?*)
+3. “They come in twos. If you see one, you yell ‘RIG’. Not ‘look’. Not ‘wow’. Go on. Practice.” (*Rig.* / *RIG!*)
+4. “...We'll work on it. Here. You can borrow this one. BORROW. It says WREN on it, so you know where it lives.” (*I'll bring it back.*)
+
+The direction for the last two:
+- **Level 4:** you put the wrench back, in the wrong place. She sees it, and says so. She gets up to move it, stands there, and sits down again. “It can live there. For now. I've made a note.” Then there's a second stool. It was “in the way over there”.
+- **Level 5:** she has Kevin back, and doesn't make a speech. The first letters of your name are big, the last are tiny, and the final one is only a dent. “I ran out of paint.” Cumin: “I KNEW it!” “He's still called Kevin. He's just yours now.” And you're not to put him down. In March, or ever.
+
+Three sample conversations, with the reply she likes in bold:
+- **The noise.** “Your car goes tick-tick-CLUNK. I fixed the tick. I need you to choose how you feel about the clunk.”
+  - *Is the clunk dangerous?* “No. It's just rude.”
+  - ***Keep it. It sounds like Kevin.*** “...It DOES. Okay. The clunk stays. But it's on thin ice.”
+  - *Can't you fix both?* “I can fix ANYTHING. I'm asking what you want. Those are different departments.”
+- **The horn,** by night, after her story at level 3. “A big rig has an air horn. Two, sometimes. I'm not saying I need two. I'm saying they come in twos.”
+  - *What would you do with it?* “Honk it. Once. Then we'd have to move to another state.”
+  - ***Zombies would hear that.*** “In three COUNTIES. That's how you know it's a good one.”
+  - *You should get some sleep.* “I am. This is how I do it. Sitting up, with a list.”
+- **The evaluation,** by day. “I wrote you an evaluation. It's one page. There's a graph.”
+  - *Did I pass?* “It's not pass or fail. It's a graph. You're the dotted line.”
+  - ***I want to dispute the graph.*** “In WRITING? ...Nobody ever disputes the graph. Okay. Okay! Sit down.”
+  - *That's cute.* “It has AXES.”
+
+**Wren's scenes with Moose and Cumin.** Three, seen once each, played like Moose and Cumin's own. A wrench lies by her toolbox while one waits, by day, never on the same day as one of theirs. They need a count of their own in the save.
+1. **The assistant,** from level 2: she asks Cumin for a wrench. He brings a stick, a shoe, and then Moose. She writes down “Moose: 1”.
+2. **The meeting,** from level 3: Moose sits on the exact tool she needs. Neither says a word. She works around him for an hour, and both think it went very well.
+3. **The ten,** held back until level 5 is ready, and right before its story: Cumin has had a wrench in his bed since Portland. It doesn't say WREN, so he was worried about it. “It doesn't know who it IS!” It's Kevin. She takes him, very calmly, and has to go and stand behind the car for a minute.
+
+**Still open in Portland.** How many traps. All the words.
