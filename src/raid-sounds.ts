@@ -18,6 +18,8 @@ const EVENTS: Partial<Record<Event['t'], [Sound, number]>> = {
   credits: ['tvOff', 0.7],
   // Foam, out of a tap or a bottle, and sinking away
   tapped: ['fizz', 0.9], squirted: ['fizz', 0.6], sunk: ['pop', 0.4],
+  // The solar farm's cranks and switches
+  tilted: ['creak', 0.6], boxon: ['clank', 0.5], boxoff: ['clank', 0.5],
   // Wren's gadgets
   wound: ['reel', 0.5], spilled: ['marbles', 0.45], slipped: ['marbles', 0.7], slurped: ['slurp', 0.45],
   // Cumin. He only barks when zombies can hear it, so spotting Moose is all breath
@@ -28,7 +30,7 @@ const VOICES: Sound[] = ['bite', 'snarl', 'groan']; // one a turn, the first of 
 
 export function raidLoops(r: Raid): Loop[] {
   if (r.over) return [];
-  return [...(rain(r) ? ['drizzle' as const] : []), ...(pouring(r) ? ['pour' as const] : []), ...(r.saw ? ['saw' as const] : []), ...(r.tvs.some((t) => t.left) ? ['tv' as const] : []),
+  return [...(rain(r) ? ['drizzle' as const] : []), ...(pouring(r) ? ['pour' as const] : []), ...(r.saw ? ['saw' as const] : []), ...(r.tvs.some((t) => t.left) ? ['tv' as const] : []), ...(r.racks.some((k) => k.on) ? ['hum' as const] : []),
     // Once the screen has said there's something shaking back there
     ...(r.dog?.mood === 'shaking' && !r.dog.done && (r.pal || r.dog.met) ? ['whimper' as const] : [])];
 }

@@ -1,7 +1,7 @@
 // The places you can raid: their plans, and what sets each apart. How a raid plays is in src/rules/raid.ts, the same for all of them.
 import type { Dir, Spot } from './camp.ts';
 
-export type Site = 'gas' | 'grocery' | 'cannery' | 'sawmill' | 'docks' | 'museum' | 'bookstore' | 'workshop' | 'video' | 'brewery';
+export type Site = 'gas' | 'grocery' | 'cannery' | 'sawmill' | 'docks' | 'museum' | 'bookstore' | 'workshop' | 'video' | 'brewery' | 'farm';
 export type Plan = {
   rows: string[]; // 9 wide and 12 tall, the last row being the road (what the letters mean is Tile, in raid.ts)
   den: Spot; // where Moose sleeps by day, until he's won over: in the stock room, if there is one, with a wall above it for his gap
@@ -199,6 +199,24 @@ export const SITES: Record<Site, {
       { // the back room in the middle of it all, with a tap by its back door
         den: { x: 1, y: 1 },
         rows: ['####X####', '#.......#', '#.##.##.#', '#.#s.k#.#', '#.#O..#.#', '#.##.##.#', '#.......#', '#X.s.O..#', '#......X#', '#H.O..s.#', '##..#..##', 'EEEEEEEEE'],
+      },
+    ],
+  },
+  // Move where they sleep: tilt the racks by day, switch the boxes by night (src/rules/farm.ts). The shed is always the farthest thing in, or fenced in by shade.
+  farm: {
+    inside: 0, arrive: 'E', late: 0, echo: 0, tough: true,
+    plans: [
+      { // three long rows
+        den: { x: 1, y: 1 },
+        rows: ['######d##', ',,,,,,,,,', ',waaaaah,', ',,,,,,,,,', ',,,,,,,,,', ',haaaaaw,', ',,,,,,,,,', ',,,,,,,,,', ',waaaaah,', ',,,,,,,,,', ',s,,,,H,s', 'EEEEEEEEE'],
+      },
+      { // one across the back, and two side by side
+        den: { x: 6, y: 1 },
+        rows: ['##d######', ',,,,,,,,,', ',haaaaaw,', ',,,,,,,,,', ',,,,,,,,,', ',,w,,,w,,', ',,a,,,a,,', ',,a,,,a,,', ',,a,,,a,,', ',,h,,,h,,', 's,,,H,,,s', 'EEEEEEEEE'],
+      },
+      { // the shed between two of them
+        den: { x: 4, y: 1 },
+        rows: ['#########', ',,,,,,,,,', ',,w,,,w,,', ',,a,#,a,,', ',,a,d,a,,', ',,a,#,a,,', ',,h,,,h,,', ',,,,,,,,,', ',waaaaah,', ',,,,,,,,,', ',s,,H,,s,', 'EEEEEEEEE'],
       },
     ],
   },

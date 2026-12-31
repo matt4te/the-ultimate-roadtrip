@@ -7,6 +7,7 @@ import { dice } from '../src/rules/dice.ts';
 import { act, behindGlass, COLS, comer, fits, fitsAll, flood, HEARTS, idx, newRaid, pouring, rain, SAW_TURNS, same, searchable, spot, tileAt, watched, wayTo, type Act, type Loot, type Raid, type Setup } from '../src/rules/raid.ts';
 import { baits, canToss, lionAt, touchy } from '../src/rules/lions.ts';
 import { figureAt, grabs, WHISTLE_TESTS } from '../src/rules/figures.ts';
+import { afterwards } from '../src/rules/farm.ts';
 import { tapUsed } from '../src/rules/foam.ts';
 import { EXTRA_CASTS, MAX_GADGETS } from '../src/rules/bench.ts';
 import { cantUse, GADGETS, HEAR_ALARM, USE } from '../src/rules/gadgets.ts';
@@ -28,7 +29,7 @@ const CUMIN = process.env.CUMIN;
 const WREN = process.env.WREN;
 
 // GEAR=rod,heads,lamp: what they bring. They cast at the boat adrift, at high shelves, at the vending machine even on their last heart, and at what they can't safely walk up to (reckless ones at whatever they see).
-// And what Wren makes: quiet (the wrapped bat), rod4 (one more cast), and two each of alarm, marbles, soup and foam. As packed from Bend on: poles (in place of the bat), coat, bottles. HAND=none: bare hands, to compare with. They eat when hurt with nobody near, drop marbles for whoever is after them, set a clock when every safe way is shut, and open the foam then too, or with someone after them. At the brewery careful ones open a tap for the same reasons (TAPS=none: they never do).
+// And what Wren makes: quiet (the wrapped bat), rod4 (one more cast), and two each of alarm, marbles, soup and foam. As packed from Bend on: poles (in place of the bat), coat, bottles. HAND=none: bare hands, to compare with. They eat when hurt with nobody near, drop marbles for whoever is after them, set a clock when every safe way is shut, and open the foam then too, or with someone after them. At the brewery careful ones open a tap for the same reasons (TAPS=none: they never do). At the solar farm they work the control that opens the way to the most (TILT=none: they never do).
 const GEAR = (process.env.GEAR ?? '').split(',');
 const BATLESS = GEAR.includes('poles') || process.env.HAND === 'none';
 const kit = { bottles: GEAR.includes('bottles') ? 3 : 0, hits: process.env.HAND === 'none' ? -10 : 0, room: 0, hearts: 0, ...(GEAR.includes('lamp') ? { light: 2 } : GEAR.includes('light') ? { light: 1 } : {}), ...(GEAR.includes('rod4') ? { rod: CASTS + EXTRA_CASTS } : GEAR.includes('rod') ? { rod: CASTS } : {}), ...(GEAR.includes('heads') ? { heads: MAX_HEADS } : {}), ...(GEAR.includes('quiet') ? { quiet: 1 } : {}), ...(GEAR.includes('poles') ? { poles: 1 } : {}), ...(GEAR.includes('coat') ? { coat: 1 } : {}), ...Object.fromEntries(GADGETS.filter((g) => GEAR.includes(g)).map((g) => [g, MAX_GADGETS])) };
@@ -93,7 +94,7 @@ function choose(r: Raid, careful: boolean): Act {
   const hers = forWren(r, careful);
   if (hers) return hers;
   const bad = new Set(careful ? [...r.zombies.flatMap((z) => watched(r, z)), ...r.tiles.flatMap((t, i) => (t === 'x' ? [i] : [])), ...touchy(r), ...grabs(r).might, ...grabs(r).will, ...armed(r), ...onScreen(r), ...r.clocks.flatMap((c) => r.tiles.flatMap((_, i) => (apart(spot(i), c.at) <= 2 ? [i] : []))), ...(r.coming && r.coming.left <= 2 ? [idx(r.coming.at), ...watched(r, comer(r)!)] : [])] : []);
-  const done = r.turn > 160 || (grab && r.pal!.sent && !r.pal!.has) || !LOOT.some((l) => fits(r, l)) || (careful && r.hp === 1);
+  const done = r.turn > 160 || (grab && r.pal!.sent && !r.pal!.has) || (!LOOT.some((l) => fits(r, l)) && !(r.racks.length && !r.gotPanel)) || (careful && r.hp === 1);
   const goals = new Set<number>();
   if (!done && r.pal && !r.pal.sent) r.tiles.forEach((t, i) => (t === 'D' || t === 'K' || ((t === 'B' || t === 'A') && r.finds[i]?.length)) && goals.add(i));
   if (!done && !grab) r.tiles.forEach((t, i) => (searchable(t) && r.finds[i]?.length && !(LOOT.includes(r.finds[i][0] as Loot) && !fits(r, r.finds[i][0] as Loot)) && !(r.finds[i][0] === 'bandage' && r.hp >= HEARTS) && !(r.finds[i][0] === 'bottle' && r.bottles >= 3) || (t === 'G' && r.fuse && !r.power) || (t === 'K' && r.key) || (t === 'B' && fits(r, 'parts'))) && goals.add(i));
@@ -144,6 +145,18 @@ function choose(r: Raid, careful: boolean): Act {
     if (near.length) {
       goals.clear();
       goals.add(near[0]);
+    }
+  }
+  // With zombies in the way of everything, the control that would open the way to the most once they've moved
+  if (careful && !done && !grab && goals.size && r.racks.length && process.env.TILT !== 'none' && !safe()) {
+    const opens = (c: Raid) => {
+      const red = new Set(c.zombies.flatMap((z) => watched(c, z)));
+      return [...goals].filter((i) => wayTo(c, c.at, spot(i), (s) => red.has(idx(s)) || c.zombies.some((z) => same(z.at, s)))).length;
+    };
+    const best = r.racks.filter((k) => wayTo(r, r.at, k.at, (s) => bad.has(idx(s)) || zAt.has(idx(s)))).map((k) => ({ k, n: opens(afterwards(r, k)) })).filter((o) => o.n > 0).sort((a, b) => b.n - a.n || apart(a.k.at, r.at) - apart(b.k.at, r.at))[0];
+    if (best && r.zombies.every((z) => !z.bed || z.mood !== 'calm' || same(z.at, z.bed))) {
+      goals.clear();
+      goals.add(idx(best.k.at));
     }
   }
   if (careful && !done && !grab && goals.size && !r.foams.length && !cantUse(r, 'foam') && !safe()) return USE.foam;
@@ -219,6 +232,7 @@ export function play(seed: number, night: boolean, bot: Bot, tier = 1, site: Sit
   const r = newRaid({ ...setupOf(seed, night, tier, site), ...more });
   const acts: Act[] = [];
   const sprung: Springer[] = [];
+  let tilts = 0; // controls worked at the solar farm
   while (!r.over && acts.length < 400) {
     const slip = bot === 'clumsy' ? dice(seed, `slip${acts.length}`) : null;
     let a = slip && slip.next() < 0.2 ? slip.pick([...DIRS, '.'] as Act[]) : null;
@@ -226,8 +240,9 @@ export function play(seed: number, night: boolean, bot: Bot, tier = 1, site: Sit
     a ??= choose(r, bot !== 'reckless');
     acts.push(a);
     for (const e of act(r, a)) if (e.t === 'sprung') sprung.push(e.by);
+      else if (e.t === 'tilted' || e.t === 'boxon' || e.t === 'boxoff') tilts++;
   }
-  return { r, acts, sprung };
+  return { r, acts, sprung, tilts };
 }
 
 /** Whether zombies have every way to the road shut. Sleepers don't count: one hit moves them. */
@@ -245,9 +260,11 @@ function measure({ site, tier, night }: Case, N: number) {
   for (const bot of ['careful', 'clumsy', 'reckless'] as const) {
     let shut = 0;
     const by: Springer[] = [];
+    const worked = new Map<Raid, number>();
     const all = Array.from({ length: N }, (_, i) => {
-      const { r, acts, sprung } = play(i, night, bot, tier, site);
+      const { r, acts, sprung, tilts } = play(i, night, bot, tier, site);
       by.push(...sprung);
+      worked.set(r, tilts);
       const again = newRaid(setupOf(i, night, tier, site));
       if (acts.some((a) => (act(again, a), !again.over && trapped(again)))) shut++;
       return r;
@@ -255,7 +272,7 @@ function measure({ site, tier, night }: Case, N: number) {
     const won = all.filter((r) => r.over === 'left');
     const mean = (f: (r: Raid) => number, l = won) => (l.reduce((s, r) => s + f(r), 0) / (l.length || 1)).toFixed(1);
     const share = (n: number) => String(Math.round((100 * n) / N)).padStart(3);
-    console.log(`${site.padEnd(7)} tier ${tier} ${night ? 'night' : 'day  '} ${bot.padEnd(8)} home ${share(won.length)}%  ever trapped ${share(shut)}%  stock room ${share(all.filter((r) => r.power || (r.key && !r.tiles.includes('K'))).length)}%  stuck ${all.filter((r) => !r.over).length}  turns ${mean((r) => r.turn, all)}  hearts ${mean((r) => r.hp)}  parts ${mean((r) => r.bag.filter((b) => b === 'parts').length)}  food ${mean((r) => r.bag.filter((b) => b === 'food').length)}  scrap ${mean((r) => r.bag.filter((b) => b === 'scrap').length)}${site === 'brewery' ? `  taps ${mean((r) => r.opened.length, all)}  kettle ${share(won.filter((r) => r.gotKettle).length)}%` : ''}${WREN ? `  her step ${share(all.filter((r) => (r.wren ?? 0) > Number(WREN)).length)}%` : ''}  left behind ${share(all.filter(leftBehind).length)}%${by.length ? `  traps by ${(['you', 'zombie', 'roller', 'wheel', 'cumin'] as const).map((w) => `${w} ${(by.filter((o) => o === w).length / N).toFixed(1)}`).join(', ')}` : ''}`);
+    console.log(`${site.padEnd(7)} tier ${tier} ${night ? 'night' : 'day  '} ${bot.padEnd(8)} home ${share(won.length)}%  ever trapped ${share(shut)}%  stock room ${share(all.filter((r) => r.power || (r.key && !r.tiles.includes('K'))).length)}%  stuck ${all.filter((r) => !r.over).length}  turns ${mean((r) => r.turn, all)}  hearts ${mean((r) => r.hp)}  parts ${mean((r) => r.bag.filter((b) => b === 'parts').length)}  food ${mean((r) => r.bag.filter((b) => b === 'food').length)}  scrap ${mean((r) => r.bag.filter((b) => b === 'scrap').length)}${site === 'brewery' ? `  taps ${mean((r) => r.opened.length, all)}  kettle ${share(won.filter((r) => r.gotKettle).length)}%` : ''}${site === 'farm' ? `  worked ${mean((r) => worked.get(r)!, all)}  panel ${share(won.filter((r) => r.gotPanel).length)}%` : ''}${WREN ? `  her step ${share(all.filter((r) => (r.wren ?? 0) > Number(WREN)).length)}%` : ''}  left behind ${share(all.filter(leftBehind).length)}%${by.length ? `  traps by ${(['you', 'zombie', 'roller', 'wheel', 'cumin'] as const).map((w) => `${w} ${(by.filter((o) => o === w).length / N).toFixed(1)}`).join(', ')}` : ''}`);
   }
 }
 

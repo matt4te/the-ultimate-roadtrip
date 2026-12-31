@@ -596,6 +596,13 @@ export const LOOPS = {
     for (const [k, f] of [190, 215, 180, 170, 0, 205, 240, 200, 165, 0, 185, 225, 210, 175, 160, 0].entries()) if (f) note(k * 0.3 + 0.03, 0.22, f, 0.6, true);
     for (const [k, f] of [523, 659, 784, 659, 587, 698, 880, 698].entries()) note(k * 0.6, 0.5, f, 0.16, false);
   }) },
+  // Power boxes, out in the cold: one low note that wobbles a little
+  hum: { vol: 0.09, make: () => loop(4, (d) => {
+    for (let i = 0; i < d.length; i++) {
+      const t = (i / RATE) * Math.PI * 2;
+      d[i] = (Math.sin(t * 60) * 0.5 + Math.sin(t * 120) * 0.6 + Math.sin(t * 180) * 0.22 + Math.sin(t * 360) * 0.08) * (0.85 + 0.15 * Math.sin(t * 0.75));
+    }
+  }) },
   // A summer night, as if nothing had happened
   crickets: { vol: 0.1, make: () => loop(4, (d, n) => {
     for (const [f, every, off, v] of [[4180, 0.8, 0, 0.5], [4620, 1, 0.37, 0.3], [3890, 4 / 3, 0.7, 0.35]])
