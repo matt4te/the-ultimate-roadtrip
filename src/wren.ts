@@ -1,6 +1,7 @@
 // What Wren says, and the panels for her three visits. The rules are in src/rules/wren.ts, how she looks in src/wren-art.ts.
-// At your camp she's the mechanic: openWren(). All the words are first drafts. She's 16, good at this, and a bit insufferable about it. She never needed rescuing.
+// At your camp she's a friend, and the mechanic: openWren(). What you talk about there is in src/talks/wren.ts. All the words are first drafts. She's 16, good at this, and a bit insufferable about it. She never needed rescuing.
 import { CUMIN } from './cumin.ts';
+import { openFriend, type FriendLook } from './friends.ts';
 import { itemCard, type Item } from './item-card.ts';
 import { MOOSE } from './moose.ts';
 import { talk, type Person } from './people.ts';
@@ -8,14 +9,16 @@ import { pickMenu } from './pick-menu.ts';
 import { fit, FITTINGS, fittingsOf, fittingState, type Fitting } from './rules/bike.ts';
 import { HEARD } from './rules/calls.ts';
 import { isNight } from './rules/camp.ts';
+import { isReady } from './rules/friends.ts';
 import type { Raid } from './rules/raid.ts';
 import { blame, KEEP_OFF, LIST, RIDDEN, WORK, type Grade } from './rules/wren.ts';
 import type { Trip } from './rules/trip.ts';
 import { change, saveTrip, theTrip } from './save.ts';
+import { FED, LEVELS, STORIES, TALKS } from './talks/wren.ts';
 import { lookOf } from './towns/index.ts';
 import { FITTING_CARDS } from './towns/astoria-art.ts';
 import { button, el, panel } from './ui.ts';
-import { paintGraded, paintList, paintOvertime, paintWrenUp, WREN_CARDS } from './wren-art.ts';
+import { paintGraded, paintList, paintMark, paintOvertime, paintWrenUp, WREN_CARDS } from './wren-art.ts';
 
 export const WREN: Person = { name: 'Wren', paint: paintWrenUp };
 
@@ -130,7 +133,7 @@ export const AT_CAMP = {
     "“Moose sat on my toolbox for an hour. He didn't say anything. I didn't say anything. Best talk I've had all year.”",
   ],
   NIGHT: [
-    "“I'm not waiting for anybody. I'm just sitting where I can see the gap in the hedge. It's a good spot, that's all.”",
+    "“I'm just sitting where I can see the gap in the hedge. It's a good spot, that's all.”",
     "“At the school something always creaked at night. I knew all the creaks. ...I'm fine. Go to bed.”",
   ],
   /** Once you've heard Dad ask whether she eats. */
@@ -236,21 +239,63 @@ export function wrenHint(t: Trip) {
 }
 
 // ---- At camp ----
-/** She wants you: her bike still has no grade, or you have the parts for the one thing the road needs. */
-export const wantsYou = (t: Trip) => t.wren === RIDDEN && (!t.grade || (fittingsOf(t).includes('sidecar') && fittingState(t, 'sidecar') === 'ready'));
+/** What she's like to talk to, for the panel. What you talk about is in src/talks/wren.ts. */
+const FRIEND: FriendLook = {
+  person: WREN,
+  levels: LEVELS,
+  talks: TALKS,
+  stories: STORIES,
+  fed: FED,
+  snack: 'A plate of food',
+  mark: paintMark,
+  cards: {
+    2: {
+      name: 'Hold the flashlight',
+      about: "You held it for an hour. She says your aim is “improving”. Then she counted the wrenches again. Forty-seven.",
+      note: 'Some mornings and evenings, she may leave you a bit of scrap',
+      paint: WREN_CARDS.flashlight,
+    },
+  },
+};
 
-/** Walking up to her at camp: what she can add to the car, or once that's all done, only a chat. `nth`: how often you've asked. `onFit` gets what she built and what she says about it, once its card is closed. */
-export function openWren(nth: number, onFit: (id: Fitting, said: string) => void, onGrade: () => void) {
+type Buildable = keyof typeof AT_CAMP.FITS;
+/** What she can add to the car here, or has. */
+const herJobs = (t: Trip) => fittingsOf(t).filter((id): id is Buildable => id in AT_CAMP.FITS);
+const workLeft = (t: Trip) => herJobs(t).some((id) => !t.fitted.includes(id));
+/** You have the parts for the one thing the road needs. */
+const sidecarReady = (t: Trip) => fittingsOf(t).includes('sidecar') && fittingState(t, 'sidecar') === 'ready';
+/** She has something for you: her bike still has no grade, you have the parts for the sidecar, or she has a story to tell. */
+export const wantsYou = (t: Trip) => t.wren === RIDDEN && (!t.grade || sidecarReady(t) || isReady(t, 'wren'));
+
+/** Her everyday lines, in turn: by the day, and by how often you've been (`nth`). */
+export function everyday(t: Trip, nth: number) {
+  const night = isNight(t.half);
+  const { day, night: late } = lookOf(t).camp.wren ?? { day: AT_CAMP.DAY, night: AT_CAMP.NIGHT };
+  const lines = [...(t.grade ? [AT_CAMP.GRADED[t.grade]] : []), ...(night ? late : day), ...(t.calls.wren === HEARD ? [AT_CAMP.DAD] : []), ...(herJobs(t).length && !workLeft(t) ? [AT_CAMP.FINISHED] : [])];
+  return lines[(Math.floor(t.half / 2) + nth) % lines.length];
+}
+
+let offered = -1; // the half-day she last brought up the sidecar by herself
+
+/** Walking up to her at camp: you talk, with a button for work on the car while there's any. Before that comes her bike's grade, and then the sidecar, once each half-day.
+ *  `nth`: how often you've been. `onFit` gets what she built and what she says about it, once its card is closed. `onTalk`: something changed between you. */
+export function openWren(nth: number, { onFit, onGrade, onTalk }: { onFit: (id: Fitting, said: string) => void; onGrade: () => void; onTalk: () => void }) {
+  const t = theTrip()!;
+  if (!t.grade) return gradeHer(isNight(t.half), onGrade, [], true);
+  if (sidecarReady(t) && offered !== t.half) {
+    offered = t.half;
+    return openWork(nth, onFit, () => {});
+  }
+  openFriend('wren', FRIEND, everyday(t, nth), onTalk, workLeft(t) ? { text: 'Work on the car', open: (changed) => openWork(nth, onFit, changed ? onTalk : () => {}) } : undefined);
+}
+
+/** The menu of what she can add to the car. */
+function openWork(nth: number, onFit: (id: Fitting, said: string) => void, onLeave: () => void) {
   const t = theTrip()!;
   const night = isNight(t.half);
-  if (!t.grade) return gradeHer(night, onGrade, [], true);
-  const ids = fittingsOf(t).filter((id): id is keyof typeof AT_CAMP.FITS => id in AT_CAMP.FITS);
+  const ids = herJobs(t);
   const states = ids.map((id) => fittingState(t, id));
-  const finished = states.every((s) => s === 'done');
-  const { day, night: late, short } = lookOf(t).camp.wren ?? { day: AT_CAMP.DAY, night: AT_CAMP.NIGHT, short: AT_CAMP.SHORT };
-  const lines = [AT_CAMP.GRADED[t.grade], ...(night ? late : day), ...(t.calls.wren === HEARD ? [AT_CAMP.DAD] : []), ...(finished && ids.length ? [AT_CAMP.FINISHED] : [])];
-  const hello = lines[(Math.floor(t.half / 2) + nth) % lines.length];
-  if (finished) return speak('Wren', [hello], night, () => {}, 'Leave');
+  const { short } = lookOf(t).camp.wren ?? { short: AT_CAMP.SHORT };
   const count = (n: number) => `${n} ${n === 1 ? 'part' : 'parts'}`;
   pickMenu(WREN, `You have ${count(t.stash.parts)}`, ids.map((id, i) => {
     const { offer, already, said, about, note, paint } = AT_CAMP.FITS[id];
@@ -268,5 +313,5 @@ export function openWren(nth: number, onFit: (id: Fitting, said: string) => void
         itemCard({ name: FITTINGS[id].name, about, note, paint }, night, () => onFit(id, `Wren: ${said}`));
       } : null,
     };
-  }), Math.max(0, states.findIndex((s) => s !== 'done')), { hello, night });
+  }), Math.max(0, states.findIndex((s) => s !== 'done')), { night, onLeave });
 }

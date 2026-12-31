@@ -19,10 +19,14 @@ export type FriendLook = {
   cards: Partial<Record<number, Item>>;
   /** What they say after a snack. */
   fed: readonly string[];
+  /** What the button for one says, if it isn't a snack. */
+  snack?: string;
+  /** Shows how close you are, five in a row, about 26 wide around `x`: `full` goes from 0 to 1. A paw print if there's none. */
+  mark?: (g: Ctx, x: number, full: number) => void;
 };
 
-/** `line`: what they say when there's nothing new to talk about. `onClose` only runs if something changed. */
-export function openFriend(who: Companion, look: FriendLook, line: string, onClose: () => void) {
+/** `line`: what they say when there's nothing new to talk about. `onClose` only runs if something changed. `job`: something else to see them about. It takes the panel's place, and then has to call `onClose` itself if something changed. */
+export function openFriend(who: Companion, look: FriendLook, line: string, onClose: () => void, job?: { text: string; open: (changed: boolean) => void }) {
   const trip = () => theTrip()!;
   const night = isNight(trip().half);
   const { row, say } = talk(look.person, night);
@@ -38,6 +42,12 @@ export function openFriend(who: Companion, look: FriendLook, line: string, onClo
   }, 'gold');
   const leave = button('', () => shut(), 'plain');
   let changed = false;
+  const opened = performance.now();
+  const work = job ? button(job.text, () => {
+    if (performance.now() - opened < 400) return; // a double tap on whoever it is
+    close();
+    job.open(changed);
+  }, 'gold') : null;
 
   const keep = (t: Trip) => {
     saveTrip(t);
@@ -52,7 +62,7 @@ export function openFriend(who: Companion, look: FriendLook, line: string, onClo
     const { level, points } = trip().friends[who];
     const need = needed(level);
     const paws = sheet(130, 26, 3, (g) => {
-      for (let i = 0; i < TOP; i++) paw(g, 13 + i * 26, i < level ? 1 : i === level && need ? Math.min(1, points / need) : 0);
+      for (let i = 0; i < TOP; i++) (look.mark ?? paw)(g, 13 + i * 26, i < level ? 1 : i === level && need ? Math.min(1, points / need) : 0);
     });
     paws.setAttribute('role', 'img');
     paws.setAttribute('aria-label', `Friendship: ${level} of ${TOP}`);
@@ -75,7 +85,7 @@ export function openFriend(who: Companion, look: FriendLook, line: string, onClo
     note.textContent = isReady(t, who) ? `${look.person.name} has something to tell you.`
       : news || (canGrow(t, who) || t.friends[who].level === TOP ? '' : "That's as close as you get for now. It's a long road.");
     snack.hidden = !canFeed(t, who);
-    snack.textContent = `Give a snack (${SNACK_FOOD} food)`;
+    snack.textContent = `${look.snack ?? 'Give a snack'} (${SNACK_FOOD} food)`;
     leave.textContent = 'Leave';
     if (isReady(t, who)) offerStory();
   };
@@ -84,6 +94,7 @@ export function openFriend(who: Companion, look: FriendLook, line: string, onClo
     replies.hidden = false;
   };
   const tell = (i: number) => {
+    if (work) work.hidden = true; // not in the middle of that
     const next = trip().friends[who].level + 1;
     const story = look.stories[next] ?? [];
     if (i < story.length) {
@@ -99,7 +110,7 @@ export function openFriend(who: Companion, look: FriendLook, line: string, onClo
     else onClose();
   };
 
-  const close = panel(look.person.name, bond, row, replies, note, snack, leave);
+  const close = panel(look.person.name, bond, row, replies, note, snack, work ? el('div', { class: 'job' }, work, leave) : leave);
   showBond();
   const topic = nextTalk(trip(), who, look.talks);
   if (isReady(trip(), who)) tell(0);

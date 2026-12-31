@@ -156,7 +156,7 @@ export function paintToolbox(g: Ctx) {
 }
 
 // ---- For the cards, around (0, 0) ----
-export const WREN_CARDS: Record<'sidecar' | 'helmet', (g: Ctx, p: Palette) => void> = {
+export const WREN_CARDS: Record<'sidecar' | 'helmet' | 'flashlight', (g: Ctx, p: Palette) => void> = {
   sidecar(g, p) {
     // The bike, and just enough of the car to bolt it to
     g.save();
@@ -177,7 +177,51 @@ export const WREN_CARDS: Record<'sidecar' | 'helmet', (g: Ctx, p: Palette) => vo
     shape(g, '#ffc93c', () => { g.moveTo(-5, 4.6); g.lineTo(-3.6, -22); g.lineTo(3.6, -22); g.lineTo(5, 4.6); });
     for (const s of [-1, 1]) { oval(g, '#2f6b69', s * 14, -8, 3.6, 8, s * 0.35); oval(g, '#fff6dc', s * 24, 1, 4.4, 5.4); oval(g, '#2f6b69', s * 24, 1, 2.8, 3.8); } // and its holes for the ears
   },
+  /** Pointed where she's looking: at a wrench with her name on it. */
+  flashlight(g) {
+    dot(g, '#33324f', 0, 0, 40);
+    g.save();
+    g.beginPath();
+    g.arc(0, 0, 40, 0, TAU);
+    g.clip();
+    poly(g, 'rgba(255,212,94,.5)', -21, 14, -13, 22, 44, 4, 14, -44);
+    dot(g, 'rgba(255,240,190,.55)', 13, -10, 20);
+    g.save();
+    g.translate(3, 8);
+    g.rotate(0.6);
+    wrench(g, 25, 8.4, INK);
+    wrench(g, 25, 6.4, STEEL);
+    g.rotate(-Math.PI / 2);
+    g.fillStyle = RED;
+    g.font = '800 7px Jost, sans-serif';
+    g.textBaseline = 'middle';
+    g.fillText('WREN', 1, 0.4);
+    g.restore();
+    g.translate(-17, 18);
+    g.rotate(0.72);
+    box(g, INK, -5, 2, 10, 24, 3);
+    box(g, RED, -8, -5, 16, 9, 2);
+    box(g, '#ffe3a0', -7, -7, 14, 3, 1);
+    g.restore();
+  },
 };
+/** One of her wrenches, for how close you are: `full` from 0 to 1, filled from the bottom. */
+export function paintMark(g: Ctx, x: number, full: number) {
+  const one = (c: string) => {
+    g.save();
+    g.translate(x - 5.5, 21);
+    g.rotate(0.52);
+    wrench(g, 13, 4.6, c);
+    g.restore();
+  };
+  one('rgba(248,227,184,.25)');
+  g.save();
+  g.beginPath();
+  g.rect(x - 13, 24 - 22 * full, 26, 24);
+  g.clip();
+  one('#efb765');
+  g.restore();
+}
 /** Her shopping list, which is short. */
 export function paintList(g: Ctx) {
   g.save();

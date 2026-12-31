@@ -19,8 +19,8 @@ export type Choice = {
   fresh?: () => void;
 };
 
-/** `hello`: what they say until you pick something. With tabs, it opens on the one that `first` is on. */
-export function pickMenu(who: Person, purse: string, choices: Choice[], first: number, { hello = '', night = false } = {}) {
+/** `hello`: what they say until you pick something. With tabs, it opens on the one that `first` is on. `onLeave`: when you go without getting anything. */
+export function pickMenu(who: Person, purse: string, choices: Choice[], first: number, { hello = '', night = false, onLeave = () => {} } = {}) {
   const { row, say } = talk(who, night);
   let picked = choices[first];
   const get = button('', () => {
@@ -69,5 +69,8 @@ export function pickMenu(who: Person, purse: string, choices: Choice[], first: n
   pick(picked);
   marks();
   if (hello) say(hello);
-  const close = panel(who.name, row, tabs.length > 1 ? el('div', { class: 'tabs shelves' }, ...heads) : null, el('div', { class: 'stacked' }, ...lists), el('p', { class: 'note', text: purse }), get, button('Leave', () => close(), 'plain'));
+  const close = panel(who.name, row, tabs.length > 1 ? el('div', { class: 'tabs shelves' }, ...heads) : null, el('div', { class: 'stacked' }, ...lists), el('p', { class: 'note', text: purse }), get, button('Leave', () => {
+    close();
+    onLeave();
+  }, 'plain'));
 }

@@ -110,6 +110,12 @@ function practiceTrip() {
     const level = Math.min(Math.max(n('dog'), 1), TOP);
     t.friends.cumin = { ...t.friends.cumin, level, points: q.has('ready') ? needed(level) : 0 };
   }
+  if (q.has('bird')) {
+    // What Dad calls Wren: she's at camp, and this is how close you are
+    Object.assign(t, { wren: RIDDEN, handed: false, grade: t.grade ?? 'A' });
+    const level = Math.min(Math.max(n('bird'), 1), TOP);
+    t.friends.wren = { ...t.friends.wren, level, points: q.has('ready') ? needed(level) : 0 };
+  }
   if (q.has('scene')) {
     // That one is waiting, and you've seen those before it
     Object.assign(t, { moose: WON_OVER, cumin: YOURS });

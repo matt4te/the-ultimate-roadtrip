@@ -23,12 +23,12 @@ import { holds, nextCall, onRadio, signWaits, tuneIn } from '../rules/calls.ts';
 import { giftWaits, hasBench } from '../rules/bench.ts';
 import { isNight, isUsable, keepBack, STEP, step, type Camp as Place, type Dir, type Spot, type Thing, type Usable } from '../rules/camp.ts';
 import { dogSeat, YOURS } from '../rules/cumin.ts';
-import { canTalk, COMPANIONS, isReady, leftFor } from '../rules/friends.ts';
+import { canTalk, isReady, leftFor } from '../rules/friends.ts';
 import { hasStreet, TOWNS } from '../rules/journey.ts';
 import { restsAt, seat, WON_OVER, type Rest } from '../rules/moose.ts';
 import { newLoot, wantsTip } from '../rules/tips.ts';
 import { nearness, sawScene, sceneDue, sitBy } from '../rules/together.ts';
-import { campOf, sleep, SLEEP_FOOD, type Trip } from '../rules/trip.ts';
+import { campOf, sleep, SLEEP_FOOD } from '../rules/trip.ts';
 import { benchAt, RIDDEN, workbenchAt } from '../rules/wren.ts';
 import { askedToSettle, change, practising, saveTrip, savingFails, theTrip } from '../save.ts';
 import { settle, type Settling } from '../settle.ts';
@@ -36,13 +36,12 @@ import { ambience, goOn, music, play } from '../sound.ts';
 import { Swipes } from '../swipe.ts';
 import { showLoot, showTip } from '../tips.ts';
 import { lookOf } from '../towns/index.ts';
-import * as cuminLeft from '../talks/cumin.ts';
-import { LEFT } from '../talks/moose.ts';
+import { morning } from '../talks/left.ts';
 import { BENCH } from '../talks/bench.ts';
 import { SCENES } from '../talks/together.ts';
 import { paintBall, playTogether } from '../together.ts';
 import { button, el, panel, panelOpen, setNight, show } from '../ui.ts';
-import { AT_CAMP, openWren, wantsYou } from '../wren.ts';
+import { AT_CAMP, everyday, openWren, wantsYou } from '../wren.ts';
 import { paintTallBike, paintWren, paintWrenAtCamp } from '../wren-art.ts';
 
 const STEP_MS = 130;
@@ -68,6 +67,7 @@ export class Camp extends Phaser.Scene {
   private kettle: Spot | null = null; // the copper kettle, from Bend's brewery
   private bongs = 0; // what's been said about it
   private benchMade = () => {}; // shows what's new after it
+  private wrenBubble = () => {}; // and whether she wants to talk
   private rest: Rest = 'open';
   private asleep = false; // he's on the book from Portland
   private book: Spot | null = null; // where that lies: under him, or on its own while he's in the basket
@@ -322,14 +322,23 @@ export class Camp extends Phaser.Scene {
         const lamp = keep('wren', this.add.circle(s.x + t * 0.48, s.y + t * 0.02, t * 0.42, 0xffcf73, 0.2).setDepth(101));
         this.tweens.add({ targets: lamp, alpha: 0.5, duration: 1300, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
       }
-      if (wantsYou(trip)) {
-        make('wren-bubble', 40, 40, (g) => {
+      // A bubble when she wants to talk, and a "!" when it matters
+      let shows: '' | 'wren-talk' | 'wren-wants' = '';
+      let bubble: Phaser.GameObjects.Image | null = null;
+      this.wrenBubble = () => {
+        const now = theTrip()!;
+        const wants = wantsYou(now) ? 'wren-wants' : canTalk(now, 'wren') ? 'wren-talk' : '';
+        if (wants === shows || !wants) return; // once you've talked, the scene starts again
+        shows = wants;
+        make(wants, 40, 40, (g) => {
           g.translate(20, 18);
-          paintBubble(g, true);
+          paintBubble(g, wants === 'wren-wants');
         });
-        const b = keep('wren', this.add.image(s.x + t * 0.2, s.y - t * 0.86, 'wren-bubble').setDepth(102));
-        this.tweens.add({ targets: b, y: b.y - t * 0.08, duration: 700, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
-      }
+        if (bubble) return void bubble.setTexture(wants);
+        bubble = keep('wren', this.add.image(s.x + t * 0.2, s.y - t * 0.86, wants).setDepth(102));
+        this.tweens.add({ targets: bubble, y: bubble.y - t * 0.08, duration: 700, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
+      };
+      this.wrenBubble();
     }
     if (this.wren && hasBench(trip)) {
       const others = [this.moose, this.cumin, this.book].filter((s) => s !== null);
@@ -361,6 +370,7 @@ export class Camp extends Phaser.Scene {
         draw();
         pic.setTexture('workbench').setOrigin(0.5, 50 / 80);
         mark?.setVisible(false);
+        this.wrenBubble(); // building something brings her closer
       };
     }
     const shown = built && things.get(built === 'helmet' ? 'cumin' : 'car')?.[0];
@@ -640,7 +650,11 @@ export class Camp extends Phaser.Scene {
   private wrenTalks(): void {
     if (theTrip()!.grade && giftWaits(theTrip()!)) return this.toBench();
     this.swipes.release();
-    openWren(this.asked++, (built, said) => this.scene.restart({ news: said, built }), () => this.scene.restart());
+    openWren(this.asked++, {
+      onFit: (built, said) => this.scene.restart({ news: said, built }),
+      onGrade: () => this.scene.restart(),
+      onTalk: () => this.scene.restart({ news: `Wren: ${everyday(theTrip()!, this.asked++)}` }),
+    });
   }
 
   private mooseTalks() {
@@ -653,17 +667,6 @@ export class Camp extends Phaser.Scene {
     this.swipes.release();
     // Something may have changed: the food, where he sits, or whether he has more to say
     openFriend('moose', MOOSE, lines[this.said++ % lines.length], () => this.scene.restart({ news: `Moose: ${lines[this.said++ % lines.length]}` }));
-  }
-
-  /** What they left while you slept, in words. It's in the stash already. */
-  private leftByFriends(t: Trip) {
-    const what = { food: 'some food', scrap: 'a bit of scrap', parts: 'a part', silly: '' };
-    return COMPANIONS.flatMap((who) => {
-      const left = leftFor(t, who);
-      if (!left) return [];
-      const lines = who === 'moose' ? LEFT : left === 'silly' ? cuminLeft.LEFT_SILLY : cuminLeft.LEFT;
-      return [lines[t.half % lines.length].replace('{}', what[left])];
-    }).join(' ');
   }
 
   private arrive() {
@@ -723,7 +726,7 @@ export class Camp extends Phaser.Scene {
         close();
         this.busy = true;
         this.cameras.main.fadeOut(350, 21, 18, 40);
-        this.cameras.main.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => this.scene.restart({ news: this.leftByFriends(rested) }));
+        this.cameras.main.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => this.scene.restart({ news: morning({ moose: leftFor(rested, 'moose'), cumin: leftFor(rested, 'cumin'), wren: leftFor(rested, 'wren') }, rested.half) }));
       }), cards, button('Not yet', () => close(), 'plain'));
   }
 }

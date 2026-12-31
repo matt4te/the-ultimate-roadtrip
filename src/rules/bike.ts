@@ -1,7 +1,7 @@
 // The bike, and the cars after it: what the mechanic in each town does to them, in what order, and what it costs.
 import { LIST, RIDDEN } from './wren.ts';
 import { isNight } from './camp.ts';
-import { headStart, HEATER_PUSH, HELMET_PUSH } from './friends.ts';
+import { builtYou, headStart, HEATER_PUSH, HELMET_PUSH } from './friends.ts';
 import { TOWNS } from './journey.ts';
 import type { Trip } from './trip.ts';
 
@@ -61,9 +61,10 @@ export function repair(t: Trip): Trip | null {
 
 export const fittingState = (t: Trip, id: Fitting) => (t.fitted.includes(id) ? 'done' : t.stash.parts < FITTINGS[id].parts ? 'short' : 'ready');
 
-/** Adds it to the car, or null if you can't right now. The heater brings you closer to Moose, and the helmet to Cumin. */
+/** Adds it to the car, or null if you can't right now. The heater brings you closer to Moose, and the helmet to Cumin. At camp it's Wren who does it, so that brings you closer to her. */
 export function fit(t: Trip, id: Fitting): Trip | null {
   if (!fittingsOf(t).includes(id) || !fitterIn(t) || nextRepair(t) || fittingState(t, id) !== 'ready') return null;
-  const got: Trip = { ...t, fitted: [...t.fitted, id], stash: { ...t.stash, parts: t.stash.parts - FITTINGS[id].parts } };
+  const done: Trip = { ...t, fitted: [...t.fitted, id], stash: { ...t.stash, parts: t.stash.parts - FITTINGS[id].parts } };
+  const got = t.place === 'camp' ? builtYou(done) : done; // a garage in town is somebody else's work
   return id === 'heater' ? headStart(got, 'moose', HEATER_PUSH) : id === 'helmet' ? headStart(got, 'cumin', HELMET_PUSH) : got;
 }

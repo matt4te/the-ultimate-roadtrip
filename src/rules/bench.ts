@@ -1,5 +1,6 @@
 // Wren's workbench, at every camp from Bend on: put two things together. What a gadget does on a raid is in src/rules/gadgets.ts, and the words are in src/talks/bench.ts.
 // To add a pair: a line in RECIPES. A new material needs its id in Stuff and STUFF, and how many you have in haveOf(), and what make() takes. Then its picture in src/bench.ts, and a line for each new pair in src/talks/bench.ts.
+import { builtYou } from './friends.ts';
 import type { Gadget } from './gadgets.ts';
 import { TOWNS } from './journey.ts';
 import type { Loot } from './raid.ts';
@@ -55,11 +56,11 @@ export function recipeState(t: Trip, r: Recipe): 'done' | 'full' | 'short' | 're
   return shortOf(t, r) ? 'short' : 'ready';
 }
 
-/** Makes it, there and then, or null if you can't right now. */
+/** Makes it, there and then, or null if you can't right now. Having her build something brings you closer to Wren. */
 export function make(t: Trip, r: Recipe): Trip | null {
   if (!hasBench(t) || !workedOut(t, r) || recipeState(t, r) !== 'ready') return null;
   const { food = 0, scrap = 0, parts = 0, bottle = 0 } = r.cost;
-  const spent: Trip = { ...t, bottles: t.bottles - bottle, stash: { food: t.stash.food - food, scrap: t.stash.scrap - scrap, parts: t.stash.parts - parts } };
+  const spent: Trip = { ...builtYou(t), bottles: t.bottles - bottle, stash: { food: t.stash.food - food, scrap: t.stash.scrap - scrap, parts: t.stash.parts - parts } };
   if ('better' in r) return { ...spent, better: BETTER.filter((b) => b === r.better || t.better.includes(b)) };
   return { ...spent, gadgets: { ...t.gadgets, [r.gadget]: t.gadgets[r.gadget] + 1 } };
 }

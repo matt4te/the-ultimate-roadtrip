@@ -34,7 +34,7 @@ Zombies end the first two visits, but only on screen: `mooseScared()` in `src/sc
 - Balance on 2026-12-28, with `MOOSE=1 npm run sim 150`: full raids bring home the same as without him. `MOOSE=grab`, where bots only send him in and leave: 1 part at the gas station in about half the turns (a full raid by day gets 2.2).
 
 ## The friendship
-Made for every companion: rules in `src/rules/friends.ts`, the panel in `src/friends.ts`, and each one's words in `src/talks/`. Moose is the first. What's different for Cumin is in `cumin-camp.md`.
+Made for every companion: rules in `src/rules/friends.ts`, the panel in `src/friends.ts`, and each one's words in `src/talks/`. Moose is the first. What's different for Cumin is in `cumin-camp.md`, and for Wren in `wren-camp.md`.
 - `trip.friends.moose` holds his level (1 to 5), the points towards the next one, the half-day of the last conversation and the last snack, and the conversations you've had, by id. A save without it starts at level 1. It means nothing until he's won over (`joined()`).
 - Points come from `talked()`, `feed()` and, for a raid with him, `comeBack()`. `closer()` adds them only while the next level is open (`canGrow()`: `opens` in `BONDS` says which town opens each). Points past a full level are lost, on purpose. Not those of `headStart()`, for the heater in the car (`HEATER_PUSH`): what doesn't fit counts for the next level, and waits if that one isn't open yet. So `points` can be more than `needed()`.
 - With enough points he's `isReady()`: a "!" over him, and tapping him tells the level's story. `levelUp()` comes at its end, so closing it halfway only means hearing it again.

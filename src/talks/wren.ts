@@ -1,0 +1,168 @@
+// What you and Wren talk about at camp. Only words, so scripts/check.ts can go through them. Matt has said yes to the noise, the rules, the evaluation and the cold bolts. The rest are first drafts.
+// She's flat and practical, and cares a lot, but only ever about wrenches. She likes being taken seriously, or argued with. She can't stand being called cute, or being told she's right too fast.
+// She's 16, and you look out for her: it's never romantic. Nothing may explain why she watches the road, or hint at somebody she's waiting for.
+// Kevin is a wrench, but only her story at level 2 says so. Before that she talks about him as if he were a person.
+// Lines have to fit beside her portrait at 375 wide: about 120 letters. Replies go on one line: about 34.
+import type { Story, Talk } from '../rules/friends.ts';
+
+/** How much she lets you touch, by level. The panel shows it by her name. */
+export const LEVELS = ["Don't touch anything", 'Hold the flashlight', 'Borrow a wrench', 'Touch anything', 'Your own wrench'];
+
+/** One each half-day, in this order. The id is saved, so never change one. */
+export const TALKS: readonly Talk[] = [
+  {
+    id: 'noise',
+    line: '“Your car goes tick-tick-CLUNK. I fixed the tick. I need you to choose how you feel about the clunk.”',
+    replies: [
+      { say: 'Is the clunk dangerous?', back: "“No. It's just rude.”" },
+      { say: 'Keep it. It sounds like Kevin.', back: "“...It DOES. Okay. The clunk stays. But it's on thin ice.”", liked: true },
+      { say: "Can't you fix both?", back: "“I can fix ANYTHING. I'm asking what you want. Those are different departments.”" },
+    ],
+  },
+  {
+    id: 'rules',
+    line: "“I have three rules. One: don't touch that. Two: see one. Three isn't finished yet.”",
+    replies: [
+      { say: "What's three about?", back: "“You. It's about you. That's why it isn't finished.”" },
+      { say: 'Two is just one again.', back: "“It's a BACKUP. You never have just one of anything. ...You READ them, though. Nobody reads them.”", liked: true },
+      { say: "I'll try to remember.", back: "“You don't have to remember. It's painted on the toolbox. And on your tent.”" },
+    ],
+  },
+  {
+    id: 'evaluation',
+    when: 'day',
+    line: "“I wrote you an evaluation. It's one page. There's a graph.”",
+    replies: [
+      { say: 'Did I pass?', back: "“It's not pass or fail. It's a graph. You're the dotted line.”" },
+      { say: 'I want to dispute the graph.', back: '“In WRITING? ...Nobody ever disputes the graph. Okay. Okay! Sit down.”', liked: true },
+      { say: "That's cute.", back: '“It has AXES.”' },
+    ],
+  },
+  {
+    id: 'cold',
+    when: 'night',
+    line: "“I can tell the time by how cold the bolts are. It's late. It's nearly quarter to thirteen-millimeter.”",
+    replies: [
+      { say: "That's not how time works.", back: "“It's how BOLTS work. Get a clock, and we'll race. ...I already have a clock. I'm already racing it.”", liked: true },
+      { say: 'How can you tell?', back: "“I check them. All of them. It takes so long that it's always later.”" },
+      { say: 'Go to sleep, Wren.', back: "“I AM. This is my wind-down. I tighten things until I'm calm.”" },
+    ],
+  },
+  {
+    id: 'morning',
+    line: "“Your dog says good morning to every one of my wrenches. By name. It takes a while. It's the same name.”",
+    replies: [
+      { say: "That's so cute.", back: "“It's not cute. It's a ROUTINE.”" },
+      { say: 'Start with the small ones.', back: "“By SIZE? ...That's so much faster. I'm drawing him a chart. He can't read. I'm drawing it ANYWAY.”", liked: true },
+      { say: 'Do they say it back?', back: "“They're WRENCHES. ...He says one did. I'm keeping an eye on that one.”" },
+    ],
+  },
+  {
+    id: 'driving',
+    line: "“I'm sixteen. So legally, I could drive. I'm not asking. I'm just bringing it up. I brought a diagram.”",
+    replies: [
+      { say: 'Show me the diagram.', back: '“This is the car. This is me. This is you, in the back, being impressed. Questions?”', liked: true },
+      { say: 'Do you have a license?', back: "“Does ANYBODY? Who's checking? ...I have a library card. It's laminated.”" },
+      { say: 'Nice try.', back: "“That wasn't a TRY. A try has a second page.”" },
+    ],
+  },
+  {
+    id: 'crickets',
+    when: 'night',
+    line: '“It\'s too quiet to work. At the school I had a hammer, a bell and six traps. Here I have crickets.”',
+    replies: [
+      { say: 'Are the crickets bad?', back: "“They're not on a BEAT. One of them comes in late. It's the same one every time.”" },
+      { say: 'You could fix that one.', back: "“With a very small hammer. ...I HAVE a very small hammer. Don't wait up.”", liked: true },
+      { say: 'Get some sleep.', back: "“YOU get some sleep. I'm supervising.”" },
+    ],
+  },
+
+  // ---- One for each place ----
+  {
+    id: 'portland',
+    town: 3,
+    line: '“All these roses have little signs with their names on. Somebody in this town GETS it.”',
+    replies: [
+      { say: 'Which one is the best?', back: "“That one. It's got thorns AND a label. I didn't read which.”" },
+      { say: "They're in the wrong order.", back: "“They ARE! It goes by COLOR! Who finds anything by color? I've moved four. Don't tell the roses.”", liked: true },
+      { say: 'Did you smell one?', back: "“I did. It smelled like a rose. It's doing its job. I have no notes.”" },
+    ],
+  },
+  {
+    id: 'bend',
+    town: 4,
+    line: '“This river goes NORTH. I checked the map twice. Everything else goes down. Who signed off on that?”',
+    replies: [
+      { say: 'Rivers can do that.', back: "“They CAN. I'm just saying nobody asked.”" },
+      { say: 'Is that bad for the car?', back: "“The car's fine. The car's on the bank. This is about STANDARDS.”" },
+      { say: 'Was the map upside down?', back: "“I thought of that. I turned it over. Now it's the back of the map. ...Good check, though. That was a real check.”", liked: true },
+    ],
+  },
+
+  // ---- What she builds ----
+  {
+    id: 'bench',
+    bench: true,
+    line: "“People get nervous at my bench. They pick two things, and look at me like it's a TEST. It's not graded.”",
+    replies: [
+      { say: 'What if I pick three?', back: "“Three isn't a pick. Three's a PROJECT. ...Which three? No, wait. I need a bigger pencil.”", liked: true },
+      { say: 'What if it was graded?', back: "“Then you'd have a B. You were fast. Fast isn't on the list.”" },
+      { say: "I'm not nervous.", back: '“You said ‘um’ to the scrap. I heard it. The SCRAP heard it.”' },
+    ],
+  },
+  {
+    id: 'sidecar',
+    fitted: 'sidecar',
+    line: "“From up there I see the road before you get to it. So I'm the front of the car. You're more like the middle.”",
+    replies: [
+      { say: "I'm the one driving.", back: "“You're the one STEERING. ...Okay. That's a real argument. We can split it. I get the hills.”", liked: true },
+      { say: 'What can you see?', back: '“Roofs. Gutters. So many frisbees. Nobody has EVER looked up there.”' },
+      { say: 'Hold on tight up there.', back: "“I have a seat belt. It's a bike chain. It's a very GOOD bike chain.”" },
+    ],
+  },
+  {
+    id: 'helmet',
+    fitted: 'helmet',
+    line: "“The helmet has passed eleven tests. I only planned one. He keeps coming back and saying ‘AGAIN’.”",
+    replies: [
+      { say: 'Is it holding up?', back: "“Not a scratch. The tree has one. I'm sending the tree a form.”", liked: true },
+      { say: 'Is HE holding up?', back: "“I checked his eyes with a flashlight. He licked the flashlight. So that's normal.”" },
+      { say: 'Make one for Moose.', back: '“I measured him. He let me. Then he looked at me, and I stopped having measured him.”' },
+    ],
+  },
+  {
+    id: 'rack',
+    fitted: 'rack',
+    line: '“I have a system for the roof rack. Heavy things low, light things high, and nothing up there that ROLLS.”',
+    replies: [
+      { say: 'Good system.', back: "“You said that fast. You didn't even look at it.”" },
+      { say: 'The spare tire rolls.', back: "“...The spare tire ROLLS. It's been up there the WHOLE time. Hold my pencil. Don't USE it.”", liked: true },
+      { say: 'Where do my things go?', back: "“In the corner. It's a good corner. It has a label. It says ‘corner’.”" },
+    ],
+  },
+];
+
+/** What she tells you on reaching each level. The next ones come with the towns that open them (`opens` in src/rules/friends.ts). */
+export const STORIES: Partial<Record<number, Story>> = {
+  2: [
+    { line: "“Forty-eight wrenches. I count them at night. It's not a problem, it's inventory.”", replies: ['How many today?', "That's a lot of wrenches."] },
+    { line: "“Forty-seven. Kevin's missing. He's a ten. It's ALWAYS the ten. Everything on earth is held together by tens.”", replies: ['Kevin is a wrench?', 'Where did he go?'] },
+    { line: "“He's the BEST wrench. I put him down in March, for one second. ONE. I've checked the box. I've checked the box's box.”", replies: ['And then?', 'Poor Kevin.'] },
+    { line: "“So I painted my name on the other forty-seven. And then on the paint. Nobody's lost one since. I mean me.”", replies: ['Can I help look?', 'It works.'] },
+    { line: "“You can hold the flashlight. It's not a wrench. We're not there yet. Point it where I'm LOOKING.”", replies: ['Like this?'] },
+  ],
+};
+
+/** After a plate of food, sitting down. */
+export const FED = [
+  "“I'm in the middle of something. ...Fine. I'm sitting. Look how much I'm sitting.”",
+  "“It's beans. I'm eating them off a plate, so it counts as dinner.”",
+  '“I ate it. I washed the plate. The plate had a wobble, so I fixed the plate.”',
+];
+
+/** By your bed when you wake up. */
+export const LEFT = [
+  "Wren left you {}. “It's not a present. It's surplus.”",
+  "Wren left you {}. “I had two of those. Now we're even.”",
+  "Wren left you {}. “It's sorted. Don't unsort it.”",
+];

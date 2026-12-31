@@ -235,12 +235,12 @@ Built. Matt decided the details on 2026-12-30:
 **Wren at camp** (built, for Matt to try). All the words are first drafts.
 - She stands by the car with her toolbox, day and night. Until the sidecar is on, her tall bike leans on the hood. A "!" shows when you have the parts for the sidecar, or when the bike still needs its grade. Portland's garage stays shut.
 - Tap her for what she builds: the sidecar, Cumin's helmet, and the roof rack if you skipped it. Each shows on the car or on Cumin right away, wherever they're drawn.
-- She has a few everyday lines, by day, by night, one about the grade you gave, and one about eating sitting down once Dad has called. Her friendship, with levels and stories, comes in a later round (Matt, 2026-12-30).
+- She has a few everyday lines, by day, by night, one about the grade you gave, and one about eating sitting down once Dad has called. Her friendship is below.
 - If the game closed before you graded her bike, she asks at camp.
 - Moose has something to say about the sidecar, and Cumin about his helmet, once each.
 - Dad's second call: you answer three times. He asks whether she eats, and how old she is, and then whether anybody knows where she is. She has no dot, so he draws a bird. The card is “Two dots, a potato and a bird”. Only the road out waits for it.
 
-**Wren's friendship: how much she lets you touch.** Designed with Matt on 2026-12-30, not built yet. It works as Moose's does: five levels, one new conversation each half-day with three replies, and it never goes down. The first thing she ever told you was “Don't touch that”, so her levels are about her tools. She's a kid you look out for, and it's never romantic.
+**Wren's friendship: how much she lets you touch.** Designed with Matt on 2026-12-30. Levels 1 and 2 are built, for Matt to try. The rest isn't. It works as Moose's does: five levels, one new conversation each half-day with three replies, and it never goes down. The first thing she ever told you was “Don't touch that”, so her levels are about her tools. She's a kid you look out for, and it's never romantic.
 - **Her voice is flat and practical** (Matt). She cares a lot, but only ever about wrenches, and there's no big sad secret in her stories. She watches the road for a big rig to strip for parts. Whether there's more to that stays open: “We will find out later.” So no line may explain it, or hint at someone she's waiting for.
 - **Kevin** is ostensibly the name of her favorite tool (Matt). She talks about him as if he were a person.
 
@@ -521,7 +521,8 @@ Burns' two upgrades: bag + string is a drawstring, and the first bite of each ra
 
 **Portland's numbers.** The tall bike takes 2 parts and then 2 more (built: the bots have those after 4 raids, and the food after 8). The sidecar takes 3, Cumin's helmet 2 and the roof rack 3, so 7 are needed and 12 do everything. The bots have those 7 after 7 raids, and the food for the road still takes 8, so it isn't a grind, and the bike stays at 2 and 2. The helmet is worth 7 points of Cumin's friendship, half of what his third level takes. The workshop has about 2 parts by day and 3 by night, and the bookstore a few. Batteries cost about 2 scrap. Check it all with the bots before Matt plays.
 
-**Wren's friendship, the details** (Claude's, for Matt to try once it's built). All the words are first drafts.
+**Wren's friendship, the details** (Claude's, for Matt to try: level 2 and 13 conversations are built, in `src/talks/wren.ts`). All the words are first drafts.
+- **As built:** if you have the parts for the sidecar, tapping her opens that menu first, once each half-day. The five signs for how close you are are wrenches, not paw prints. Work done by a garage in town doesn't bring her closer. The horn waits for level 3, and the solar sidecar for Burns.
 - **Numbers:** a conversation is 1 point, or 2 for the reply she likes. A plate of food costs 1 food and is 1 point, and so is something she built. The levels take 8, 14, 18 and 22, as Moose's do. Without building anything, her second level takes 3 or 4 half-days.
 - **What she leaves:** from level 2, scrap about one sleep in four. From level 3, one time in three it's an alarm clock or marbles instead, and scrap if you have two of those already. From level 4, one sleep in two, and it can be a part.
 - **What she likes in a reply:** being taken seriously, or argued with. She can't stand being called cute, or being told she's right too fast.
