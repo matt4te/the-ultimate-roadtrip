@@ -112,6 +112,7 @@ What waits for Matt to play it, gathered from the sections above and below.
 - [ ] Check the hardest nights again once Matt has played them, at the sawmill and the film museum. If they feel unfair, the hard hat goes first
 - [ ] Make barking matter at the docks: bots that ignore it still bring home the most food. Matt plays it first, now that there are fish heads, then decides how much harsher
 - [ ] Portland on a real trip, now to the end: the line at the food cart, the bookstore, the warning before another zombie, Wren's three visits, the sidecar, and the road out. Whether the parts are a grind: bots have them after 7 raids, and the road's food after 8. Whether 12 turns of overtime feels tense or just long, whether her lines sound like her, and whether the workshop is too easy: bots got home 87 to 100% of the time before she was in it
+- [ ] The trekking poles, in Bend: are they ever worth taking instead of the bat? Bots get home with only the poles in 41 to 74% of raids at the video store. If they're too weak, zombies stay down longer than 4 turns first
 - [ ] Then decide whether "Rethink how raids play" should come sooner. Not before
 
 ## Small additions
@@ -144,7 +145,9 @@ Portland, where Wren the teen mechanic is. Designed with Matt on 2026-12-30 (det
 - [ ] Wren on raids: she gets dead machines running
 - [x] The road out, where Wren pulls the right bike from the heap, and Portland's postcard
 - [x] The book from the bookstore at camp, with Moose asleep on it
-- [ ] Wren's friendship: her levels and stories. To be designed. For now she has everyday lines
+- [x] Design Wren's friendship with Matt: her levels and stories
+- [ ] Wren's friendship up to level 2: about 12 conversations, the car work in the same panel, a plate of food, a point when she builds something, scrap she leaves you, and the story about Kevin
+- [ ] Her first scene, once level 2 is in: she asks Cumin for a wrench
 
 ## Fifth town
 Bend, where crafting starts: bring your own trick. Designed with Matt on 2026-12-30 (details in `docs/DESIGN.md`). On practice links only, until its road out is done.
@@ -152,20 +155,21 @@ Bend, where crafting starts: bring your own trick. Designed with Matt on 2026-12
 - [x] The ride there, its camp by the river, where the car rolls to a stop, and Dad's first call
 - [x] Its street by day and night: the hiker's shop, the flip-flop lost and found, two people at night, and the video store with its card
 - [x] Wren's workbench, running before the first raid in Bend: put two things together. She gives you the scrap and the part for your first alarm clock. The alarm clock, marbles, soup, the sandwich joke, and the first two upgrades (a quiet bat, one more cast)
-- [ ] Packing: one hand, for the bat or the trekking poles, and a belt with 3 loops for everything else, with the clanking scene that introduces it. Run the bots before and after, because raids get harder, and check the video store's balance again
-- [ ] The trekking poles in the hiker's shop: the other thing for your hand, so together with packing or right after it
+- [x] Packing: one hand, for the bat or the trekking poles, and a belt with 3 loops for everything else, with the clanking scene that introduces it. Run the bots before and after, because raids get harder, and check the video store's balance again
+- [x] The trekking poles in the hiker's shop: the other thing for your hand, so together with packing or right after it
 - [x] The first raid: the video store, “Kindly Rewind”, where TVs hold zombies' attention until the tape runs out
 - [ ] The second raid: the brewery, with foam to hide in, and the kettle in the back room. Then the foam bottle at the bench
 - [ ] The still, on its bike trailer: brew the fuel, the main milestone. Dad's second call, and fuel as a material
 - [ ] The fuel gadgets, the bottle rocket and the toy car, and the shop's bear bell
 - [ ] The road out, where a toy car leads the zombies off the roundabout. Bend's postcard, and opening the road from Portland. Then check the whole town with `npm run economy`
+- [ ] Wren's friendship at level 3, after level 2 is built: the big rig story, the gadgets she leaves you, and talks about Bend and the workbench. Then her second scene, where Moose sits on the tool she needs
 - [ ] After the video store: an overdue tape at camp, with a late fee that keeps growing
 
 ## Sixth town
 Burns: everyone wants to be comfortable. By day the zombies look for shade, and by night for warmth. Designed with Matt on 2026-12-30 (details in `docs/DESIGN.md`). In build order, one session each. The two raids can be built side by side once the street is in, if they agree who edits the shared raid files. The SUV needs both.
 - [x] Design it with Matt
-- [ ] The ride there, with the hitchhiker nobody lets in and the card that introduces hitchhikers, its camp in the round barn, and Dad's first call
-- [ ] Its street by day and night: the solar saleswoman's shop, the town poet, the lady with the last ice cube, the ball of string, and the haystack to search
+- [x] The ride there, with the hitchhiker nobody lets in and the card that introduces hitchhikers, its camp in the round barn, and Dad's first call
+- [ ] Its street by day and night: the solar saleswoman's shop, the town poet, the lady with the last ice cube, the ball of string, and the haystack to search. The shop also needs words for the trekking poles, which it sells to anyone who skipped them
 - [ ] Shade and warmth, and the solar farm: tilt the panels, and the zombies move with the shade
 - [ ] The dance hall: do the zombies' line dance, and they take you for one of them
 - [ ] The SUV, which Wren builds from the hatchback, its dead battery, Dad's radio going quiet, and the solar sidecar that fixes both. All your equipment moves over
@@ -220,6 +224,7 @@ Matt wants to get through a few towns first. It sits before the van towns becaus
 
 ## Later, not to be forgotten
 From comparing the game with others. Matt wants these, but not yet.
+- [ ] Wren's friendship at levels 4 and 5, with the second stool, a wrench of your own and her third scene. First pick their towns with Matt
 - [ ] Raid twists, shown before you go, such as a power cut
 - [ ] Two companions along on one raid
 - [ ] Packing the trunk as a small puzzle when you leave a town
