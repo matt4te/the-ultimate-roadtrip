@@ -28,8 +28,8 @@ export const FITTINGS: Record<Fitting, { name: string; parts: number }> = {
   sidecar: { name: 'Sidecar', parts: 3 }, // Wren's tall bike, bolted on
   helmet: { name: "Cumin's helmet", parts: 2 },
 };
-/** Which the mechanic in each town does (in Portland that's Wren, at camp), in the order of TOWNS. */
-const FITS: readonly (readonly Fitting[])[] = [[], [], ['heater', 'rack', 'seat'], ['sidecar', 'helmet', 'rack']];
+/** Which the mechanic in each town does (from Portland on that's Wren, at camp), in the order of TOWNS. */
+const FITS: readonly (readonly Fitting[])[] = [[], [], ['heater', 'rack', 'seat'], ['sidecar', 'helmet', 'rack'], ['helmet', 'rack']];
 
 /** Each is also the name of its count in the trip. */
 export type Vehicle = 'bike' | 'car';
@@ -44,8 +44,8 @@ export const fittingsOf = (t: Trip) => FITS[t.town] ?? [];
 /** The parts it takes to finish it from here, with everything that can be added to it, even later on. In Wren's town, her tall bike counts too: LIST on each of two visits. */
 export const partsToGo = (t: Trip) => (TOWNS[t.town].goals.includes('mechanic') ? LIST * (Math.max(0, RIDDEN - Math.max(1, t.wren)) - (t.handed ? 1 : 0)) : 0) + [...jobsOf(t).slice(jobsDone(t)), ...fittingsOf(t).filter((id) => !t.fitted.includes(id)).map((id) => FITTINGS[id])].reduce((sum, r) => sum + r.parts, 0);
 export const mechanicIn = (half: number) => !isNight(half);
-/** Somebody can add things to the car now: a garage by day, or in Portland Wren, day and night, once she's at your camp. */
-export const fitterIn = (t: Trip) => (TOWNS[t.town].goals.includes('mechanic') ? t.wren >= RIDDEN : mechanicIn(t.half));
+/** Somebody can add things to the car now: a garage by day, or Wren, day and night, once she's at your camp. */
+export const fitterIn = (t: Trip) => t.wren >= RIDDEN || (!TOWNS[t.town].goals.includes('mechanic') && mechanicIn(t.half));
 /** Cumin has his helmet, and wears it wherever he's drawn. */
 export const helmetOn = (t: Trip | null) => !!t?.fitted.includes('helmet');
 

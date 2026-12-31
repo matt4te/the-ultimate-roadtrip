@@ -12,6 +12,7 @@ import type { Raid } from './rules/raid.ts';
 import { blame, KEEP_OFF, LIST, RIDDEN, WORK, type Grade } from './rules/wren.ts';
 import type { Trip } from './rules/trip.ts';
 import { change, saveTrip, theTrip } from './save.ts';
+import { lookOf } from './towns/index.ts';
 import { FITTING_CARDS } from './towns/astoria-art.ts';
 import { button, el, panel } from './ui.ts';
 import { paintGraded, paintList, paintOvertime, paintWrenUp, WREN_CARDS } from './wren-art.ts';
@@ -246,7 +247,8 @@ export function openWren(nth: number, onFit: (id: Fitting, said: string) => void
   const ids = fittingsOf(t).filter((id): id is keyof typeof AT_CAMP.FITS => id in AT_CAMP.FITS);
   const states = ids.map((id) => fittingState(t, id));
   const finished = states.every((s) => s === 'done');
-  const lines = [AT_CAMP.GRADED[t.grade], ...AT_CAMP[night ? 'NIGHT' : 'DAY'], ...(t.calls.wren === HEARD ? [AT_CAMP.DAD] : []), ...(finished && ids.length ? [AT_CAMP.FINISHED] : [])];
+  const { day, night: late, short } = lookOf(t).camp.wren ?? { day: AT_CAMP.DAY, night: AT_CAMP.NIGHT, short: AT_CAMP.SHORT };
+  const lines = [AT_CAMP.GRADED[t.grade], ...(night ? late : day), ...(t.calls.wren === HEARD ? [AT_CAMP.DAD] : []), ...(finished && ids.length ? [AT_CAMP.FINISHED] : [])];
   const hello = lines[(Math.floor(t.half / 2) + nth) % lines.length];
   if (finished) return speak('Wren', [hello], night, () => {}, 'Leave');
   const count = (n: number) => `${n} ${n === 1 ? 'part' : 'parts'}`;
@@ -256,7 +258,7 @@ export function openWren(nth: number, onFit: (id: Fitting, said: string) => void
     return {
       name: FITTINGS[id].name,
       price: state === 'done' ? 'Done' : count(FITTINGS[id].parts),
-      line: state === 'done' ? already : state === 'short' ? `${offer.slice(0, -1)} ${AT_CAMP.SHORT[nth % AT_CAMP.SHORT.length]}` : offer,
+      line: state === 'done' ? already : state === 'short' ? `${offer.slice(0, -1)} ${short[nth % short.length]}` : offer,
       paint,
       action: { done: 'Already done', short: 'Not enough parts', ready: id === 'helmet' ? 'Make it' : 'Build it' }[state],
       buy: state === 'ready' ? () => {

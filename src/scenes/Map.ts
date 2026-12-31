@@ -113,7 +113,7 @@ export class RoadMap extends Phaser.Scene {
     const { parts } = trip.stash;
     const kept = partsKept(trip);
     const close = panel(name,
-      el('p', { text: forward ? (LOOKS[to].pitch ?? '') : `Back up the coast to ${name}, for now. Once ${TOWNS[trip.town].name} has raids, the road only goes forward.` }),
+      el('p', { text: forward ? (LOOKS[to].pitch ?? '') : `Back to ${name}, for now. Once ${TOWNS[trip.town].name} has raids, the road only goes forward.` }),
       el('p', { text: 'The ride takes half a day. Everything you have comes along.' }),
       forward && parts ? el('p', { text: !kept ? `Except your ${parts === 1 ? 'spare part' : `${parts} spare parts`}: you trade ${parts === 1 ? 'it' : 'them'} for ${partsFetch(trip)} scrap on the way.`
         : kept === parts ? `Your ${parts === 1 ? 'spare part rides' : `${parts} spare parts ride`} along on the roof rack.`

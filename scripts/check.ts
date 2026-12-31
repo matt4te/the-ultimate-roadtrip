@@ -3,13 +3,13 @@ import { execFile } from 'node:child_process';
 import { availableParallelism } from 'node:os';
 import { promisify } from 'node:util';
 import assert from 'node:assert/strict';
-import { besideThing, bikeOff, DIRS, dayNumber, fair, isNight, isUsable, makeCamp, pathTo, seedForTrip, STEP, step, thingAt, USABLES } from '../src/rules/camp.ts';
+import { besideThing, bikeOff, DIRS, dayNumber, fair, isNight, isUsable, keepBack, makeCamp, pathTo, seedForTrip, STEP, step, thingAt, USABLES } from '../src/rules/camp.ts';
 import { ALL_CALLS, FREE, goalsCall, hear, HEARD, holds, knowsGoals, nextCall, onRadio, signWaits, townWaits, tuneIn } from '../src/rules/calls.ts';
 import { CAR_JOBS, fit, fitterIn, FITTINGS, fittingsOf, fittingState, helmetOn, jobsOf, mechanicIn, nextRepair, partsToGo, repair, REPAIRS, repairState } from '../src/rules/bike.ts';
 import { dice } from '../src/rules/dice.ts';
 import { canFeed, canGrow, canTalk, closer, feed, headStart, HEATER_PUSH, HELMET_PUSH, isReady, leftFor, levelUp, LIKED, needed, newFriend, nextTalk, readFriend, talked, TOP, type Friend } from '../src/rules/friends.ts';
 import { postcard, postcards } from '../src/rules/postcards.ts';
-import { AHEAD, HOME, LAST_OPEN, miles, placeAfter, TOWNS } from '../src/rules/journey.ts';
+import { HOME, LAST_OPEN, miles, placeAfter, TOWNS } from '../src/rules/journey.ts';
 import { CHOICES, CLOTH, HEROES, PARTS, readLook, shuffled } from '../src/rules/look.ts';
 import { canFinish, canPack, endOfTheRoad, goalsDone, hasOpened, milestones, pack, roadOpen } from '../src/rules/milestones.ts';
 import { play, withWren } from './bot.ts';
@@ -2111,7 +2111,7 @@ assert(TOWNS.every((t, i) => !t.closed || i > LAST_OPEN), 'closed towns come las
   assert.deepEqual(readCode(makeCode(done)), done, 'the trip that waited here is whole');
   for (const part of [{ packed: false }, { cumin: YOURS - 1 }, { fitted: [] }]) assert.equal(ride({ ...done, ...part }, 3), null, 'whoever is still busy in Astoria stays there');
   assert(setOut({ ...done, half: 0 }, 'docks').raid, 'and you can go on raiding');
-  assert.deepEqual([placeAfter(0), placeAfter(1), placeAfter(2), placeAfter(3)], [TOWNS[1], TOWNS[2], TOWNS[3], AHEAD]);
+  assert.deepEqual([placeAfter(0), placeAfter(1), placeAfter(2), placeAfter(3)], [TOWNS[1], TOWNS[2], TOWNS[3], TOWNS[4]]);
   const guest = ride(done, 3)!;
   assert.deepEqual([TOWNS[guest.town].name, guest.reached, guest.place, guest.packed, guest.opened, guest.stash], ['Portland', 3, 'camp', false, false, { food: 20, scrap: 20 + 5 * SWAP_SCRAP, parts: 0 }]);
   assert.equal(ride({ ...done, fitted: ['rack', 'seat'] }, 3)!.stash.parts, 3, 'the roof rack holds three');
@@ -2440,7 +2440,7 @@ for (const town of TOWNS.keys()) {
   for (const id of ALL_CALLS) for (const l of callFor(id).lines) {
     fits(typeof l === 'string' ? l : 'moose' in l ? l.moose : l.line);
     if (typeof l === 'string' || !('replies' in l)) continue;
-    assert(id === 'town2' || id === 'town3' || id === 'dog' || id === 'wren', 'nobody answers him before Astoria');
+    assert(id === 'town2' || id === 'town3' || id === 'town4' || id === 'dog' || id === 'wren', 'nobody answers him before Astoria');
     assert.equal(l.replies.length, 3);
     for (const { say, back } of l.replies) {
       assert(say.length <= 34 && back.length > 0, say);
@@ -2564,5 +2564,56 @@ for (const [mood, { day, night }] of Object.entries(TUNES))
       last = way;
     }
   }
+// ---- Bend: only for practice links so far. Its ride, its camp by the river, and Dad's first call ----
+{
+  const BEND = TOWNS.findIndex((t) => t.name === 'Bend');
+  assert(TOWNS[BEND].closed && BEND === LAST_OPEN + 1 && TOWNS[LAST_OPEN].name === 'Portland', 'the game still ends in Portland');
+  const heard = Object.fromEntries(ALL_CALLS.filter((id) => id !== goalsCall(BEND)).map((id) => [id, HEARD])) as Trip['calls'];
+  const base = newTrip(0, 'A', 5);
+  const portland = { seed: 5, town: BEND - 1 };
+  const done: Trip = { ...base, ...portland, reached: BEND - 1, at: campOf(portland).start, stops: Array(BEND - 1).fill(null), moose: WON_OVER, cumin: YOURS, wren: RIDDEN, grade: 'A', bike: REPAIRS.length, car: CAR_JOBS.length, crank: true, fitted: ['rack', 'seat', 'sidecar'], packed: true, opened: true, calls: heard, stash: { food: 20, scrap: 20, parts: 3 } };
+  assert(roadOpen(done) && endOfTheRoad(done) && waitsForTown(done, BEND) && !canRide(done, BEND) && ride(done, BEND) === null, 'a real trip waits there');
+  assert.deepEqual(readCode(makeCode(done)), done, 'whole');
+  // On a practice link
+  const guest = ride(done, BEND, true)!;
+  assert.deepEqual([guest.town, guest.place, guest.packed, guest.opened, guest.stash], [BEND, 'camp', false, false, { food: 20, scrap: 20, parts: 3 }]);
+  assert(signWaits(guest) && nextCall(guest) === goalsCall(BEND), 'it starts with his call');
+  const told = hear(guest, goalsCall(BEND));
+  assert(!signWaits(told) && knowsGoals(told) && !endOfTheRoad(told) && !canFinish(told));
+  assert.deepEqual(milestones(pack(told)!).map((m) => [m.id, m.done]), [['kettle', false], ['fuel', false], ['supplies', true]], 'only packing can be done yet');
+  assert.deepEqual(TOWNS[BEND].supplies, { food: 16, scrap: 12 });
+  assert(!roadOpen({ ...pack(told)!, opened: true, fitted: ['heater', 'rack', 'seat', 'sidecar', 'helmet'] }));
+  // Wren still builds what you skipped, day and night, and nothing else
+  for (const half of [2, 3]) assert.deepEqual([fit({ ...told, half }, 'helmet')?.fitted, fit({ ...told, half }, 'sidecar'), fit({ ...told, half }, 'heater')], [['rack', 'seat', 'sidecar', 'helmet'], null, null]);
+  // A backup code from there puts you back in Portland, with its road done and nothing of Bend's heard
+  const code = readCode(makeCode(told))!;
+  assert(code.town === LAST_OPEN && code.reached === LAST_OPEN && roadOpen(code) && hasOpened(code) && code.calls[goalsCall(BEND)] === undefined);
+  // The spot behind the car stays free, for what it will pull, and there's room for a workbench beside Wren
+  let roomy = 0;
+  let far = 0;
+  for (let seed = 0; seed < 600; seed++) {
+    const c = campOf({ seed, town: BEND });
+    const { back } = c;
+    const car = c.cells.indexOf('car');
+    assert(back && back.y * c.w + back.x === car - 1 && !thingAt(c, back) && !same(back, c.start) && fair(keepBack(c)), `${seed}: right behind it, and it can be filled`);
+    const kept = keepBack(c);
+    const cat = seat(kept, c.start, 1 + (seed % 3))!;
+    const dog = dogSeat(kept, c.start, cat)!;
+    const wren = benchAt(kept, c.start, [cat, dog]);
+    assert(![cat, dog, wren].some((s) => same(s, back)), `${seed}: and nobody sits there`);
+    if (Math.min(steps(wren, { x: back.x + 1, y: back.y }), steps(wren, { x: back.x + 2, y: back.y })) > 4) far++;
+    const taken = { ...kept, cells: kept.cells.map((t, i) => (!t && [cat, dog, wren].some((s) => i === s.y * c.w + s.x) ? 'stump' as const : t)) };
+    if (DIRS.some((d) => {
+      const i = (wren.y + STEP[d].y) * c.w + wren.x + STEP[d].x;
+      return !taken.cells[i] && i !== c.start.y * c.w + c.start.x && fair({ ...taken, cells: taken.cells.map((t, k) => (k === i ? 'stump' : t)) });
+    })) roomy++;
+  }
+  assert(roomy > 590 && far < 30, `room for a workbench beside her, ${roomy} times in 600, and ${far} times more than four steps from the car`);
+  for (const town of TOWNS.keys()) assert.equal(!!makeCamp(5, town).back, !!TOWNS[town].trailer, 'camps before it are as they were');
+  // What's said there fits in the strip
+  const { camp, ride: way } = LOOKS[BEND];
+  const said = [camp.bike(told), camp.car!.about(told), ...[2, 3, 4, 5, 6, 7, 8, 9].map((half) => camp.radio({ ...told, name: 'M'.repeat(12), half }))];
+  for (const text of [...said, ...way!.map((l) => l.text('M'.repeat(12)))]) assert(text.length <= 125, `too long: ${text}`);
+}
 await others;
 console.log('Rules: all good');

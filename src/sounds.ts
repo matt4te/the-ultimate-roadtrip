@@ -267,6 +267,15 @@ function parks(o: Out) {
   for (let i = 0; i < 4; i++) tone(o, { f: 170 - i * 12, to: 100, type: 'sawtooth', at: 1.1 + i * 0.075, len: 0.05, vol: 0.16 - i * 0.03 });
 }
 
+/** An engine with nothing left to burn: a few coughs, farther and farther apart, and a sigh. */
+function sputter(o: Out) {
+  for (const [i, at] of [0, 0.13, 0.27, 0.46, 0.7, 1.02].entries()) {
+    tone(o, { f: rnd(165, 185) - i * 11, to: 85, type: 'sawtooth', at, len: 0.07, vol: 0.2 - i * 0.02 });
+    puff(o, { f: 950 - i * 70, to: 420, q: 0.8, at, len: 0.07, vol: 0.6 - i * 0.06 });
+  }
+  puff(o, { f: 1500, to: 380, q: 0.6, at: 1.24, len: 0.7, vol: 0.28, attack: 0.05 });
+}
+
 /** A car door. */
 function door(o: Out) {
   tone(o, { f: 230, to: 90, type: 'triangle', len: 0.11, vol: 0.5 });
@@ -422,7 +431,7 @@ export const SOUNDS = {
   bottle: (o: Out) => bottle(o, { shards: 26, spread: 0.55, low: 0.9 }),
   bark: (o: Out) => bark(o, { times: 4, gap: 0.27, pitch: 330, breath: 0.25 }),
   cans, creak, power, whistle, topple, crackle, woof, whine, pant,
-  gulls, shutter, parks, door, shopbell, beep, chomp, hiss: catHiss, yowl, horn, truck, log, crush, clank, trundle, bikeBell, snap, spin, tvOn, tvOff, rewind,
+  gulls, shutter, parks, sputter, door, shopbell, beep, chomp, hiss: catHiss, yowl, horn, truck, log, crush, clank, trundle, bikeBell, snap, spin, tvOn, tvOff, rewind,
 };
 export type Sound = keyof typeof SOUNDS;
 

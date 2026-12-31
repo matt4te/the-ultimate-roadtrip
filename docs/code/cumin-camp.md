@@ -24,6 +24,9 @@ Words and moves: `SCENES` in `src/talks/together.ts`. When: `src/rules/together.
 - `dogSeat()` picks a tile for Cumin that has room beside it, so there's always a place for Moose.
 - Not in a town where it rains: there Moose stays under cover.
 
+## In Bend
+He sleeps in an inner tube by day (`camp.dogBed` in the town's file), unless a ball waits, and sits in it otherwise. Moose's seat isn't changed by it.
+
 ## Practice links
 All with `?at=camp&town=astoria`:
 - `&dog=1` (or `2`): how close you are to Cumin, which also makes him yours. `&ready` with it fills it up, so he has his story to tell. With `&friend=` it does the same for Moose, and with both, for both.

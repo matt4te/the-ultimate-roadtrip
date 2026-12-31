@@ -44,7 +44,7 @@ export const ABERDEEN: TownLook = {
     thing: paintYardThing,
     floor: paintYardFloor,
     bike: () => 'Your bike. It got you here, and it squeaks about it. It looks a bit jealous of the car.',
-    car: { paint: paintCar, moose: paintMooseInCar, about: (t) => CAR[t.car] + workLeft(t) },
+    car: { paint: (g, p, done, fitted) => paintCar(g, p, done, fitted), moose: paintMooseInCar, about: (t) => CAR[t.car] + workLeft(t) },
     settle: {
       enter: 'An old boatyard, down by the river. Nobody home.',
       hidden: "There's something under that tarp. Something car-shaped.",

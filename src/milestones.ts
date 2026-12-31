@@ -12,7 +12,7 @@ import { button, el, panel } from './ui.ts';
 import { RIDDEN } from './rules/wren.ts';
 import { wrenHint } from './wren.ts';
 
-const NAMES: Record<Goal, string> = { moose: 'Find Moose', bike: 'Fix the bike', car: 'Build the hatchback', crank: "Find the bridge's crank", dog: 'Find someone loud', room: 'Make room in the car', mechanic: 'Find a mechanic', sidecar: 'Get work done on the car', supplies: 'Pack supplies' };
+const NAMES: Record<Goal, string> = { moose: 'Find Moose', bike: 'Fix the bike', car: 'Build the hatchback', crank: "Find the bridge's crank", dog: 'Find someone loud', room: 'Make room in the car', mechanic: 'Find a mechanic', sidecar: 'Get work done on the car', kettle: 'Find the kettle', fuel: 'Get the car running', supplies: 'Pack supplies' };
 const need = (t: Trip) => `${suppliesFor(t).food} food and ${suppliesFor(t).scrap} scrap`;
 const HINTS: Record<Goal, (t: Trip) => string> = {
   moose: (t) => ["He's in Forks somewhere. Look where you raid.", 'You saw his eyes. Bring him some food.', 'He took your food. Now wait near him, quietly.', 'Back with you, and happy about it.'][t.moose],
@@ -25,6 +25,9 @@ const HINTS: Record<Goal, (t: Trip) => string> = {
   // Who the mechanic is, and what the work is, stay a surprise until then
   mechanic: (t) => (t.wren ? wrenHint(t) : 'The garage in town is shut. Whoever ran it took the good tools.'),
   sidecar: (t) => (t.fitted.includes('sidecar') ? "Wren's bike is bolted to it. She says it's your car that is the sidecar." : t.wren === RIDDEN ? `Wren wants to bolt her bike to it. See her at camp, with ${FITTINGS.sidecar.parts} parts.` : 'It got you this far, noisily. First, find someone who can fix things.'),
+  // What she wants it for stays a surprise
+  kettle: () => "A big copper one, in the brewery's back room. Wren wants it, and won't say why.",
+  fuel: () => 'The needle is on E, and nobody here sells fuel. Wren says it is under control.',
   supplies: (t) => (isPacked(t) ? 'Packed, and mostly not eaten.' : `${need(t)}, for the road.`),
 };
 
@@ -61,7 +64,7 @@ export function openMilestones(atRoad?: { onPack: () => void; onMap: () => void 
   const close = panel(afterCall ? `The way out of ${TOWNS[t.town].name}` : 'The road out',
     el('p', { text: state(t, !!atRoad) }),
     list(t),
-    endOfTheRoad(t) ? el('p', { class: 'note', text: !canFinish(t) ? "This is as far as it goes for now. Your trip is safe here, and a later version picks it up from this very spot." : `${placeAfter(t.town)?.name ?? 'The next town'} isn't open yet. Once this road is, your trip waits in ${TOWNS[t.town].name} for now, and you can keep raiding.` }) : null,
+    endOfTheRoad(t) || !canFinish(t) ? el('p', { class: 'note', text: !canFinish(t) ? "This is as far as it goes for now. Your trip is safe here, and a later version picks it up from this very spot." : `${placeAfter(t.town)?.name ?? 'The next town'} isn't open yet. Once this road is, your trip waits in ${TOWNS[t.town].name} for now, and you can keep raiding.` }) : null,
     afterCall ? el('p', { class: 'note', text: afterCall.tip }) : packing ? el('p', { class: 'note', text: `You have ${food} food · ${scrap} scrap` }) : !isPacked(t) ? el('p', { class: 'note', text: 'Pack your supplies at the road out, in town' }) : null,
     get, atRoad && canRideBack(t) ? button('Look at the map', () => { close(); atRoad.onMap(); }, 'gold') : null, button(afterCall ? 'Got it' : atRoad ? 'Not now' : 'Close', () => {
       close();

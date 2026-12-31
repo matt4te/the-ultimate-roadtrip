@@ -296,7 +296,7 @@ Bend's two upgrades: bat + scrap makes your hits quiet, and rod + part gives one
 - **How it's introduced:** a short scene before that first raid. With everything on, you clank at every step, and Moose has had enough. Wren makes you a belt with 3 loops.
 - A 4th spot can be a reward in a later town.
 
-**Bend, the fifth town: bring your own trick.** Designed with Matt on 2026-12-30, and not built yet. Until now each place had a trick of its own. Here you start bringing yours.
+**Bend, the fifth town: bring your own trick.** Designed with Matt on 2026-12-30. Its ride, its camp and Dad's first call are built, on practice links only. The rest isn't. Until now each place had a trick of its own. Here you start bringing yours.
 - **The ride:** past the snowy mountain, and then the forest stops all at once and it's sagebrush and big sky. The needle drops the whole way. Moose has noticed, and nobody wants to say it.
 - **The camp** is by the river, because that's where the car stopped: it dies, and rolls the last stretch. Inner tubes lie on the bank, and Cumin sleeps in one. Wren's workbench goes up here.
 - **The street** is wide and bright, with snowy peaks behind. Someone has stuck googly eyes on every sculpture, as really happened there in 2024. At night it's all stars, and the eyes shine.
@@ -323,6 +323,8 @@ Bend's two upgrades: bat + scrap makes your hits quiet, and rod + part gives one
 - Parts are in both raids, about 1 by day and 2 by night, and the brewery has more food than the video store.
 - The list of goals says “Get the car running”, so the still stays a surprise.
 - Snack tins fit Boise (7), where companion raids start, and chili fits the heat in Burns (6).
+
+**Bend's ride and camp, the details** (Claude's, built, for Matt to try). All the words. A fuel gauge in the corner of the ride. The mountain is Hood, and the camp looks out on the Three Sisters. One flip-flop floats by when you arrive. No moon by night, so it's all stars. Wren adds the helmet or the roof rack there if you skipped them in Portland.
 
 **Still open in Bend.** All the words. Who's on the street at night. How many tapes and taps a raid has, and how long they last. Which town brings things for camp, the 4th spot, and each new material after fuel.
 
