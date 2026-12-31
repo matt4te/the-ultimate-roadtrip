@@ -124,18 +124,19 @@ Any time, beside bigger work. The first three came from comparing the game with 
 - [x] Portland's two night traders each keep their own place in their lines
 - [x] After a visit to Wren with an empty bag, the end of the raid mentions her
 - [x] On very short phones, the school's card in town fits without scrolling
-- [ ] After you hand Wren her parts and come home with an empty bag, Moose's word at the end of the raid still complains about the loot
-- [ ] Moose's long last line on Astoria's road out is probably cut off on the narrowest phones (320 px wide). Measure it first
+- [x] After you hand Wren her parts and come home with an empty bag, Moose's word at the end of the raid still complains about the loot
+- [x] Moose's long last line on Astoria's road out fits on the narrowest phones (320 px wide). Measured, nothing to change
+- [ ] The card for a raid scrolls on shorter phones (375 x 667) when everything is on it at once: a night's rest, bottles, batteries and Wren's parts
 
 ## Fourth town
-Portland, where Wren the teen mechanic is. Designed with Matt on 2026-12-30 (details in `docs/DESIGN.md`). Real trips can go there and finish it since 2026-12-30. Favors, batteries and Wren on raids are still to come.
+Portland, where Wren the teen mechanic is. Designed with Matt on 2026-12-30 (details in `docs/DESIGN.md`). Real trips can go there and finish it since 2026-12-30. Favors and Wren on raids are still to come.
 - [x] Design it with Matt
 - [x] The ride there, its camp in the rose garden, and Dad's first call, on practice links only
 - [x] The first raid: the bookstore, with shelves to push and pull, and high shelves for the fishing rod. Practice links only
 - [x] The rod pulls things out of vending machines, without costing a heart. This one works in every town
 - [x] Its street by day and night, with the food cart's queue, the free box, and the bookstore on it. Real trips can ride there
 - [ ] Favors, tried here first: people in town ask for something from a raid. The item can only be found once they've asked. After your first raid in a town, a marker shows on the place of whoever has a favor to ask. How many a town is open: Claude suggests 2 or 3. Then decide whether the first three towns get them too
-- [ ] Batteries, from the seller who's there at night: your light reaches farther for one night raid
+- [x] Batteries, from the seller who's there at night: your light reaches farther for one night raid
 - [x] The second raid: the school's bike workshop, with traps you can see, lure zombies into, and push things onto
 - [x] Winning Wren over at the workshop in three visits, and grading her bike. The main milestone. The workshop is open on Portland's street
 - [x] Wren moves from the workshop to camp, as the mechanic: the sidecar, which is a milestone, Cumin's helmet, and the roof rack if you skipped it. Dad's second call
@@ -147,15 +148,22 @@ Portland, where Wren the teen mechanic is. Designed with Matt on 2026-12-30 (det
 ## Fifth town
 Bend, where crafting starts: bring your own trick. Designed with Matt on 2026-12-30 (details in `docs/DESIGN.md`). On practice links only, until its road out is done.
 - [x] Design it with Matt, with crafting and packing
-- [ ] The ride there, its camp by the river, where the car rolls to a stop, and Dad's first call
-- [ ] Its street by day and night: the hiker's shop with the trekking poles, and the flip-flop lost and found
-- [ ] Wren's workbench: put two things together. The alarm clock, marbles, soup, the sandwich joke, and the first two upgrades (a quiet bat, one more cast)
-- [ ] Packing: you bring 3 things on a raid, with the clanking scene that introduces it. Run the bots before and after, because raids get harder
-- [ ] The first raid: the video store, “Kindly Rewind”, where TVs hold zombies' attention until the tape runs out
+- [x] The ride there, its camp by the river, where the car rolls to a stop, and Dad's first call
+- [ ] Its street by day and night: the hiker's shop with the trekking poles, and the flip-flop lost and found. The video store goes on it, with its card in town
+- [ ] Wren's workbench, running before the first raid in Bend: put two things together. She gives you the scrap and the part for your first alarm clock. The alarm clock, marbles, soup, the sandwich joke, and the first two upgrades (a quiet bat, one more cast)
+- [ ] Packing: you bring 3 things on a raid, with the clanking scene that introduces it. Decide with Matt about the bat first: without it, raids are hard everywhere, so it would take one of the 3 spots nearly every time. Run the bots before and after, because raids get harder, and check the video store's balance again
+- [x] The first raid: the video store, “Kindly Rewind”, where TVs hold zombies' attention until the tape runs out
 - [ ] The second raid: the brewery, with foam to hide in, and the kettle in the back room. Then the foam bottle at the bench
 - [ ] The still, on its bike trailer: brew the fuel, the main milestone. Dad's second call, and fuel as a material
 - [ ] The fuel gadgets, the bottle rocket and the toy car, and the shop's bear bell
 - [ ] The road out, where a toy car leads the zombies off the roundabout. Bend's postcard, and opening the road from Portland. Then check the whole town with `npm run economy`
+- [ ] After the video store: an overdue tape at camp, with a late fee that keeps growing
+
+## Sixth town
+Burns, in the desert heat, where you build the sedan. Not designed yet. The first two ideas are Matt's, from 2026-12-30.
+- [ ] Design it with Matt: its street, people, two raids and milestones, how the heat works, the sedan, its material and at least two upgrades
+- [ ] The solar sidecar: the car's battery dies, and Wren has to build something that keeps it charged. A panel on the sidecar, which is also the sidecar's upgrade. The still already covers the fuel. Open: whether it's a milestone, and whether it also recharges your light for a night raid now and then
+- [ ] On the ride there, a hitchhiker (a living person) whom everyone in the car agrees not to let in. Afterwards, a card introduces hitchhikers. It comes before the hitchhiker who rides along, below
 
 ## The shape of the journey
 From Matt on 2026-12-29, and settled with him on 2026-12-30. Details in `docs/JOURNEY.md`. Portland, in the section above, is a raiding town and comes before all of these.

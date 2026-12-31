@@ -64,6 +64,7 @@ From Matt on 2026-12-29, and settled with him on 2026-12-30. Crafting is designe
 Where a town or a companion doesn't fit its stretch, it can move or change.
 - **Portland (4)** stays a raiding town. Wren, the teen mechanic you rescue there, leads into crafting.
 - **Bend (5)** starts crafting: you brew your own fuel, instead of taking it back from raiders. The still comes along from then on, on a trailer behind whatever you drive. Packing for a raid starts here too.
+- **Burns (6)** is where Wren has to build something that keeps the car's battery charged: a solar panel on the sidecar, which is also the sidecar's upgrade (Matt, 2026-12-30). The still already covers the fuel.
 - **Raiders and the weapon store** come at town 10 or later, where fighting starts. Which towns isn't decided.
 - **The farm** is planter boxes on the Sprinter's roof, from Tulsa (15), so it travels with you.
 
