@@ -14,6 +14,8 @@ export type Town = Place & {
   vehicle: Vehicle;
   /** Where you can raid. While a town has none, you can ride back to the one before (src/rules/travel.ts). */
   raids: readonly Site[];
+  /** It has a street before it has any raids. */
+  street?: true;
   /** Its camp is open along the top, to water or a view, where other camps have trees. */
   shore: boolean;
   /** A campfire by the tent (src/rules/camp.ts). Not where it always rains. */
@@ -31,8 +33,10 @@ export const TOWNS: readonly Town[] = [
   { name: 'Astoria', lat: 46.188, lon: -123.831, goals: ['dog', 'room', 'supplies'], supplies: { food: 14, scrap: 10 }, vehicle: 'car', raids: ['docks', 'museum'], shore: true, fire: true },
   { name: 'Portland', lat: 45.52, lon: -122.68, goals: ['mechanic', 'sidecar', 'supplies'], supplies: { food: 16, scrap: 12 }, vehicle: 'car', raids: ['bookstore', 'workshop'], shore: false, fire: true },
   { name: 'Bend', lat: 44.058, lon: -121.315, goals: ['kettle', 'fuel', 'supplies'], supplies: { food: 16, scrap: 12 }, vehicle: 'car', raids: ['video', 'brewery'], shore: true, fire: true, trailer: true, closed: true },
-  { name: 'Burns', lat: 43.586, lon: -119.054, goals: ['newcar', 'supplies'], supplies: { food: 16, scrap: 12 }, vehicle: 'car', raids: [], shore: true, fire: true, trailer: true, barn: true, closed: true },
+  { name: 'Burns', lat: 43.586, lon: -119.054, goals: ['newcar', 'supplies'], supplies: { food: 16, scrap: 12 }, vehicle: 'car', raids: [], street: true, shore: true, fire: true, trailer: true, barn: true, closed: true },
 ];
+/** There's a street to walk into: a town with raids always has one. */
+export const hasStreet = (town: number) => !!TOWNS[town].street || TOWNS[town].raids.length > 0;
 /** The stop after the last town, while it's only a place on the map. Once it has a camp, it moves into TOWNS, and this is null or the one after it. */
 export const AHEAD: Place | null = null;
 /** What comes after a town, by its place in TOWNS. */

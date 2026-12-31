@@ -79,7 +79,7 @@ export class Town extends Phaser.Scene {
     if (!trip) return void this.scene.start('title');
     const night = isNight(trip.half);
     const look = lookOf(trip);
-    const p = look.palette(night);
+    const p = (look.outside ?? look.palette)(night);
     setNight(night);
     ambience(this, look.rain ? ['drizzle'] : []);
     music('town', night);
@@ -132,7 +132,7 @@ export class Town extends Phaser.Scene {
         poly(g, p.line, c - wide, y, c + wide, y, c + wide * 1.15, y + long, c - wide * 1.15, y + long);
         y += long * 2;
       }
-      look.around(g, p, w, at, span);
+      look.around(g, p, w, at, span, night);
       const place = (x: number, y: number, size: number, paint: () => void) => {
         g.save();
         g.translate(x, y);
@@ -141,7 +141,7 @@ export class Town extends Phaser.Scene {
         g.restore();
       };
       for (const slot of Object.keys(spots) as Slot[]) place(spots[slot].x, spots[slot].y, k, () => look.street[slot].paint(g, p, night, hasOpened(trip)));
-      look.over?.(g, p, w, at);
+      look.over?.(g, p, w, at, night);
       grain(g, w, h);
     }));
     this.add.image(0, 0, 'street').setOrigin(0);

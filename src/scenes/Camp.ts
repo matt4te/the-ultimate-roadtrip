@@ -24,7 +24,7 @@ import { giftWaits, hasBench } from '../rules/bench.ts';
 import { isNight, isUsable, keepBack, STEP, step, type Camp as Place, type Dir, type Spot, type Thing, type Usable } from '../rules/camp.ts';
 import { dogSeat, YOURS } from '../rules/cumin.ts';
 import { canTalk, COMPANIONS, isReady, leftFor } from '../rules/friends.ts';
-import { TOWNS } from '../rules/journey.ts';
+import { hasStreet, TOWNS } from '../rules/journey.ts';
 import { restsAt, seat, WON_OVER, type Rest } from '../rules/moose.ts';
 import { newLoot, wantsTip } from '../rules/tips.ts';
 import { nearness, sawScene, sceneDue, sitBy } from '../rules/together.ts';
@@ -691,8 +691,8 @@ export class Camp extends Phaser.Scene {
     if (thing === 'coverL' || thing === 'coverR') return this.say(lookOf(trip).camp.covered!(trip));
     if (thing === 'sign') {
       if (signWaits(trip)) return this.pointToRadio(trip.town ? "The radio's crackling. Better hear what Dad has to say before you go." : "The radio's crackling. Better hear who it is before you go.");
-      const { closed, raids } = TOWNS[trip.town];
-      if (closed && !(practising && raids.length)) return this.say("The way into town isn't finished yet. A tumbleweed is holding your place in line."); // a town gets its street together with its raids
+      const { closed } = TOWNS[trip.town];
+      if (closed && !(practising && hasStreet(trip.town))) return this.say("The way into town isn't finished yet. A tumbleweed is holding your place in line."); // a closed town's street is only for practice links
       change({ place: 'town' });
       return void this.scene.start('town');
     }

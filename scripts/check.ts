@@ -10,7 +10,7 @@ import { CAR_JOBS, fit, fitterIn, FITTINGS, fittingsOf, fittingState, helmetOn, 
 import { dice } from '../src/rules/dice.ts';
 import { canFeed, canGrow, canTalk, closer, feed, headStart, HEATER_PUSH, HELMET_PUSH, isReady, leftFor, levelUp, LIKED, needed, newFriend, nextTalk, readFriend, talked, TOP, type Friend } from '../src/rules/friends.ts';
 import { postcard, postcards } from '../src/rules/postcards.ts';
-import { HOME, LAST_OPEN, miles, placeAfter, TOWNS } from '../src/rules/journey.ts';
+import { hasStreet, HOME, LAST_OPEN, miles, placeAfter, TOWNS } from '../src/rules/journey.ts';
 import { CHOICES, CLOTH, HEROES, PARTS, readLook, shuffled } from '../src/rules/look.ts';
 import { canFinish, canPack, endOfTheRoad, goalsDone, hasOpened, milestones, pack, roadOpen } from '../src/rules/milestones.ts';
 import { play, withWren } from './bot.ts';
@@ -1667,7 +1667,7 @@ assert.equal(readTrip({ ...later, crates: -1 })!.crates, 0);
 (globalThis as { document?: unknown }).document ??= { querySelector: () => null };
 const { LOOKS } = await import('../src/towns/index.ts');
 for (const [town, { shop: words }] of LOOKS.entries()) {
-  if (!TOWNS[town].raids.length) continue; // no street yet, so no shop
+  if (!hasStreet(town)) continue; // so no shop
   if (words.queue) for (const line of [...words.queue.waits, ...words.queue.duck]) assert(line.length <= 100, `too long for the bubble: ${line}`);
   for (const id of stockOf({ ...rich, town })) {
     assert(words.pitch[id], `${TOWNS[town].name}: the ${id} has a name and a line`);
@@ -2685,6 +2685,25 @@ for (const [mood, { day, night }] of Object.entries(TUNES))
   for (const text of [camp.settle.enter, camp.settle.look!, camp.settle.seen!, camp.settle.camp]) assert(text.length <= 105, `too long: ${text}`);
   // That the new car won't start is a surprise
   for (const text of [...says, JSON.stringify(callFor(goalsCall(BURNS)))]) assert(!/battery|solar|won't start/i.test(text), `gives it away: ${text}`);
+  // Its street, before it has any raids: both places say that they're shut, and nothing opens the road
+  const { street, loungers, hello, road, mechanic, wreck, shop } = LOOKS[BURNS];
+  assert(TOWNS[BURNS].street && !TOWNS[BURNS].raids.length && hasStreet(BURNS) && hasStreet(0), 'a street without raids');
+  for (const { raid, shut } of [street.raid1, street.raid2]) assert(!raid && shut);
+  assert(!road.opened && !road.ready, 'nothing opens the road yet');
+  assert('nobody' in mechanic, 'Wren does the car, at camp');
+  const people = [2, 3].map((half) => loungers!({ ...t, name: M, half }).map((l) => l.person!));
+  for (const now of people) assert.deepEqual(now.map((who) => who.name).slice(1), ['Town poet', 'Ice lady'], 'and the folks who are with them');
+  const finds = Object.values(wreck.finds).flat();
+  const outside = [...people.flat(2).flatMap((who) => who.says), hello.day, hello.night, street.raid1.shut!, street.raid2.shut!, road.blocked, road.packed, ...mechanic.found, wreck.about, ...finds, ...Object.values(street).map((b) => b.name)];
+  for (const text of [...outside, ...finds.map((l) => `Night falls. ${l} +1 scrap.`)]) assert(text.length <= 125, `too long: ${text}`);
+  for (const line of [...shop.hello.day, ...shop.hello.night]) assert(line.length <= 100, `too long for the bubble: ${line}`);
+  // Nobody hints at the surprise, or at the farm. Only she may say what she used to sell, and never that somebody could use one
+  for (const text of outside) assert(!/batter|solar|panel|power|farm|won't start/i.test(text), `gives it away: ${text}`);
+  for (const text of [shop.hello, shop.pitch, shop.swapNeeded, shop.sold, shop.notNow, shop.about].map((words) => JSON.stringify(words))) assert(!/batter|power|charg|farm|won't start|\bcar\b/i.test(text), `gives it away: ${text}`);
+  assert(mechanic.found.every((l) => !/you take|your piece/i.test(l)), 'the ball of string gives nothing yet');
+  // It has nothing of its own yet, but the poles for anyone who skipped them in Bend, and never fish heads or crates
+  assert.deepEqual(stockOf({ ...t, gear: ['bat', 'bag', 'coat', 'rod', 'lamp'] }), ['food', 'bottle', 'poles', 'swap']);
+  assert(!stockOf({ ...t, gear: ['poles'] }).includes('poles') && !newGoods(t).length);
   // His card comes once, also for a trip from before the cards
   assert(way!.some((l) => l.tip === 'hitchhiker') && wantsTip(t, 'hitchhiker'));
   const seen = { ...t, tips: sawTips(t, ['hitchhiker']) };

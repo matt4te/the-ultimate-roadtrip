@@ -24,8 +24,8 @@ export const WARES: Record<Ware, { scrap: number; night?: true }> = {
 export const SWAP_SCRAP = 2; // for one bike part
 export const HEADS = 2; // fish heads are sold by the pair
 
-/** What each town has that the ones before it didn't, in the order of TOWNS. Every shop has food, bottles and the swap besides, and Portland's nothing else. */
-export const OWN: readonly (readonly Ware[])[] = [['bat', 'bag', 'light'], ['coat', 'crate'], ['heads', 'rod', 'lamp'], [], ['poles']];
+/** What each town has that the ones before it didn't, in the order of TOWNS. Every shop has food, bottles and the swap besides, and Portland's and Burns' nothing else. */
+export const OWN: readonly (readonly Ware[])[] = [['bat', 'bag', 'light'], ['coat', 'crate'], ['heads', 'rod', 'lamp'], [], ['poles'], []];
 /** What somebody in the street sells there, instead of the shop: the battery seller, in Portland. Not sold in later towns. */
 export const STALL: Readonly<Record<number, readonly Ware[]>> = { 3: ['batteries'] };
 export const stallOf = (t: Trip): readonly Ware[] => STALL[t.town] ?? [];
