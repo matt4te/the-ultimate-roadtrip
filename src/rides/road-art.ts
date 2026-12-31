@@ -1,6 +1,6 @@
 // What's on the road while you drive (src/scenes/Drive.ts), seen from behind the car. Each stands on y = 0, or lies around it.
-import { box, dot, line, mooseHead, oval, poly, shape, type Ctx, type Palette } from '../art.ts';
-import { CLOTH, HAIR, HAIR_COLORS, HATS, SKINS, type Look } from '../rules/look.ts';
+import { box, dot, line, mooseHead, oval, poly, shape, trimOf, type Ctx, type Palette } from '../art.ts';
+import { CLOTH, HAIR, HAIR_COLORS, HATS, PANTS, PANTS_COLORS, PATTERNS, SKINS, type Look } from '../rules/look.ts';
 import { cuminHead } from '../cumin-art.ts';
 import { helmetOn } from '../rules/bike.ts';
 import { YOURS } from '../rules/cumin.ts';
@@ -36,20 +36,92 @@ function paintTail(g: Ctx, p: Palette, body: string, dark: string, inside: () =>
   box(g, 'rgba(40,20,40,.16)', -48, -24, 96, 14, 7);
 }
 
+/** The back of your shirt. A heart or a star is on the front, so it's plain from here. */
+function shirtBack(g: Ctx, look: Look, x: number, y: number, w: number, h: number, r: number) {
+  const [pattern, trim] = [PATTERNS[look.pattern], trimOf(look)];
+  box(g, CLOTH[look.shirt][1], x, y, w, h, r);
+  g.save();
+  g.beginPath();
+  g.roundRect(x, y, w, h, r);
+  g.clip();
+  if (pattern === 'Stripes') for (let at = y + 4; at < y + h; at += 6) box(g, trim, x, at, w, 2.6);
+  if (pattern === 'Dots') for (let i = 0; 3 + i * 5 < h; i++) for (let at = i % 2 ? 6.5 : 3; at < w; at += 7) dot(g, trim, x + at, y + 3 + i * 5, 1.4);
+  if (pattern === 'Checks') {
+    for (let at = 2; at < w; at += 8) box(g, 'rgba(40,20,40,.3)', x + at, y, 4, h);
+    for (let at = 3; at < h; at += 8) box(g, 'rgba(40,20,40,.3)', x, y + at, w, 4);
+  }
+  if (pattern === 'Tie-dye') {
+    const [cx, cy, colors] = [x + w / 2, y + h / 2, ['#dd8390', '#efb765', '#3f8a86', '#fff3d2', '#7d5a86', '#efb765', '#3f8a86']];
+    colors.forEach((c, i) => {
+      const [a, b] = [(i / 7) * Math.PI * 2, ((i + 1.05) / 7) * Math.PI * 2];
+      poly(g, c, cx, cy, cx + Math.cos(a) * 9, cy + Math.sin(a) * 9, cx + Math.cos(a + 0.7) * 26, cy + Math.sin(a + 0.7) * 26, cx + Math.cos(b + 0.7) * 26, cy + Math.sin(b + 0.7) * 26, cx + Math.cos(b) * 9, cy + Math.sin(b) * 9);
+    });
+  }
+  g.restore();
+}
+
 /** Your head and shoulders from behind, with your head around (x, y). */
 function yourBack(g: Ctx, look: Look, x: number, y: number) {
   const [hair, hat] = [HAIR[look.hair], HATS[look.hat]];
   const color = HAIR_COLORS[look.hairColor][1];
-  box(g, CLOTH[look.shirt][1], x - 12, y + 10, 24, 14, 6);
+  const bare = hat === 'No hat' || hat === 'Headphones' || hat === 'Flower crown'; // these sit on the hair
+  shirtBack(g, look, x - 12, y + 10, 24, 14, 6);
   box(g, SKINS[look.skin][1], x - 3, y + 4, 6, 8, 2);
   dot(g, hair === 'Mohawk' || hair === 'Buzz cut' ? SKINS[look.skin][1] : color, x, y, 9);
   if (hair === 'Mohawk') box(g, color, x - 2.5, y - 14, 5, 18, 2);
-  if (hair === 'Long' || hair === 'Bob') box(g, color, x - 9, y - 1, 18, 15, 4);
+  if (hair === 'Long' || hair === 'Bob' || hair === 'Long with bangs' || hair === 'Side sweep' || hair === 'Half up' || hair === 'Waves') box(g, color, x - 9, y - 1, 18, 15, 4);
+  if (hair === 'Waves') for (const s of [-1, 1]) for (const [a, b] of [[9, -2], [10.5, 4], [9.5, 10], [5, 14]]) dot(g, color, x + a * s, y + b, 3.8);
+  if (hair === 'Half up' && bare) dot(g, color, x, y - 11, 4.8);
+  if (hair === 'Afro') for (const [a, b, r] of bare ? [[0, -4, 13.5]] : [[-7, 2, 6.5], [7, 2, 6.5]]) dot(g, color, x + a, y + b, r);
+  if (hair === 'Pigtails') for (const s of [-1, 1]) {
+    oval(g, color, x + s * 12.5, y + 5, 3.8, 8, -0.3 * s);
+    dot(g, '#efb765', x + s * 9.6, y - 1, 1.8);
+  }
+  if (hair === 'Side braid') {
+    for (const [b, r] of [[5, 3.6], [9.5, 3.3], [13.5, 2.9]]) dot(g, color, x + 7.5, y + b, r); // the side it's on from the front
+    dot(g, '#efb765', x + 7.5, y + 16.6, 1.6);
+  }
+  if (hair === 'Space buns') for (const s of [-1, 1]) dot(g, color, x + s * (bare ? 7 : 9), y + (bare ? -10 : 4), bare ? 4.8 : 4.2);
+  if (hair === 'High ponytail') {
+    oval(g, color, x, y + (bare ? 5 : 8), 4.4, bare ? 11 : 8);
+    if (bare) dot(g, '#efb765', x, y - 7, 2.2);
+  }
+  if (hair === 'Curly bob') for (const [a, b] of [[-9, -4], [9, -4], [-10, 2], [10, 2], [-7, 7], [7, 7], [0, 8], [-5, -8], [5, -8]]) dot(g, color, x + a, y + b, 4.4);
   if (hair === 'Ponytail') oval(g, color, x, y + 8, 3.4, 8);
   if (hair === 'Bun') dot(g, color, x, y - 10, 5);
   if (hair === 'Puffs') for (const s of [-1, 1]) dot(g, color, x + s * 9, y - 6, 5);
   if (hair === 'Braids') for (const s of [-1, 1]) box(g, color, x + s * 7 - 2, y + 2, 4, 14, 2);
-  if (hat !== 'No hat') shape(g, CLOTH[look.hatColor][1], () => g.arc(x, y - 1, 9.6, Math.PI, 0));
+  const c = CLOTH[look.hatColor][1];
+  const dome = (color: string) => shape(g, color, () => g.arc(x, y - 1, 9.6, Math.PI, 0));
+  if (hat === 'Bucket hat') {
+    poly(g, c, x - 8, y - 12, x + 8, y - 12, x + 10, y - 3, x - 10, y - 3);
+    poly(g, c, x - 10, y - 4, x + 10, y - 4, x + 14.5, y + 1.5, x - 14.5, y + 1.5);
+    poly(g, 'rgba(40,20,40,.18)', x - 10, y - 4, x + 10, y - 4, x + 14.5, y + 1.5, x - 14.5, y + 1.5);
+  } else if (hat === 'Sun hat') {
+    dome('#ecd09a');
+    oval(g, '#e2bf80', x, y - 1, 17.5, 3.6);
+    box(g, c, x - 9.4, y - 5.4, 18.8, 3.6, 1);
+  } else if (hat === 'Cowboy hat') {
+    shape(g, c, () => { g.moveTo(x - 9, y - 1); g.lineTo(x - 7.8, y - 11.5); g.quadraticCurveTo(x - 4.5, y - 16, x, y - 12); g.quadraticCurveTo(x + 4.5, y - 16, x + 7.8, y - 11.5); g.lineTo(x + 9, y - 1); g.closePath(); });
+    shape(g, c, () => { g.moveTo(x - 17, y - 5.5); g.quadraticCurveTo(x, y + 0.5, x + 17, y - 5.5); g.quadraticCurveTo(x + 12, y + 2.6, x, y + 2.4); g.quadraticCurveTo(x - 12, y + 2.6, x - 17, y - 5.5); });
+    line(g, 'rgba(40,20,40,.45)', 1.8, () => { g.moveTo(x - 8.4, y - 4); g.quadraticCurveTo(x, y - 2, x + 8.4, y - 4); });
+  } else if (hat === 'Bandana') {
+    dome(c);
+    poly(g, c, x - 9.6, y - 1.4, x + 9.6, y - 1.4, x, y + 4);
+    for (const s of [-1, 1]) poly(g, c, x, y + 1.5, x + s * 7.5, y + 9, x + s * 2, y + 10.5);
+    for (const [a, b] of [[-5, -4], [0, -7], [5, -4]]) dot(g, 'rgba(255,240,210,.8)', x + a, y + b, 1.1);
+  } else if (hat === 'Headphones') {
+    line(g, '#2f2635', 2.6, () => g.arc(x, y - 1, 10.6, Math.PI, 0));
+    for (const s of [-1, 1]) box(g, c, x + s * 10.6 - 2.4, y - 4, 4.8, 9, 2.2);
+  } else if (hat === 'Flower crown') {
+    for (const [a, b] of [[-9, -2], [-4.6, -0.4], [0, 0], [4.6, -0.4], [9, -2]]) {
+      for (let i = 0; i < 5; i++) dot(g, c, x + a + Math.cos(i * 1.257) * 1.6, y - 3 + b + Math.sin(i * 1.257) * 1.6, 1.4);
+      dot(g, '#fff3d2', x + a, y - 3 + b, 1);
+    }
+  } else if (hat !== 'No hat') {
+    dome(c);
+    if (hat === 'Cat beanie') for (const s of [-1, 1]) poly(g, c, x + s * 1.5, y - 9, x + s * 8.5, y - 17, x + s * 9.6, y - 2);
+  }
 }
 /** Moose's head from behind, or his face. */
 function mooseBack(g: Ctx, x: number, y: number, size: number, looks: boolean) {
@@ -65,6 +137,16 @@ function mooseBack(g: Ctx, x: number, y: number, size: number, looks: boolean) {
   g.restore();
 }
 
+/** One of your legs from behind, 8 wide, from `y` down. */
+function legBack(g: Ctx, look: Look, x: number, y: number, long: number) {
+  const [pants, c, skin] = [PANTS[look.pants], PANTS_COLORS[look.pantsColor][1], SKINS[look.skin][1]];
+  const short = pants === 'Shorts' || pants === 'Skirt';
+  box(g, short ? skin : c, x, y, 8, long, 3);
+  if (short) box(g, c, x, y, 8, 13, 2);
+  if (pants === 'Flares') poly(g, c, x + 1, y + long - 14, x + 7, y + long - 14, x + 10.5, y + long, x - 2.5, y + long);
+  if (pants === 'Striped leggings') for (let at = y + 9; at < y + long - 2; at += 6) box(g, 'rgba(255,243,210,.85)', x, at, 8, 2.6);
+}
+
 /** You on the bike from behind, 100 tall, with Moose in the basket: he looks past you. `looks`: he has turned round. `step`: which foot is down. */
 export function paintBikeBehind(g: Ctx, p: Palette, look: Look, night: boolean, looks: boolean, step: 1 | -1) {
   oval(g, p.shade, 0, 0, 26, 5);
@@ -74,12 +156,18 @@ export function paintBikeBehind(g: Ctx, p: Palette, look: Look, night: boolean, 
   box(g, p.ink, -3.5, -36, 7, 36, 3.5);
   for (const s of [-1, 1] as const) {
     const down = s === step ? 0 : -9;
-    box(g, '#3b4a63', s * 8 - 4, -44, 8, 32 + down, 3);
+    legBack(g, look, s * 8 - 4, -44, 32 + down);
     box(g, p.ink, s * 9 - 5, -14 + down, 10, 6, 2.5);
   }
-  line(g, CLOTH[look.shirt][1], 7, () => { for (const s of [-1, 1]) { g.moveTo(s * 10, -68); g.lineTo(s * 20, -58); } });
+  line(g, PATTERNS[look.pattern] === 'Two-tone' ? trimOf(look) : CLOTH[look.shirt][1], 7, () => { for (const s of [-1, 1]) { g.moveTo(s * 10, -68); g.lineTo(s * 20, -58); } });
   for (const s of [-1, 1]) dot(g, SKINS[look.skin][1], s * 21, -57, 3.6);
-  box(g, CLOTH[look.shirt][1], -12, -74, 24, 33, 8);
+  shirtBack(g, look, -12, -74, 24, 33, 8);
+  const [pants, cloth] = [PANTS[look.pants], PANTS_COLORS[look.pantsColor][1]];
+  if (pants === 'Skirt') poly(g, cloth, -11, -48, 11, -48, 16, -32, -16, -32);
+  if (pants === 'Overalls') {
+    line(g, cloth, 3, () => { g.moveTo(-8, -73); g.lineTo(5, -54); g.moveTo(8, -73); g.lineTo(-5, -54); });
+    box(g, cloth, -12, -56, 24, 15, 4);
+  }
   box(g, 'rgba(40,20,40,.14)', -12, -50, 24, 9, 4);
   yourBack(g, look, 0, -84);
   box(g, p.metal, -13, -40, 26, 4, 2); // the rack

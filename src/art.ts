@@ -1,7 +1,7 @@
 // Everything is drawn in code: flat travel-poster shapes, no outlines, light grain. See docs/look.
 // Each painter draws around (0, 0) in units where a tile is 50 wide.
 import type { Thing } from './rules/camp.ts';
-import { CLOTH, GLASSES, HAIR, HAIR_COLORS, HATS, SKINS, type Look } from './rules/look.ts';
+import { CHEEKS, CLOTH, EYES, GLASSES, HAIR, HAIR_COLORS, HATS, MOUTHS, PANTS, PANTS_COLORS, PATTERNS, SKINS, type Look } from './rules/look.ts';
 import type { Loot, Tile } from './rules/raid.ts';
 import type { Ware } from './rules/shop.ts';
 
@@ -64,10 +64,151 @@ export function sheet(w: number, h: number, scale: number, paint: (g: Ctx) => vo
 }
 
 // ---- People ----
+const heart = (g: Ctx, c: string, x: number, y: number, r: number) =>
+  shape(g, c, () => {
+    g.moveTo(x, y + r);
+    g.bezierCurveTo(x - r * 1.9, y - r * 0.2, x - r * 0.9, y - r * 1.5, x, y - r * 0.4);
+    g.bezierCurveTo(x + r * 0.9, y - r * 1.5, x + r * 1.9, y - r * 0.2, x, y + r);
+  });
+
+/** All of her face but the eyes, which go over hair and hats. */
+function paintFace(g: Ctx, l: Look) {
+  const [mouth, cheeks] = [MOUTHS[l.mouth], CHEEKS[l.cheeks]];
+  const dark = l.skin > 3;
+  if (cheeks === 'Blush' || cheeks === 'Blush and freckles') for (const x of [-4.2, 7]) oval(g, dark ? 'rgba(226,96,84,.5)' : 'rgba(226,84,84,.42)', x, -8.8, 1.9, 1.3);
+  if (cheeks === 'Freckles' || cheeks === 'Blush and freckles') for (const x of [-4.2, 6.6]) for (const [a, b] of [[-1.3, -0.3], [0.1, 0.5], [1.4, -0.4]]) dot(g, dark ? '#4a2a1e' : '#a8623c', x + a, -9.2 + b, 0.45);
+  if (cheeks === 'Beauty mark') dot(g, '#3a1f2b', 6, -7.2, 0.65);
+  if (cheeks === 'Plaster') {
+    g.save();
+    g.translate(-4.2, -8.6);
+    g.rotate(-0.35);
+    box(g, '#f3cf9b', -2.4, -1, 4.8, 2, 1);
+    box(g, '#d99a6a', -0.8, -1, 1.6, 2);
+    g.restore();
+  }
+  if (cheeks === 'Heart sticker') heart(g, '#e0486e', -4.2, -8.6, 1.4);
+  if (mouth === 'No mouth') return;
+  const ink = '#3a1f2b';
+  line(g, dark ? 'rgba(30,10,15,.5)' : 'rgba(120,50,40,.5)', 0.8, () => { g.moveTo(2.4, -10.6); g.quadraticCurveTo(3.7, -9.5, 2.2, -9.3); });
+  const smile = () => { g.moveTo(-0.8, -7.4); g.quadraticCurveTo(2, -4.9, 4.8, -7.4); };
+  const open = () => { g.moveTo(-1, -7.7); g.lineTo(5, -7.7); g.quadraticCurveTo(4.6, -4.4, 2, -4.4); g.quadraticCurveTo(-0.6, -4.4, -1, -7.7); };
+  if (mouth === 'Smile') line(g, ink, 1, smile);
+  if (mouth === 'Smirk') line(g, ink, 1, () => { g.moveTo(0, -6.4); g.quadraticCurveTo(3, -5.7, 4.8, -7.9); });
+  if (mouth === 'Cat smile') line(g, ink, 0.95, () => { g.moveTo(-0.8, -7.2); g.quadraticCurveTo(0.6, -5.2, 2, -7.1); g.quadraticCurveTo(3.4, -5.2, 4.8, -7.2); });
+  if (mouth === 'Lipstick') {
+    shape(g, '#c2324a', () => { g.moveTo(-0.6, -6.7); g.quadraticCurveTo(0.8, -8.3, 2, -7.4); g.quadraticCurveTo(3.2, -8.3, 4.6, -6.7); g.quadraticCurveTo(2, -4, -0.6, -6.7); });
+    line(g, '#7d1f33', 0.5, () => { g.moveTo(0.2, -6.7); g.quadraticCurveTo(2, -6, 3.8, -6.7); });
+  }
+  if (mouth === 'Tongue out') {
+    box(g, '#e8707f', 1.6, -6.6, 2.6, 3, 1.3);
+    line(g, ink, 1, smile);
+  }
+  if (mouth === 'Grin' || mouth === 'Gap teeth') {
+    shape(g, ink, open);
+    box(g, '#fff6e6', -0.3, -7.5, 4.6, 1.4, 0.4);
+    if (mouth === 'Gap teeth') box(g, ink, 1.6, -7.5, 0.9, 1.5);
+    else oval(g, '#e8707f', 2, -5, 1.4, 0.6);
+  }
+}
+
+function paintEyesOf(g: Ctx, l: Look) {
+  const [eyes, ink, hair] = [EYES[l.eyes], '#2f2635', HAIR_COLORS[l.hairColor][1]];
+  if (l.mouth) for (const c of [hair, 'rgba(40,20,40,.4)']) line(g, c, 0.95, () => { g.moveTo(-2.8, -15.1); g.quadraticCurveTo(-1.4, -16.1, 0.2, -15.5); g.moveTo(3.8, -15.5); g.quadraticCurveTo(5.4, -16.1, 6.8, -15.1); });
+  for (const [x, s] of [[-1, -1], [5, 1]]) { // `s`: which way is out
+    if (eyes === 'Dots') dot(g, ink, x, -12.5, 1.5);
+    else if (eyes === 'Happy') line(g, ink, 1.1, () => { g.moveTo(x - 1.6, -11.8); g.quadraticCurveTo(x, -14.4, x + 1.6, -11.8); });
+    else if (eyes === 'Round') {
+      oval(g, '#fffaf0', x, -12.4, 2.3, 2.5);
+      dot(g, ink, x + 0.4, -12.3, 1.5);
+      dot(g, '#fff', x + 0.9, -12.9, 0.5);
+    } else if (eyes === 'Sleepy') {
+      shape(g, ink, () => g.arc(x, -12.6, 1.7, 0, Math.PI));
+      line(g, ink, 0.9, () => { g.moveTo(x - 2, -12.6); g.lineTo(x + 2, -12.6); });
+    } else {
+      oval(g, ink, x, -12.3, 1.45, 1.75);
+      dot(g, '#fff', x + 0.5, -12.9, 0.5);
+      if (eyes === 'Lashes') line(g, ink, 0.7, () => { g.moveTo(x + s, -13.2); g.lineTo(x + 2.5 * s, -14.3); g.moveTo(x + 1.2 * s, -12.5); g.lineTo(x + 2.9 * s, -13); });
+      else line(g, ink, 0.95, () => { g.moveTo(x - 1.4 * s, -13.5); g.quadraticCurveTo(x + 0.6 * s, -14.6, x + 3 * s, -14.2); });
+    }
+  }
+}
+
+function paintLegs(g: Ctx, l: Look) {
+  const [pants, c, skin] = [PANTS[l.pants], PANTS_COLORS[l.pantsColor][1], SKINS[l.skin][1]];
+  const both = (color: string, y: number, h: number, r = 2) => { for (const x of [-7, 1]) box(g, color, x, y, 6, h, r); };
+  if (pants === 'Shorts' || pants === 'Skirt') {
+    both(skin, 8, 11);
+    both('#4b3a4f', 15.8, 3.2, 1.2); // boots
+    if (pants === 'Shorts') both(c, 8, 5.4, 1);
+    else poly(g, c, -8, 8, 8, 8, 11, 14.2, -11, 14.2);
+  } else if (pants === 'Flares') for (const x of [-4, 4]) poly(g, c, x - 3, 8, x + 3, 8, x + 4.6, 19, x - 4.6, 19);
+  else {
+    both(c, 8, 11);
+    if (pants === 'Striped leggings') both('rgba(255,243,210,.85)', 11.4, 1.7, 0);
+    if (pants === 'Striped leggings') both('rgba(255,243,210,.85)', 15, 1.7, 0);
+  }
+}
+
+/** An arm held out, in the sleeve of her shirt. */
+export function paintSleeve(g: Ctx, l: Look, x: number, y: number, w: number, h: number) {
+  const [pattern, c, trim] = [PATTERNS[l.pattern], CLOTH[l.shirt][1], trimOf(l)];
+  box(g, pattern === 'Two-tone' ? trim : c, x, y, w, h, h / 2);
+  for (let i = 0; i < 3; i++) {
+    const at = x + 3 + i * 3.6;
+    if (pattern === 'Stripes') box(g, trim, at, y, 1.8, h);
+    if (pattern === 'Dots') dot(g, trim, at + 1, y + h / 2, 1.1);
+    if (pattern === 'Checks') box(g, 'rgba(40,20,40,.3)', at, y, 1.8, h);
+    if (pattern === 'Tie-dye') box(g, ['#efb765', '#dd8390', '#3f8a86'][i], at, y, 3.6, h);
+  }
+}
+
+/** What shows up on her shirt. */
+export const trimOf = (l: Look) => ({ White: '#d9573f', Gold: '#8a5a3c', Mustard: '#5d4152', Sky: '#fff6dc' } as Record<string, string>)[CLOTH[l.shirt][0]] ?? '#f8e3b8';
+function paintShirt(g: Ctx, l: Look) {
+  const [pattern, c] = [PATTERNS[l.pattern], CLOTH[l.shirt][1]];
+  const trim = trimOf(l);
+  const sleeves = (color: string) => { box(g, color, -12, -4, 5, 11, 2.5); box(g, color, 7, -4, 5, 11, 2.5); };
+  box(g, c, -9, -6, 18, 16, 5);
+  sleeves(pattern === 'Two-tone' ? trim : c);
+  if (pattern !== 'Plain' && pattern !== 'Two-tone') {
+    g.save();
+    g.beginPath();
+    g.roundRect(-9, -6, 18, 16, 5);
+    g.roundRect(-12, -4, 5, 11, 2.5);
+    g.roundRect(7, -4, 5, 11, 2.5);
+    g.clip();
+    if (pattern === 'Stripes') for (const y of [-1.6, 2.4, 6.4]) box(g, trim, -13, y, 26, 1.9);
+    if (pattern === 'Dots') for (const [x, y] of [[-6, 0], [0, 0], [6, 0], [-3, 3.4], [3, 3.4], [-9.5, 3.4], [9.5, 3.4], [-6, 6.8], [0, 6.8], [6, 6.8]]) dot(g, trim, x, y, 1.15);
+    if (pattern === 'Checks') {
+      for (const x of [-10.5, -4.5, 1.5, 7.5]) box(g, 'rgba(40,20,40,.3)', x, -7, 3, 18);
+      for (const y of [-2.5, 3.5]) box(g, 'rgba(40,20,40,.3)', -13, y, 26, 3);
+    }
+    if (pattern === 'Heart') heart(g, trim, 0.5, 2.6, 4.2);
+    if (pattern === 'Star') poly(g, trim, ...Array.from({ length: 10 }, (_, i) => { const [a, r] = [(i * TAU) / 10 - TAU / 4, i % 2 ? 2.1 : 5]; return [0.5 + Math.cos(a) * r, 2.6 + Math.sin(a) * r]; }).flat());
+    if (pattern === 'Tie-dye') {
+      const swirl = ['#dd8390', '#efb765', '#3f8a86', '#fff3d2', '#7d5a86', '#efb765', '#3f8a86'];
+      swirl.forEach((color, i) => {
+        const edge = (k: number, r: number) => { const a = (k * TAU) / swirl.length + r * 0.13; return [Math.cos(a) * r, 2 + Math.sin(a) * r]; };
+        poly(g, color, ...[0, 4, 8, 12, 16].flatMap((r) => edge(i, r)), ...[16, 12, 8, 4].flatMap((r) => edge(i + 1.05, r)));
+      });
+    }
+    g.restore();
+  }
+  if (PANTS[l.pants] === 'Overalls') {
+    const p = PANTS_COLORS[l.pantsColor][1];
+    line(g, p, 2.2, () => { for (const x of [-5, 5]) { g.moveTo(x, -5); g.lineTo(x, 2); } });
+    box(g, p, -6.4, 0.6, 12.8, 8, 1.5);
+    box(g, p, -9, 6, 18, 6, 2);
+    box(g, 'rgba(255,243,210,.3)', -2.6, 3.4, 5.2, 3.2, 0.8);
+    for (const x of [-5, 5]) dot(g, '#efb765', x, 1.8, 1);
+  }
+}
+
 export function paintHero(g: Ctx, l: Look) {
   const [hair, hat, glasses] = [HAIR[l.hair], HATS[l.hat], GLASSES[l.glasses]];
-  const [color, skin, shirt] = [HAIR_COLORS[l.hairColor][1], SKINS[l.skin][1], CLOTH[l.shirt][1]];
-  const bare = hat === 'No hat';
+  const [color, skin] = [HAIR_COLORS[l.hairColor][1], SKINS[l.skin][1]];
+  // These sit on the hair instead of covering it
+  const bare = hat === 'No hat' || hat === 'Headphones' || hat === 'Flower crown';
   oval(g, 'rgba(40,25,50,.28)', 0, 19, 14, 4.5);
   // Hair behind the head
   if (hair === 'Long') box(g, color, -11, -16, 22, 21, 7);
@@ -76,23 +217,32 @@ export function paintHero(g: Ctx, l: Look) {
   if (hair === 'Ponytail') oval(g, color, -13, -10, 5, 10, 0.35);
   if (hair === 'Puffs') for (const s of [-1, 1]) dot(g, color, (bare ? 10 : 12) * s, bare ? -20 : -12, bare ? 6.5 : 5.5);
   if (hair === 'Bun') dot(g, color, bare ? -4 : -11, bare ? -25 : -9, 5.5);
-  box(g, '#3b4a63', -7, 8, 6, 11, 2);
-  box(g, '#3b4a63', 1, 8, 6, 11, 2);
+  if (hair === 'Half up' && bare) dot(g, color, -1, -26.5, 5);
+  if (hair === 'Afro') for (const [x, y, r] of bare ? [[0, -18, 13.5]] : [[-9.5, -12, 6.5], [9.5, -12, 6.5]]) dot(g, color, x, y, r);
+  if (hair === 'Waves' || hair === 'Half up' || hair === 'Long with bangs' || hair === 'Side sweep') box(g, color, -11, -17, 22, 18, 7);
+  if (hair === 'Waves') for (const s of [-1, 1]) for (const [x, y, r] of [[10.5, -13, 4], [12, -7, 4.2], [11.5, -1, 4.2], [12.5, 4, 3.4]]) dot(g, color, x * s, y, r);
+  if (hair === 'Space buns') for (const s of [-1, 1]) dot(g, color, (bare ? 7.5 : 11) * s, bare ? -25 : -9, bare ? 4.8 : 4.2);
+  if (hair === 'High ponytail') {
+    if (bare) oval(g, color, -13, -20.5, 4.6, 10, 0.75);
+    else oval(g, color, -13, -10, 5, 10, 0.35);
+  }
+  if (hair === 'Curly bob') for (const s of [-1, 1]) for (const [x, y, r] of [[9.5, -16, 4], [11, -11, 4.4], [9.5, -6, 4]]) dot(g, color, x * s, y, r);
+  if (hair === 'Pigtails') for (const s of [-1, 1]) oval(g, color, 14 * s, -7, 4.2, 8.5, -0.35 * s);
+  paintLegs(g, l);
   box(g, CLOTH[l.pack][1], -13, -5, 9, 14, 3);
-  box(g, shirt, -9, -6, 18, 16, 5);
-  box(g, shirt, -12, -4, 5, 11, 2.5);
-  box(g, shirt, 7, -4, 5, 11, 2.5);
+  paintShirt(g, l);
   dot(g, skin, -9.5, 8, 2.6);
   dot(g, skin, 9.5, 8, 2.6);
   if (hair === 'Braids') for (const s of [-1, 1]) for (const [y, r] of [[-9, 3.4], [-4, 3.1], [0.5, 2.7]]) dot(g, color, 10.5 * s, y, r);
   dot(g, skin, 0, -13, 9.5);
+  paintFace(g, l);
   /** Over the top of the head: the more `drop`, the higher it stops above the eyes. */
   const top = (c: string, drop: number) =>
     shape(g, c, () => {
       g.arc(0, -14, 10.2, Math.PI * 0.97, Math.PI * 2.03);
       g.quadraticCurveTo(2, -14 - drop, -10.2, -13);
     });
-  if (hair === 'Curly') for (const [x, y] of bare ? [[-8, -18], [-4, -22], [2, -23], [7, -20], [-9, -14], [9, -16]] : [[-10, -11], [-9, -14], [10, -13]]) dot(g, color, x, y, bare ? 4.6 : 3.8);
+  if (hair === 'Curly' || (hair === 'Curly bob' && bare)) for (const [x, y] of bare ? [[-8, -18], [-4, -22], [2, -23], [7, -20], [-9, -14], [9, -16]] : [[-10, -11], [-9, -14], [10, -13]]) dot(g, color, x, y, bare ? 4.6 : 3.8);
   else if (hair === 'Buzz cut') {
     g.globalAlpha = 0.6; // skin shows through
     top(color, 8);
@@ -100,13 +250,49 @@ export function paintHero(g: Ctx, l: Look) {
   } else if (hair !== 'Mohawk') {
     if (hair === 'Spiky' && bare) poly(g, color, -10, -12, -15, -15, -11, -18, -14, -23, -8, -22.5, -7, -28, -2, -24.5, 2, -29.5, 4.5, -24, 10, -26, 9.5, -20, 14, -19, 10, -14);
     top(color, 6);
-    if (hair === 'Bangs' || hair === 'Bob') box(g, color, -10, -20, 19.5, 5, 1.5); // a straight fringe
+    if (hair === 'Bangs' || hair === 'Bob' || hair === 'Long with bangs') box(g, color, -10, -20, 19.5, 5, 1.5); // a straight fringe
     if (hair === 'Bangs') box(g, color, -10.3, -17, 4, 8, 2);
   }
-  if (!bare) {
+  if (hair === 'Side sweep') shape(g, color, () => { g.moveTo(-10.2, -12); g.quadraticCurveTo(-9, -21, 0, -23); g.lineTo(9.8, -17); g.quadraticCurveTo(-3, -18.5, -8.4, -8.5); });
+  if (hair === 'Side braid') {
+    for (const [x, y, r] of [[-9.6, -8.5, 3.5], [-8.8, -4, 3.3], [-7.6, 0.2, 3], [-6.4, 3.8, 2.5]]) dot(g, color, x, y, r);
+    dot(g, '#efb765', -5.8, 6.2, 1.5);
+  }
+  if (hair === 'High ponytail' && bare) dot(g, '#efb765', -6.6, -23.4, 2);
+  if (hair === 'Pigtails') for (const s of [-1, 1]) dot(g, '#efb765', 10.6 * s, -13, 1.8);
+  if (hat !== 'No hat') {
     const c = CLOTH[l.hatColor][1];
-    if (hat === 'Beanie') {
-      dot(g, c, 0, -25.5, 3);
+    if (hat === 'Bucket hat') {
+      poly(g, c, -8, -26.5, 8, -26.5, 10.5, -18, -10.5, -18);
+      line(g, c, 2, () => { g.moveTo(-7.5, -26.5); g.lineTo(7.5, -26.5); });
+      poly(g, c, -10.5, -19.5, 10.5, -19.5, 15, -15, -15, -15);
+      poly(g, 'rgba(40,20,40,.18)', -10.5, -19.5, 10.5, -19.5, 15, -15, -15, -15);
+    } else if (hat === 'Sun hat') {
+      shape(g, '#ecd09a', () => g.arc(0, -18, 9.5, Math.PI, 0));
+      oval(g, '#e2bf80', 0, -17.6, 18, 3.4);
+      box(g, c, -9.7, -21.6, 19.4, 3.6, 1);
+    } else if (hat === 'Cowboy hat') {
+      shape(g, c, () => { g.moveTo(-9, -18); g.lineTo(-7.8, -27.5); g.quadraticCurveTo(-4.5, -32, 0, -28); g.quadraticCurveTo(4.5, -32, 7.8, -27.5); g.lineTo(9, -18); g.closePath(); });
+      shape(g, c, () => { g.moveTo(-17.5, -22.5); g.quadraticCurveTo(-10, -18.5, 0, -19); g.quadraticCurveTo(10, -18.5, 17.5, -22.5); g.quadraticCurveTo(12, -14.6, 0, -15); g.quadraticCurveTo(-12, -14.6, -17.5, -22.5); });
+      line(g, 'rgba(40,20,40,.45)', 1.8, () => { g.moveTo(-8.3, -20.3); g.quadraticCurveTo(0, -19, 8.3, -20.3); });
+    } else if (hat === 'Bandana') {
+      poly(g, c, -9, -17, -17, -20, -15.5, -14.5);
+      poly(g, c, -9, -16, -15, -11, -11, -9.5);
+      top(c, 4);
+      for (const [x, y] of [[-5, -20], [0, -21.8], [5, -20]]) dot(g, 'rgba(255,240,210,.8)', x, y, 0.95);
+    } else if (hat === 'Headphones') {
+      line(g, '#2f2635', 2.6, () => g.arc(0, -14, 11.3, Math.PI, 0));
+      for (const s of [-1, 1]) box(g, c, 11 * s - 2.6, -18, 5.2, 9, 2.4);
+    } else if (hat === 'Flower crown') {
+      line(g, '#5f8a5a', 2, () => g.arc(0, -12, 10.8, Math.PI * 1.13, Math.PI * 1.87));
+      for (const a of [1.15, 1.33, 1.5, 1.67, 1.85]) {
+        const [x, y] = [Math.cos(a * Math.PI) * 10.8, -12 + Math.sin(a * Math.PI) * 10.8];
+        for (let i = 0; i < 5; i++) dot(g, c, x + Math.cos((i * TAU) / 5) * 1.7, y + Math.sin((i * TAU) / 5) * 1.7, 1.5);
+        dot(g, '#fff3d2', x, y, 1.1);
+      }
+    } else if (hat === 'Beanie' || hat === 'Cat beanie') {
+      if (hat === 'Beanie') dot(g, c, 0, -25.5, 3);
+      else for (const s of [-1, 1]) { poly(g, c, 1.5 * s, -23, 8.5 * s, -31, 10.5 * s, -17); poly(g, 'rgba(255,240,210,.45)', 4.5 * s, -23.5, 8 * s, -28, 8.8 * s, -20.5); }
       top(c, 3);
       box(g, c, -11, -18.5, 22, 5, 2.5);
       box(g, 'rgba(255,240,210,.3)', -11, -18.5, 22, 5, 2.5); // the fold
@@ -124,8 +310,34 @@ export function paintHero(g: Ctx, l: Look) {
     }
     return;
   }
-  dot(g, ink, -1, -12.5, 1.5);
-  dot(g, ink, 5, -12.5, 1.5);
+  if (glasses === 'Heart shades' || glasses === '3D glasses' || glasses === 'Goggles' || glasses === 'Cat-eyes') {
+    if (glasses === 'Goggles') {
+      box(g, ink, -9.5, -14, 19, 2.6);
+      box(g, '#f4ead6', -5.4, -16.6, 14.6, 7.8, 3.6);
+      box(g, '#ee8434', -4.2, -15.4, 12.2, 5.4, 2.6);
+      line(g, '#ffe3a8', 1.2, () => { g.moveTo(-1.6, -11.8); g.lineTo(0.8, -14); });
+    } else if (glasses === '3D glasses') {
+      box(g, '#f4ead6', -9.5, -15.6, 19, 2);
+      box(g, '#f4ead6', -5.4, -15.8, 14.4, 7, 1.2);
+      box(g, '#d8443c', -4.2, -14.4, 5.3, 4.4, 0.6);
+      box(g, '#3f86c4', 2.6, -14.4, 5.3, 4.4, 0.6);
+    } else if (glasses === 'Heart shades') {
+      line(g, '#c93f63', 1.2, () => { g.moveTo(-9.5, -13.6); g.lineTo(8, -13.6); });
+      for (const x of [-1.8, 5.6]) heart(g, '#e0486e', x, -12, 3.5);
+      for (const x of [-1.8, 5.6]) dot(g, '#ffc9d4', x - 1.4, -13.2, 0.7);
+    } else {
+      line(g, ink, 1.2, () => { g.moveTo(-9.5, -13.6); g.lineTo(6, -13.2); });
+      poly(g, ink, -7, -16.8, 1.2, -14, 0.6, -10, -3.2, -9.6);
+      poly(g, ink, 11, -16.8, 2.8, -14, 3.4, -10, 7.2, -9.6);
+      for (const x of [-2.2, 6]) dot(g, '#86b8c4', x, -12.2, 1.4);
+    }
+    return;
+  }
+  paintEyesOf(g, l);
+  if (glasses === 'Red frames') {
+    for (const x of [-1.7, 5.7]) shape(g, 'rgba(255,255,255,.35)', () => g.arc(x, -12.3, 3.6, 0, TAU));
+    line(g, '#c2352f', 1.7, () => { for (const x of [-1.7, 5.7]) { g.moveTo(x + 3.6, -12.3); g.arc(x, -12.3, 3.6, 0, TAU); } g.moveTo(-5.2, -12.8); g.lineTo(-9.2, -13.4); });
+  }
   if (glasses === 'Glasses') {
     for (const x of [-1.4, 5.4]) shape(g, 'rgba(255,255,255,.4)', () => g.arc(x, -12.3, 3, 0, TAU));
     line(g, ink, 1.1, () => { for (const x of [-1.4, 5.4]) { g.moveTo(x + 3, -12.3); g.arc(x, -12.3, 3, 0, TAU); } g.moveTo(-4.4, -12.8); g.lineTo(-9, -13.4); });

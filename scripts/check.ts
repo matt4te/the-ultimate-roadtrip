@@ -12,7 +12,7 @@ import { builtYou, canFeed, canGrow, canTalk, closer, feed, headStart, HEATER_PU
 import { CLEAR, COURSES, drive, EDGE, gapAt, inPuddle, isLoot, layRoad, lineAt, REACH, rideMood, setOff, SPEED, talkAt, trickAt, unload, where, windAt } from '../src/rules/drive.ts';
 import { postcard, postcards } from '../src/rules/postcards.ts';
 import { hasStreet, HOME, LAST_OPEN, miles, placeAfter, TOWNS } from '../src/rules/journey.ts';
-import { CHOICES, CLOTH, HEROES, PARTS, readLook, shuffled } from '../src/rules/look.ts';
+import { CHOICES, CLOTH, HAIR, HEROES, offered, PANTS_COLORS, PARTS, readLook, shuffled } from '../src/rules/look.ts';
 import { allDone, canFinish, canPack, endOfTheRoad, goalsDone, hasOpened, milestones, pack, roadOpen } from '../src/rules/milestones.ts';
 import { play, withWren } from './bot.ts';
 import { EXTRA_CASTS, foamNews, giftWaits, hasBench, haveOf, make, MAX_GADGETS, onBench, pairOf, recipeFor, RECIPES, recipeState, shortOf, STUFF, takeGift } from '../src/rules/bench.ts';
@@ -148,13 +148,24 @@ for (const bad of [null, 5, 'x', {}, { v: 3 }]) assert.equal(readTrip(bad), null
 assert.deepEqual(readTrip({ v: 1, look: 99, seed: 5, half: -1, at: { x: 0, y: 0 } }), { ...newTrip(0, DEFAULT_NAME, 5), calls: { hello: FREE, town0: FREE }, tips: [...TIPS] }, 'a damaged save is mended');
 // Looks, in parts
 for (const [i, h] of HEROES.entries()) assert.deepEqual(readTrip({ ...beforeTown, look: i })!.look, h.look, 'a hero from before parts stays the same');
-const mine = { hair: 11, hairColor: 6, hat: 2, hatColor: 3, glasses: 2, skin: 7, shirt: 11, pack: 9 };
+const mine = { hair: 11, hairColor: 6, hat: 2, hatColor: 3, glasses: 2, skin: 7, shirt: 11, pack: 9, pattern: 7, pants: 5, pantsColor: 11, eyes: 5, mouth: 7, cheeks: 6 };
 assert.deepEqual(readCode(makeCode(newTrip(mine, 'A', 3)))!.look, mine, 'a mixed look is kept whole');
 assert.deepEqual(readLook({ ...mine, hair: 99, hat: -1, skin: 'x' }), { ...mine, hair: 0, hat: 0, skin: 0 }, 'a damaged one is mended');
 const rollLook = dice(1, 'looks');
 for (let i = 0; i < 500; i++) {
   const l = shuffled(() => rollLook.next());
   assert.deepEqual(readLook(l), l, 'every shuffled look can be drawn');
+}
+// The hero is a girl with a face. A save from before there were faces, legs and patterns keeps the look it had
+const { pattern, pants, pantsColor, eyes, mouth, cheeks, ...eightParts } = mine;
+assert.deepEqual(readTrip({ ...newTrip(0, 'A', 3), look: eightParts })!.look, { ...eightParts, pattern: 0, pants: 0, pantsColor: 0, eyes: 0, mouth: 0, cheeks: 0 }, 'a look of eight parts stays the same');
+assert.equal(PANTS_COLORS[0][1], '#3b4a63', 'the jeans everyone wore');
+assert.deepEqual([HAIR[0], HAIR[5], HAIR[11]], ['Short', 'Bangs', 'Braids'], 'hair keeps its place in the list');
+for (let i = 0; i < 500; i++) {
+  const l = shuffled(() => rollLook.next());
+  assert(PARTS.every((p) => offered(p).includes(l[p])), 'shuffling gives only what the screen offers');
+  const stranger = shuffled(() => rollLook.next(), true);
+  assert.deepEqual(readLook(stranger), stranger, 'and strangers can be drawn too');
 }
 assert(PARTS.every((p) => CHOICES[p] > 0) && CHOICES.hatColor <= CLOTH.length);
 assert.equal(cleanName('   '), DEFAULT_NAME);

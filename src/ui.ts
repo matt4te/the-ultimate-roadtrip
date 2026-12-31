@@ -87,6 +87,15 @@ export function panel(title: string, ...kids: (Node | null)[]) {
     back.remove();
   };
 }
+/** Something of its own that fills the screen, as a panel does. Returns what closes it. */
+export function cover(screen: HTMLElement, closed: () => void) {
+  root.append(screen);
+  return () => {
+    stopTyping(screen);
+    screen.remove();
+    closed();
+  };
+}
 export const panelOpen = () => !!root.querySelector('.panel');
 
 /** Colors the page for day or night. */

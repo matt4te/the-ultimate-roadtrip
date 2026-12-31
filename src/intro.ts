@@ -42,7 +42,7 @@ const person = (s: Stage, scale: number, art: (g: Ctx) => void) => pic(s, 56, 60
 const moose = (s: Stage, scale: number) => pic(s, 60, 60, scale, 28, 40, paintMoose).setOrigin(28 / 60, 58 / 60);
 /** Someone who isn't you. The same ones every time. */
 const strangers = dice(3, 'intro');
-const LOOKS = Array.from({ length: 6 }, () => shuffled(() => strangers.next()));
+const LOOKS = Array.from({ length: 6 }, () => shuffled(() => strangers.next(), true));
 
 /** Up and down, as everyone here walks and runs. */
 const hop = (s: Stage, targets: object | object[], high: number, ms: number) =>

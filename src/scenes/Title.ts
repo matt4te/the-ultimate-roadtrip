@@ -1,19 +1,26 @@
-// The title screen and, over it, the hero picker.
+// The title screen and, over it, the screen where you make your hero.
 import Phaser from 'phaser';
 import { grain, paintHero, paintVista, palette, sheet } from '../art.ts';
 import { openBackup } from '../backup.ts';
 import { dayNumber, isNight, seedForTrip } from '../rules/camp.ts';
-import { CHOICES, CLOTH, GLASSES, HAIR, HAIR_COLORS, HATS, HEROES, PARTS, readLook, shuffled, SKINS, type Look, type Part } from '../rules/look.ts';
-import { cleanName, DEFAULT_NAME, NAME_MAX, newTrip } from '../rules/trip.ts';
+import { CHEEKS, CLOTH, EYES, GLASSES, HAIR, HAIR_COLORS, HATS, MOUTHS, offered, PANTS, PANTS_COLORS, PATTERNS, shuffled, SKINS, type Look, type Part } from '../rules/look.ts';
+import { cleanName, NAME_MAX, newTrip } from '../rules/trip.ts';
 import { newSeed, practising, savingFails, saveTrip, theTrip, whereYouAre } from '../save.ts';
 import { music } from '../sound.ts';
 import { titleRide, type TitleRide } from '../title-ride.ts';
-import { button, el, panel, setNight, show } from '../ui.ts';
+import { button, cover, el, setNight, show } from '../ui.ts';
 
-/** What each tab of the picker changes. */
-const TABS: [string, Part[]][] = [['Hair', ['hair']], ['Color', ['hairColor']], ['Hat', ['hat', 'hatColor']], ['Glasses', ['glasses']], ['Skin', ['skin']], ['Shirt', ['shirt']], ['Pack', ['pack']]];
-const SHAPES: Partial<Record<Part, readonly string[]>> = { hair: HAIR, hat: HATS, glasses: GLASSES };
-const COLORS: Partial<Record<Part, typeof CLOTH>> = { hairColor: HAIR_COLORS, hatColor: CLOTH, skin: SKINS, shirt: CLOTH, pack: CLOTH };
+/** The tabs where you make her: what's in pictures on top (one part in two rows, or two parts in a row each), and the colors below. */
+const TABS: [name: string, shapes: Part[], colors: Part][] = [
+  ['Hair', ['hair'], 'hairColor'], ['Face', ['eyes', 'mouth'], 'skin'], ['Hat', ['hat'], 'hatColor'],
+  ['Shirt', ['pattern'], 'shirt'], ['Legs', ['pants'], 'pantsColor'], ['Extras', ['glasses', 'cheeks'], 'pack'],
+];
+const SHAPES: Partial<Record<Part, readonly string[]>> = { hair: HAIR, hat: HATS, glasses: GLASSES, eyes: EYES, mouth: MOUTHS, cheeks: CHEEKS, pattern: PATTERNS, pants: PANTS };
+const COLORS: Partial<Record<Part, typeof CLOTH>> = { hairColor: HAIR_COLORS, hatColor: CLOTH, skin: SKINS, shirt: CLOTH, pantsColor: PANTS_COLORS, pack: CLOTH };
+/** What a picture shows of her: the middle of it, and how much of her fits from top to bottom. */
+const CROP: Partial<Record<Part, [x: number, y: number, tall: number]>> = {
+  hair: [0, -14, 37], hat: [0, -17, 37], glasses: [1, -13, 24], eyes: [2, -12.5, 15], mouth: [2, -9, 15], cheeks: [1.5, -10, 18], pattern: [0, 2, 27], pants: [0, 11, 24],
+};
 
 export class Title extends Phaser.Scene {
   private night = false;
@@ -92,66 +99,100 @@ export class Title extends Phaser.Scene {
     );
   }
 
+  /** Where you make her. It has the class `panel` too, so a new screen size doesn't start the scene over (src/main.ts). */
   private pick() {
     const trip = theTrip();
-    let look = readLook(0);
+    let look = shuffled(Math.random);
     let tab = 0;
-    const picture = (l: Look, scale: number) => sheet(44, 56, scale, (g) => {
-      g.translate(22, 33);
-      paintHero(g, l);
-    });
-    const face = (l: Look) => sheet(36, 36, 4, (g) => {
-      g.translate(18, 33);
-      paintHero(g, l);
-    });
-    const press = (b: HTMLElement, on: boolean) => b.setAttribute('aria-pressed', String(on));
-
-    const mirror = el('div');
-    const heroes = HEROES.map((h, i) => el('button', { class: 'hero', label: `${h.who} ${Math.floor(i / 2) + 1}`, click: () => wear(h.look) }, picture(h.look, 4), el('span', { text: h.who })));
-    const tabs = TABS.map(([title], i) => el('button', { text: title, label: title === 'Color' ? 'Hair color' : title, click: () => { tab = i; draw(); } }));
-    const options = el('div', { class: 'options' });
+    const press = (b: Element, on: boolean) => b.setAttribute('aria-pressed', String(on));
+    const picture = (part: Part, l: Look) => {
+      const [x, y, tall] = CROP[part]!;
+      return sheet(tall * 3, tall, 170 / tall, (g) => {
+        g.translate(tall * 1.5 - x, tall / 2 - y);
+        paintHero(g, l);
+      });
+    };
+    const her = el('div', { class: 'her' });
     const wear = (l: Look) => {
-      look = { ...l };
+      look = l;
       draw();
     };
     const option = (part: Part, i: number) => {
       const color = COLORS[part]?.[i];
       const swatch = el('i');
       if (color) swatch.style.background = color[1];
+      // Pictures of her face are clearer without what would cover it
+      const bare = part === 'hair' ? { hat: 0 } : part === 'eyes' ? { hat: 0, glasses: 0 } : part === 'cheeks' ? { glasses: 0 } : {};
       const b = el('button', {
-        class: `option ${i ? '' : 'line'}`, label: color ? color[0] : SHAPES[part]![i],
+        class: color ? 'swatch' : 'tile', label: color ? color[0] : SHAPES[part]![i],
         // A hat's color puts one on, or nothing would seem to happen
         click: () => wear({ ...look, ...(part === 'hatColor' && !look.hat ? { hat: 1 } : {}), [part]: i }),
-      }, color ? swatch : face({ ...look, ...(part === 'hair' ? { hat: 0 } : {}), [part]: i }));
+      }, color ? swatch : picture(part, { ...look, ...bare, [part]: i }));
       press(b, look[part] === i && !(part === 'hatColor' && !look.hat));
       return b;
     };
-    const draw = () => {
-      mirror.replaceChildren(picture(look, 8));
-      heroes.forEach((b, i) => press(b, PARTS.every((p) => HEROES[i].look[p] === look[p])));
+    const shapes = el('div', { class: 'shapes' });
+    const colors = el('div', { class: 'colors' });
+    const draw = (hop = true) => {
+      const me = sheet(46, 56, 14, (g) => {
+        g.translate(23, 34);
+        paintHero(g, look);
+      });
+      if (hop) me.className = 'hop';
+      her.replaceChildren(me);
+      const [, parts, color] = TABS[tab];
+      const slid = [...shapes.children].map((r) => r.scrollLeft);
+      shapes.replaceChildren(...parts.map((p) => el('div', { class: parts.length > 1 ? 'row' : 'row two' }, ...offered(p).map((i) => option(p, i)))));
+      if (hop) [...shapes.children].forEach((r, i) => (r.scrollLeft = slid[i] ?? 0));
+      colors.className = `colors ${color}`;
+      colors.replaceChildren(...offered(color).map((i) => option(color, i)));
       tabs.forEach((b, i) => press(b, i === tab));
-      const parts = TABS[tab][1];
-      options.classList.toggle('four', parts[0] === 'skin');
-      options.replaceChildren(...parts.flatMap((p) => Array.from({ length: CHOICES[p] }, (_, i) => option(p, i))));
     };
-    draw();
+    const tabs = TABS.map(([title], i) => el('button', {
+      text: title,
+      click: () => {
+        tab = i;
+        draw(false);
+      },
+    }));
     const name = el('input', { label: 'Your name' });
     name.maxLength = NAME_MAX;
-    name.placeholder = DEFAULT_NAME;
+    name.placeholder = 'Your name';
     name.autocomplete = 'off';
     name.enterKeyHint = 'done';
     // Not `onkeydown = (e) => ... && ...`: a handler set that way that returns false cancels the key
     name.addEventListener('keydown', (e) => {
       if (e.key === 'Enter') name.blur();
     });
-    const note = trip && !practising ? el('p', { class: 'note', text: `This replaces your trip as ${trip.name}.` }) : null;
-    const go = button('Hit the road', () => {
-      saveTrip(newTrip(look, cleanName(name.value), seedForTrip(newSeed)));
-      this.scene.start('intro'); // which leads to finding where to camp
+    const stage = el('div', { class: 'stage' }, her,
+      el('div', { class: 'who' }, el('button', { text: '‹', label: 'Back', click: () => close() }), name),
+      el('button', { class: 'shuffle', text: 'Shuffle', click: () => wear(shuffled(Math.random)) }));
+    const screen = el('div', { class: 'panel maker' }, el('div', { class: 'making' }, stage, el('div', { class: 'under' },
+      el('div', { class: 'tabs' }, ...tabs), shapes, colors,
+      trip && !practising ? el('p', { class: 'note', text: `This replaces your trip as ${trip.name}.` }) : null,
+      button('Hit the road', () => {
+        saveTrip(newTrip(look, cleanName(name.value), seedForTrip(newSeed)));
+        done.disconnect();
+        this.scene.start('intro'); // which leads to finding where to camp
+      }))));
+    screen.setAttribute('role', 'dialog');
+    screen.setAttribute('aria-label', 'Who are you?');
+    // The view behind her, painted again whenever its size changes. A pale sun, so red hats and hair stand out
+    const p = palette(this.night);
+    let view: HTMLCanvasElement | null = null;
+    const done = new ResizeObserver(() => {
+      const { width: w, height: h } = stage.getBoundingClientRect();
+      if (!w || !h) return;
+      view?.remove();
+      view = sheet(w, h, 2, (g) => {
+        paintVista(g, w, h, h - 34, this.night ? p : { ...p, orb: '#fbe6b4', halo: 'rgba(251,230,180,.4)' }, this.night);
+        grain(g, w, h, 1.5);
+      });
+      view.className = 'view';
+      stage.prepend(view);
     });
-    const close = panel('Who are you?',
-      el('div', { class: 'maker' }, el('div', { class: 'me' }, mirror, el('button', { text: 'Shuffle', click: () => wear(shuffled(Math.random)) })), el('div', { class: 'heroes' }, ...heroes)),
-      el('div', { class: 'tabs' }, ...tabs), options,
-      el('label', { text: 'Your name' }, name), note, go, button('Back', () => close(), 'plain'));
+    const close = cover(screen, () => done.disconnect());
+    done.observe(stage);
+    draw(false);
   }
 }

@@ -1,6 +1,6 @@
 // What only the intro needs, drawn in the style of src/art.ts, around (0, 0) with a tile 50 wide. Everything faces right.
-import { box, dot, line, mooseHead, oval, paintHero, paintZombie, poly, shape, type Ctx, type Palette } from './art.ts';
-import { CLOTH, SKINS, type Look } from './rules/look.ts';
+import { box, dot, line, mooseHead, oval, paintHero, paintSleeve, paintZombie, poly, shape, type Ctx, type Palette } from './art.ts';
+import { SKINS, type Look } from './rules/look.ts';
 import { paintSite } from './town-art.ts';
 
 const FUR = { brown: '#9c7350', dark: '#4d382f', tan: '#d8b485', white: '#fff3dc' }; // as in src/art.ts
@@ -213,7 +213,7 @@ export function paintReaching(g: Ctx, look: Look, phone = false) {
   g.save();
   g.translate(8, -2);
   g.rotate(phone ? -0.45 : -0.2);
-  box(g, CLOTH[look.shirt][1], -3, -2.5, 15, 5, 2.5);
+  paintSleeve(g, look, -3, -2.5, 15, 5);
   dot(g, SKINS[look.skin][1], 13, 0, 2.7);
   if (phone) box(g, '#2f2635', 12, -8, 3, 10, 1);
   g.restore();
