@@ -486,8 +486,8 @@ Burns' two upgrades: bag + string is a drawstring, and the first bite of each ra
 
 **Astoria's street** (built; Matt approved it). The hill and its houses are on the left, the river and the docks on the right. Eight sea lions lie in the road, on the docks, on the tour bus or on your car, and all of them move every half-day. The shop's sign says “Fresh Enough”. Tap a sea lion, and it barks at you. The docks and the film museum are open. All the lines are first drafts.
 
-**Driving to Astoria** (built on a practice link, for Matt to try. All of this is Claude's proposal).
-- Seen from behind the car, on a road that winds. About a minute of driving. Each line comes at a point on the road, not after a time, and the road stays clear for two and a half seconds after it.
+**Driving to Astoria** (built on a practice link. Matt tried it: the steering and the talk are fine, the wind is fun, and it was too slow and too long, so the car goes half again as fast. The rest is Claude's proposal).
+- Seen from behind the car, on a road that winds. About three quarters of a minute of driving. Each line comes at a point on the road, not after a time, and the road stays clear for over a second and a half after it.
 - Everything goes by how far you've driven. While the car stands still, so do the zombies and the wind.
 - 4 food and 4 scrap lie on the way. A bump costs one of them, and never more than you've found. Going slowly into something costs nothing.
 - Skipping keeps what you've found so far, and gives nothing more.

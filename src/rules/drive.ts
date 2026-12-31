@@ -18,12 +18,12 @@ export const COURSES: Partial<Record<number, Course>> = {
   2: { talks: 8, bridge: 5, food: 4, scrap: 4 },
 };
 
-export const SPEED = 20; // meters a second, at full speed
+export const SPEED = 30; // meters a second, at full speed
 export const START = 40; // the road before the first line
 export const STRETCH = 150; // and for each line
 /** How far after a line starts the road stays clear, so you can read it. */
 export const CLEAR = 50;
-const ROWS = [55, 75, 95, 115, 135]; // where things are, in a stretch: about a second apart
+const ROWS = [57, 82, 107, 132]; // where things are, in a stretch: a little under a second apart
 const LANES = [-0.62, 0, 0.62];
 const ROLL = 25; // from the last thing to where it ends
 
@@ -34,9 +34,9 @@ export const EDGE = 0.8;
 /** Slower than this part of full speed, a bump costs nothing. */
 export const GENTLE = 0.45;
 /** After a bump, this many meters before the next one counts. */
-export const MERCY = 25;
+export const MERCY = 38;
 export const PUSH = 0.5;
-const EASE = 18; // the meters a gust takes to build up, and to drop
+const EASE = 27; // the meters a gust takes to build up, and to drop
 
 export const isLoot = (k: Kind): k is Found => k === 'food' || k === 'scrap';
 /** Where a line starts. */
@@ -58,9 +58,9 @@ export function layRoad(seed: number, course: Course): Road {
   for (let n = 0; n < course.talks; n++) {
     const start = lineAt(n);
     const bridge = course.bridge !== null && n >= course.bridge;
-    if (bridge) gusts.push({ from: start + 56, to: start + 124, push: d.next() < 0.5 ? -PUSH : PUSH });
-    const loot = d.shuffle([0, 1, 2, 3, 4]).slice(0, extra.has(n) ? 2 : 1);
-    const calm = d.below(4) + 1; // one row with no trouble
+    if (bridge) gusts.push({ from: start + 52, to: start + 138, push: d.next() < 0.5 ? -PUSH : PUSH });
+    const loot = d.shuffle([...ROWS.keys()]).slice(0, extra.has(n) ? 2 : 1);
+    const calm = d.below(ROWS.length - 1) + 1; // one row with no trouble
     ROWS.forEach((off, row) => {
       way = Math.max(0, Math.min(2, way + d.below(3) - 1));
       const at = start + off + d.next() * 4 - 2;
@@ -75,7 +75,7 @@ export function layRoad(seed: number, course: Course): Road {
         else {
           // It keeps to its own side of the free lane until you're past
           const away = Math.sign(others[i] - way);
-          put('zombie', others[i], -away * (0.004 + d.next() * 0.006));
+          put('zombie', others[i], -away * (0.003 + d.next() * 0.004));
         }
       }
       if (loot.includes(row)) put(finds.pop()!, trouble < 2 && d.next() < 0.4 ? others[1] : way);
