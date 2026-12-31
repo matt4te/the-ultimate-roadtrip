@@ -12,6 +12,7 @@ import { isNight } from './rules/camp.ts';
 import { isReady } from './rules/friends.ts';
 import type { Raid } from './rules/raid.ts';
 import { blame, KEEP_OFF, LIST, RIDDEN, WORK, type Grade } from './rules/wren.ts';
+import { canBuildStill } from './rules/still.ts';
 import type { Trip } from './rules/trip.ts';
 import { change, saveTrip, theTrip } from './save.ts';
 import { FED, LEVELS, STORIES, TALKS } from './talks/wren.ts';
@@ -264,13 +265,13 @@ const herJobs = (t: Trip) => fittingsOf(t).filter((id): id is Buildable => id in
 const workLeft = (t: Trip) => herJobs(t).some((id) => !t.fitted.includes(id));
 /** You have the parts for the one thing the road needs. */
 const sidecarReady = (t: Trip) => fittingsOf(t).includes('sidecar') && fittingState(t, 'sidecar') === 'ready';
-/** She has something for you: her bike still has no grade, you have the parts for the sidecar, or she has a story to tell. */
-export const wantsYou = (t: Trip) => t.wren === RIDDEN && (!t.grade || sidecarReady(t) || isReady(t, 'wren'));
+/** She has something for you: her bike still has no grade, you have the parts for the sidecar, or she has a story to tell. Or for the kettle, which Camp.ts opens. */
+export const wantsYou = (t: Trip) => t.wren === RIDDEN && (!t.grade || sidecarReady(t) || canBuildStill(t) || isReady(t, 'wren'));
 
 /** Her everyday lines, in turn: by the day, and by how often you've been (`nth`). */
 export function everyday(t: Trip, nth: number) {
   const night = isNight(t.half);
-  const { day, night: late } = lookOf(t).camp.wren ?? { day: AT_CAMP.DAY, night: AT_CAMP.NIGHT };
+  const { day, night: late } = (t.fueled ? lookOf(t).camp.running?.wren : null) ?? lookOf(t).camp.wren ?? { day: AT_CAMP.DAY, night: AT_CAMP.NIGHT };
   const lines = [...(t.grade ? [AT_CAMP.GRADED[t.grade]] : []), ...(night ? late : day), ...(t.calls.wren === HEARD ? [AT_CAMP.DAD] : []), ...(herJobs(t).length && !workLeft(t) ? [AT_CAMP.FINISHED] : [])];
   return lines[(Math.floor(t.half / 2) + nth) % lines.length];
 }

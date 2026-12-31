@@ -47,7 +47,7 @@ const BONDS: Record<Companion, {
 };
 
 /** A conversation. They say `line`, you pick a reply, and they answer. They like one of the replies. */
-export type Talk = { id: string; when?: 'day' | 'night'; town?: number; /** Only with this in the car. */ fitted?: Fitting; /** Only where Wren's workbench is up. */ bench?: true; /** Only until this level. */ below?: number; line: string; replies: readonly Reply[] };
+export type Talk = { id: string; when?: 'day' | 'night'; town?: number; /** Only with this in the car. */ fitted?: Fitting; /** Only where Wren's workbench is up. */ bench?: true; /** Only once she has built the still. */ still?: true; /** Only until this level. */ below?: number; line: string; replies: readonly Reply[] };
 export type Reply = { say: string; back: string; liked?: true };
 /** What they tell you when you get closer: line by line. Any of your replies leads to the next one. */
 export type Story = readonly { line: string; replies: readonly string[] }[];
@@ -92,9 +92,9 @@ export const canTalk = (t: Trip, who: Companion) => joined(t, who) && t.friends[
 export function nextTalk(t: Trip, who: Companion, talks: readonly Talk[]): Talk | null {
   if (!canTalk(t, who)) return null;
   const { heard, level } = t.friends[who];
-  const now = talks.filter((k) => (!k.when || (k.when === 'night') === (t.half % 2 === 1)) && (k.town === undefined || k.town === t.town) && (!k.fitted || t.fitted.includes(k.fitted)) && (!k.bench || hasBench(t)) && level < (k.below ?? Infinity));
+  const now = talks.filter((k) => (!k.when || (k.when === 'night') === (t.half % 2 === 1)) && (k.town === undefined || k.town === t.town) && (!k.fitted || t.fitted.includes(k.fitted)) && (!k.bench || hasBench(t)) && (!k.still || t.still) && level < (k.below ?? Infinity));
   const fresh = now.filter((k) => !heard.includes(k.id));
-  return fresh.find((k) => k.fitted || k.bench) ?? fresh.find((k) => k.town !== undefined) ?? fresh[0] ?? now.sort((a, b) => heard.indexOf(a.id) - heard.indexOf(b.id))[0] ?? null;
+  return fresh.find((k) => k.fitted || k.bench || k.still) ?? fresh.find((k) => k.town !== undefined) ?? fresh[0] ?? now.sort((a, b) => heard.indexOf(a.id) - heard.indexOf(b.id))[0] ?? null;
 }
 
 export function talked(t: Trip, who: Companion, id: string, liked: boolean): Trip {

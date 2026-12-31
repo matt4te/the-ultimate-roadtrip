@@ -10,9 +10,10 @@ export type Goal = 'moose' | 'bike' | 'car' | 'crank' | 'dog' | 'room' | 'mechan
 
 /** The game ends here for now: the next town can't be reached. */
 export const endOfTheRoad = (t: Trip) => t.town === LAST_OPEN;
-/** For a town that opens before it can be finished: goals that nothing in the game can do yet. The road stays blocked in a town that asks for one. Bend's and Burns' are here, while they're closed. */
-const LATER: readonly Goal[] = ['fuel', 'newcar'];
-export const canFinish = (t: Trip) => !TOWNS[t.town].goals.some((id) => LATER.includes(id));
+/** For a town that opens before it can be finished: goals that nothing in the game can do yet. The road stays blocked in a town that asks for one. Burns' is here, while it's closed. */
+const LATER: readonly Goal[] = ['newcar'];
+/** Or all its goals can be done, but its road out isn't built (`noRoad` in src/rules/journey.ts), as in Bend. */
+export const canFinish = (t: Trip) => !TOWNS[t.town].noRoad && !TOWNS[t.town].goals.some((id) => LATER.includes(id));
 
 export const suppliesFor = (t: Trip) => TOWNS[t.town].supplies;
 /** You've been further than this town, so its road stays open. `packed` and `opened` are about the furthest one. */
@@ -27,7 +28,8 @@ export function milestones(t: Trip): { id: Goal; n: number; of: number; done: bo
     moose: [t.moose, WON_OVER], bike: [t.bike, JOBS.bike.length], car: [t.car, JOBS.car.length], crank: [t.crank ? 1 : 0, 1], dog: [t.cumin, YOURS], room: [t.fitted.includes('seat') ? 1 : 0, 1],
     mechanic: [t.wren, RIDDEN], sidecar: [t.fitted.includes('sidecar') ? 1 : 0, 1],
     kettle: [t.kettle ? 1 : 0, 1],
-    fuel: [0, 1], newcar: [0, 1], // Bend's and Burns': nothing in the trip counts these yet
+    fuel: [t.fueled ? 1 : 0, 1],
+    newcar: [0, 1], // Burns': nothing in the trip counts it yet
     supplies: [isPacked(t) ? 1 : 0, 1],
   };
   return TOWNS[t.town].goals.map((id) => {
@@ -36,7 +38,8 @@ export function milestones(t: Trip): { id: Goal; n: number; of: number; done: bo
   });
 }
 export const goalsDone = (t: Trip) => milestones(t).filter((m) => m.done).length;
-export const roadOpen = (t: Trip) => milestones(t).every((m) => m.done);
+export const allDone = (t: Trip) => milestones(t).every((m) => m.done);
+export const roadOpen = (t: Trip) => allDone(t) && !TOWNS[t.town].noRoad;
 
 export const canPack = (t: Trip) => !isPacked(t) && t.stash.food >= suppliesFor(t).food && t.stash.scrap >= suppliesFor(t).scrap;
 /** Packs the supplies, or null if you're short of something or it's done already. */

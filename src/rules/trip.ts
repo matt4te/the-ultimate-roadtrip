@@ -15,6 +15,7 @@ import { isAct, RAID_RULES, replay, type Act, type Kit, type Loot, type Raid } f
 import { CASTS } from './rod.ts';
 import { SPECIAL, type Ware } from './shop.ts';
 import { SITES, type Site } from './sites.ts';
+import { MAX_JARS } from './still.ts';
 import { readTips, type TipId } from './tips.ts';
 import { GRADES, isDue, LIST, OVERTIME_TIER, RIDDEN, type Grade } from './wren.ts';
 
@@ -38,6 +39,10 @@ export type Trip = {
   fitted: Fitting[]; // what's been added to it since (src/rules/bike.ts)
   crank: boolean; // you have the drawbridge's crank, from Aberdeen's sawmill
   kettle: boolean; // and the copper kettle, from Bend's brewery
+  still: boolean; // which Wren has made into a still (src/rules/still.ts)
+  brewing: number | null; // the half-day you last put food in it, until you've come for what it made
+  fueled: boolean; // its first brew filled the car, which never needs any again
+  jars: number; // of fuel, for the workbench
   packed: boolean; // supplies for the road out of the furthest town are packed (src/rules/milestones.ts)
   opened: boolean; // you've seen the card that says that road is open
   bottles: number; // bought ones, on top of those every raid starts with
@@ -90,7 +95,7 @@ const whole = (n: unknown, below = Number.MAX_SAFE_INTEGER) => (Number.isInteger
 
 /** `look`: its parts, or the number of a ready-made one. */
 export function newTrip(look: Look | number, name: string, seed: number): Trip {
-  return { v: 2, look: readLook(look), name: cleanName(name), seed, half: 0, town: 0, reached: 0, stops: [], at: makeCamp(seed).start, place: 'camp', stash: { food: 3, scrap: 0, parts: 0 }, bike: 0, car: 0, fitted: [], crank: false, kettle: false, packed: false, opened: false, bottles: 0, heads: 0, batteries: 0, gear: [], better: [], gadgets: noGadgets(), gifted: false, pack: null, crates: 0, looked: [], rested: false, wins: 0, won: {}, raids: 0, raid: null, moose: 0, cumin: 0, wren: 0, handed: false, grade: null, mate: 'moose', calls: {}, tuned: 0, tips: [], foundFood: false, scenes: [], friends: { moose: newFriend(), cumin: newFriend(), wren: newFriend() } };
+  return { v: 2, look: readLook(look), name: cleanName(name), seed, half: 0, town: 0, reached: 0, stops: [], at: makeCamp(seed).start, place: 'camp', stash: { food: 3, scrap: 0, parts: 0 }, bike: 0, car: 0, fitted: [], crank: false, kettle: false, still: false, brewing: null, fueled: false, jars: 0, packed: false, opened: false, bottles: 0, heads: 0, batteries: 0, gear: [], better: [], gadgets: noGadgets(), gifted: false, pack: null, crates: 0, looked: [], rested: false, wins: 0, won: {}, raids: 0, raid: null, moose: 0, cumin: 0, wren: 0, handed: false, grade: null, mate: 'moose', calls: {}, tuned: 0, tips: [], foundFood: false, scenes: [], friends: { moose: newFriend(), cumin: newFriend(), wren: newFriend() } };
 }
 
 /** The camp you're at, or that belongs to the town you're in. */
@@ -139,6 +144,11 @@ export function readTrip(raw: unknown): Trip | null {
   // Missing from saves before the sawmill. If Aberdeen's road was open by then, it stays open
   trip.crank = t.crank === undefined ? trip.reached === 1 && t.opened === true : t.crank === true;
   trip.kettle = t.kettle === true && !early; // missing from saves before the brewery. After a practice link, it's still there for you
+  // Missing from saves before the still, and left behind with the kettle after a practice link
+  trip.still = t.still === true && trip.kettle;
+  trip.brewing = trip.still && Number.isInteger(t.brewing) && t.brewing! >= 0 && t.brewing! <= trip.half ? t.brewing! : null;
+  trip.fueled = t.fueled === true && trip.still;
+  trip.jars = trip.fueled ? whole(t.jars, MAX_JARS + 1) : 0;
   trip.packed = t.packed === true; // missing from saves before the milestones
   trip.opened = t.opened === true; // missing from the first saves with milestones: they see the card once
   trip.moose = whole(t.moose, WON_OVER + 1); // missing from saves before he turned up
@@ -152,6 +162,7 @@ export function readTrip(raw: unknown): Trip | null {
   if (early) {
     trip.packed = trip.opened = true;
     for (let i = LAST_OPEN + 1; i < TOWNS.length; i++) delete trip.calls[goalsCall(i)]; // still to be heard, once you're really there
+    delete trip.calls.fuel;
   }
   trip.tuned = whole(t.tuned, trip.half + 2);
   trip.foundFood = t.foundFood === true;

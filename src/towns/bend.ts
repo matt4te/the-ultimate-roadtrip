@@ -1,6 +1,6 @@
 // Bend: high desert, a slow river, and a car with nothing left in it. How it's drawn is in bend-art.ts, and its rules are in src/rules/journey.ts.
 // It's still closed: only practice links get here. First drafts: Matt hasn't approved these lines yet. Words in the strip have to fit at 375 wide.
-// What the kettle is for stays a surprise. Nothing here may say more than that Wren wants it.
+// What the kettle is for stays a surprise. Nothing here may say more than that Wren wants it, except what's only said once the car runs (`fueled`, and `running`).
 import { HEARD } from '../rules/calls.ts';
 import { inTurn, isNight } from '../rules/camp.ts';
 import { paintCar } from './aberdeen-art.ts';
@@ -93,10 +93,10 @@ export const BEND: TownLook = {
     trees: PINES,
     view: paintRiverView,
     floor: paintBank,
-    bike: () => 'Your bike. It looks at the car, and then at you. It has never once asked anybody for fuel.',
+    bike: (t) => t.fueled ? 'Your bike. It has heard what the car eats now. It has never asked for so much as a cracker.' : 'Your bike. It looks at the car, and then at you. It has never once asked anybody for fuel.',
     car: {
       paint: (g, p, _, fitted, riding) => paintCar(g, p, 4, fitted, undefined, riding),
-      about: () => 'Your car. The needle is lying flat on E, like it came here to sunbathe. It did get you here. Nearly.',
+      about: (t) => t.fueled ? 'Your car. The needle is standing up, all the way over on F. It looks as surprised as anybody.' : 'Your car. The needle is lying flat on E, like it came here to sunbathe. It did get you here. Nearly.',
     },
     settle: {
       enter: "The engine coughs, says something rude, and stops. The car doesn't. It rolls on downhill, very quietly.",
@@ -158,6 +158,49 @@ export const BEND: TownLook = {
       ],
       short: ["But I need more parts than that. I counted. The river didn't have any. I asked.”", "Bring me the parts first. I'm good, but I'm not ‘out of nothing’ good. Not yet.”"],
     },
+    running: {
+      moose: {
+        day: [
+          "“The car eats beans now. It eats before I do. I've got my freaking eye on that car.”",
+          "“It smells like toast back there, and bad decisions. ...I'm not moving. It's freaking WARM.”",
+          "“That's a lot of river. Nobody asked me. If anybody HAD asked me, I'd have said ‘less stinking river’.”",
+        ],
+        night: [
+          "“It goes ‘pff’. All night. I freaking even told it to stop. It said ‘pff’.”",
+          "“Too many stars. Who needs that many? Pick ten good ones and turn off the freaking rest.”",
+          "“If something comes out of that river, I'm not here. You never met me. The dog has a boat.”",
+        ],
+        basket: [
+          "“Fine. The car runs. It still hasn't got a basket, or a view, or freaking manners.”",
+          "“This one runs on NOTHING. I'm just saying. Nobody ever had to cook for the freaking bike.”",
+          "“I can see the river from up here. It can see me, too. We have a freaking understanding.”",
+        ],
+      },
+      cumin: {
+        day: [
+          "“The car had DINNER! And then it went VROOM! When I have dinner, I go vroom TOO! We're the SAME!”",
+          "“I sniffed the still! It sniffed me BACK! It goes pff! I go ARF! We've been talking all day!”",
+          "“I'm on a boat! It's a land boat! It goes nowhere! I'm the cARFtain!”",
+        ],
+        night: [
+          "“There's something behind the car, and it's BREATHING. ...Oh. It's the still. ...Is it still the still?”",
+          "“If the dARFk comes, I'll float. That's what the ring is for. I'm pretty sure.”",
+          "“The river talks all night. It says ‘shhhh’. So I'm being very, very quiet. AM I BEING QUIET?”",
+        ],
+      },
+      wren: {
+        day: [
+          "“It runs on BEANS. I did that. I'm not making a big deal of it. I'm just going to say it a lot.”",
+          "“I had the car at exactly the right angle to stop here. On purpose. You can write that down.”",
+          "“It has a seat belt. The still, I mean. It's the only one of you that keeps it on.”",
+        ],
+        night: [
+          "“You can see all of it out here. I counted a hundred and twelve, and then Cumin snored and I lost my place.”",
+          "“It drips in threes, if you listen. I'm not counting. ...Four hundred and eleven.”",
+          "“Kevin said there's nothing past the mountains. This isn't nothing. I'm going to tell him so. If I see him.”",
+        ],
+      },
+    },
   },
   // Nobody works here: Wren does the car, at camp. She's always with you by now
   mechanic: {
@@ -168,7 +211,7 @@ export const BEND: TownLook = {
     found: [
       'The pumps are dry. The sign says to wait for the attendant. You wait a little while. It seems polite.',
       'You pick up the nozzle. One drop comes out, looks around, and goes back in.',
-      "Dry. Wren says the fuel is under control. She won't say whose.",
+      'Dry. Wren gives the pump a pat, as if it did its best. She says the fuel is under control.',
       'Somebody has put googly eyes on the pumps. They watch you not get any gas.',
     ],
   },

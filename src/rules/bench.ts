@@ -8,11 +8,12 @@ import type { Site } from './sites.ts';
 import type { Trip } from './trip.ts';
 import { RIDDEN } from './wren.ts';
 
-export type Supply = Loot | 'bottle';
+/** `fuel`: a jar of it, from the still (src/rules/still.ts). */
+export type Supply = Loot | 'bottle' | 'fuel';
 /** Gear she can make a better version of. It takes the old one's place: you own one bat, and one rod. Everybody has a bat, bought or not. */
 export type Better = 'bat' | 'rod';
 export type Stuff = Supply | Better;
-export const STUFF: readonly Stuff[] = ['food', 'scrap', 'parts', 'bottle', 'bat', 'rod'];
+export const STUFF: readonly Stuff[] = ['food', 'scrap', 'parts', 'bottle', 'fuel', 'bat', 'rod'];
 export const BETTER: readonly Better[] = ['bat', 'rod'];
 export const isBetter = (id: Stuff): id is Better => (BETTER as readonly Stuff[]).includes(id);
 
@@ -38,9 +39,9 @@ export const pairOf = (a: Stuff, b: Stuff) => STUFF.filter((s) => s === a || s =
 /** It's up wherever she works out of the trailer, from Bend on. */
 export const hasBench = (t: Pick<Trip, 'wren' | 'town'>) => t.wren >= RIDDEN && !!TOWNS[t.town].trailer;
 /** How many you have. Bottles are the bought ones: those every raid starts with aren't at camp. */
-export const haveOf = (t: Trip, id: Stuff) => (id === 'bottle' ? t.bottles : id === 'bat' ? 1 : id === 'rod' ? Number(t.gear.includes('rod')) : t.stash[id]);
-/** What lies on the bench to pick from. You only see the rod once you have one. */
-export const onBench = (t: Trip) => STUFF.filter((id) => id !== 'rod' || haveOf(t, id));
+export const haveOf = (t: Trip, id: Stuff) => (id === 'bottle' ? t.bottles : id === 'fuel' ? t.jars : id === 'bat' ? 1 : id === 'rod' ? Number(t.gear.includes('rod')) : t.stash[id]);
+/** What lies on the bench to pick from. You only see the rod once you have one, and fuel once you've brewed. */
+export const onBench = (t: Trip) => STUFF.filter((id) => (id === 'rod' ? haveOf(t, id) : id !== 'fuel' || t.fueled));
 
 /** What's missing for it: how many of the first thing you're short of. */
 export function shortOf(t: Trip, r: Recipe) {
@@ -59,8 +60,8 @@ export function recipeState(t: Trip, r: Recipe): 'done' | 'full' | 'short' | 're
 /** Makes it, there and then, or null if you can't right now. Having her build something brings you closer to Wren. */
 export function make(t: Trip, r: Recipe): Trip | null {
   if (!hasBench(t) || !workedOut(t, r) || recipeState(t, r) !== 'ready') return null;
-  const { food = 0, scrap = 0, parts = 0, bottle = 0 } = r.cost;
-  const spent: Trip = { ...builtYou(t), bottles: t.bottles - bottle, stash: { food: t.stash.food - food, scrap: t.stash.scrap - scrap, parts: t.stash.parts - parts } };
+  const { food = 0, scrap = 0, parts = 0, bottle = 0, fuel = 0 } = r.cost;
+  const spent: Trip = { ...builtYou(t), bottles: t.bottles - bottle, jars: t.jars - fuel, stash: { food: t.stash.food - food, scrap: t.stash.scrap - scrap, parts: t.stash.parts - parts } };
   if ('better' in r) return { ...spent, better: BETTER.filter((b) => b === r.better || t.better.includes(b)) };
   return { ...spent, gadgets: { ...t.gadgets, [r.gadget]: t.gadgets[r.gadget] + 1 } };
 }

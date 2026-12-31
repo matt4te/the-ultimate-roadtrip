@@ -3,6 +3,7 @@ import { LIST, RIDDEN } from './wren.ts';
 import { isNight } from './camp.ts';
 import { builtYou, headStart, HEATER_PUSH, HELMET_PUSH } from './friends.ts';
 import { TOWNS } from './journey.ts';
+import { STILL_PARTS } from './still.ts';
 import type { Trip } from './trip.ts';
 
 /** In the order they're done. `trip.bike` counts how many are. Costs are parts only: scrap is for the shop. */
@@ -41,8 +42,8 @@ export const jobsOf = (t: Trip) => JOBS[vehicleOf(t)];
 export const jobsDone = (t: Trip) => t[vehicleOf(t)];
 export const nextRepair = (t: Trip) => jobsOf(t).at(jobsDone(t)) ?? null;
 export const fittingsOf = (t: Trip) => FITS[t.town] ?? [];
-/** The parts it takes to finish it from here, with everything that can be added to it, even later on. In Wren's town, her tall bike counts too: LIST on each of two visits. */
-export const partsToGo = (t: Trip) => (TOWNS[t.town].goals.includes('mechanic') ? LIST * (Math.max(0, RIDDEN - Math.max(1, t.wren)) - (t.handed ? 1 : 0)) : 0) + [...jobsOf(t).slice(jobsDone(t)), ...fittingsOf(t).filter((id) => !t.fitted.includes(id)).map((id) => FITTINGS[id])].reduce((sum, r) => sum + r.parts, 0);
+/** The parts it takes to finish it from here, with everything that can be added to it, even later on. In Wren's town, her tall bike counts too: LIST on each of two visits. And in Bend, the still. */
+export const partsToGo = (t: Trip) => (TOWNS[t.town].goals.includes('mechanic') ? LIST * (Math.max(0, RIDDEN - Math.max(1, t.wren)) - (t.handed ? 1 : 0)) : 0) + (TOWNS[t.town].goals.includes('fuel') && !t.still ? STILL_PARTS : 0) + [...jobsOf(t).slice(jobsDone(t)), ...fittingsOf(t).filter((id) => !t.fitted.includes(id)).map((id) => FITTINGS[id])].reduce((sum, r) => sum + r.parts, 0);
 export const mechanicIn = (half: number) => !isNight(half);
 /** Somebody can add things to the car now: a garage by day, or Wren, day and night, once she's at your camp. */
 export const fitterIn = (t: Trip) => t.wren >= RIDDEN || (!TOWNS[t.town].goals.includes('mechanic') && mechanicIn(t.half));

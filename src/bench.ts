@@ -7,14 +7,15 @@ import { foamNews, giftWaits, haveOf, isBetter, make, MAX_GADGETS, onBench, pair
 import { isNight } from './rules/camp.ts';
 import type { Trip } from './rules/trip.ts';
 import { saveTrip, theTrip } from './save.ts';
+import { paintFuel } from './still-art.ts';
 import { play } from './sound.ts';
 import { BENCH, BETTER_WORDS, GADGET_WORDS, NOT_YET, SANDWICH } from './talks/bench.ts';
 import { button, el, panel } from './ui.ts';
 import { speak, WREN } from './wren.ts';
 
-const NAMES: Record<Stuff, string> = { food: 'Food', scrap: 'Scrap', parts: 'Parts', bottle: 'Bottles', bat: 'Bat', rod: 'Rod' };
+const NAMES: Record<Stuff, string> = { food: 'Food', scrap: 'Scrap', parts: 'Parts', bottle: 'Bottles', fuel: 'Fuel', bat: 'Bat', rod: 'Rod' };
 type Paint = (g: Ctx, p: Palette) => void;
-const pictureOf = (t: Trip, id: Stuff): Paint => (isBetter(id) ? (t.better.includes(id) ? BETTER_ART[id] : GOODS[id]) : (g, p) => { g.scale(2, 2); paintLoot(g, id, p); });
+const pictureOf = (t: Trip, id: Stuff): Paint => (isBetter(id) ? (t.better.includes(id) ? BETTER_ART[id] : GOODS[id]) : id === 'fuel' ? paintFuel : (g, p) => { g.scale(2, 2); paintLoot(g, id, p); });
 const art = (paint: Paint) => {
   const c = sheet(80, 80, 2, (g) => {
     g.translate(40, 40);
@@ -23,7 +24,7 @@ const art = (paint: Paint) => {
   c.setAttribute('aria-hidden', 'true');
   return c;
 };
-const ONE: Record<Supply, [string, string]> = { food: ['food', 'food'], scrap: ['scrap', 'scrap'], parts: ['part', 'parts'], bottle: ['bottle', 'bottles'] };
+const ONE: Record<Supply, [string, string]> = { food: ['food', 'food'], scrap: ['scrap', 'scrap'], parts: ['part', 'parts'], bottle: ['bottle', 'bottles'], fuel: ['jar of fuel', 'jars of fuel'] };
 const count = (id: Supply, n: number, more = '') => `${n}${more} ${ONE[id][n === 1 ? 0 : 1]}`;
 
 /** What two things make, as it's shown before you agree. */
@@ -42,7 +43,7 @@ function madeOf(t: Trip, a: Stuff, b: Stuff): { name: string; paint: Paint; line
     paint: 'better' in recipe ? BETTER_ART[recipe.better] : GADGET_ART[recipe.gadget],
     line: state === 'done' && 'better' in recipe ? BETTER_WORDS[recipe.better].done : state === 'full' ? BENCH.FULL : words.line,
     have: 'better' in recipe ? (state === 'done' ? "It's yours" : 'It lasts') : `Have ${t.gadgets[recipe.gadget]} of ${MAX_GADGETS}`,
-    note: state === 'done' ? 'You have this one already' : state === 'short' && short?.id === 'bottle' ? 'Shops sell bottles' : `Takes ${(Object.entries(recipe.cost) as [Supply, number][]).map(([id, n]) => count(id, n)).join(' and ')}`,
+    note: state === 'done' ? 'You have this one already' : state === 'short' && short?.id === 'bottle' ? 'Shops sell bottles' : state === 'short' && short?.id === 'fuel' ? 'The still makes fuel, out of food' : `Takes ${(Object.entries(recipe.cost) as [Supply, number][]).map(([id, n]) => count(id, n)).join(' and ')}`,
     action: { ready: 'Build it', done: 'Already done', full: `You have ${MAX_GADGETS} already`, short: short ? `You need ${count(short.id, short.n, haveOf(t, short.id) ? ' more' : '')}` : '' }[state],
     recipe: state === 'ready' ? recipe : null,
   };
@@ -94,6 +95,7 @@ function bench(hello: string, picked: Stuff[], onMade: () => void) {
     const spot = (id?: Stuff) => el('i', { class: id ? '' : 'none' }, id ? art(pictureOf(t, id)) : null);
     sum.replaceChildren(spot(picked[0]), el('b', { text: '+' }), spot(picked[1]), el('b', { text: '=' }), el('i', { class: made ? 'made' : 'none' }, made ? art(made.paint) : null),
       el('p', {}, el('strong', { text: made?.name ?? '?' }), el('span', { text: made?.have ?? 'Pick two' })));
+    grid.classList.toggle('many', onBench(t).length > 6);
     grid.replaceChildren(...onBench(t).map((id) => {
       const n = haveOf(t, id);
       const b = el('button', { class: `stuff ${n ? '' : 'off'}`, click: () => pick(id) }, art(pictureOf(t, id)), el('span', { text: isBetter(id) ? NAMES[id] : `${NAMES[id]} ${n}` }));

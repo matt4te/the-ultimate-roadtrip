@@ -3,7 +3,8 @@ import { FITTINGS } from './rules/bike.ts';
 import { townWaits } from './rules/calls.ts';
 import { YOURS } from './rules/cumin.ts';
 import { placeAfter, TOWNS } from './rules/journey.ts';
-import { canFinish, canPack, endOfTheRoad, hasOpened, isPacked, milestones, pack, roadOpen, suppliesFor, type Goal } from './rules/milestones.ts';
+import { allDone, canFinish, canPack, endOfTheRoad, hasOpened, isPacked, milestones, pack, roadOpen, suppliesFor, type Goal } from './rules/milestones.ts';
+import { FIRST_FOOD, STILL_PARTS, stillState } from './rules/still.ts';
 import { canRideBack } from './rules/travel.ts';
 import type { Trip } from './rules/trip.ts';
 import { saveTrip, theTrip } from './save.ts';
@@ -26,8 +27,9 @@ const HINTS: Record<Goal, (t: Trip) => string> = {
   mechanic: (t) => (t.wren ? wrenHint(t) : 'The garage in town is shut. Whoever ran it took the good tools.'),
   sidecar: (t) => (t.fitted.includes('sidecar') ? "Wren's bike is bolted to it. She says it's your car that is the sidecar." : t.wren === RIDDEN ? `Wren wants to bolt her bike to it. See her at camp, with ${FITTINGS.sidecar.parts} parts.` : 'It got you this far, noisily. First, find someone who can fix things.'),
   // What she wants it for stays a surprise
-  kettle: (t) => t.kettle ? "It's at camp, behind the car. Wren has already hugged it." : "A big copper one, in the brewery's back room. Wren wants it, and won't say why.",
-  fuel: () => 'The needle is on E, and nobody here sells fuel. Wren says it is under control.',
+  kettle: (t) => t.still ? 'It has a fire under it now, and wheels. It has never looked happier.' : t.kettle ? "It's at camp, behind the car. Wren has already hugged it." : "A big copper one, in the brewery's back room. Wren wants it, and won't say why.",
+  fuel: (t) => t.fueled ? 'It runs. On dinner.' : stillState(t) === 'ready' ? 'Something at camp has stopped bubbling. Go and see.' : t.brewing !== null ? "It's bubbling at camp. Go on a raid, or sleep, and it's done."
+    : t.still ? `The still at camp makes fuel out of food. It takes ${FIRST_FOOD}.` : t.kettle ? `Wren wants ${STILL_PARTS} parts for the kettle at camp. She still won't say why.` : 'The needle is on E, and nobody here sells fuel. Wren says it is under control.',
   // That it won't start stays a surprise
   newcar: () => "It's in the barn, under a sheet. Wren says some of it is missing, and so is the key.",
   supplies: (t) => (isPacked(t) ? 'Packed, and mostly not eaten.' : `${need(t)}, for the road.`),
@@ -45,6 +47,7 @@ function list(t: Trip) {
 /** Where the road stands. In a town where someone has to clear it (`road.ready`), having done it all isn't enough. */
 function state(t: Trip, atRoad: boolean) {
   const { blocked, ready } = lookOf(t).road ?? {}; // a town without a street has no road out yet
+  if (allDone(t) && !roadOpen(t)) return "That's everything on the list. But the road is still blocked, and nobody has a plan for that yet.";
   if (!roadOpen(t)) return atRoad && blocked ? blocked : 'Blocked, until you have all of these.';
   if (hasOpened(t) || !ready) return `Clear, all the way out of ${TOWNS[t.town].name}.`;
   return townWaits(t, 'road') ? "That's everything. Now go and hear what Dad has to say: the radio at camp is going wild." : ready;

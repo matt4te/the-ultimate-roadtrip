@@ -8,9 +8,10 @@ import type { Site } from '../src/rules/sites.ts';
 import { RECIPES } from '../src/rules/bench.ts';
 import { play } from './bot.ts';
 import { LIST } from '../src/rules/wren.ts';
+import { FIRST_FOOD, STILL_PARTS } from '../src/rules/still.ts';
 
 const sum = (l: readonly { parts: number }[]) => l.reduce((n, o) => n + o.parts, 0);
-const PARTS = [sum(REPAIRS), sum(CAR_JOBS), FITTINGS.seat.parts, LIST * 2 + FITTINGS.sidecar.parts, 3]; // what has to be built in each town. In Portland it's Wren's bike, over two visits, and the sidecar. In Bend it's the still, which isn't built yet
+const PARTS = [sum(REPAIRS), sum(CAR_JOBS), FITTINGS.seat.parts, LIST * 2 + FITTINGS.sidecar.parts, STILL_PARTS]; // what has to be built in each town. In Portland it's Wren's bike, over two visits, and the sidecar. In Bend it's the still
 // What Wren's upgrades take on top, from Bend on
 const BETTER = (id: 'scrap' | 'parts') => RECIPES.reduce((n, r) => n + ('better' in r ? (r.cost[id] ?? 0) : 0), 0);
 const N = Number(process.argv[2]) || 100;
@@ -20,8 +21,8 @@ const ONE = process.argv[3]; // npm run economy 40 bend: only that town
 TOWNS.forEach(({ name, raids: open, supplies: road }, town) => {
   if (ONE && ONE !== name.toLowerCase()) return;
   if (!open.length || PARTS[town] === undefined) return; // no raids there yet, or, in Burns, nothing to build with what they bring
-  const supplies = town === 4 ? { ...road, food: road.food + 6 } : road; // what the fuel is brewed from
-  if (town === 4) console.log(`          (Bend: 6 food for the fuel are on top of the road's. Both of Wren's upgrades take ${BETTER('scrap')} scrap and ${BETTER('parts')} parts on top)`);
+  const supplies = town === 4 ? { ...road, food: road.food + FIRST_FOOD } : road; // what the fuel is brewed from
+  if (town === 4) console.log(`          (Bend: ${FIRST_FOOD} food for the fuel are on top of the road's. Both of Wren's upgrades take ${BETTER('scrap')} scrap and ${BETTER('parts')} parts on top)`);
   const at = { parts: [] as number[], food: [] as number[], scrap: [] as number[], shop: [] as number[], left: [] as number[] };
   const per = { parts: 0, food: 0, scrap: 0, home: 0, n: 0 };
   for (let k = 0; k < N; k++) {

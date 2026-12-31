@@ -111,6 +111,16 @@ export const TALKS: readonly Talk[] = [
     ],
   },
   {
+    id: 'still',
+    still: true,
+    line: "“I put a sign on the still. ‘DO NOT DRINK.’ Moose says he can't read. He read it to me and then he said that.”",
+    replies: [
+      { say: 'Who would drink it?', back: "“Nobody. That's how good the sign is.”" },
+      { say: 'Does it need a second sign?', back: "“...For the BACK. Somebody could come from the BACK. Get me the paint. You can hold the paint.”", liked: true },
+      { say: 'How did you know how to build it?', back: "“Library. They had one book about it, and a very long waiting list. It's a short list now.”" },
+    ],
+  },
+  {
     id: 'sidecar',
     fitted: 'sidecar',
     line: "“From up there I see the road before you get to it. So I'm the front of the car. You're more like the middle.”",

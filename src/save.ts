@@ -14,6 +14,7 @@ import { GRADES, LIST, RIDDEN } from './rules/wren.ts';
 import { isAct } from './rules/raid.ts';
 import { LOOPS, MAX_LOOPS } from './rules/pack.ts';
 import { SPECIAL } from './rules/shop.ts';
+import { MAX_JARS } from './rules/still.ts';
 import { SITES, type Site } from './rules/sites.ts';
 import { TIPS } from './rules/tips.ts';
 import { SCENE_EVERY } from './rules/together.ts';
@@ -151,8 +152,17 @@ function practiceTrip() {
   t.wins = n('wins');
   if (site !== 'gas') t.won = { [site]: n('wins') };
   if (q.has('book')) t.won.bookstore = n('book') || 1; // the book is at camp. `&book=2`, and Moose isn't always on it
-  t.kettle = q.has('kettle'); // it's at camp
-  if (q.has('kettle') || q.has('foam')) t.won.brewery ||= 1; // and Wren knows about foam. `&foam=0`: only that
+  // `&kettle`: it's at camp. `&still`: Wren has built it, with nothing in it yet. `&still=brewing`, `ready`, or `done` for the car running, and `&jars=2` for fuel in jars. From Bend's road on it's done
+  const past = from > 4 || (from === 4 && !!askedFor);
+  const still = q.get('still') ?? (q.has('jars') || q.get('call') === 'fuel' || (past && !q.has('kettle')) ? 'done' : null);
+  t.kettle = q.has('kettle') || still !== null;
+  t.still = still !== null;
+  t.fueled = still === 'done' || q.has('jars');
+  t.jars = t.fueled ? Math.min(n('jars'), MAX_JARS) : 0;
+  if (still === 'ready' && !t.half) t.half = 2;
+  t.brewing = still === 'brewing' ? t.half : still === 'ready' ? t.half - 1 : null;
+  if (call === 'fuel' || !t.fueled) delete t.calls.fuel; // or he'd have nothing to say once it starts
+  if (t.kettle || q.has('foam')) t.won.brewery ||= 1; // and Wren knows about foam. `&foam=0`: only that
   if (askedFor === 'ride') return ride(t, t.town + 1, true) ?? t; // already there, as when it plays for real
   if (q.get('at') !== 'camp' && askedFor !== 'intro' && hasStreet(t.town)) t.place = 'town'; // even one that's closed, once it has a street. Raids start from town
   if (q.get('at') !== 'raid') return t;

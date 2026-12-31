@@ -125,6 +125,8 @@ export type TownLook = {
     dogBed?: (g: Ctx, night: boolean, front: boolean) => void;
     /** The same for Wren (AT_CAMP in src/wren.ts). `short`: when you're short of parts, in turn, and in the same breath as her offer. */
     wren?: { day: string[]; night: string[]; short: string[] };
+    /** What they say here instead, once the car runs on what the still makes (`fueled` in the trip). */
+    running?: { moose: { day: string[]; night: string[]; basket: string[] }; cumin: { day: string[]; night: string[] }; wren: { day: string[]; night: string[] } };
   };
   mechanic: Mechanic | Fitter | ShutGarage;
   shop: {

@@ -13,9 +13,11 @@ import { CLEAR, COURSES, drive, EDGE, gapAt, inPuddle, isLoot, layRoad, lineAt, 
 import { postcard, postcards } from '../src/rules/postcards.ts';
 import { hasStreet, HOME, LAST_OPEN, miles, placeAfter, TOWNS } from '../src/rules/journey.ts';
 import { CHOICES, CLOTH, HEROES, PARTS, readLook, shuffled } from '../src/rules/look.ts';
-import { canFinish, canPack, endOfTheRoad, goalsDone, hasOpened, milestones, pack, roadOpen } from '../src/rules/milestones.ts';
+import { allDone, canFinish, canPack, endOfTheRoad, goalsDone, hasOpened, milestones, pack, roadOpen } from '../src/rules/milestones.ts';
 import { play, withWren } from './bot.ts';
-import { EXTRA_CASTS, foamNews, giftWaits, hasBench, make, MAX_GADGETS, onBench, pairOf, recipeFor, RECIPES, recipeState, shortOf, STUFF, takeGift } from '../src/rules/bench.ts';
+import { EXTRA_CASTS, foamNews, giftWaits, hasBench, haveOf, make, MAX_GADGETS, onBench, pairOf, recipeFor, RECIPES, recipeState, shortOf, STUFF, takeGift } from '../src/rules/bench.ts';
+import { BREW_FOOD, brew, buildStill, FIRST_FOOD, pour, shelfFull, STILL_PARTS, stillState } from '../src/rules/still.ts';
+import { KETTLE_WORDS, STILL_WORDS } from '../src/talks/still.ts';
 import { BREWERY, BREWERY_CARD, KETTLE, ON_KETTLE } from '../src/brewery.ts';
 import { FARM, FARM_CARD, PANEL } from '../src/farm.ts';
 import { afterwards, dozing, inBed, shadeOf, warmOf, wouldMove } from '../src/rules/farm.ts';
@@ -129,7 +131,7 @@ for (const bad of ['', 'hello', 'ROAD1.x.y', 'a.b.c']) assert.equal(readCode(bad
 assert.deepEqual(readTrip({ v: 1, look: 1, name: 'Old', seed: 5, half: 2, at: { x: 4, y: 7 } }), { ...newTrip(1, 'Old', 5), half: 2, calls: { hello: FREE, town0: FREE }, tips: [...TIPS] }, 'a save from before raids still loads');
 // Exactly as the game saved it before Forks had a street: nothing may be lost
 const beforeTown = { v: 1, look: 3, name: 'Riley', seed: 5, half: 7, at: { x: 4, y: 6 }, stash: { food: 4, scrap: 9, parts: 3 }, wins: 2, raids: 5, raid: null };
-const now = { v: 2, look: HEROES[3].look, pack: null }; // looks were a number before they came in parts
+const now = { v: 2, look: HEROES[3].look, pack: null, still: false, brewing: null, fueled: false, jars: 0 }; // looks were a number before they came in parts
 assert.deepEqual(readTrip(beforeTown), { ...beforeTown, ...now, place: 'camp', bike: 0, town: 0, reached: 0, stops: [], car: 0, fitted: [], cumin: 0, wren: 0, handed: false, grade: null, crank: false, kettle: false, packed: false, opened: false, bottles: 0, gear: [], crates: 0, looked: [], rested: false, won: {}, moose: 0, mate: 'moose', calls: { hello: FREE, town0: FREE }, tuned: 0, tips: [...TIPS], foundFood: false, heads: 0, batteries: 0, better: [], gadgets: noGadgets(), gifted: false, scenes: [], friends: { moose: newFriend(), cumin: newFriend(), wren: newFriend() } }, 'a save from before the town carries over whole');
 const midRaid = { ...beforeTown, raid: { rules: RAID_RULES, seed: 77, night: true, hungry: false, tier: 1, paid: 1, acts: ['N', '.'] } };
 assert.deepEqual(readTrip(midRaid), { ...midRaid, ...now, raid: { ...midRaid.raid, site: 'gas' }, place: 'camp', bike: 0, town: 0, reached: 0, stops: [], car: 0, fitted: [], cumin: 0, wren: 0, handed: false, grade: null, crank: false, kettle: false, packed: false, opened: false, bottles: 0, gear: [], crates: 0, looked: [], rested: false, won: {}, moose: 0, mate: 'moose', calls: { hello: FREE, town0: FREE }, tuned: 0, tips: [...TIPS], foundFood: false, heads: 0, batteries: 0, better: [], gadgets: noGadgets(), gifted: false, scenes: [], friends: { moose: newFriend(), cumin: newFriend(), wren: newFriend() } }, 'even in the middle of a raid');
@@ -2039,7 +2041,7 @@ assert.equal(sum, 298278294, 'camps in Forks never change');
 // Exactly as the game saved it before Aberdeen: with the road open, and standing in town
 const beforeAberdeen = { v: 2, look: HEROES[3].look, name: 'Riley', seed: 5, half: 40, at: { x: 4, y: 6 }, place: 'town', stash: { food: 4, scrap: 9, parts: 3 }, bike: 3, packed: true, opened: true, bottles: 2, gear: ['bat', 'bag'], rested: true, wins: 4, won: { grocery: 2 }, raids: 9, raid: null, moose: 3 };
 const old = readTrip(beforeAberdeen)!;
-assert.deepEqual(old, { ...beforeAberdeen, town: 0, reached: 0, stops: [], car: 0, fitted: [], cumin: 0, wren: 0, handed: false, grade: null, crank: false, kettle: false, crates: 0, looked: [], mate: 'moose', calls: { hello: FREE, town0: FREE, moose: HEARD }, tuned: 0, tips: [...TIPS], foundFood: false, heads: 0, batteries: 0, better: [], gadgets: noGadgets(), gifted: false, pack: null, scenes: [], friends: { moose: newFriend(), cumin: newFriend(), wren: newFriend() } }, 'a save from before Aberdeen carries over whole, in Forks');
+assert.deepEqual(old, { ...beforeAberdeen, town: 0, reached: 0, stops: [], car: 0, fitted: [], cumin: 0, wren: 0, handed: false, grade: null, crank: false, kettle: false, crates: 0, looked: [], mate: 'moose', calls: { hello: FREE, town0: FREE, moose: HEARD }, tuned: 0, tips: [...TIPS], foundFood: false, heads: 0, batteries: 0, better: [], gadgets: noGadgets(), gifted: false, pack: null, still: false, brewing: null, fueled: false, jars: 0, scenes: [], friends: { moose: newFriend(), cumin: newFriend(), wren: newFriend() } }, 'a save from before Aberdeen carries over whole, in Forks');
 assert.deepEqual(readCode(makeCode(beforeAberdeen as unknown as typeof old)), old, 'and so does its backup code');
 assert(roadOpen(old) && canRide(old, 1));
 assert(!canRide(old, 0) && !canRide(old, 2) && !canRide(old, -1), 'only to the next town');
@@ -2575,7 +2577,7 @@ for (const town of TOWNS.keys()) {
   for (const id of ALL_CALLS) for (const l of callFor(id).lines) {
     fits(typeof l === 'string' ? l : 'moose' in l ? l.moose : l.line);
     if (typeof l === 'string' || !('replies' in l)) continue;
-    assert(id === 'town2' || id === 'town3' || id === 'town4' || id === 'town5' || id === 'dog' || id === 'wren', 'nobody answers him before Astoria');
+    assert(id === 'town2' || id === 'town3' || id === 'town4' || id === 'town5' || id === 'dog' || id === 'wren' || id === 'fuel', 'nobody answers him before Astoria');
     assert.equal(l.replies.length, 3);
     for (const { say, back } of l.replies) {
       assert(say.length <= 34 && back.length > 0, say);
@@ -2715,7 +2717,7 @@ for (const [mood, { day, night }] of Object.entries(TUNES))
   assert(signWaits(guest) && nextCall(guest) === goalsCall(BEND), 'it starts with his call');
   const told = hear(guest, goalsCall(BEND));
   assert(!signWaits(told) && knowsGoals(told) && !endOfTheRoad(told) && !canFinish(told));
-  assert.deepEqual(milestones(pack(told)!).map((m) => [m.id, m.done]), [['kettle', false], ['fuel', false], ['supplies', true]], 'the fuel has to wait');
+  assert.deepEqual(milestones(pack(told)!).map((m) => [m.id, m.done]), [['kettle', false], ['fuel', false], ['supplies', true]]);
   assert.deepEqual(TOWNS[BEND].supplies, { food: 16, scrap: 12 });
   assert(!roadOpen({ ...pack(told)!, opened: true, fitted: ['heater', 'rack', 'seat', 'sidecar', 'helmet'] }));
   // Wren still builds what you skipped, day and night, and nothing else
@@ -3166,7 +3168,6 @@ for (const [mood, { day, night }] of Object.entries(TUNES))
   const brewed = comeBack(toBrew, { ...inBrew, over: 'left' });
   assert.deepEqual([brewed.kettle, brewed.won.brewery, setOut(brewed, 'brewery').raid!.kettle], [true, 1, undefined]);
   assert.deepEqual(milestones(brewed).map((m) => [m.id, m.done]), [['kettle', true], ['fuel', false], ['supplies', false]]);
-  assert(!canFinish(brewed));
   // Saved with the raid under way, and missing from older saves. From a practice link, it's still there for you
   const asIf = { ...toBrew, town: 3, reached: 3, at: newTrip(0, 'A', 3).at };
   assert.equal(readTrip(JSON.parse(JSON.stringify(asIf)))!.raid!.kettle, true);
@@ -3212,6 +3213,74 @@ for (const [mood, { day, night }] of Object.entries(TUNES))
   for (const a of TAPPED) for (const b of [MOOSE, CUMIN]) assert(a.length + b.length < 160, `too long together: ${a} ${b}`);
   // What it's for stays a surprise
   for (const text of [...Object.values(lines), ...Object.values(ON_KETTLE).flat(), KETTLE.about, KETTLE.note, BREWERY_CARD.kettle]) assert(!/fuel|still\b|distill|moonshine|ethanol/i.test(text), `gives it away: ${text}`);
+}
+// ---- The still: food into fuel ----
+{
+  const BEND = 4;
+  const bare: Trip = { ...newTrip(0, 'A', 3), town: BEND, reached: BEND, stops: [null, null, null, null], moose: WON_OVER, cumin: YOURS, wren: RIDDEN, grade: 'A', car: CAR_JOBS.length, fitted: ['seat', 'sidecar'], stash: { food: 9, scrap: 0, parts: 4 }, calls: { [goalsCall(BEND)]: HEARD, wren: HEARD, dog: HEARD, moose: HEARD } };
+  const home: Trip = { ...bare, kettle: true };
+  // It takes the kettle, 3 parts, and Wren
+  assert.deepEqual([stillState(bare), stillState(home), buildStill(bare), buildStill({ ...home, stash: { ...home.stash, parts: STILL_PARTS - 1 } }), buildStill({ ...home, wren: 0 })], [null, 'kettle', null, null, null]);
+  assert(brew(home) === null && pour(home) === null, 'a kettle is only a kettle');
+  const built = buildStill(home)!;
+  assert.deepEqual([stillState(built), built.stash.parts, built.friends.wren.built, buildStill(built)], ['idle', 1, home.half, null]);
+  assert.deepEqual([partsToGo(home) - partsToGo(built)], [STILL_PARTS], 'the shop knows you need them');
+  assert.equal(partsToGo({ ...home, town: 5 }), partsToGo({ ...built, town: 5 }));
+  // The first brew: 6 food, until the next half-day, however that comes. Then the car runs, for good
+  assert(brew({ ...built, stash: { food: FIRST_FOOD - 1, scrap: 0, parts: 0 } }) === null);
+  const on = brew(built)!;
+  assert.deepEqual([stillState(on), on.stash.food, pour(on), brew(on)], ['brewing', 9 - FIRST_FOOD, null, null]);
+  const slept = sleep(on)!;
+  const raided = comeBack(setOut(on, 'video'), { ...openRaid(setOut(on, 'video').raid!), over: 'lost' });
+  assert.deepEqual([slept, raided, { ...on, half: on.half + 7 }].map(stillState), ['ready', 'ready', 'ready'], 'and it waits for you');
+  assert(!slept.fueled && nextCall(slept) === null, 'nothing runs until you have come to see');
+  const runs = pour(slept)!;
+  assert.deepEqual([runs.fueled, runs.jars, stillState(runs), nextCall(runs), holds(runs, 'fuel')], [true, 0, 'idle', 'fuel', true]);
+  assert(!signWaits(runs) && townWaits(runs, 'video') === null, 'only the road waits for that call');
+  // After that 2 food makes 2 jars, up to 4, in any town
+  for (const town of [BEND, 5]) {
+    let t: Trip = { ...runs, town, reached: town, stash: { food: 9, scrap: 0, parts: 0 } };
+    for (const jars of [2, 4]) {
+      t = pour({ ...brew(t)!, half: t.half + 1 })!;
+      assert.equal(t.jars, jars);
+    }
+    assert.deepEqual([t.stash.food, shelfFull(t), brew(t)], [9 - 2 * BREW_FOOD, true, null]);
+    assert.equal(brew({ ...t, jars: 3 }), null, 'no brew that would go to waste');
+  }
+  // On the bench once you've brewed, even with none left
+  assert.deepEqual([onBench(built).includes('fuel'), onBench(runs).includes('fuel'), haveOf({ ...runs, jars: 3 }, 'fuel')], [false, true, 3]);
+
+  // The goals: all done, and still no way out, since that road isn't built
+  const all: Trip = { ...runs, packed: true };
+  assert(milestones(all).every((m) => m.done) && allDone(all) && !roadOpen(all) && !canFinish(all) && !canRide(all, 5) && LAST_OPEN === 3);
+  assert.deepEqual([home, built, on, slept, runs].map((t) => milestones(t)[1].done), [false, false, false, false, true]);
+  // It comes along on the ride, bubbling or not
+  const there = ride({ ...runs, brewing: runs.half, jars: 2 }, 5, true)!;
+  assert.deepEqual([there.still, there.fueled, there.jars, stillState(there)], [true, true, 2, 'ready']);
+
+  // Saves: whole while the town is open, nothing from before it, and nothing that can't be
+  const as = (t: Trip) => ({ ...t, town: 3, reached: 3, stops: [null, null, null], at: campOf({ seed: 3, town: 3 }).start });
+  const keep = (t: object) => { const { still, brewing, fueled, jars } = readTrip(JSON.parse(JSON.stringify(t)))!; return [still, brewing, fueled, jars]; };
+  assert.deepEqual([keep(as(built)), keep(as(on)), keep(as({ ...runs, jars: 3 }))], [[true, null, false, 0], [true, on.half, false, 0], [true, null, true, 3]]);
+  assert.deepEqual(readCode(makeCode(as({ ...runs, jars: 3 }))), as({ ...runs, jars: 3 }));
+  const { still: _s, brewing: _b, fueled: _f, jars: _j, ...older } = as(home);
+  assert.deepEqual([keep(older), readTrip(older)!.kettle], [[false, null, false, 0], true]);
+  assert.deepEqual([keep({ ...as(runs), kettle: false }), keep({ ...as(on), brewing: 99, jars: 4 }), keep({ ...as(runs), brewing: 'x', jars: 9 })], [[false, null, false, 0], [true, null, false, 0], [true, null, true, 0]]);
+  const early = readTrip({ ...runs, jars: 2, calls: { ...runs.calls, fuel: HEARD } })!;
+  assert.deepEqual([keep(early), early.kettle, early.calls.fuel], [[false, null, false, 0], false, undefined], 'after a practice link it is all still to come');
+
+  // The words fit, and nothing gives it away before it's built
+  const { WAITS, need, OFFER, title, GIVE } = KETTLE_WORDS;
+  const { CARD, HELLO, BREWING, POUR, RUNS, title: _t, ...strips } = STILL_WORDS;
+  const { FIRST, FIRST_SHORT, SHORT, FULL, ...rest } = strips;
+  for (const w of [OFFER, FIRST, FIRST_SHORT, SHORT, FULL, ...HELLO, ...POUR]) assert(w.length <= 106, `too long to stand beside her: ${w}`);
+  const { running } = LOOKS[BEND].camp;
+  const chatter = Object.values(running!).flatMap((who) => Object.values(who as Record<string, string[]>).flat());
+  for (const w of [WAITS, need(0), need(2), ...BREWING, ...Object.values(rest), ...chatter, LOOKS[BEND].camp.bike(runs), LOOKS[BEND].camp.car!.about(runs)]) assert(w.length <= 125, `too long: ${w}`);
+  const before = LOOKS[BEND];
+  const calls = ALL_CALLS.filter((id) => id !== 'fuel').map((id) => JSON.stringify(callFor(id)));
+  for (const w of [WAITS, need(0), need(2), OFFER, title, GIVE, ...calls, before.camp.bike(home), before.camp.car!.about(home), ...[before.camp.moose, before.camp.cumin, before.camp.wren].flatMap((who) => Object.values(who!).flat()), ...(before.mechanic as { found: string[] }).found, ...TALKS.filter((k) => !k.still).map((k) => JSON.stringify(k)), ...Object.entries(NOT_YET).filter(([k]) => !k.includes('fuel')).map(([, w]) => w)]) assert(!/\b(a|the) still\b|distill|moonshine|ethanol|eats beans/i.test(w), `gives it away: ${w}`);
+  assert(nextTalk(home, 'wren', wrenTalk.TALKS)!.id !== 'still' && [...Array(20)].reduce<string[]>((l, _, i) => { const k = nextTalk({ ...built, half: i, friends: { ...built.friends, wren: { ...built.friends.wren, heard: l } } }, 'wren', wrenTalk.TALKS)!; return [...l, k.id]; }, []).includes('still'));
 }
 // ---- Burns' solar farm: shade by day, warmth by night ----
 {

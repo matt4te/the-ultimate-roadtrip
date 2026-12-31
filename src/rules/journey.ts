@@ -24,6 +24,8 @@ export type Town = Place & {
   trailer?: true;
   /** The camp is inside a barn: a car under a sheet stands in the middle, and the way out is along the top, with the campfire beside it (`door` in src/rules/camp.ts). */
   barn?: true;
+  /** Its road out isn't built, so it stays blocked with every goal done. Take this away once it is. */
+  noRoad?: true;
   /** Not finished: nobody can ride there, except on a practice link. Take this away to open it. */
   closed?: true;
 };
@@ -32,7 +34,7 @@ export const TOWNS: readonly Town[] = [
   { name: 'Aberdeen', lat: 46.975, lon: -123.815, goals: ['car', 'crank', 'supplies'], supplies: { food: 12, scrap: 8 }, vehicle: 'car', raids: ['cannery', 'sawmill'], shore: true, fire: false },
   { name: 'Astoria', lat: 46.188, lon: -123.831, goals: ['dog', 'room', 'supplies'], supplies: { food: 14, scrap: 10 }, vehicle: 'car', raids: ['docks', 'museum'], shore: true, fire: true },
   { name: 'Portland', lat: 45.52, lon: -122.68, goals: ['mechanic', 'sidecar', 'supplies'], supplies: { food: 16, scrap: 12 }, vehicle: 'car', raids: ['bookstore', 'workshop'], shore: false, fire: true },
-  { name: 'Bend', lat: 44.058, lon: -121.315, goals: ['kettle', 'fuel', 'supplies'], supplies: { food: 16, scrap: 12 }, vehicle: 'car', raids: ['video', 'brewery'], shore: true, fire: true, trailer: true, closed: true },
+  { name: 'Bend', lat: 44.058, lon: -121.315, goals: ['kettle', 'fuel', 'supplies'], supplies: { food: 16, scrap: 12 }, vehicle: 'car', raids: ['video', 'brewery'], shore: true, fire: true, trailer: true, noRoad: true, closed: true },
   { name: 'Burns', lat: 43.586, lon: -119.054, goals: ['newcar', 'supplies'], supplies: { food: 16, scrap: 12 }, vehicle: 'car', raids: ['farm'], street: true, shore: true, fire: true, trailer: true, barn: true, closed: true },
 ];
 /** There's a street to walk into: a town with raids always has one. */

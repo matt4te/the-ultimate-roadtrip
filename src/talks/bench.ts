@@ -49,6 +49,13 @@ export const NOT_YET: Record<string, string> = {
   'bat+rod': "“I'm working on it. You'd hit something far away. Then it would come back. With the zombie.”",
   'food+rod': "“That's fishing. You've invented fishing. I can't improve on fishing. I'm working on it.”",
   'scrap+rod': "“I'm working on it. Right now it only catches more scrap. Which is sort of genius, actually.”",
+  // With the still's fuel. First drafts. The bottle rocket and the toy car come with the next gadgets
+  'food+fuel': "“That's what it's made OF. You want to put it BACK? ...Actually, wait. I'm working on it.”",
+  'scrap+fuel': "“I'm working on it. So far it's a can that's angry.”",
+  'parts+fuel': "“I'm working on it. It has wheels. It's small. It goes, and then it doesn't come back.”",
+  'bottle+fuel': "“I'm working on it. Going UP is done. I'm still working on where it comes down.”",
+  'fuel+bat': "“A bat that's on FIRE? No. ...I'm working on it. I'm working on saying no.”",
+  'fuel+rod': "“I'm working on it. You'd only get to go fishing once.”",
   'bottle+rod': "“A message in a bottle that you can reel back in. If it was a dumb message. I'm working on it.”",
 };
 

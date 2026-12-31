@@ -1,8 +1,12 @@
 // The camp outside the town you're in: your home base, to walk around by day and by night. What it looks like is in src/towns/.
 import Phaser from 'phaser';
-import { grain, paintHero, paintMoose, paintMooseAsleep, paintMooseInBasket, paintTarp, sheet } from '../art.ts';
+import { grain, paintHero, paintMoose, paintMooseAsleep, paintMooseInBasket, paintTarp, sheet, type Palette } from '../art.ts';
 import { ON_BOOK, paintBookFlat } from '../bookstore.ts';
 import { ON_KETTLE, paintKettleAtCamp } from '../brewery.ts';
+import { carRuns, openStill } from '../still.ts';
+import { paintStill } from '../still-art.ts';
+import { KETTLE_WORDS, STILL_WORDS } from '../talks/still.ts';
+import { canBrew, canBuildStill, stillState } from '../rules/still.ts';
 import { openBench } from '../bench.ts';
 import { paintWorkbench } from '../bench-art.ts';
 import { lightFire, paintFirePit } from '../campfire.ts';
@@ -33,6 +37,7 @@ import { benchAt, RIDDEN, workbenchAt } from '../rules/wren.ts';
 import { askedToSettle, change, practising, saveTrip, savingFails, theTrip } from '../save.ts';
 import { settle, type Settling } from '../settle.ts';
 import { ambience, goOn, music, play } from '../sound.ts';
+import type { Loop } from '../sounds.ts';
 import { Swipes } from '../swipe.ts';
 import { showLoot, showTip } from '../tips.ts';
 import { lookOf } from '../towns/index.ts';
@@ -64,8 +69,12 @@ export class Camp extends Phaser.Scene {
   private wren: Spot | null = null; // where Wren has put her toolbox, once she has moved in
   private bench: Spot | null = null; // and her workbench, from Bend on
   private benches = 0; // how often you've been to that
-  private kettle: Spot | null = null; // the copper kettle, from Bend's brewery
+  private still: Spot | null = null; // the copper kettle from Bend's brewery, and then the still she makes of it
   private bongs = 0; // what's been said about it
+  private drawStill = () => {}; // shows it as it is now
+  private kettled = -1; // the half-day Wren last brought up the kettle by herself
+  private carPic: Phaser.GameObjects.Image | null = null;
+  private starting = false; // the car is, for the first time in a while
   private benchMade = () => {}; // shows what's new after it
   private wrenBubble = () => {}; // and whether she wants to talk
   private rest: Rest = 'open';
@@ -98,6 +107,7 @@ export class Camp extends Phaser.Scene {
     this.busy = false;
     this.next = null;
     this.ball = this.together = null;
+    this.starting = false;
     const waiting = found || this.arriving ? null : sceneDue(trip, SCENES.length);
     if (found) this.arriving = { news };
     setNight(night);
@@ -111,6 +121,8 @@ export class Camp extends Phaser.Scene {
       : nextCall(trip) === 'wren' ? AT_CAMP.HERE
       : nextCall(trip) ? "The radio's crackling. Dad has something to say."
       : giftWaits(trip) ? BENCH.WAITS
+      : stillState(trip) === 'ready' ? (trip.fueled ? STILL_WORDS.READY_JARS : STILL_WORDS.READY)
+      : canBuildStill(trip) ? KETTLE_WORDS.WAITS
       : waiting !== null ? 'Cumin has found a ball, and he keeps looking at Moose. Tap the ball to see what happens.' : 'Swipe to take a step, and hold to keep walking. Walk into things to use them, or tap the tent, radio or road sign.'));
 
     const w = this.scale.width;
@@ -180,6 +192,7 @@ export class Camp extends Phaser.Scene {
       const o = keep(thing, this.add.image(x, y, kind ? thing + kind : thing).setOrigin(0.5, 40 / 70).setDepth(s.y));
       if (thing === 'radio') this.radio = o;
     });
+    this.carPic = null;
     const c = this.place.cells.indexOf('car');
     if (c >= 0 && look.camp.car) {
       make('car', 140, 124, (g) => {
@@ -195,19 +208,15 @@ export class Camp extends Phaser.Scene {
         look.camp.car!.paint(g, p, jobsDone(trip), trip.fitted);
       });
       const { x, y } = this.middle({ x: c % cols, y: Math.floor(c / cols) });
-      keep('car', this.add.image(x + t / 2, y, 'car').setOrigin(68 / 140, 84 / 124).setDepth(Math.floor(c / cols)));
+      this.carPic = keep('car', this.add.image(x + t / 2, y, 'car').setOrigin(68 / 140, 84 / 124).setDepth(Math.floor(c / cols)));
     }
     make('hero', 44, 56, (g) => {
       g.translate(22, 32);
       paintHero(g, trip.look);
       wearBelt(g, trip);
     });
-    this.kettle = trip.kettle && this.place.back ? this.place.back : null;
-    if (this.kettle) {
-      make('kettle', 66, 70, (g) => (g.translate(33, 42), paintKettleAtCamp(g, p)));
-      const s = this.middle(this.kettle);
-      keep('car', this.add.image(s.x, s.y, 'kettle').setOrigin(0.5, 42 / 70).setDepth(this.kettle.y));
-    }
+    this.still = stillState(trip) && this.place.back ? this.place.back : null;
+    if (this.still) this.bringStill(make, keep, this.still, p, night);
     this.moose = this.cumin = this.wren = this.bench = null;
     this.rest = 'open';
     this.book = null;
@@ -363,9 +372,7 @@ export class Camp extends Phaser.Scene {
       }
       // Without starting the scene again, so nobody moves
       this.benchMade = () => {
-        const now = tripHead(this, look.camp.title, look.camp.view ? 'open' : '');
-        this.head.replaceWith(now);
-        this.head = now;
+        this.newHead();
         pic.setTexture('__DEFAULT');
         draw();
         pic.setTexture('workbench').setOrigin(0.5, 50 / 80);
@@ -406,7 +413,7 @@ export class Camp extends Phaser.Scene {
     const pit = this.place.cells.indexOf('fire');
     const light = () => night && pit >= 0 && lightFire(this, make, t, this.middle({ x: pit % cols, y: Math.floor(pit / cols) }));
     if (!this.arriving) light(); // or once you've set up
-    ambience(this, [...(look.rain ? ['drizzle' as const] : night && pit >= 0 && !this.arriving ? ['fire' as const] : []), ...(!this.arriving && nextCall(trip) ? ['radio' as const] : [])]);
+    ambience(this, this.loops());
     music('camp', night);
 
     this.swipes = new Swipes(document.querySelector<HTMLElement>('#game')!, (d) => (this.busy ? (this.next = d) : this.move(d)), (x, y) => this.tap(x * perPx, y * perPx));
@@ -453,6 +460,74 @@ export class Camp extends Phaser.Scene {
       },
     });
     head.querySelector('.menu')!.replaceWith(el('button', { class: 'menu', text: 'Skip', click: () => this.settling?.skip() }));
+  }
+
+  /** What stands behind the car, painted by how far along it is. It puffs once it has been lit, and more while it brews. A "!" when there's something to do about it. */
+  private bringStill(make: (key: string, w: number, h: number, paint: (g: CanvasRenderingContext2D) => void) => void, keep: (thing: 'car', o: Phaser.GameObjects.Image) => Phaser.GameObjects.Image, at: Spot, p: Palette, night: boolean) {
+    const t = this.tile;
+    const s = this.middle(at);
+    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const pic = keep('car', this.add.image(s.x, s.y, '__DEFAULT').setDepth(at.y + 0.05));
+    let extra: (Phaser.GameObjects.GameObject | Phaser.Time.TimerEvent)[] = [];
+    this.drawStill = () => {
+      const trip = theTrip()!;
+      const state = stillState(trip)!;
+      for (const o of extra) {
+        this.tweens.killTweensOf(o);
+        o.destroy();
+      }
+      extra = [];
+      this.tweens.killTweensOf(pic);
+      pic.setTexture('__DEFAULT').setScale(1);
+      const lit = state === 'brewing' || (state === 'idle' && trip.fueled);
+      make('still', 84, 86, (g) => {
+        g.translate(38, 58);
+        if (state === 'kettle') paintKettleAtCamp(g, p);
+        else paintStill(g, p, { fire: lit, full: state === 'ready' ? 0.9 : state === 'brewing' ? 0.35 : 0 });
+      });
+      pic.setTexture('still').setOrigin(38 / 84, 58 / 86);
+      if (this.arriving) return; // it's still behind the car, on its way in
+      if (lit && !calm) {
+        const puff = () => {
+          const o = this.add.circle(pic.x - t * 0.18, pic.y - t * 0.9, t * 0.07, 0xfff6dc).setDepth(100.2).setAlpha(0.7);
+          this.tweens.add({ targets: o, x: o.x - t * (0.15 + Math.random() * 0.25), y: o.y - t * 0.6, scale: 2.2, alpha: 0, duration: 1500, ease: 'Quad.easeOut', onComplete: () => o.destroy() });
+        };
+        extra.push(this.time.addEvent({ delay: state === 'brewing' ? 520 : 2400, loop: true, callback: puff }));
+        if (state === 'brewing') this.tweens.add({ targets: pic, scaleY: 1.04, scaleX: 0.985, duration: 260, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
+      }
+      if (lit && night) {
+        const glow = this.add.circle(s.x - t * 0.18, s.y - t * 0.02, t * 0.3, 0xffb054, 0.25).setDepth(101);
+        this.tweens.add({ targets: glow, alpha: 0.5, duration: 700, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
+        extra.push(glow);
+      }
+      if (state === 'ready' || canBuildStill(trip) || (!trip.fueled && canBrew(trip))) {
+        make('still-bubble', 40, 40, (g) => {
+          g.translate(20, 18);
+          paintBubble(g, true);
+        });
+        const y = s.y - t * 0.78;
+        const mark = this.add.image(s.x - t * 0.5, y, 'still-bubble').setDepth(102);
+        this.tweens.add({ targets: mark, y: y - t * 0.08, duration: 700, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
+        extra.push(mark);
+      }
+    };
+    this.drawStill();
+  }
+
+  /** What goes on in the background, now. */
+  private loops(): Loop[] {
+    const trip = theTrip()!;
+    const { rain } = lookOf(trip);
+    if (this.arriving) return rain ? ['drizzle'] : []; // the fire once you've set up
+    return [...(rain ? ['drizzle' as const] : isNight(trip.half) && this.place.cells.includes('fire') ? ['fire' as const] : []), ...(nextCall(trip) ? ['radio' as const] : []), ...(this.still && stillState(trip) === 'brewing' ? ['still' as const] : [])];
+  }
+
+  /** The header, with what you have now. */
+  private newHead() {
+    const { title, view } = lookOf(theTrip()!).camp;
+    const now = tripHead(this, title, view ? 'open' : '');
+    this.head.replaceWith(now);
+    this.head = now;
   }
 
   /** What the radio shows: a "!" and rings for a call, a bubble and a glow for something new at night, and by day a faint flicker. */
@@ -551,7 +626,7 @@ export class Camp extends Phaser.Scene {
   }
 
   private move(d: Dir) {
-    if (this.settling || this.together || panelOpen()) return;
+    if (this.settling || this.together || this.starting || panelOpen()) return;
     this.top.calm();
     const from = this.at;
     const walked = step(this.place, from, d);
@@ -560,12 +635,12 @@ export class Camp extends Phaser.Scene {
     const onBook = !onMoose && !!this.book && walked.at.x === this.book.x && walked.at.y === this.book.y;
     const onWren = !!this.wren && walked.at.x === this.wren.x && walked.at.y === this.wren.y;
     const onBench = !!this.bench && walked.at.x === this.bench.x && walked.at.y === this.bench.y;
-    const onKettle = !!this.kettle && walked.at.x === this.kettle.x && walked.at.y === this.kettle.y && !(from.x === this.kettle.x && from.y === this.kettle.y);
-    const at = onMoose || onCumin || onBook || onWren || onBench || onKettle ? from : walked.at;
+    const onStill = !!this.still && walked.at.x === this.still.x && walked.at.y === this.still.y && !(from.x === this.still.x && from.y === this.still.y);
+    const at = onMoose || onCumin || onBook || onWren || onBench || onStill ? from : walked.at;
     const { hit } = walked;
     if (d === 'E' || d === 'W') this.hero.setFlipX(d === 'W');
     this.busy = true;
-    if (hit || onMoose || onCumin || onBook || onWren || onBench || onKettle) {
+    if (hit || onMoose || onCumin || onBook || onWren || onBench || onStill) {
       this.swipes.release(); // one bump for each swipe
       const m = this.middle(from);
       const reach = this.tile * 0.16;
@@ -576,7 +651,7 @@ export class Camp extends Phaser.Scene {
       else if (onWren) this.wrenTalks();
       else if (onBench) this.toBench();
       else if (onBook) this.say(ON_BOOK.alone);
-      else if (onKettle) this.bong();
+      else if (onStill) this.toStill();
       else if (isUsable(hit)) this.use(hit, { x: from.x + STEP[d].x, y: from.y + STEP[d].y });
       return;
     }
@@ -599,7 +674,7 @@ export class Camp extends Phaser.Scene {
   /** The tent, the radio, the road sign, Moose, Cumin and Wren also work from anywhere, with a tap on or near them. */
   private tap(x: number, y: number) {
     if (this.settling) return this.settling.tap();
-    if (panelOpen() || this.cameras.main.fadeEffect.isRunning) return;
+    if (this.starting || panelOpen() || this.cameras.main.fadeEffect.isRunning) return;
     if (this.together) return this.together.tap();
     this.top.calm();
     const { w, cells } = this.place;
@@ -616,7 +691,7 @@ export class Camp extends Phaser.Scene {
     if (this.wren && off(this.wren) < this.tile * 0.5) return this.wrenTalks();
     if (this.bench && off(this.bench) < this.tile * 0.5) return this.toBench();
     if (this.book && off(this.book) < this.tile * 0.5) return this.say(ON_BOOK.alone); // with him on it, he has answered already
-    if (this.kettle && off(this.kettle) < this.tile * 0.5) return this.bong();
+    if (this.still && off(this.still) < this.tile * 0.5) return this.toStill();
     for (const thing of ['sign', 'tent', 'radio'] as const) {
       const i = cells.indexOf(thing);
       if (off({ x: i % w, y: Math.floor(i / w) }) < this.tile * 0.8) return this.use(thing);
@@ -627,17 +702,59 @@ export class Camp extends Phaser.Scene {
   }
 
   private cuminTalks() {
-    const { day, night } = lookOf(theTrip()!).camp.cumin ?? { day: DOG_BY_DAY, night: DOG_BY_NIGHT };
+    const { camp } = lookOf(theTrip()!);
+    const { day, night } = (theTrip()!.fueled ? camp.running?.cumin : null) ?? camp.cumin ?? { day: DOG_BY_DAY, night: DOG_BY_NIGHT };
     const lines = isNight(theTrip()!.half) ? night : day;
     this.swipes.release();
     play(isNight(theTrip()!.half) ? 'whine' : 'woof', { vol: 0.6, gap: 0.9 });
     openFriend('cumin', CUMIN, lines[this.barked++ % lines.length], () => this.scene.restart({ news: `Cumin: ${lines[this.barked++ % lines.length]}` }));
   }
 
-  private bong() {
-    const lines = ON_KETTLE[isNight(theTrip()!.half) ? 'night' : 'day'];
-    play('bong', { vol: 0.5, gap: 0.5 });
-    this.say(lines[this.bongs++ % lines.length]);
+  /** The kettle goes BONG, and once she has the parts it's a still. */
+  private toStill(): void {
+    const trip = theTrip()!;
+    if (!trip.grade && canBuildStill(trip)) return this.wrenTalks(); // first things first
+    this.swipes.release();
+    this.top.calm();
+    const kettle = stillState(trip) === 'kettle';
+    if (kettle) play('bong', { vol: 0.5, gap: 0.5 });
+    const nth = this.bongs++;
+    const said = openStill(nth, {
+      changed: (say) => {
+        this.newHead();
+        this.drawStill();
+        this.wrenBubble(); // building it brings her closer
+        if (stillState(theTrip()!) === 'brewing') goOn(this.loops());
+        this.say(say);
+      },
+      start: () => this.startCar(),
+    });
+    if (said === null) return;
+    const others = ON_KETTLE[isNight(trip.half) ? 'night' : 'day'];
+    this.say(kettle && nth % 2 ? others[(nth >> 1) % others.length] : said); // what she needs, every other time
+  }
+
+  /** It runs! Then the scene starts again, with Dad on the radio. */
+  private startCar() {
+    this.starting = true;
+    this.newHead();
+    this.drawStill();
+    this.say(STILL_WORDS.STARTS);
+    play('starts');
+    const t = this.tile;
+    const c = this.place.cells.indexOf('car');
+    const at = this.middle({ x: c % this.place.w, y: Math.floor(c / this.place.w) });
+    const car = this.carPic;
+    if (car) {
+      const { x, y } = car;
+      this.tweens.add({ targets: car, x: x + t * 0.03, duration: 60, yoyo: true, repeat: 9 });
+      this.tweens.add({ targets: car, y: y - t * 0.1, duration: 95, yoyo: true, repeat: 6, delay: 1450, ease: 'Sine.inOut' });
+    }
+    for (let i = 0; i < 5; i++) this.time.delayedCall(1450 + i * 170, () => {
+      const o = this.add.circle(at.x - t * 0.55, at.y + t * 0.2, t * 0.12, 0xe8dcc8).setDepth(100.2).setAlpha(0.8);
+      this.tweens.add({ targets: o, x: o.x - t * (0.4 + i * 0.12), y: o.y - t * (0.3 + i * 0.12), scale: 2.4, alpha: 0, duration: 1000, ease: 'Quad.easeOut', onComplete: () => o.destroy() });
+    });
+    this.time.delayedCall(3100, () => carRuns(() => this.scene.restart()));
   }
 
   private toBench(): void {
@@ -648,7 +765,12 @@ export class Camp extends Phaser.Scene {
   }
 
   private wrenTalks(): void {
-    if (theTrip()!.grade && giftWaits(theTrip()!)) return this.toBench();
+    const trip = theTrip()!;
+    if (trip.grade && giftWaits(trip)) return this.toBench();
+    if (trip.grade && canBuildStill(trip) && this.kettled !== trip.half) {
+      this.kettled = trip.half;
+      return this.toStill();
+    }
     this.swipes.release();
     openWren(this.asked++, {
       onFit: (built, said) => this.scene.restart({ news: said, built }),
@@ -660,7 +782,8 @@ export class Camp extends Phaser.Scene {
   private mooseTalks() {
     const trip = theTrip()!;
     if (holds(trip, 'moose')) return this.pointToRadio("Moose is staring at the radio. He won't look away until you answer it.");
-    const { day, night, basket, car, tarp } = lookOf(trip).camp.moose ?? { day: BY_DAY, night: BY_NIGHT, basket: IN_BASKET };
+    const { camp } = lookOf(trip);
+    const { day, night, basket, car, tarp }: NonNullable<typeof camp.moose> = (trip.fueled ? camp.running?.moose : null) ?? camp.moose ?? { day: BY_DAY, night: BY_NIGHT, basket: IN_BASKET };
     const doors = nextRepair(trip) ? 'open' : 'shut'; // the car's last job
     const usual = this.rest === 'basket' ? basket : isNight(trip.half) ? [...(this.rest === 'tarp' ? (tarp ?? []) : []), ...night] : [...(this.rest === 'car' ? (car?.[doors] ?? []) : []), ...day];
     const lines = this.asleep ? [...ON_BOOK[isNight(trip.half) ? 'night' : 'day'], ...usual] : usual;

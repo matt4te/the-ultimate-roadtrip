@@ -45,6 +45,7 @@ const WAITS = {
   radio: "Dad's calling! He must have seen your dot move. Go back to camp and listen.",
   moose: 'The road can wait. Moose is back, and the radio at camp is going wild.',
   wren: "The radio at camp is going wild. Wren says it's for you, and that she hasn't touched it. Go and listen first.",
+  fuel: "The radio at camp is going wild. Dad can hear an engine, and he has questions. Go back and listen first.",
   dog: "Cumin has been barking at the radio, and now it's going wild. Go back to camp and listen first.",
 };
 

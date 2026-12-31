@@ -276,6 +276,22 @@ function sputter(o: Out) {
   puff(o, { f: 1500, to: 380, q: 0.6, at: 1.24, len: 0.7, vol: 0.28, attack: 0.05 });
 }
 
+/** Food into the still: a lid, a few glugs, and the lid again. */
+function glug(o: Out) {
+  tone(o, { f: 520, to: 430, type: 'triangle', len: 0.12, vol: 0.22, attack: 0.002 });
+  for (const [i, at] of [0.14, 0.3, 0.44, 0.62].entries()) tone(o, { f: rnd(230, 260) - i * 12, to: rnd(420, 480), at, len: 0.09, vol: 0.3 });
+  tone(o, { f: 460, to: 380, type: 'triangle', at: 0.86, len: 0.2, vol: 0.28, attack: 0.002 });
+}
+/** An engine that hasn't run for a while: it turns over, thinks about it, and catches. */
+function starts(o: Out) {
+  for (let i = 0; i < 9; i++) {
+    const at = i * 0.12 + (i > 4 ? 0.35 : 0);
+    tone(o, { f: 190, to: 130, type: 'sawtooth', at, len: 0.07, vol: 0.13 });
+    puff(o, { f: 1200, to: 600, q: 0.9, at, len: 0.07, vol: 0.4 });
+  }
+  puff(o, { f: 500, to: 1700, q: 0.6, at: 1.45, len: 0.5, vol: 0.9, attack: 0.03 });
+  for (let i = 0; i < 26; i++) tone(o, { f: (i < 8 ? 150 + i * 14 : 262 - Math.min(i - 8, 10) * 9) * rnd(0.97, 1.03), to: 100, type: 'sawtooth', at: 1.45 + i * 0.062, len: 0.055, vol: 0.2 * (1 - i / 32) });
+}
 /** An engine that isn't sure, on the way to Bend. It goes on, for now: the last of it is `sputter`. */
 function cough(o: Out) {
   for (const [i, at] of [0, 0.12, 0.29].entries()) {
@@ -492,7 +508,7 @@ export const SOUNDS = {
   bottle: (o: Out) => bottle(o, { shards: 26, spread: 0.55, low: 0.9 }),
   bark: (o: Out) => bark(o, { times: 4, gap: 0.27, pitch: 330, breath: 0.25 }),
   cans, creak, power, whistle, topple, crackle, woof, whine, pant,
-  gulls, shutter, parks, sputter, door, shopbell, beep, chomp, hiss: catHiss, yowl, horn, truck, log, crush, clank, trundle, bikeBell, snap, spin, tvOn, tvOff, rewind, alarm, marbles, slurp, fizz, pop, bong, cough,
+  gulls, shutter, parks, sputter, glug, starts, door, shopbell, beep, chomp, hiss: catHiss, yowl, horn, truck, log, crush, clank, trundle, bikeBell, snap, spin, tvOn, tvOff, rewind, alarm, marbles, slurp, fizz, pop, bong, cough,
 };
 export type Sound = keyof typeof SOUNDS;
 
@@ -555,6 +571,11 @@ export const LOOPS = {
     wash(d, 0.006, 0.09);
     rings(d, n, 70, [1200, 4200], [15, 60], 0.5);
     rings(d, n, 14, [500, 1400], [60, 200], 0.5);
+  }) },
+  // The still at work: a slow bubble now and then, in a copper belly
+  still: { vol: 0.3, make: () => loop(7, (d, n) => {
+    wash(d, 0.004, 0.06);
+    rings(d, n, 18, [260, 620], [350, 900], 0.4);
   }) },
   // A small engine, and the road under it. Mostly road, since it can go on for as long as you like
   engine: { vol: 0.11, make: () => loop(3, (d, n) => {

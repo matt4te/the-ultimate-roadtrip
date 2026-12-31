@@ -103,6 +103,33 @@ export const WREN_JOINED: Call & { card: { name: string; about: string } } = {
   tip: 'Wren works on the car at camp, day and night. Tap her to see what she can build',
 };
 
+/** Once the car runs on what the still makes. He taught you to drive, and this wasn't in it. */
+export const FUELED: Call = {
+  lines: [
+    {
+      line: '“Is that an ENGINE? {name}, I can hear an engine. Whose engine is that?”',
+      replies: [
+        { say: '“Ours.”', back: ['“OURS? It was EMPTY! There\'s nothing out there to put in it! ...What did you put in it?”'] },
+        { say: '“Guess.”', back: ["“I don't like ‘guess’. The last time you said ‘guess’, it was a raccoon. What did you put in it?”"] },
+        { say: '“Moose, tell him.”', back: [{ moose: '“It eats BEANS. The car freaking even eats BEANS now. I\'m the only one here who still gets asked.”' }] },
+      ],
+    },
+    {
+      line: '“You put WHAT in the car?”',
+      replies: [
+        { say: '“Dinner, mostly.”', back: ["“DINNER? You put... And it RAN? ...What kind of dinner? No. Don't tell me. I've eaten that kind of dinner.”"] },
+        { say: '“Wren built a still.”', back: ["“Out of the KETTLE? That's what the kettle was... She's SIXTEEN! ...Is it a good one? It sounds like a good one.”"] },
+        { say: '“It\'s under control.”', back: ["“Oh, no. No, no. That's HER word. You've caught it. It's spreading.”"] },
+      ],
+    },
+    "Wren leans in. “Nobody's allowed to drink it. I made a sign.”",
+    "“...She made a sign. Okay. Good. My deck didn't have a sign. It should have had a sign.”",
+    "“So the car eats now. Then listen, because this is the rule: you eat FIRST. All of you. Then the car.”",
+    '“You\'ll never have to stop for gas again, kid. I\'d have driven you anywhere. ...Take the long way. It\'s free.”',
+  ],
+  tip: 'The still comes along from here, behind the car',
+};
+
 /** Each town's goals, in the order of TOWNS (src/rules/journey.ts). The list of them comes up after it, with the tip. */
 export const GOALS: readonly Call[] = [
   {
@@ -252,4 +279,4 @@ export const GOALS: readonly Call[] = [
   },
 ];
 
-export const callFor = (id: CallId): Call => (id === 'hello' ? HELLO : id === 'moose' ? MOOSE_BACK : id === 'dog' ? DOG : id === 'wren' ? WREN_JOINED : GOALS[Number(id.slice(4))]);
+export const callFor = (id: CallId): Call => (id === 'hello' ? HELLO : id === 'moose' ? MOOSE_BACK : id === 'dog' ? DOG : id === 'wren' ? WREN_JOINED : id === 'fuel' ? FUELED : GOALS[Number(id.slice(4))]);

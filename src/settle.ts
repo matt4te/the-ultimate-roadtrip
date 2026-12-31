@@ -87,7 +87,7 @@ export function settle({ scene, place, tile, p, things, hero, dark, words, compa
   const nextTo = (t: Thing) => besideThing(place, t).filter((s) => !keepOff.some((k) => s.x === k.x && s.y === k.y))
     .map((s) => ({ s, way: pathTo(place, at, s)?.length ?? Infinity })).sort((a, b) => a.way - b.way)[0]?.s ?? at;
 
-  const [car] = all('car') as Phaser.GameObjects.Image[];
+  const [car, ...towed] = all('car') as Phaser.GameObjects.Image[];
   const driving = !!car && !words.hidden; // it's how you got here
   const camera = scene.cameras.main;
   let tarp: Phaser.GameObjects.Image | null = null;
@@ -171,6 +171,8 @@ export function settle({ scene, place, tile, p, things, hero, dark, words, compa
     let tap = tapped();
     if (driving) {
       const [x, y] = [car.x, car.y];
+      const behind = towed.map((o) => ({ o, dx: o.x - x })); // the still, on its trailer
+      for (const { o, dx } of behind) o.setX(-tile * 2 + dx);
       const depth = car.depth;
       const own = [car.texture.key, car.originY] as const;
       if (riding) car.setTexture(riding.key).setOrigin(car.originX, riding.foot);
@@ -178,6 +180,7 @@ export function settle({ scene, place, tile, p, things, hero, dark, words, compa
       dark?.setPosition(car.x, y);
       const drive = (to: number, duration: number, ease: string) => {
         if (dark) scene.tweens.add({ targets: dark, x: to, duration, ease });
+        for (const { o, dx } of behind) scene.tweens.add({ targets: o, x: to + dx, duration, ease });
         return move(car, { x: to, duration, ease });
       };
       if (words.dies) {
