@@ -1,8 +1,10 @@
-// The hatchback on the road, with everybody in it, for the rides from Portland on: you at the wheel, Moose beside you, Cumin on his bed with his head out of the window, and Wren up on the sidecar.
+// The hatchback on the road, with everybody in it, for the rides from Portland on and the title screen: you at the wheel, Moose beside you, Cumin on his bed with his head out of the window, and Wren up on the sidecar. Whoever hasn't joined isn't there.
 import type Phaser from 'phaser';
 import { box, dot, line, paintHero, paintMoose, sheet, type Palette } from '../art.ts';
 import { cuminHead } from '../cumin-art.ts';
 import { helmetOn } from '../rules/bike.ts';
+import { YOURS } from '../rules/cumin.ts';
+import { WON_OVER } from '../rules/moose.ts';
 import { RIDDEN } from '../rules/wren.ts';
 import type { Trip } from '../rules/trip.ts';
 import { paintCar } from '../towns/aberdeen-art.ts';
@@ -34,7 +36,7 @@ export function carload(scene: Phaser.Scene, paint: (key: string, c: HTMLCanvasE
       g.restore();
       g.translate(7.5, -34);
       g.scale(0.62, 0.62);
-      paintMoose(g);
+      if (trip.moose >= WON_OVER) paintMoose(g);
       g.restore();
     }, riding);
   }))).setOrigin(70 / 140, 124 / 136));
@@ -45,12 +47,15 @@ export function carload(scene: Phaser.Scene, paint: (key: string, c: HTMLCanvasE
   }));
   const wheels = [-30, 31].map((at) => scene.add.image(at * CAR, -9.5 * CAR, hub));
   rider.add(wheels);
-  const dog = scene.add.image(-28.5 * CAR, -42 * CAR, paint('dog-head', sheet(44, 44, CAR * 0.78, (g) => {
-    g.translate(22, 20);
-    cuminHead(g, night ? 'scared' : 'happy', helmetOn(trip));
-  }))).setOrigin(0.5, 20 / 44);
-  rider.add(dog);
-  scene.tweens.add({ targets: dog, y: dog.y - 9, angle: { from: -5, to: 4 }, duration: 520, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
+  // Cumin, once he's yours and has his bed
+  if (trip.cumin >= YOURS && trip.fitted.includes('seat')) {
+    const dog = scene.add.image(-28.5 * CAR, -42 * CAR, paint('dog-head', sheet(44, 44, CAR * 0.78, (g) => {
+      g.translate(22, 20);
+      cuminHead(g, night ? 'scared' : 'happy', helmetOn(trip));
+    }))).setOrigin(0.5, 20 / 44);
+    rider.add(dog);
+    scene.tweens.add({ targets: dog, y: dog.y - 9, angle: { from: -5, to: 4 }, duration: 520, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
+  }
   scene.tweens.add({ targets: rider, y: rider.y - 5, duration: 170, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
   return { rider, roll: (step: number) => { for (const s of wheels) s.rotation += step / (9.5 * CAR); } };
 }

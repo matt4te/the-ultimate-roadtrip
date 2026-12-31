@@ -163,6 +163,9 @@ Only to look at, by the tent where `fire` is true in `TOWNS`: lit at night, and 
 - When you've just got to a town, it's lit once the tent is up (`setUp` in `src/settle.ts`), and the `fire` loop starts then too.
 - `?at=camp&time=night` and `?at=camp` show both, also with `&town=astoria`.
 
+## The title screen
+`titleRide()` in `src/title-ride.ts` puts the vehicle you have now on its road, with its repairs and fittings and whoever travels with you, or the van without a trip. One that isn't finished stands still, with you beside it. `carload()` draws the car, so a new vehicle needs its own there. Practice links: `?at=title&bike=1` to `3` (with `&moose=3` for Moose in the basket), `?at=title&town=aberdeen&car=2`, `?at=title&town=astoria&fitted=rack`, `?at=title&town=bend&time=night`.
+
 ## Dad's calls
 - Rules: `src/rules/calls.ts`. Words: `src/talks/dad.ts`. Playing one: `playCall()` in `src/radio.ts`. What he says when there's no call is `radio` in each town's file.
 - `moose`, `dog` and `wren` are due once Moose, Cumin or Wren has joined, wherever you are. `dog` and `wren` hold back only the road out (`townWaits()`), so a trip that had Cumin before that call existed just gets it.

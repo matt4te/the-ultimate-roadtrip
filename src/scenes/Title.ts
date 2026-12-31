@@ -1,12 +1,13 @@
 // The title screen and, over it, the hero picker.
 import Phaser from 'phaser';
-import { grain, paintHero, paintVan, paintVista, palette, sheet } from '../art.ts';
+import { grain, paintHero, paintVista, palette, sheet } from '../art.ts';
 import { openBackup } from '../backup.ts';
 import { dayNumber, isNight, seedForTrip } from '../rules/camp.ts';
 import { CHOICES, CLOTH, GLASSES, HAIR, HAIR_COLORS, HATS, HEROES, PARTS, readLook, shuffled, SKINS, type Look, type Part } from '../rules/look.ts';
 import { cleanName, DEFAULT_NAME, NAME_MAX, newTrip } from '../rules/trip.ts';
 import { newSeed, practising, savingFails, saveTrip, theTrip, whereYouAre } from '../save.ts';
 import { music } from '../sound.ts';
+import { titleRide, type TitleRide } from '../title-ride.ts';
 import { button, el, panel, setNight, show } from '../ui.ts';
 
 /** What each tab of the picker changes. */
@@ -17,6 +18,7 @@ const COLORS: Partial<Record<Part, typeof CLOTH>> = { hairColor: HAIR_COLORS, ha
 export class Title extends Phaser.Scene {
   private night = false;
   private dashes!: Phaser.GameObjects.TileSprite;
+  private ride: TitleRide | null = null;
 
   constructor() {
     super('title');
@@ -33,7 +35,7 @@ export class Title extends Phaser.Scene {
     this.menu(); // first, so the road can stay clear of the buttons
     const foot = (document.querySelector('.foot')!.getBoundingClientRect().top * w) / this.scale.displaySize.width;
     const road = Math.round(Math.min(h * 0.62, foot - 150));
-    for (const key of ['vista', 'van', 'dash', 'beam']) if (this.textures.exists(key)) this.textures.remove(key);
+    for (const key of ['vista', 'dash', 'beam']) if (this.textures.exists(key)) this.textures.remove(key);
     this.textures.addCanvas('vista', sheet(w, h, 1, (g) => {
       paintVista(g, w, h, road, p, this.night);
       grain(g, w, h);
@@ -46,8 +48,10 @@ export class Title extends Phaser.Scene {
     }));
     this.dashes = this.add.tileSprite(0, road + 122, w, 14, 'dash').setOrigin(0);
 
-    const [x, y] = [w * 0.36, road + 6];
-    if (this.night) {
+    const [x, y] = [w * 0.36, road + 115];
+    this.ride = titleRide(this, theTrip(), this.night, p, x, y);
+    const { front } = this.ride;
+    if (this.night && front) {
       this.textures.addCanvas('beam', sheet(700, 260, 1, (g) => {
         const light = g.createLinearGradient(0, 0, 700, 0);
         light.addColorStop(0, 'rgba(255,220,140,.7)');
@@ -60,18 +64,14 @@ export class Title extends Phaser.Scene {
         g.lineTo(0, 144);
         g.fill();
       }));
-      this.add.image(x + 172, y + 24, 'beam').setOrigin(0, 0.5);
+      this.add.image(x + front.x, y - front.up, 'beam').setOrigin(0, 0.5);
     }
-    this.textures.addCanvas('van', sheet(150, 100, 2.8, (g) => {
-      g.translate(74, 54);
-      paintVan(g, p, this.night);
-    }));
-    const van = this.add.image(x, y, 'van');
-    this.tweens.add({ targets: van, y: y - 5, duration: 260, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
   }
 
   update(_: number, ms: number) {
+    if (!this.ride?.moves) return; // it can't be ridden yet
     this.dashes.tilePositionX += ms * 0.45;
+    this.ride.roll(ms * 0.45);
   }
 
   private menu() {
