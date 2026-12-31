@@ -230,7 +230,7 @@ Built. Matt decided the details on 2026-12-30:
 - Afterwards she's at camp, with all her tools, and the workshop is empty but for her traps.
 - First drafts: all the words, and the numbers for how far she's heard.
 
-**The sidecar** (Matt's idea). Her tall bike is bolted to the driver's side of the hatchback, the far side as we see it, so only its top shows, and she rides up there, higher than the roof. Matt chose that on 2026-12-30, because on the near side it hid the whole car. Moose keeps the passenger seat, and Cumin his bed in the back. When you build the sedan in Burns, the sidecar moves over to it (Matt, 2026-12-30): it's her bike, and she wouldn't leave it.
+**The sidecar** (Matt's idea). Her tall bike is bolted to the driver's side of the hatchback, the far side as we see it, so only its top shows, and she rides up there, higher than the roof. Matt chose that on 2026-12-30, because on the near side it hid the whole car. Moose keeps the passenger seat, and Cumin his bed in the back. When you build the SUV in Burns, the sidecar moves over to it (Matt, 2026-12-30): it's her bike, and she wouldn't leave it.
 
 **Wren at camp** (built, for Matt to try). All the words are first drafts.
 - She stands by the car with her toolbox, day and night. Until the sidecar is on, her tall bike leans on the hood. A "!" shows when you have the parts for the sidecar, or when the bike still needs its grade. Portland's garage stays shut.
@@ -240,7 +240,7 @@ Built. Matt decided the details on 2026-12-30:
 - Moose has something to say about the sidecar, and Cumin about his helmet, once each.
 - Dad's second call: you answer three times. He asks whether she eats, and how old she is, and then whether anybody knows where she is. She has no dot, so he draws a bird. The card is “Two dots, a potato and a bird”. Only the road out waits for it.
 
-**What parts are for in Portland.** Wren's bike comes first, because nobody can work on the car until she joins. After that she works on it at camp. There's no rebuild here: the next car is the sedan, in Burns. The sidecar is needed to move on. A bike helmet for Cumin isn't: it's a present that brings him closer, as the heater did for Moose, and he wears it from then on. The roof rack is there for anyone who skipped it in Astoria.
+**What parts are for in Portland.** Wren's bike comes first, because nobody can work on the car until she joins. After that she works on it at camp. There's no rebuild here: the next car is the SUV, in Burns. The sidecar is needed to move on. A bike helmet for Cumin isn't: it's a present that brings him closer, as the heater did for Moose, and he wears it from then on. The roof rack is there for anyone who skipped it in Astoria.
 
 **Batteries.** Cheap, sold in Portland at night. Your flashlight or lamp reaches farther for one night raid. Built, and approved by Matt on 2026-12-30. A set costs 2 scrap and adds 1 step.
 - You can carry 3 sets. One goes in by itself on the next night raid, and the raid's card says so. They work in the light you start with too, so she sells to everyone. A set is used up however the raid ends, and a day raid uses none.
@@ -282,9 +282,9 @@ Built. Matt decided the details on 2026-12-30:
 | Bottle + part | Foam bottle | A small patch of foam to hide in | Your first win at the brewery |
 | Fuel + bottle | Bottle rocket | A loud bang anywhere you point | Once you've brewed |
 | Fuel + part | Toy car | Drives off in a line, and zombies follow it | Once you've brewed |
-| Food + scrap | Snack tin | Your companion can use their trick once more | Burns or later |
-| Fuel + scrap | Fire can | Lights up a room at night | Burns or later |
-| Fuel + food | Chili | Two steps a turn, for 4 turns | Burns or later |
+| Food + scrap | Snack tin | Your companion can use their trick once more | Boise |
+| Fuel + scrap | Fire can | Lights up a room at night | Burns |
+| Fuel + food | Chili | Two steps a turn, for 4 turns | After Burns |
 
 Bend's two upgrades: bat + scrap makes your hits quiet, and rod + part gives one more cast.
 
@@ -314,7 +314,67 @@ Bend's two upgrades: bat + scrap makes your hits quiet, and rod + part gives one
 
 **The brewery: make your own hiding place.** Open a tap, and foam spreads across the floor, a bit more each turn, and you see where it's going. In the foam, zombies only notice you if they're right beside you, and you see them as moving lumps. After a while it sinks away. Cumin is in it up to his ears.
 
+**Burns, the sixth town: everyone wants to be comfortable.** Designed with Matt on 2026-12-30, and not built yet. By day the zombies want shade, and by night, when the desert gets cold, they want warmth. So do the people, and so does everyone in your car. There's no water to keep track of: that would be a timer in disguise.
+- **The heart of it:** the sun is the problem, and it becomes the answer. The new car's battery is dead, and Wren gets it going with the one thing Burns has too much of.
+- **The ride:** everyone argues about whose thing gets plugged in. A cheerful man stands in the middle of nowhere with a sign, in Matt's words: “6, 7... 6, 7... 6, 7 miles lift. No cap, these zombos chopped”. Moose, Wren and even Cumin, who likes everybody, say no: it's the first thing they've ever agreed on. A few miles on he's ahead of you again, with the same smile. He has a folding chair and a cooler, so nobody is left in trouble. Afterwards a card introduces hitchhikers. Then the hatchback gives out for good, right where the SUV is. Bend's ride ended with a dead car too, so Moose says: “Again.”
+- **The camp** is a big round barn. There's a real one out in the county, built in the 1880s to train horses indoors through the winter. It's cool and dim, with one beam of sun, and the SUV stands in the middle under a sheet. At night there's a campfire by the door, and more stars than anywhere so far.
+- **The street** is wide and bright, with old painted storefronts and flat-topped hills behind. Everybody is squeezed into the shade of the awnings, and at night around one warm air vent.
+- **The shopkeeper** sold solar panels door to door for years, in a town with nothing but sun, and nobody ever bought one. You're her first yes, and she does the whole pitch anyway. She sends you to the solar farm.
+- **The town poet:** Burns is named after a poet, and he takes that seriously. He gives every warning in verse, so by the time he finds the rhyme, it has already happened.
+- **The ice lady** has the last ice cube in the county, called Gerald. You may look, but not breathe on him.
+- **The ball of string** is giant, and sits on a porch with a sign: “Take some. Add some.” You get your first piece there. The real one, in the county's museum, was wound by a mother who had lost her son in the war, so nobody jokes about who made it.
+- **The free scavenging spot** is a haystack. You always find something, and never the needle.
+- **The road out** is blocked by the only shade for miles: a huge old billboard, with a crowd of zombies asleep in its shadow. For once you do nothing. You sit in the car with the fan on, all comfortable at last, until the sun moves, and they shuffle off after the shade. Without the panel, the battery couldn't have run the fan that long.
+
+**The quest in Burns.** Matt set its order on 2026-12-30: the SUV is only the way into the town, and solar power is the real quest. About 8 raids in all, like Portland.
+1. **The SUV takes very little.** Its owner went dancing and never came back, so the key is in the dance hall's coat check, with 2 parts. Wren builds it, not a mechanic, and takes the hatchback apart for the rest.
+2. **It won't start.** Everyone climbs in, Wren turns the key, and it clicks. The battery is dead, and Dad's radio goes quiet with it.
+3. **The panel** is at the solar farm. It takes no room in your bag, and if you lose the raid it's back there. Once it leans against your tent, the radio works again, and Dad is still in the middle of his sentence. He never noticed.
+4. **The solar sidecar** takes more parts and scrap than the SUV did. The panel goes on Wren's sidecar, which is its upgrade, and keeps the car charged for good. Then you pack 16 food and 12 scrap.
+
+**The SUV** is white and boxy, with 5 seats: you and four friends. It isn't old or beat up. It gets replaced later only because there are more of you. It takes the place of the sedan and the station wagon (Matt, 2026-12-30).
+
+**Everything moves from car to car** (Matt, 2026-12-30): the still, the roof rack, the solar sidecar, Moose's heater, Cumin's bed, and whatever comes later.
+
+**The solar farm: move the shade.** Each row of panels tilts one of two ways, and you see where the shade will land before you do it. Dozing zombies shuffle over to the new shade, and only notice you if you're right beside them. At night the humming power boxes are the warm spots, and you switch them on and off. The panel is in a shed at the far end, with a crowd asleep in its shade.
+
+**The dance hall: act like one of them.** It's at the county fair. A jukebox plays a line dance, and the zombies do the steps. The dance floor lies between you and the coat check. The steps repeat in a short pattern, by turns and never by rhythm, and the next four are always shown. In step nobody notices you, but the dance decides where you go. Step out whenever you like, and the ones beside you notice. One scrap in the jukebox changes the song, and with it the steps. At night the floor is fuller and the loot is better. Cumin can't dance, and is having the best night of his life.
+
+**Burns' shop.**
+- **A foil blanket,** gear that lasts: spread it out, and the first zombie to reach it lies down for a nap until something makes a noise. In Burns they come to it by themselves, for shade or for warmth. In later towns you lead one onto it.
+- **A sample solar tile,** the ready-made gadget: flash it at a zombie from across the room, and it can't see for 3 turns. No sound, and it works once. By night you bounce your own light off it.
+
+**String, Burns' material.** You find more of it on raids.
+
+| Put together | You get | What it does |
+|---|---|---|
+| String + scrap | Cans on a string | Put them down, walk off, and rattle them whenever you like |
+| String + bottle | Bottle on a string | Throw it and pull it back: 3 throws |
+| Fuel + scrap | Fire can | Lights up a room at night, and in Burns zombies gather round it |
+| String + food | Nothing, and it costs nothing | “That's a necklace.” Cumin has eaten it. |
+
+Wren is still working on string + part and string + fuel, for later towns. The snack tin waits for Boise, and chili for later.
+
+Burns' two upgrades: bag + string is a drawstring, and the first bite of each raid no longer knocks loot out of your bag. Foil blanket + string is a leash, to pull the blanket back and use it again on the same raid.
+
 ## Proposed, not yet agreed
+
+**Burns, the details** (Claude's. Matt approved them with the design on 2026-12-30, except the hitchhiker's second time, which he hasn't seen. The numbers and words are still to be tried).
+- **Dad's calls:** the first, “You've stopped again. Was there an argument? ...There was an argument.” The second is the one that breaks off, in the middle of a story about a canoe. It ends when the panel gets home: “...and that's why I don't own a canoe.” Only the road out waits for it.
+- **The hitchhiker's second time** has the same sign, with both hands going up and down. Wren, who is 16, is the only one who understands it, and she's the first to say no.
+- **The list of goals** says “Build the new car” at first, so the dead battery stays a surprise. Then it says “Find some power”.
+- **The solar farm** opens once the shopkeeper has told you about it, after the car won't start. Until then the dance hall is the only raid.
+- **Charged batteries:** once the panel is up, sleeping through a day charges one set, if you have none. It works like a bought set, for one night raid.
+- **The sidecar's price:** the panel, 5 parts and 10 scrap. The solar farm has plenty of scrap, so it pays for its own quest.
+- **Parts:** about 1 by day and 2 by night at each raid, plus the 2 in the coat check.
+- **The hatchback's shell** stays behind in the barn, after a short goodbye.
+- **The postcard** has all of you in the SUV, in the billboard's shade.
+- **Gadgets** follow the bench's rules: one of each thing, 2 of each to keep, and using one takes a turn. The cans and the fire can are used where you stand. The bottle on a string is thrown like any bottle, and the solar tile needs a zombie to point at.
+- **Upgrades** cost more, as the first two do: about 3 string for the drawstring, and 2 for the blanket's leash.
+- **The foil blanket's limit:** it holds one zombie, and works once a raid, or twice with the leash. A nap that lasts until there's a noise could be too strong in quiet raids, on top of the quiet bat. The bots check that, and if it is, the nap ends after about 10 turns, with a countdown.
+- Every number, price and word. The bots check the numbers before Matt plays.
+
+**Still open after Burns.** Where the minivan comes, and where the new companions join. Matt wants to decide that after he has played Burns. The SUV holds four friends, and the fifth, the nurse, joins in Durango (11), so on the current list a bigger car has to come before then. Claude suggests the minivan in Salt Lake City (9), and armor for it in Amarillo (13).
 
 **Crafting, packing and Bend, the details** (Claude's, not agreed).
 - Every number and price, to check with the bots before Matt plays. With only 3 things packed, raids get harder than before, so Bend's zombies may have to start gentler.
@@ -323,7 +383,6 @@ Bend's two upgrades: bat + scrap makes your hits quiet, and rod + part gives one
 - Prices: trekking poles about 8 scrap, a bear bell about 2.
 - Parts are in both raids, about 1 by day and 2 by night, and the brewery has more food than the video store.
 - The list of goals says “Get the car running”, so the still stays a surprise.
-- Snack tins fit Boise (7), where companion raids start, and chili fits the heat in Burns (6).
 
 **Bend's street** (built on practice links). Matt chose to keep both people at night, on 2026-12-30. All the words are first drafts, and so is the rest:
 - **At night** (agreed): the lady from Dad's radio, who names the stars after her cats, in a lawn chair with her radio. She knows who you are, because Dad talks about you, and she named a star after you. And somebody on a ladder who is putting up the googly eyes, and denies it. They sell nothing.
