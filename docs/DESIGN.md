@@ -333,7 +333,7 @@ Bend's two upgrades: bat + scrap makes your hits quiet, and rod + part gives one
 
 **The brewery: make your own hiding place.** Open a tap, and foam spreads across the floor, a bit more each turn, and you see where it's going. In the foam, zombies only notice you if they're right beside you, and you see them as moving lumps. After a while it sinks away. Cumin is in it up to his ears.
 
-**Burns, the sixth town: everyone wants to be comfortable.** Designed with Matt on 2026-12-30. Its ride, its camp and Dad's first call are built, on practice links only. By day the zombies want shade, and by night, when the desert gets cold, they want warmth. So do the people, and so does everyone in your car. There's no water to keep track of: that would be a timer in disguise.
+**Burns, the sixth town: everyone wants to be comfortable.** Designed with Matt on 2026-12-30. Its ride, its camp, Dad's first call and its street are built, on practice links only. By day the zombies want shade, and by night, when the desert gets cold, they want warmth. So do the people, and so does everyone in your car. There's no water to keep track of: that would be a timer in disguise.
 - **The heart of it:** the sun is the problem, and it becomes the answer. The new car's battery is dead, and Wren gets it going with the one thing Burns has too much of.
 - **The ride:** everyone argues about whose thing gets plugged in. A cheerful man stands in the middle of nowhere with a sign, in Matt's words: “6, 7... 6, 7... 6, 7 miles lift. No cap, these zombos chopped”. Moose, Wren and even Cumin, who likes everybody, say no: it's the first thing they've ever agreed on. A few miles on he's ahead of you again, with the same smile, and it gets psychedelic: the sky melts, and he says, in Matt's words (2026-12-30): “I said 6,7… now it’s not 6,7… it’s 6, 7… minus… it’s… 2, 3… bussssss”. He has a folding chair and a cooler, so nobody is left in trouble. Afterwards a card introduces hitchhikers. Then the hatchback gives out for good, right where the SUV is. Bend's ride ended with a dead car too, so Moose says: “Again.”
 - **The camp** is a big round barn. There's a real one out in the county, built in the 1880s to train horses indoors through the winter. It's cool and dim, with one beam of sun, and the SUV stands in the middle under a sheet. When you arrive, Wren lifts one corner for a quick peek at a white bumper, and lets it down again (Matt, 2026-12-30). At night there's a campfire by the door, and more stars than anywhere so far.
@@ -393,6 +393,14 @@ Burns' two upgrades: bag + string is a drawstring, and the first bite of each ra
 - **Upgrades** cost more, as the first two do: about 3 string for the drawstring, and 2 for the blanket's leash.
 - **The foil blanket's limit:** it holds one zombie, and works once a raid, or twice with the leash. A nap that lasts until there's a noise could be too strong in quiet raids, on top of the quiet bat. The bots check that, and if it is, the nap ends after about 10 turns, with a countdown.
 - Every number, price and word. The bots check the numbers before Matt plays.
+
+**Burns' street** (built on practice links). Matt approved it with its words on 2026-12-31, and that nothing on it changes after you've been there until string, the raids and the farm are in:
+- **By day:** four people under one awning made for three, who all move over when the shade does; the poet; and the ice lady, whose parasol is for Gerald.
+- **At night:** the same four around the vent, and the poet. The ice lady stays well away from it with Gerald, who is having a wonderful night. Nobody knows where the warm air comes from, and they've voted not to ask.
+- **The shop** is called “Bright Side”. She's out of solar panels, but not out of pitch. It sells the ordinary goods, and gear you skipped.
+- **Where the garage usually is:** the ball of string, on its porch. For now it only talks (Matt, 2026-12-31).
+- **Where the solar farm will be:** a gate, chained twice, with no fence on either side of it, and a sign hanging the wrong way round.
+- **The billboard** is for ice cream, 212 miles away.
 
 **Still open after Burns.** Where the minivan comes, and where the new companions join. Matt wants to decide that after he has played Burns. The SUV holds four friends, and the fifth, the nurse, joins in Durango (11), so on the current list a bigger car has to come before then. Claude suggests the minivan in Salt Lake City (9), and armor for it in Amarillo (13).
 

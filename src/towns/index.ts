@@ -79,14 +79,16 @@ export type ShutGarage = { nobody: { day: string[]; night: string[] }; found: st
 export type TownLook = {
   state: string;
   palette: (night: boolean) => Palette;
+  /** The street's own colors, where the camp is indoors. */
+  outside?: (night: boolean) => Palette;
   /** It rains here, day and night. */
   rain: boolean;
   /** What's at the end of the street, down to `horizon`. */
   vista: (g: Ctx, w: number, h: number, horizon: number, p: Palette, night: boolean) => void;
   /** Behind the houses. `at`: how far down a part of the street is. */
-  around: (g: Ctx, p: Palette, w: number, at: (part: number) => number, span: number) => void;
+  around: (g: Ctx, p: Palette, w: number, at: (part: number) => number, span: number, night: boolean) => void;
   /** Over the street and its houses, but behind whoever is in it. */
-  over?: (g: Ctx, p: Palette, w: number, at: (part: number) => number) => void;
+  over?: (g: Ctx, p: Palette, w: number, at: (part: number) => number, night: boolean) => void;
   /** What's said when you walk in. The last two are for once the road out is open, if it can be. */
   hello: { day: string; night: string; open?: string; openNight?: string };
   street: Record<Slot, Building>;
@@ -153,8 +155,8 @@ export type TownLook = {
   arrive: string;
 };
 
-/** All a town needs at first, while it's `closed` (src/rules/journey.ts): the way there and its camp. Cast it in LOOKS (`as TownLook`): nobody gets to a street while it has no raids. */
+/** All a town needs at first, while it's `closed` (src/rules/journey.ts): the way there and its camp. Cast it in LOOKS (`as TownLook`) until it has a street. */
 export type CampLook = Pick<TownLook, 'state' | 'palette' | 'rain' | 'camp' | 'pitch' | 'ride' | 'arrive'>;
-export const LOOKS: readonly TownLook[] = [FORKS, ABERDEEN, ASTORIA, PORTLAND, BEND, BURNS as TownLook];
+export const LOOKS: readonly TownLook[] = [FORKS, ABERDEEN, ASTORIA, PORTLAND, BEND, BURNS];
 /** The town you're in. */
 export const lookOf = (t: Trip) => LOOKS[t.town];

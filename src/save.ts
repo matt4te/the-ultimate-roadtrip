@@ -7,7 +7,7 @@ import { thingAt } from './rules/camp.ts';
 import { YOURS } from './rules/cumin.ts';
 import { needed, TOP } from './rules/friends.ts';
 import { GADGETS } from './rules/gadgets.ts';
-import { TOWNS } from './rules/journey.ts';
+import { hasStreet, TOWNS } from './rules/journey.ts';
 import { HEROES, PARTS, readLook } from './rules/look.ts';
 import { WON_OVER } from './rules/moose.ts';
 import { GRADES, LIST, RIDDEN } from './rules/wren.ts';
@@ -146,7 +146,7 @@ function practiceTrip() {
   if (site !== 'gas') t.won = { [site]: n('wins') };
   if (q.has('book')) t.won.bookstore = n('book') || 1; // the book is at camp. `&book=2`, and Moose isn't always on it
   if (askedFor === 'ride') return ride(t, t.town + 1, true) ?? t; // already there, as when it plays for real
-  if (q.get('at') !== 'camp' && askedFor !== 'intro' && TOWNS[t.town].raids.length) t.place = 'town'; // even one that's closed, once it has raids, and so a street. Raids start from town
+  if (q.get('at') !== 'camp' && askedFor !== 'intro' && hasStreet(t.town)) t.place = 'town'; // even one that's closed, once it has a street. Raids start from town
   if (q.get('at') !== 'raid') return t;
   const out = setOut(t, site);
   if (q.has('seed')) out.raid!.seed = n('seed'); // the very raid asked for
@@ -197,7 +197,7 @@ export const [musicOn, setMusic] = onOff('rt.music');
 
 export const theTrip = () => trip;
 /** The scene you're in, by what's saved. */
-export const whereYouAre = () => (trip?.raid ? 'raid' : trip?.place === 'town' && TOWNS[trip.town].raids.length ? 'town' : 'camp'); // no raids, no street: only a practice raid leads back from one to camp
+export const whereYouAre = () => (trip?.raid ? 'raid' : trip?.place === 'town' && hasStreet(trip.town) ? 'town' : 'camp'); // without a street, a practice raid leads back to camp
 export const savingFails = () => failed;
 
 export function saveTrip(t: Trip) {

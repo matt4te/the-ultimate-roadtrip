@@ -1,4 +1,4 @@
-// How Burns looks: flat-topped hills, sagebrush, and a big round barn, cool and dim, with one beam of sun. The desert itself is Bend's (bend-art.ts). In the style of src/art.ts.
+// How Burns looks: flat-topped hills, sagebrush, and a big round barn, cool and dim, with one beam of sun. Its street is in burns-street-art.ts. The desert itself is Bend's (bend-art.ts). In the style of src/art.ts.
 import { box, dot, line, oval, paintThing, poly, shape, type Ctx, type Palette } from '../art.ts';
 import type { Camp, Thing } from '../rules/camp.ts';
 import { dice } from '../rules/dice.ts';
@@ -8,7 +8,14 @@ const BARN_DAY: Palette = { ...desertPalette(false), floor: '#a98468', floor2: '
 const BARN_NIGHT: Palette = { ...desertPalette(true), floor: '#57506f', floor2: '#514a69', edge: '#1c1830', trunk: '#57405a' };
 /** Inside the barn. */
 export const barnPalette = (night: boolean) => (night ? BARN_NIGHT : BARN_DAY);
-const isDark = (p: Palette) => p === BARN_NIGHT || p === desertPalette(true);
+const STREET_DAY: Palette = {
+  ...desertPalette(false), sky: ['#58a5b8', '#8ac4c4', '#c6dcc0', '#f1e2ac', '#fbe5a4'], orb: '#ffd257', halo: 'rgba(255,240,170,.4)', far: '#b8917f', mid: '#b0a06f', near: '#99985f',
+  road: '#7d6a68', line: '#f0dcae', floor: '#ecca8c', floor2: '#e5c081', shade: 'rgba(84,48,56,.34)',
+};
+const STREET_NIGHT: Palette = { ...desertPalette(true), floor: '#615c84', floor2: '#59547b', road: '#2b2947' };
+/** Out in the street: brighter than the barn, and brighter than is comfortable. */
+export const streetPalette = (night: boolean) => (night ? STREET_NIGHT : STREET_DAY);
+const isDark = (p: Palette) => p === BARN_NIGHT || p === STREET_NIGHT || p === desertPalette(true);
 
 /** Hills with their tops cut off, all the way along, standing on `foot`. */
 export function paintRim(g: Ctx, p: Palette, w: number, foot: number, s = 1) {
