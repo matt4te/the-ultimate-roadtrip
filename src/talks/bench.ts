@@ -49,6 +49,16 @@ export const NOT_YET: Record<string, string> = {
   'bottle+rod': "“A message in a bottle that you can reel back in. If it was a dumb message. I'm working on it.”",
 };
 
+/** On the raid's card in town: the bottles you bring, and what she made. It all has to fit there with everything else, so keep it short. */
+export function bringing({ bottles, gadgets, better }: { bottles: number; gadgets: Record<Gadget, number>; better: Better[] }): string[] {
+  const some = (n: number, one: string, more: string) => (n ? [`${n} ${n === 1 ? one : more}`] : []);
+  const things = [...some(bottles, 'extra bottle', 'extra bottles'), ...some(gadgets.alarm, 'clock', 'clocks'), ...some(gadgets.marbles, 'bag of marbles', 'bags of marbles'), ...some(gadgets.soup, 'soup', 'soups')];
+  const list = things.length > 1 ? `${things.slice(0, -1).join(', ')} and ${things.at(-1)}` : things[0];
+  const [bat, rod] = [better.includes('bat'), better.includes('rod')];
+  const gear = bat && rod ? 'Quiet bat, 4 casts.' : bat ? 'Your bat is quiet.' : rod ? 'Your rod has 4 casts.' : '';
+  return [...(list ? [`You're bringing ${list}.`] : []), ...(gear ? [gear] : [])];
+}
+
 /** On a raid, in the strip. */
 export const ON_RAID = {
   POUCH: 'A clock rings 3 turns after you put it down here. Marbles spill here, for the next zombie. Soup is one heart.',

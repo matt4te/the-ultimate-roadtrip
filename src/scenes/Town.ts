@@ -28,6 +28,7 @@ import { showTip } from '../tips.ts';
 import { readouts, type Readouts } from '../readouts.ts';
 import { lookOf, type Fitter, type Lounger, type ShutGarage, type Slot, type TownLook } from '../towns/index.ts';
 import { ambience, music, play } from '../sound.ts';
+import { bringing } from '../talks/bench.ts';
 import { onCard } from '../wren.ts';
 import { RIDDEN } from '../rules/wren.ts';
 import { button, el, panel, panelOpen, screenSize, setNight, show, tapSpot } from '../ui.ts';
@@ -414,7 +415,6 @@ export class Town extends Phaser.Scene {
     const { raid: site, shut: closed = '' } = lookOf(trip).street[slot];
     if (!site) return this.say(closed);
     const paid = trip.stash.food >= RAID_FOOD;
-    const extra = trip.bottles ? el('p', { text: `You're bringing ${trip.bottles} extra ${trip.bottles === 1 ? 'bottle' : 'bottles'}.` }) : null;
     const about = site === 'video'
       ? night ? "It's dark, and more of them are about. A TV that's on lights up the room, and whoever hears it comes to watch. There's more in the returns bins by night." : "The last video store. Turn on a TV, and every zombie who hears it comes to watch. Don't stand in front of it. Car parts are in the returns bins."
       : site === 'workshop'
@@ -445,7 +445,7 @@ export class Town extends Phaser.Scene {
         wrens ? el('p', { text: wrens }) : null,
         trip.rested ? el('p', { text: "You're rested: one extra heart." }) : null,
         usesBatteries(trip) ? el('p', { text: 'Fresh batteries are in: you see farther.' }) : null,
-        extra,
+        ...bringing(trip).map((text) => el('p', { text })),
         bait),
       who,
       button('Go', () => {

@@ -15,7 +15,7 @@ import { canFinish, canPack, endOfTheRoad, goalsDone, hasOpened, milestones, pac
 import { play, withWren } from './bot.ts';
 import { EXTRA_CASTS, giftWaits, hasBench, make, MAX_GADGETS, onBench, pairOf, recipeFor, RECIPES, recipeState, shortOf, STUFF, takeGift } from '../src/rules/bench.ts';
 import { cantUse, clockAt, GADGETS, noGadgets, RINGS, TICKS } from '../src/rules/gadgets.ts';
-import { BENCH, BETTER_WORDS, GADGET_WORDS, NOT_YET, ON_RAID as BENCH_RAID } from '../src/talks/bench.ts';
+import { BENCH, BETTER_WORDS, GADGET_WORDS, NOT_YET, ON_RAID as BENCH_RAID, bringing } from '../src/talks/bench.ts';
 import { act, BAG, canReach, chokes, clearLine, COLS, DRIZZLE, fairRaid, flood, HEARTS, idx, isAct, lit, newRaid, POUR, pouring, PRY, rain, RAID_RULES, replay, same, stacks, steps, SAW_LOADS, SAW_TURNS, searchable, spot, tileAt, WARNING, watched, wayTo, type Act, type Loot, type Raid, type Setup } from '../src/rules/raid.ts';
 import { BLINK, canGift, flees, groaner, inBasket, restsAt, seat, seesMoose, WON_OVER, type Cat } from '../src/rules/moose.ts';
 import { canCharge, canRun, FLAT, houndHere, lane, type Hound } from '../src/rules/hound.ts';
@@ -2732,6 +2732,9 @@ for (const [mood, { day, night }] of Object.entries(TUNES))
     for (let i = 0; i < 4; i++) fell ||= act(r, '.').some((e) => e.t === 'slipped');
     assert.equal(fell, name === 'strolling', name);
   }
+  assert.deepEqual(bringing({ bottles: 0, gadgets: noGadgets(), better: [] }), []);
+  assert.deepEqual(bringing({ bottles: 1, gadgets: noGadgets(), better: [] }), ["You're bringing 1 extra bottle."]);
+  assert.deepEqual(bringing({ bottles: 2, gadgets: { alarm: 1, marbles: 0, soup: 2 }, better: ['rod'] }), ["You're bringing 2 extra bottles, 1 clock and 2 soups.", 'Your rod has 4 casts.']);
   {
     // Also on the way to a seat in front of a TV
     let fell = 0;

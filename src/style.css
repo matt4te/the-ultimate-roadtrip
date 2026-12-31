@@ -151,8 +151,8 @@ button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px
 /* What a raid takes, and what you bring */
 .notes { display: grid; gap: 12px; }
 /* On anything but a tall phone a raid's card has to fit without scrolling, with everything you can bring: what you bring runs on as one text, and the buttons share a row */
-@media (max-height: 799px) {
-  .sheet:has(.mates) { grid-template-columns: 1fr 1fr; gap: 10px; padding: 16px 18px; }
+@media (max-height: 859px) {
+  .sheet:has(.mates) { grid-template-columns: 1fr 1fr; gap: 8px; padding: 12px 18px; line-height: 1.22; }
   .sheet:has(.mates) > * { grid-column: 1 / -1; }
   .sheet:has(.mates) > .btn { grid-column: auto; }
   .sheet:has(.mates) .notes { display: block; }
@@ -162,7 +162,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px
 /* And tighter still on a short one, down to 320 by 568 */
 @media (max-height: 659px) {
   .panel:has(.mates) { padding-left: 8px; padding-right: 8px; }
-  .sheet:has(.mates) { gap: 8px; padding: 12px 16px; font-size: 15px; line-height: 1.25; }
+  .sheet:has(.mates) { gap: 6px; padding: 9px 16px; font-size: 15px; }
   .sheet:has(.mates) > .btn { min-height: 48px; }
   .sheet:has(.mates) h2 { font-size: 23px; }
   .mates { gap: 6px; }
