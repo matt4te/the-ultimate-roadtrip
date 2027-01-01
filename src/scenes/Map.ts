@@ -89,7 +89,7 @@ export class RoadMap extends Phaser.Scene {
     if (tow?.fire && !matchMedia('(prefers-reduced-motion: reduce)').matches) this.time.addEvent({ delay: 900, loop: true, callback: () => puff(this, bike.x + (TOW_TOP.x - 5) * 0.5 * u, bike.y + (TOW_TOP.y + 27) * 0.5 * u, 1.8 * u, -(4 + Math.random() * 7) * u, -14 * u) });
 
     // ---- What there is to tap: the towns ----
-    show(...near.map((t) => {
+    const names = near.map((t) => {
       const i = t === next ? trip.town + 1 : TOWNS.findIndex((o) => o === t);
       const [tx, ty] = spot(t);
       return tapSpot(waitsForTown(trip, i) ? `${t.name} · not open yet` : t.name, { x: tx / u - 55, y: ty / u - 30, w: 110, h: 70 }, () => {
@@ -98,7 +98,15 @@ export class RoadMap extends Phaser.Scene {
         else if (i === trip.town || !canRide(trip, i)) back();
         else this.offer(i);
       });
-    }), head, strip);
+    });
+    show(...names, head, strip);
+    // A name near the edge moves over, to stay inside the frame
+    const [left, right] = [x / u + 8, (x + fw) / u - 8];
+    for (const b of names) {
+      const r = b.querySelector('span')!.getBoundingClientRect();
+      const over = Math.max(0, left - r.left) - Math.max(0, r.right - right);
+      if (over) b.style.left = `${parseFloat(b.style.left) + over}px`;
+    }
   }
 
   // First drafts of these lines: Matt hasn't approved them yet

@@ -3,7 +3,7 @@ import type { Ctx, Palette } from '../art.ts';
 import type { Item } from '../item-card.ts';
 import type { Person } from '../people.ts';
 import type { Fitting } from '../rules/bike.ts';
-import type { Camp, Thing } from '../rules/camp.ts';
+import { isNight, type Camp, type Thing } from '../rules/camp.ts';
 import type { Scrounged } from '../rules/scavenge.ts';
 import type { Ware } from '../rules/shop.ts';
 import { carGoes } from '../rules/suv.ts';
@@ -142,6 +142,8 @@ export type TownLook = {
     /** A line you have to stand in, the first time only (src/queue.ts). `waits`: said at the start and after each bend, and the last one at the front. `duck`: when you go under the rope, in turn. */
     queue?: { title: string; waits: string[]; duck: string[]; paint: (g: Ctx, w: number, h: number, night: boolean, half: number, lanes: readonly number[]) => void };
     hello: { day: string[]; night: string[] };
+    /** Said instead, once the solar panel is home (`panel` in src/rules/suv.ts). */
+    glad?: { day: string[]; night: string[] };
     /** Said instead, until you've asked about any of the goods that only this town has. */
     fresh?: { day: string; night: string };
     /** For everything sold here, and every upgrade from the towns before. Each says what the thing does, whether or not you can buy it now. `dark`: that, and why it isn't out by day, for what's only sold at night. `full`: when you can't carry more, instead of the usual line, which is about bottles. */
@@ -177,4 +179,9 @@ export const lookOf = (t: Trip) => LOOKS[t.town];
 export const campNow = (t: Trip) => {
   const { running, built, dead, powered, going } = lookOf(t).camp;
   return (carGoes(t) ? going : undefined) ?? (t.panel ? powered : undefined) ?? (t.dead ? dead : undefined) ?? (t.suv ? built : undefined) ?? (t.fueled ? running : undefined);
+};
+/** What's said in the shop as you come in, in turn. */
+export const shopHello = (t: Trip) => {
+  const { hello, glad } = lookOf(t).shop;
+  return ((t.panel && glad) || hello)[isNight(t.half) ? 'night' : 'day'];
 };

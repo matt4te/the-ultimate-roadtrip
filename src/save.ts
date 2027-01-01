@@ -22,6 +22,8 @@ import { ERRAND_LEVELS } from './rules/errands.ts';
 import { SCENE_EVERY } from './rules/together.ts';
 import { ride } from './rules/travel.ts';
 import { SCENES } from './talks/together.ts';
+import { TALKS as CUMIN_TALKS } from './talks/cumin.ts';
+import { TALKS as MOOSE_TALKS } from './talks/moose.ts';
 import { TALKS as WREN_TALKS } from './talks/wren.ts';
 import { campOf, GEAR, LOOT, MATES, MAX_HEADS, MAX_SETS, MAX_SPARE, newTrip, readTrip, setOut, type Trip } from './rules/trip.ts';
 
@@ -120,7 +122,11 @@ function practiceTrip() {
     Object.assign(t, { wren: RIDDEN, handed: false, grade: t.grade ?? 'A' });
     const level = Math.min(Math.max(n('bird'), 1), TOP);
     t.friends.wren = { ...t.friends.wren, level, points: q.has('ready') ? needed(level) : 0 };
-    if (q.has('talk')) t.friends.wren.heard = WREN_TALKS.map((k) => k.id).filter((id) => id !== q.get('talk')); // `&talk=horn`: that one is next, at the right time and level
+  }
+  // `&talk=horn`: that conversation is next, at the right time and level, with everyone who has one by that id. `&talk=solar`: all three
+  for (const [who, talks] of [['moose', MOOSE_TALKS], ['cumin', CUMIN_TALKS], ['wren', WREN_TALKS]] as const) {
+    const ids = talks.map((k) => k.id);
+    if (ids.includes(q.get('talk')!)) t.friends[who].heard = ids.filter((id) => id !== q.get('talk'));
   }
   if (q.has('scene')) {
     // That one is waiting, and you've seen those before it
@@ -178,7 +184,7 @@ function practiceTrip() {
   if (call === 'fuel' || !t.fueled) delete t.calls.fuel; // or he'd have nothing to say once it starts
   if (t.kettle || q.has('foam')) t.won.brewery ||= 1; // and Wren knows about foam. `&foam=0`: only that
   // The SUV: `&suv=key` for the key at home and her parts for it, `&suv` for built, with nobody in it yet, `&suv=click` once it wouldn't start, `&suv=gate` once you've been told about the farm, as on a raid there, `&suv=panel` for the panel at home and what Wren wants for the sidecar, and `&suv=solar` for that built. `&call=canoe` is `&suv=panel` with Dad still to be heard
-  const suv = ['key', 'built', 'click', 'gate', 'panel', 'solar'].indexOf(q.has('suv') ? q.get('suv') || 'built' : call === 'canoe' ? 'panel' : site === 'farm' && q.get('at') === 'raid' ? 'gate' : leaving && from > 4 ? 'solar' : '');
+  const suv = ['key', 'built', 'click', 'gate', 'panel', 'solar'].indexOf(q.has('suv') ? q.get('suv') || 'built' : call === 'canoe' ? 'panel' : site === 'farm' && q.get('at') === 'raid' ? 'gate' : (leaving || askedFor === 'map') && from > 4 ? 'solar' : '');
   Object.assign(t, { carkey: suv >= 0, suv: suv > 0, dead: suv > 1, gate: suv > 2, panel: suv > 3 });
   if (suv > 4) t.fitted = [...new Set<Fitting>([...t.fitted, 'sidecar', 'solar'])];
   if (suv === 4 && !q.has('parts')) t.stash.parts = SOLAR_PARTS;

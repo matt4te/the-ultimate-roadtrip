@@ -155,6 +155,16 @@ export const TALKS: readonly Talk[] = [
       { say: 'Please stop checking.', back: '“Okay. No more trees. ...What about a bush?”' },
     ],
   },
+  {
+    id: 'solar',
+    fitted: 'solar',
+    line: "“There's a TABLE on Wren's bike! I sat by it all day, for dinner! Nobody came! It was only SUN!”",
+    replies: [
+      { say: "That's the car's dinner.", back: "“The cARF eats UP there? And I never told it ‘enjoy’! I'm going to go and tell it ‘enjoy’!”", liked: true },
+      { say: "It's a solar panel.", back: "“Solar Pamela? She has a NAME? Hi, PAMELA! ...She's shy. She's facing the other way.”" },
+      { say: 'Were you very hungry?', back: '“No! I had MY dinner after! So that was two dinners, and one was wARFm and had nothing in it!”' },
+    ],
+  },
 ];
 
 /** What he tells you on reaching each level. The next ones come with the towns that open them (`opens` in src/rules/friends.ts). */

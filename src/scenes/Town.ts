@@ -29,7 +29,7 @@ import { change, saveTrip, savingFails, theTrip } from '../save.ts';
 import { openStall, stallNow, type Stall } from '../stall.ts';
 import { showTip } from '../tips.ts';
 import { readouts, type Readouts } from '../readouts.ts';
-import { lookOf, type Fitter, type Lounger, type ShutGarage, type Slot, type TownLook } from '../towns/index.ts';
+import { lookOf, shopHello, type Fitter, type Lounger, type ShutGarage, type Slot, type TownLook } from '../towns/index.ts';
 import { ambience, music, play } from '../sound.ts';
 import { bringing } from '../talks/bench.ts';
 import { BELT_CARD, CLANKING, CLANKS, PACK } from '../talks/pack.ts';
@@ -68,9 +68,8 @@ export class Town extends Phaser.Scene {
   private road!: HTMLElement; // its name, with how many milestones are done
   private size = 1; // of the buildings, and what's parked with them
   private visits = 0; // to the mechanic, so he doesn't repeat himself
-  private calls = 0; // and to the shop
   private digs = Math.floor(Math.random() * 12); // which line about the wreck is next
-  private nextLine = turns(); // and from each person about. The sea lions share theirs
+  private nextLine = turns(); // and from the shop and each person about. The sea lions share theirs
   private fading = false; // time is passing: taps wait
   private news = ''; // what to say once the street is back
   private ready = false; // all is done, and someone waits at the road to clear it
@@ -602,10 +601,10 @@ export class Town extends Phaser.Scene {
     const night = isNight(trip.half);
     const { scrap, parts } = trip.stash;
     const s = lookOf(trip).shop;
-    const hellos = s.hello[night ? 'night' : 'day'];
+    const hellos = shopHello(trip);
     const fresh = newGoods(trip);
     const unheard = s.fresh && fresh.length === OWN[trip.town].length;
-    const hello = bought ? (found ?? s.sold[bought] ?? '') : unheard ? s.fresh![night ? 'night' : 'day'] : hellos[this.calls++ % hellos.length];
+    const hello = bought ? (found ?? s.sold[bought] ?? '') : unheard ? s.fresh![night ? 'night' : 'day'] : this.nextLine(`shop: ${hellos[0]}`, hellos);
     const stock = stockOf(trip);
     const purse = [`${scrap} scrap`, `${parts} ${parts === 1 ? 'part' : 'parts'}`, ...(trip.bottles ? [`${trip.bottles} extra ${trip.bottles === 1 ? 'bottle' : 'bottles'}`] : []), ...(trip.heads ? [`${trip.heads} fish ${trip.heads === 1 ? 'head' : 'heads'}`] : [])];
     // With all four there's only room for the bare list, on one line

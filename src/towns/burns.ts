@@ -1,5 +1,5 @@
 // Burns: sagebrush, flat-topped hills, and a round barn with somebody else's car in it. How it's drawn is in burns-art.ts, and its street in burns-street-art.ts. Its rules are in src/rules/journey.ts.
-// It's still closed: only practice links get here. Matt approved the street's words on 2026-12-31. The camp's and the ride's are first drafts, except the hitchhiker's, which are his own (src/talks/hitchhiker.ts). Words in the strip have to fit at 375 wide.
+// Open since 2027-01-01, and real trips end here for now. Matt approved the street's words on 2026-12-31. The camp's and the ride's are first drafts, except the hitchhiker's, which are his own (src/talks/hitchhiker.ts). Words in the strip have to fit at 375 wide.
 // That the new car won't start stays a surprise, so nothing here may hint at its battery. Only the shop may talk about the sun for a living, and nobody mentions the solar farm. It's behind the gate, which stays shut until the car won't start and she has told you about it (src/rules/suv.ts). Only what's under `dead`, `powered` and `going` comes after that.
 import { poly } from '../art.ts';
 import { inTurn, isNight } from '../rules/camp.ts';
@@ -316,6 +316,18 @@ export const BURNS: TownLook = {
       night: [
         "“No sun till six. I use the time to practice my smile. How's this one? ...And this one?”",
         '“I never knock after dark. You would be surprised what says ‘Come in’ these days.”',
+      ],
+    },
+    // Once her first customer has a panel. Matt approved these on 2027-01-01
+    glad: {
+      day: [
+        '“You GOT one? My first yes, and you went and GOT one? ...I never made slides for AFTER.”',
+        "“Is it facing south? I've always wanted to ask somebody that. Nobody ever got me this far.”",
+        "“I knocked on a door today and said, ‘I have a CUSTOMER.’ They opened it the whole way.”",
+      ],
+      night: [
+        "“You HAVE one? ...It doesn't work at night. I always led with that. I see it now.”",
+        "“I walked by your barn to look at it. I didn't knock. I've never not knocked before.”",
       ],
     },
     pitch: {

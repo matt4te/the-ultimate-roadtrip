@@ -155,8 +155,8 @@ export function readTrip(raw: unknown): Trip | null {
   trip.brewing = trip.still && Number.isInteger(t.brewing) && t.brewing! >= 0 && t.brewing! <= trip.half ? t.brewing! : null;
   trip.fueled = t.fueled === true && trip.still;
   trip.jars = trip.fueled ? whole(t.jars, MAX_JARS + 1) : 0;
-  // Missing from saves before the SUV. Each takes the one before it, and after a practice link, all of it is still to come
-  trip.carkey = t.carkey === true && !early;
+  // Missing from saves before the SUV. Each takes the one before it
+  trip.carkey = t.carkey === true;
   trip.suv = t.suv === true && trip.carkey;
   trip.dead = t.dead === true && trip.suv;
   trip.gate = t.gate === true && trip.dead;
@@ -175,7 +175,6 @@ export function readTrip(raw: unknown): Trip | null {
   if (early) {
     trip.packed = trip.opened = true;
     for (let i = LAST_OPEN + 1; i < TOWNS.length; i++) delete trip.calls[goalsCall(i)]; // still to be heard, once you're really there
-    delete trip.calls.canoe;
   }
   trip.tuned = whole(t.tuned, trip.half + 2);
   trip.foundFood = t.foundFood === true;

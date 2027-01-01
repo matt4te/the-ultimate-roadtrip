@@ -208,6 +208,16 @@ export const TALKS: readonly Talk[] = [
       { say: 'So you like her?', back: "“I said we NODDED. Don't make it a whole freaking parade.”" },
     ],
   },
+  {
+    id: 'solar',
+    fitted: 'solar',
+    line: "“I lay down on the panel. It's WARM up there. Then Wren came running. She called me a freaking CLOUD.”",
+    replies: [
+      { say: 'Was it a good nap?', back: "“Best eleven minutes of my LIFE. I'd do it again. I'm freaking even GOING to do it again.”", liked: true },
+      { say: 'A very small cloud.', back: '“SMALL? I took out the whole left side. Ask HER. She wrote it down. I have a stinking PERCENT.”' },
+      { say: 'Did you say sorry?', back: '“I did. From up there. She says that\'s not how sorry freaking even works.”' },
+    ],
+  },
 ];
 
 /** What he tells you on reaching each level. The next ones come with the towns that open them (`opens` in src/rules/friends.ts). */

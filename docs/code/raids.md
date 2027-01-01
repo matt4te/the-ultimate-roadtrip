@@ -267,6 +267,14 @@ A few points either way mean nothing. Bots only use the rod on some things and n
 
 `npm run economy 40 bend` plays both of Bend's raids, on 2026-12-31. A raid brings about 0.9 parts, 3 food and 3.1 scrap, and the town's needs, with 3 parts for the still and 6 food for the fuel, take about 6 raids and leave 4 scrap. With only the video store it was 7. Both upgrades take 6 scrap and 2 parts on top: another raid or two.
 
+`npm run economy 200 burns` plays Burns in the order of its quest, on 2027-01-01, before it opened. A raid brings about 1.1 parts, 1.7 food and 3.2 scrap, and clumsy bots get home from 84%. The raid after which each step is done, and for eight in ten:
+
+| The key | The SUV | The panel | The solar sidecar | Ready to go, with the shop's help |
+|---|---|---|---|---|
+| 1 (1 to 2) | 1 (1 to 3) | 3 (3 to 7) | 6 (5 to 9) | 8 (7 to 11) |
+
+That's one more than Portland (7), and longer than Bend (about 5). Nothing was changed for it. Food is the slowest: without the shop it alone would take 18 raids. About 3 scrap is left over.
+
 Harder raids, on 2026-12-30, before and after, with `npm run sim 60` for each site. Clumsy bots:
 
 | Before → after | Gets home, easiest day | Gets home, hardest night | Hearts left, easiest day | Hearts left, hardest night |
