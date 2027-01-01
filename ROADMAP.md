@@ -104,6 +104,14 @@ Astoria, where Cumin the dog is. Designed with Matt on 2026-12-28 (details in `d
 - [x] Each town's own shop goods are hard to miss: marked as new, always with what they do, and Moose brings up fish heads before the docks
 - [x] The mechanics in Forks and Aberdeen say what a job is, even when you're short on parts
 
+## Before the playtest
+The last round before Matt plays from Forks to the end of Burns (agreed on 2027-01-01). After it, only bug fixes until he's done.
+- [ ] Favors, tried in Portland first: people in town ask for something from a raid. The item can only be found once they've asked. After your first raid in a town, a marker shows on the place of whoever has a favor to ask. How many a town is open: Claude suggests 2 or 3. Then decide whether the first three towns get them too
+- [ ] A reminder to copy the backup code at each road out. The most important of the small ones
+- [ ] After the video store, in Bend: an overdue tape at camp, with a late fee that keeps growing
+- [ ] Maybe: a sticker on the car for each town
+- [ ] One last full rehearsal, Forks to the end of Burns, and the playtest checklist by town
+
 ## Next playtest
 What waits for Matt to play it, gathered from the sections above and below.
 - [x] The first camp after making your hero showed up off the top of the screen. Matt checked it on his phone on 2026-12-31
@@ -132,6 +140,12 @@ What waits for Matt to play it, gathered from the sections above and below.
 - [ ] Burns' road out, by day and by night: whether doing nothing is funny, and how the fan sounds, which nobody has judged yet
 - [ ] The string gadgets, in Burns: are the cans, the bottle on a string and the fire can worth their loop, and how do they sound? Nobody has judged the sounds yet. Bots that throw the bottle carelessly at the solar farm get home in 68% of raids, against 87% without it
 - [ ] The foil blanket, in Burns: does it earn its loop? Bots get home a little less often with it, because they only spread it when cornered. If it feels weak, zombies notice it from farther away first. Also the solar tile, and the words of both
+- [ ] The ten lessons, in Bend and Burns: are the solar tile's 3 turns too tight, and is sneaking up with the bear bell annoying? Both are easy to loosen. If you leave Burns early, do the ones you missed feel lost? They should come up in Boise once it opens
+- [ ] Burns may take a raid longer with the lessons: bots take 9 or 10, from 8 or 9
+- [ ] Before Bend's first raid: a card, the clanking scene, the belt, packing and the loan card come right after each other. Is that too much tapping?
+- [ ] The desert music: does any tune wear thin over a long stay?
+- [ ] The note box on his phone: does the keyboard come up by itself, and is the page straight after saving?
+- [ ] Decide: should leaving Burns at night end in the morning? The sun comes up in the scene, but the map still says Night. Claude suggests yes
 - [ ] The drive to Boise and its camp, on practice links: how steering out of the shadows feels, and the words
 - [ ] Then decide whether "Rethink how raids play" should come sooner. Not before
 
@@ -155,20 +169,20 @@ Any time, beside bigger work. The first three came from comparing the game with 
 - [x] The still shows behind the car on the rides, the map and the title screen
 - [x] On Portland's map, the label “Bend · not open yet” ran slightly past the frame. Bend is open now, so it's gone
 - [x] On Portland's map, Portland's own name runs slightly past the frame on 375 px wide phones
-- [ ] On a raid, the line at the top wraps to two when it's long, such as “Bat 15 · Moose hiding”
-- [ ] Dad mentions on the radio that the lady who names the stars has met you, on Bend's street at night
-- [ ] Cumin can sit half hidden behind the still, at any camp that has one
+- [x] On a raid, the line at the top wraps to two when it's long, such as “Bat 15 · Moose hiding”
+- [x] Dad mentions on the radio that the lady who names the stars has met you, on Bend's street at night
+- [x] Cumin can sit half hidden behind the still, at any camp that has one
+- [x] Playtest notes: “Write a note” in the menu at camp, in town, on the map and in raids. Each note keeps where you were, and “Copy all” hands them over
 - [x] In Burns, the solar saleswoman reacts once her first customer has a panel
 - [x] Moose and Cumin each get a conversation about the solar sidecar
 
 ## Fourth town
-Portland, where Wren the teen mechanic is. Designed with Matt on 2026-12-30 (details in `docs/DESIGN.md`). Real trips can go there and finish it since 2026-12-30. Favors and Wren on raids are still to come.
+Portland, where Wren the teen mechanic is. Designed with Matt on 2026-12-30 (details in `docs/DESIGN.md`). Real trips can go there and finish it since 2026-12-30. Favors, under “Before the playtest”, and Wren on raids are still to come.
 - [x] Design it with Matt
 - [x] The ride there, its camp in the rose garden, and Dad's first call, on practice links only
 - [x] The first raid: the bookstore, with shelves to push and pull, and high shelves for the fishing rod. Practice links only
 - [x] The rod pulls things out of vending machines, without costing a heart. This one works in every town
 - [x] Its street by day and night, with the food cart's queue, the free box, and the bookstore on it. Real trips can ride there
-- [ ] Favors, tried here first: people in town ask for something from a raid. The item can only be found once they've asked. After your first raid in a town, a marker shows on the place of whoever has a favor to ask. How many a town is open: Claude suggests 2 or 3. Then decide whether the first three towns get them too
 - [x] Batteries, from the seller who's there at night: your light reaches farther for one night raid
 - [x] The second raid: the school's bike workshop, with traps you can see, lure zombies into, and push things onto
 - [x] Winning Wren over at the workshop in three visits, and grading her bike. The main milestone. The workshop is open on Portland's street
@@ -196,8 +210,7 @@ Bend, where crafting starts: bring your own trick. Designed with Matt on 2026-12
 - [x] The road out, where Wren's toy car leads the zombies off the roundabout, and Bend's postcard
 - [x] Open Bend for real trips
 - [x] Wren's friendship at level 3: the big rig story, the gadgets she leaves you, and talks about Bend and the workbench. Then her second scene, where Moose sits on the tool she needs
-- [ ] A reminder to visit the gear shop, because Bend is a short stop (Matt, 2027-01-01). Claude suggests a marker on the shop until you've been in, and a line from whoever is with you before the second raid. Together with learning new items, under “The shape of the journey”
-- [ ] After the video store: an overdue tape at camp, with a late fee that keeps growing
+- [x] A reminder to visit the gear shop, because Bend is a short stop (Matt, 2027-01-01): a mark on the shop until you've been in, and a line from whoever is with you. In every town from Bend on
 
 ## Sixth town
 Burns: everyone wants to be comfortable. By day the zombies look for shade, and by night for warmth. Designed with Matt on 2026-12-30 (details in `docs/DESIGN.md`). All of it is built, and real trips can go there and finish it since 2027-01-01.
@@ -240,7 +253,8 @@ From Matt on 2026-12-29, and settled with him on 2026-12-30. Details in `docs/JO
 - [ ] Every new town from Boise on adds one thing to wear at the mirror (`PIECES` in `src/rules/look.ts`)
 - [x] Design crafting (towns 5 to 10)
   - [x] Packing for a raid, from Bend on: one hand and 3 loops
-  - [ ] Learn a new item by using it (Matt's idea, 2027-01-01): the first raid after one is unlocked has one spot that only it gets you past. In Bend, Burns and every town after. Next in line, before Boise's raids. Details under crafting in `docs/DESIGN.md`. Run Burns' economy again with it, because that wasn't finished for the blanket
+  - [x] Learn a new item by using it (Matt's idea, 2027-01-01), in Bend and Burns: the first raid after you get one has one cupboard that only it gets you past. Never two on one raid
+  - [ ] The same for every new item from Boise on (`src/rules/lessons.ts`)
   - [ ] In each of towns 6 to 10: one new material, and at least two new upgrades
   - [ ] From Boise on: the snack tin, and chili later. The fire can is in, since Burns
   - [ ] Things for camp, made at the bench. Decide in which town they start
@@ -285,13 +299,11 @@ From comparing the game with others. Matt wants these, but not yet.
 - [ ] Two companions along on one raid
 - [ ] Packing the trunk as a small puzzle when you leave a town
 - [ ] A daily raid, the same for everyone. Once the raid rules stop changing
-- [ ] A sticker on the car for each town
-- [ ] A reminder to copy the backup code at each road out
 
 ## Polish
 - [x] A first pass at sound, made in code: raids, the radio, the campfire and taps, with a switch in the menu
 - [x] Sound for the intro and the rides
 - [x] A campfire you can see at camp, lit at night, where it isn't raining
-- [ ] Music for each stretch of the country: a tune for each region
+- [ ] Music for each stretch of the country. The coast and the desert have theirs. Boise plays the desert's until it gets its own
 - [ ] Balance over the whole journey
 - [ ] In-game help
