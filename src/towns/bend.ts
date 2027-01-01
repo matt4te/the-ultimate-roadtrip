@@ -229,8 +229,8 @@ export const BEND: TownLook = {
       ],
     },
     fresh: {
-      day: '“Trekking poles! Fresh in! Well, I found them. On a mountain. Next to a very empty tent.”',
-      night: '“Trekking poles! They poke, they lean, and they never complain. My three favorite things.”',
+      day: '“Trekking poles, and a bear bell! Fresh in! Well, I found them. Next to a very empty tent.”',
+      night: '“Trekking poles! And a bear bell! One pokes, one jingles. I have never been happier.”',
     },
     pitch: {
       food: { name: 'Food', line: '“Trail mix! I already ate the chocolate ones. That part is called the trail tax.”' },
@@ -241,12 +241,14 @@ export const BEND: TownLook = {
       rod: { name: 'Fishing rod', line: '“Hooks things from three steps away, three times a raid. I once caught a sign. I let it go.”' },
       lamp: { name: 'Lighthouse lamp', line: '“You see two steps farther at night. A flashlight does one. The moths will adore you.”', dark: "“You see two steps farther at night. I don't take it out by day. The sun gets jealous.”" },
       poles: { name: 'Trekking poles', line: '“They go in your hand, not a bat. One poke, and it lies down. No noise! No hard feelings!”' },
+      bell: { name: 'Bear bell', line: "“Clip it on a slow walker, from behind. The rest follow him like he knows the way. He doesn't!”", full: "“Two bells is plenty. With three, you're a parade. I love a parade! Not in bear country.”" },
       swap: { name: 'Swap a part', line: '“Two scrap for it. First rule of the trail: if you don\'t need it, don\'t carry it.”' },
     },
     swapNeeded: '“Two scrap for it. But you still need that one. Second rule: if you need it, carry it.”',
     sold: {
       food: "“Snack break! You walked all the way to my counter. You've earned it.”",
       bottle: '“Side pocket, label out. There! Now you look like you know where you are.”',
+      bell: "“It tells the bears you're coming! So clip it on somebody else. That works even better.”",
       swap: "“Done! That's one part you don't have to carry. Here's two scrap to carry instead.”",
     },
     notNow: {

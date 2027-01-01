@@ -2,7 +2,7 @@
 import Phaser from 'phaser';
 import { GOODS, grain, paintArm, paintEyes, paintGap, paintHero, paintBlade, paintCrank, paintJagged, paintLoot, paintMoose, paintMooseInPack, paintShape, paintTile, paintZombie, sheet, type Palette } from '../art.ts';
 import { openBackup } from '../backup.ts';
-import { GADGET_ART, paintPouch, paintSpill } from '../bench-art.ts';
+import { GADGET_ART, paintPouch, paintRocket, paintSpill, paintToyCar } from '../bench-art.ts';
 import { itemCard } from '../item-card.ts';
 import { wearBelt } from '../pack.ts';
 import { POLING } from '../talks/pack.ts';
@@ -23,7 +23,7 @@ import { dayNumber, DIRS, STEP, type Dir, type Spot } from '../rules/camp.ts';
 import { act, BAG, behindGlass, canThrow, comer, fitsAll, clearLine, COLS, DRIZZLE, HEAR_ASLEEP, hiding, idx, lit, POUR, pouring, rain, ROWS, same, searchable, spot, STACK, stacks, tileAt, upHigh, watched, type Act, type Event, type Loot, type Raid as State, type Tile, type Zombie } from '../rules/raid.ts';
 import { covered, flows, foamy, leftOf, next as nextFoam, tapUsed } from '../rules/foam.ts';
 import { boxAt, dozing, inBed, lamps, rackAt, shadeOf, warmOf, wouldMove, type Rack } from '../rules/farm.ts';
-import { cantUse, GADGETS, USE, type Gadget } from '../rules/gadgets.ts';
+import { BUZZ, canDrive, canLaunch, cantUse, clipOn, GADGETS, HEAR_BANG, HEAR_JINGLE, isAimed, JINGLES, toyWay, USE, wouldCome, wouldFollow, type Aimed, type Gadget, type Toy } from '../rules/gadgets.ts';
 import { canCharge, canRun, houndHere, lane } from '../rules/hound.ts';
 import { grabs, standing, WHISTLE_TESTS, type Figure } from '../rules/figures.ts';
 import { baits, canToss, MEAL, touchy } from '../rules/lions.ts';
@@ -81,6 +81,8 @@ const SURE = 350; // ms before a second swipe towards a trap counts as one you m
 const WATER = { day: ['#4f9fa6', '#4a989f'], night: ['#1d3a66', '#1a355f'] };
 const STONE = { day: ['#d3cbd0', '#c9c0c7'], night: ['#626a94', '#5a6189'] }; // the museum's floor: gold has to stand out on it
 
+/** Noises that go on turn after turn: a held swipe walks on through them, and they don't change what's said about anything else. */
+const GOES_ON = ['saw', 'alarm', 'toy', 'jingle'];
 /** How many zombies heard the bark from there. */
 const heardBark = (ev: Event[], at: Spot) => ev.reduce((n, o) => (o.t === 'noise' && o.from === 'bark' && same(o.at, at) ? o.heard.length : n), 0);
 
@@ -102,7 +104,8 @@ export class Raid extends Phaser.Scene {
   private swipes!: Swipes;
   private busy = false;
   private next: Dir | null = null;
-  private aiming: 'bottle' | 'food' | 'rod' | 'charge' | null = null;
+  private aiming: 'bottle' | 'food' | 'rod' | 'charge' | Aimed | null = null;
+  private target: number | Dir | null = null; // where the rocket would land, or which way the toy car or the bell would go, until you say so
   private lionBodies = new Map<number, { img: Phaser.GameObjects.Image; mark: Phaser.GameObjects.Text }>();
   private wary: Phaser.GameObjects.Rectangle[] = []; // where a sea lion would bark at you, or a figure might grab you
   private figures = new Map<number, Phaser.GameObjects.Image>();
@@ -138,6 +141,7 @@ export class Raid extends Phaser.Scene {
   private worked = 0; // how often you've worked one
   private turned = false; // you did, just now
   private watchedFor = new Set<number>(); // whom you could see before this turn: a lamp may just have gone out
+  private drawn = new Set<number>(); // who was already after some noise before this turn
   private minded: { i: number; at: number } | null = null; // the trap you've been asked about, and when
   private shown: Phaser.GameObjects.GameObject[] = []; // what it would do
   private coming: Phaser.GameObjects.GameObject[] = []; // another one on its way: where, and in how many turns
@@ -145,7 +149,9 @@ export class Raid extends Phaser.Scene {
   private beams: Phaser.GameObjects.Rectangle[] = []; // the light in front of a screen that's on, and where somebody is about to look at it from
   private froth = new Map<number, Phaser.GameObjects.Image[]>(); // the foam on each tile, behind and in front of whoever stands in it
   private bubbles: Phaser.GameObjects.GameObject[] = []; // where it gets to next turn, and how long it has left
-  private put: Phaser.GameObjects.GameObject[] = []; // alarm clocks and marbles on the floor
+  private put: Phaser.GameObjects.GameObject[] = []; // alarm clocks and marbles on the floor, and bells on zombies
+  private cars = new Map<Toy, Phaser.GameObjects.Image>();
+  private letGo = false; // you've seen one drive off
   private pouch = false; // you're looking at what Wren made, in place of the usual buttons
   private chats = 0; // what the clerk has said
   private tips = 0; // how many the poles have sent over
@@ -180,6 +186,9 @@ export class Raid extends Phaser.Scene {
     this.froth.clear();
     this.bubbles = [];
     this.put = [];
+    this.cars.clear();
+    this.letGo = false;
+    this.target = null;
     this.pouch = false;
     this.coming = [];
     this.chalk = null;
@@ -392,6 +401,9 @@ export class Raid extends Phaser.Scene {
       make('r-lump', 56, 60, (g) => (g.translate(28, 32), paintLump(g)));
     }
     if (r.kit?.alarm) make('r-clock', 44, 44, (g) => (g.translate(22, 23), g.scale(0.62, 0.62), GADGET_ART.alarm(g, p)));
+    if (r.kit?.rocket) make('r-rocket', 60, 100, (g) => (g.translate(30, 46), paintRocket(g, true)));
+    if (r.kit?.toy) for (const way of ['side', 'front', 'back'] as const) make(`r-toy-${way}`, 56, 50, (g) => (g.translate(29, 27), g.scale(0.62, 0.62), paintToyCar(g, way === 'side' ? undefined : way)));
+    if (r.kit?.bell) make('r-bell', 32, 32, (g) => (g.translate(16, 16), g.scale(0.44, 0.44), GADGET_ART.bell(g, p)));
     if (r.kit?.marbles) make('r-marbles', 50, 50, (g) => (g.translate(25, 25), paintSpill(g)));
     if (r.maker) {
       // The bench without its sheet, and the bike as far as it's done
@@ -842,8 +854,8 @@ export class Raid extends Phaser.Scene {
     const moved = wouldMove(r, k).filter((o) => senses(r, o.from));
     this.say(FARM.ABOUT[!r.night ? 'day' : !k.on ? 'off' : r.racks.every((o) => o === k || !o.on) ? 'onAll' : moved.length ? 'on' : 'onNone']);
   }
-  /** Wren's gadgets on the floor. They show in the dark too: you put them there. A clock says how long until it rings, and then for how long it still will. */
-  private showGadgets() {
+  /** Gadgets at work, on the floor or on a zombie. They show in the dark too: you put them there. A clock says how long until it rings, and then for how long it still will. */
+  private showGadgets(ms: number) {
     const { r, tile: t } = this;
     for (const o of this.put) this.tweens.killTweensOf(o), o.destroy();
     this.put = r.marbles.map((i) => {
@@ -857,6 +869,33 @@ export class Raid extends Phaser.Scene {
       const n = this.add.text(m.x + t * 0.3, m.y - t * 0.3, String(left || rings), { fontFamily: 'Jost', fontStyle: '800', fontSize: `${t * 0.44}px`, color: left ? '#fff6dc' : '#ffd98a', stroke: '#2f2635', strokeThickness: t * 0.1 }).setOrigin(0.5).setDepth(61);
       this.put.push(pic, n);
     }
+    const count = (n: number) => this.add.text(0, 0, String(n), { fontFamily: 'Jost', fontStyle: '800', fontSize: `${t * 0.4}px`, color: '#ffd98a', stroke: '#2f2635', strokeThickness: t * 0.1 }).setOrigin(0.5).setDepth(61);
+    for (const [toy, img] of this.cars) if (!r.toys.includes(toy)) this.cars.delete(toy), this.tweens.add({ targets: img, alpha: 0, angle: 70, duration: 400, onComplete: () => img.destroy() });
+    for (const toy of r.toys) {
+      const m = this.middle(toy.at);
+      const from = this.middle(ms ? { x: toy.at.x - STEP[toy.way].x, y: toy.at.y - STEP[toy.way].y } : toy.at);
+      let img = this.cars.get(toy);
+      if (!img) this.cars.set(toy, (img = this.add.image(from.x, from.y, `r-toy-${toy.way === 'N' ? 'back' : toy.way === 'S' ? 'front' : 'side'}`).setFlipX(toy.way === 'W')));
+      img.setDepth(lit(r, toy.at) ? 1.42 + toy.at.y : 50.8);
+      if (ms) this.tweens.add({ targets: img, x: m.x, y: m.y, duration: ms });
+      if (toy.left < BUZZ) {
+        this.tweens.killTweensOf(img);
+        img.setPosition(m.x, m.y);
+        this.tweens.add({ targets: img, angle: { from: -6, to: 6 }, duration: 50, yoyo: true, repeat: -1 });
+        this.put.push(count(toy.left).setPosition(m.x + t * 0.3, m.y - t * 0.3));
+      }
+    }
+    // On his back, in the dark too: you can hear where he is
+    for (const z of r.zombies) {
+      if (!z.bell) continue;
+      const m = this.middle(z.at);
+      const was = this.bodies.get(z.id)?.img ?? m; // he moves later in this same refresh
+      const at = ms ? { x: was.x, y: was.y } : m;
+      const pic = this.add.image(at.x - t * 0.26, at.y + t * 0.12, 'r-bell').setDepth(60);
+      const n = count(Math.min(z.bell, JINGLES)).setPosition(at.x - t * 0.26, at.y + t * 0.4);
+      if (ms) this.tweens.add({ targets: [pic, n], x: m.x - t * 0.26, duration: ms }), this.tweens.add({ targets: pic, y: m.y + t * 0.12, duration: ms }), this.tweens.add({ targets: n, y: m.y + t * 0.4, duration: ms });
+      this.put.push(pic, n);
+    }
   }
   /** Opens or shuts the pouch: its buttons take the place of the usual ones. */
   private openPouch(open: boolean) {
@@ -865,15 +904,84 @@ export class Raid extends Phaser.Scene {
     this.pouch = open;
     this.forget();
     this.top.calm();
-    if (open) this.say(this.r.gadgets.foam ? BENCH_ON_RAID.POUCH_FOAM : BENCH_ON_RAID.POUCH);
+    if (open) {
+      const have = GADGETS.filter((g) => this.r.gadgets[g]);
+      this.say(!have.some(isAimed) ? (this.r.gadgets.foam ? BENCH_ON_RAID.POUCH_FOAM : BENCH_ON_RAID.POUCH) : have.length > 3 ? BENCH_ON_RAID.POUCH_ALL : have.map((g) => BENCH_ON_RAID.POUCHED[g]).join(' '));
+    }
     this.dock();
   }
   /** Uses one, or says why not. */
   private useGadget(id: Gadget) {
     if (this.busy || panelOpen()) return;
     const why = cantUse(this.r, id);
-    if (!why) return this.play(USE[id]);
-    this.say(why === 'none' ? BENCH_ON_RAID.NONE[id] : why === 'well' ? BENCH_ON_RAID.WELL : BENCH_ON_RAID.HERE);
+    if (!why) return isAimed(id) ? this.aim(id) : this.play(USE[id]);
+    this.say(why === 'none' ? BENCH_ON_RAID.NONE[id] : why === 'well' ? BENCH_ON_RAID.WELL : why === 'nobody' ? BENCH_ON_RAID.NOBODY : BENCH_ON_RAID.HERE);
+  }
+  /** Points the rocket, the toy car or the bell, and shows what would come of it. Nothing happens until you press the button. */
+  private point(at: number | Dir) {
+    const { r, tile: t } = this;
+    const what = this.aiming as Aimed;
+    this.forget();
+    this.target = at;
+    const ring = (s: Spot, c: number, size = 0.48) => {
+      const m = this.middle(s);
+      const o = this.add.circle(m.x, m.y, t * size).setStrokeStyle(8, c, 1).setDepth(61.5);
+      this.tweens.add({ targets: o, scale: 0.84, duration: 420, yoyo: true, repeat: -1 });
+      this.shown.push(o);
+    };
+    let come: Zombie[];
+    if (what === 'rocket') {
+      const s = spot(at as number);
+      const m = this.middle(s);
+      come = wouldCome(r, s, HEAR_BANG);
+      ring(s, GOLD, 0.36);
+      this.shown.push(this.add.image(m.x, m.y - t * 0.2, 'r-rocket').setAngle(180).setScale(0.6).setDepth(63));
+    } else if (what === 'toy') {
+      const way = toyWay(r, at as Dir);
+      const end = this.middle(way.at(-1)!);
+      come = wouldFollow(r, at as Dir);
+      for (const s of way) {
+        const m = this.middle(s);
+        this.shown.push(this.add.rectangle(m.x, m.y, t - 6, t - 6, GOLD, 0.55).setStrokeStyle(5, 0xfff6dc, 1).setDepth(lit(r, s) ? 0.35 : 57.2));
+      }
+      this.shown.push(this.add.image(end.x, end.y, `r-toy-${at === 'N' ? 'back' : at === 'S' ? 'front' : 'side'}`).setFlipX(at === 'W').setDepth(63));
+    } else {
+      const z = clipOn(r, at as Dir)!;
+      come = wouldCome(r, z.at, HEAR_JINGLE, z);
+      ring(z.at, GOLD);
+    }
+    // Only those you can see: who else is out there is for you to find out
+    const near = come.filter((z) => senses(r, z.at));
+    for (const z of near) ring(z.at, BLUE);
+    const say = BENCH_ON_RAID.POINT[what];
+    this.say(pouring(r) ? BENCH_ON_RAID.POURS : say[near.length > 1 ? 'many' : near.length ? 'one' : 'none'].replace('{}', String(near.length)));
+    this.dock();
+  }
+  /** You've seen what it does, and you mean it. */
+  private fire() {
+    const { aiming, target } = this;
+    if (this.busy || panelOpen()) return;
+    if (target === null) return this.say(BENCH_ON_RAID.POINT[aiming as Aimed].aim);
+    if (aiming !== 'rocket') return this.play(aiming === 'toy' ? `v${target as Dir}` : `j${target as Dir}`);
+    this.aim(null);
+    const [from, to] = [this.middle(this.r.at), this.middle(spot(target as number))];
+    const o = this.add.image(from.x, from.y, 'r-rocket').setScale(0.7).setDepth(70);
+    this.busy = true;
+    play('whee', { vol: 0.7 });
+    // Up, over everything, and down again nose first
+    const top = Math.min(from.y, to.y) - this.tile * 2.5;
+    const way = { k: 0 };
+    this.tweens.add({ targets: way, k: 1, duration: 560, onUpdate: () => {
+      const { k } = way;
+      const x = from.x + (to.x - from.x) * k;
+      const y = (1 - k) ** 2 * from.y + 2 * k * (1 - k) * (2 * top - (from.y + to.y) / 2) + k * k * to.y;
+      if (k) o.setRotation(Math.atan2(y - o.y, x - o.x) + Math.PI / 2);
+      o.setPosition(x, y);
+    }, onComplete: () => {
+      o.destroy();
+      this.busy = false;
+      this.play(`b${target as number}`);
+    } });
   }
   private forget() {
     for (const o of this.shown) this.tweens.killTweensOf(o), o.destroy();
@@ -1213,7 +1321,7 @@ export class Raid extends Phaser.Scene {
     this.showTvs();
     this.showFoam(ms);
     this.showFarm();
-    this.showGadgets();
+    this.showGadgets(ms);
     if (this.blade && !!r.saw !== this.blade.visible) {
       const { blade } = this;
       blade.setVisible(!!r.saw);
@@ -1317,15 +1425,26 @@ export class Raid extends Phaser.Scene {
     const made = GADGETS.filter((g) => r.kit?.[g]);
     if (made.length) {
       const n = made.reduce((sum, g) => sum + r.gadgets[g], 0);
-      const b = el('button', { class: `slot pouch${n ? '' : ' dim'}`, label: this.pouch ? 'Close the pouch' : `Wren's gadgets: ${n} left`, click: () => this.openPouch(!this.pouch) }, sheet(34, 34, 3, (g) => (g.translate(17, 18), g.scale(0.55, 0.55), paintPouch(g))), el('b', { text: String(n) }));
+      const b = el('button', { class: `slot pouch${n ? '' : ' dim'}`, label: this.pouch ? 'Close the pouch' : `Your gadgets: ${n} left`, click: () => this.openPouch(!this.pouch) }, sheet(34, 34, 3, (g) => (g.translate(17, 18), g.scale(0.55, 0.55), paintPouch(g))), el('b', { text: String(n) }));
       b.setAttribute('aria-pressed', String(this.pouch));
       bag.push(b);
     }
     if (this.pouch) {
-      this.row.replaceChildren(...bag);
+      const short = { alarm: 'Clock', marbles: 'Marbles', soup: 'Soup', foam: 'Foam', rocket: 'Rocket', toy: 'Car', bell: 'Bell' };
+      const all = made.map((g) => el('button', { class: `do gadget${cantUse(r, g) ? ' dim' : ''}`, text: `${short[g]} ${r.gadgets[g]}`, label: `${g === 'bell' ? 'Clip the bear bell on a zombie beside you:' : GADGET_WORDS[g].use} ${r.gadgets[g]} left`, click: () => this.useGadget(g) }));
+      // With more than four kinds, as only before the belt, they take the bag's row as well
+      const first = all.length > 4 ? all.splice(0, 4) : null;
+      this.row.replaceChildren(...(first ?? bag));
+      this.row.classList.toggle('acts', !!first);
+      this.row.classList.toggle('five', !!first);
       this.acts.classList.toggle('five', made.length > 3);
-      const short = { alarm: 'Clock', marbles: 'Marbles', soup: 'Soup', foam: 'Foam' };
-      return this.acts.replaceChildren(...made.map((g) => el('button', { class: `do gadget${cantUse(r, g) ? ' dim' : ''}`, text: `${short[g]} ${r.gadgets[g]}`, label: `${GADGET_WORDS[g].use} ${r.gadgets[g]} left`, click: () => this.useGadget(g) })), el('button', { class: 'do wait', text: 'Back', click: () => this.openPouch(false) }));
+      return this.acts.replaceChildren(...all, el('button', { class: 'do wait', text: 'Back', click: () => this.openPouch(false) }));
+    }
+    this.row.classList.remove('acts', 'five');
+    if (this.aiming === 'rocket' || this.aiming === 'toy' || this.aiming === 'bell') {
+      this.row.replaceChildren(...bag);
+      this.acts.classList.remove('five');
+      return this.acts.replaceChildren(el('button', { class: `do${this.target === null ? ' dim' : ''}`, text: BENCH_ON_RAID.POINT[this.aiming as Aimed].go, click: () => this.fire() }), el('button', { class: 'do wait', text: 'Cancel', click: () => this.aim(null) }));
     }
     const runs = r.hound?.runs ?? 0;
     const dog = r.hound && el('button', { class: `do dog${canCharge(r) ? '' : ' dim'}`, text: this.aiming === 'charge' ? 'Cancel' : r.night && runs ? 'Cumin' : `Cumin ${runs}`, label: this.aiming === 'charge' ? 'Cancel the charge' : `Send Cumin charging${r.night ? ', for one food' : ''}: ${runs} left`, click: () => this.aim(this.aiming === 'charge' ? null : 'charge') });
@@ -1373,6 +1492,7 @@ export class Raid extends Phaser.Scene {
   // ---- What you do ----
   private swipe(d: Dir) {
     if (this.aiming === 'charge') return this.sendDog(d);
+    if (this.aiming === 'toy' || this.aiming === 'bell') return this.pointAlong(d);
     if (this.aiming) this.aim(null);
     if (this.busy) this.next = d;
     else this.move(d);
@@ -1466,6 +1586,14 @@ export class Raid extends Phaser.Scene {
       }, 'plain'));
   }
 
+  /** Points the toy car or the bell that way, if it can go there. */
+  private pointAlong(d: Dir) {
+    if (this.busy || panelOpen()) return;
+    this.swipes.release();
+    const what = this.aiming as 'toy' | 'bell';
+    if (what === 'toy' ? canDrive(this.r, d) : clipOn(this.r, d)) this.point(d);
+    else this.say(BENCH_ON_RAID.MISSED[what]);
+  }
   /** Off he goes, unless there's no room that way. */
   private sendDog(d: Dir) {
     if (this.busy || panelOpen()) return;
@@ -1482,14 +1610,23 @@ export class Raid extends Phaser.Scene {
   /** Whether what you're aiming could go there. */
   private lands(s: Spot) {
     if (this.aiming === 'charge') return DIRS.some((d) => canRun(this.r, d) && lane(this.r, d).some((o) => same(o, s)));
+    if (this.aiming === 'rocket') return canLaunch(this.r, s);
+    if (this.aiming === 'toy' || this.aiming === 'bell') return !!this.wayTo(s);
     return this.aiming === 'food' ? canToss(this.r, s) : this.aiming === 'rod' ? canCast(this.r, s) : canThrow(this.r, s);
   }
 
-  private aim(what: 'bottle' | 'food' | 'rod' | 'charge' | null) {
+  /** Which way a tap there means, for the toy car and the bell. */
+  private wayTo(s: Spot) {
+    const { r } = this;
+    return DIRS.find((d) => (this.aiming === 'toy' ? canDrive(r, d) && toyWay(r, d).some((o) => same(o, s)) : same(clipOn(r, d)?.at ?? { x: -1, y: -1 }, s)));
+  }
+
+  private aim(what: 'bottle' | 'food' | 'rod' | 'charge' | Aimed | null) {
     if (this.busy || panelOpen()) return;
     this.pouch = false;
     this.top.calm();
     this.forget();
+    this.target = null;
     this.aiming = what === 'bottle' && !this.r.bottles ? null : what;
     if (what === 'food' && !this.r.tiles.some((_, i) => canToss(this.r, spot(i)))) {
       this.aiming = null;
@@ -1504,20 +1641,31 @@ export class Raid extends Phaser.Scene {
       this.aiming = null;
       this.say(waits);
     }
-    this.swipes.tapsOnly = !!this.aiming && this.aiming !== 'charge'; // he goes by a swipe, too
+    this.swipes.tapsOnly = !!this.aiming && !['charge', 'toy', 'bell'].includes(this.aiming); // those go by a swipe, too
     for (const a of [...this.aims, ...this.lanes]) a.destroy();
     this.aims = [];
     this.lanes = [];
-    if (this.aiming === 'charge') {
+    if (this.aiming === 'bell') {
+      const ways = DIRS.filter((d) => clipOn(this.r, d));
+      if (ways.length === 1) return this.point(ways[0]); // there's nothing to pick
+      for (const d of ways) {
+        const m = this.middle(clipOn(this.r, d)!.at);
+        this.aims.push(this.add.circle(m.x, m.y, this.tile * 0.48).setStrokeStyle(8, GOLD, 1).setDepth(61.5));
+      }
+      this.say(BENCH_ON_RAID.POINT.bell.aim);
+      return this.dock();
+    }
+    if (this.aiming === 'charge' || this.aiming === 'toy') {
       const { tile: t } = this;
-      for (const d of DIRS.filter((d) => canRun(this.r, d)))
-        lane(this.r, d).forEach((s, i, all) => {
+      const toy = this.aiming === 'toy';
+      for (const d of DIRS.filter((d) => (toy ? canDrive : canRun)(this.r, d)))
+        (toy ? toyWay : lane)(this.r, d).forEach((s, i, all) => {
           const m = this.middle(s);
           this.lanes.push(this.add.rectangle(m.x, m.y, t - 6, t - 6, GOLD, 0.4).setStrokeStyle(4, GOLD, 0.95).setDepth(lit(this.r, s) ? 0.3 : 57)); // under whoever stands there, or over the dark
           // The last tile has an arrow, so it's plain which way and how far
           if (i === all.length - 1) this.aims.push(this.add.triangle(m.x, m.y, 0, t * 0.4, t * 0.23, 0, t * 0.46, t * 0.4, 0xfff6dc).setStrokeStyle(4, 0x2f2635).setAngle(DIRS.indexOf(d) * 90).setDepth(62));
         });
-      this.say(ALONG.AIM[this.r.night ? 'night' : 'day']);
+      this.say(toy ? BENCH_ON_RAID.POINT.toy.aim : ALONG.AIM[this.r.night ? 'night' : 'day']);
       return this.dock();
     }
     if (this.aiming) {
@@ -1526,9 +1674,10 @@ export class Raid extends Phaser.Scene {
         const m = this.middle(spot(i));
         // Around the vending machine, so what's in it still shows
         if (this.aiming === 'rod' && behindGlass(this.r, spot(i))) return this.aims.push(this.add.rectangle(m.x, m.y, this.tile * 0.98, this.tile * 0.98).setStrokeStyle(9, 0x2f2635).setDepth(62), this.add.rectangle(m.x, m.y, this.tile * 0.98, this.tile * 0.98).setStrokeStyle(5, 0xfff6dc).setDepth(62));
-        this.aims.push(this.add.circle(m.x, m.y, this.tile * 0.15, this.aiming === 'food' ? GOLD : this.aiming === 'rod' ? 0xfff6dc : 0x7fd0c0, 0.9).setStrokeStyle(4, 0x2f2635).setDepth(62));
+        this.aims.push(this.add.circle(m.x, m.y, this.tile * (this.aiming === 'rocket' ? 0.11 : 0.15), this.aiming === 'food' ? GOLD : this.aiming === 'rod' ? 0xfff6dc : 0x7fd0c0, 0.9).setStrokeStyle(4, 0x2f2635).setDepth(62));
       });
-      if (this.aiming === 'rod') {
+      if (this.aiming === 'rocket') this.say(BENCH_ON_RAID.POINT.rocket.aim);
+      else if (this.aiming === 'rod') {
         const machine = this.r.tiles.some((_, i) => behindGlass(this.r, spot(i)) && this.lands(spot(i)));
         const dots = this.r.tiles.some((_, i) => !behindGlass(this.r, spot(i)) && this.lands(spot(i)));
         const high = this.r.tiles.some((_, i) => upHigh(this.r, spot(i)) && this.lands(spot(i)));
@@ -1546,6 +1695,10 @@ export class Raid extends Phaser.Scene {
     // The nearest dot, so a tap doesn't have to be exact
     const off = (s: Spot) => Math.hypot(this.middle(s).x - x, this.middle(s).y - y);
     const s = this.r.tiles.map((_, i) => spot(i)).filter((o) => this.lands(o)).sort((a, b) => off(a) - off(b))[0];
+    if (this.aiming === 'rocket' || this.aiming === 'toy' || this.aiming === 'bell') {
+      if (!s || off(s) > this.tile * 1.5) return this.say(BENCH_ON_RAID.MISSED[this.aiming]);
+      return this.point(this.aiming === 'rocket' ? idx(s) : this.wayTo(s)!);
+    }
     if (!s || off(s) > this.tile * 1.5) return this.say(this.aiming === 'charge' ? 'Tap one of the gold lines, or swipe that way.' : this.aiming === 'rod' ? "The rod can't reach that. Tap one of the dots." : "You can't throw there. Tap one of the dots.");
     if (this.aiming === 'charge') return this.sendDog(DIRS.find((d) => canRun(this.r, d) && lane(this.r, d).some((o) => same(o, s)))!);
     if (this.aiming === 'rod') return this.castTo(s);
@@ -1609,6 +1762,7 @@ export class Raid extends Phaser.Scene {
     const { r } = this;
     const from = r.at;
     const [turn, bag] = [r.turn, r.bag.length];
+    this.drawn = new Set(r.zombies.filter((z) => z.lured).map((z) => z.id));
     this.watchedFor = new Set(r.zombies.filter((z) => senses(r, z.at)).map((z) => z.id));
     const ev = act(r, a);
     this.turned = ev.some((e) => e.t === 'tilted' || e.t === 'boxon' || e.t === 'boxoff');
@@ -1617,7 +1771,7 @@ export class Raid extends Phaser.Scene {
     if (r.over) saveTrip(comeBack({ ...theTrip()!, raid: this.log }, r));
     else change({ raid: { ...this.log, acts: [...this.log.acts] } });
 
-    const quiet = ev.every((e) => e.t === 'arrived' || (e.t === 'bark' && !e.you) || (e.t === 'noise' && e.from === 'bark' && !ev.some((o) => o.t === 'bark' && o.you)) || e.t === 'munch' || (e.t === 'worked' && !AT_SCHOOL.WORKED[e.n]) || (e.t === 'noise' && (e.from === 'clang' || e.from === 'ring')) || e.t === 'fed' || e.t === 'woof' || e.t === 'follows' || (e.t === 'told' && !e.real.length) || ((e.t === 'noise' || e.t === 'drowned') && (e.from === 'saw' || (e.from === 'alarm' && !ev.some((o) => o.t === 'ringing'))))) && r.at !== from;
+    const quiet = ev.every((e) => e.t === 'arrived' || (e.t === 'bark' && !e.you) || (e.t === 'noise' && e.from === 'bark' && !ev.some((o) => o.t === 'bark' && o.you)) || e.t === 'munch' || (e.t === 'worked' && !AT_SCHOOL.WORKED[e.n]) || (e.t === 'noise' && (e.from === 'clang' || e.from === 'ring')) || e.t === 'fed' || e.t === 'woof' || e.t === 'follows' || (e.t === 'told' && !e.real.length) || ((e.t === 'noise' || e.t === 'drowned') && GOES_ON.includes(e.from) && !(e.from === 'alarm' && ev.some((o) => o.t === 'ringing')))) && r.at !== from;
     if (!quiet) this.swipes.release();
     if (ev.some((e) => e.t === 'spotted' || e.t === 'bitten')) this.holding = null; // you need to run, not drag it along
     this.busy = true;
@@ -1773,8 +1927,8 @@ export class Raid extends Phaser.Scene {
     const { r } = this;
     const lines: string[] = [];
     const alarms = { tv: VIDEO.BLOCKED, bitten: r.hp > 0 ? 'Bitten! It needs a moment: get away, or hit back.' : 'Bitten!', spotted: 'Spotted! Break its line of sight, hide, or fight.', lunged: "That one isn't wax! Step away or hit it, before it bites." };
-    const drowned = ev.some((e) => e.t === 'drowned' && e.from !== 'saw' && e.from !== 'alarm');
-    const heard = ev.some((e) => e.t === 'noise' && e.from !== 'saw' && e.from !== 'alarm' && e.from !== 'bark' && e.heard.length);
+    const drowned = ev.some((e) => e.t === 'drowned' && !GOES_ON.includes(e.from));
+    const heard = ev.some((e) => e.t === 'noise' && !GOES_ON.includes(e.from) && e.from !== 'bark' && e.heard.length);
     const woke = ev.filter((e) => e.t === 'woke').length;
     for (const e of ev) {
       if (e.t === 'noise') {
@@ -1791,15 +1945,19 @@ export class Raid extends Phaser.Scene {
           for (const z of near) this.float(z.at, 'Huh?');
           lines.push(`${this.heads(ev)}${e.heard.length ? ` ${e.heard.length === 1 ? 'Something is' : `${e.heard.length} are`} coming to look.` : ''}`);
         } else if (e.from === 'topple') ev.some((o) => o.t === 'charge') || lines.push(`CRASH! It was wax.${ev.some((o) => o.t === 'told' && o.real.length) ? ` But ${this.heads(ev).toLowerCase()}` : ''}${e.heard.length ? ' Something heard that.' : ''}`);
-        else if (e.from === 'alarm') {
-          for (const z of near) if (!z.lured || ev.some((o) => o.t === 'ringing')) this.float(z.at, 'Huh?');
+        else if (e.from === 'alarm' || e.from === 'toy' || e.from === 'jingle') {
+          for (const z of near) if (!this.drawn.has(z.id)) this.float(z.at, 'Huh?');
+        } else if (e.from === 'bang') {
+          for (const z of near) this.float(z.at, 'Huh?');
+          lines.push(`${near.length ? BENCH_ON_RAID.BANG[near.length > 1 ? 'many' : 'one'].replace('{}', String(near.length)) : e.heard.length ? BENCH_ON_RAID.BANG.dark : BENCH_ON_RAID.BANG.none}${ev.some((o) => o.t === 'told') ? ` ${this.heads(ev)}` : ''}`);
         } else if (woke && e.from !== 'charge') lines.push(`${e.from === 'bottle' ? 'Crash!' : 'Thump!'} That woke ${woke === 1 ? 'one' : woke}.`);
         else if (e.from === 'bottle') {
           for (const z of near) this.float(z.at, 'Huh?');
           lines.push(near.length ? `Crash! ${near.length === 1 ? 'One goes' : `${near.length} go`} to look. Slip past while they're busy.` : ev.some((o) => o.t === 'told') ? `Crash! ${this.heads(ev)}` : e.heard.length ? 'Crash! Something you can\'t see heard that.' : 'Crash! But nothing could hear it or get to it.');
         }
       } else if (e.t === 'drowned') {
-        if (e.from === 'bottle') lines.push('It breaks, somewhere in all that rain. Nobody heard it.');
+        if (e.from === 'bang') lines.push(BENCH_ON_RAID.BANG_WET);
+        else if (e.from === 'bottle') lines.push('It breaks, somewhere in all that rain. Nobody heard it.');
         else if (e.from === 'alarm' && ev.some((o) => o.t === 'ringing')) lines.push(BENCH_ON_RAID.DROWNED);
       } else if (e.t === 'bark') {
         // Who set it off flashes, so it's plain whose fault it was
@@ -1957,9 +2115,24 @@ export class Raid extends Phaser.Scene {
         lines.push(cold ? FARM.COLD : e.t === 'tilted' ? (n ? say(FARM.TILTED) : FARM.TILTED_NONE) : e.t === 'boxon' ? (n ? FARM.ON : FARM.ON_NONE) : n ? say(FARM.OFF) : FARM.OFF_NONE);
         if (!this.worked++ && e.t !== 'boxon' && (palHere(r) || houndHere(r))) lines.push((r.pal ? FARM.MOOSE : FARM.CUMIN)[r.night ? 'night' : 'day']);
       } else if (e.t === 'cold') lines.push(FARM.BOX[!r.night ? 'day' : boxAt(r, e.at)!.on ? 'on' : 'off']);
+      else if (e.t === 'rocket') {
+        this.float(e.at, 'BANG!', '#ffd98a');
+        this.cameras.main.shake(160, 0.008);
+        const m = this.middle(e.at);
+        const o = this.add.circle(m.x, m.y, this.tile * 0.5, 0xffe7a6, 0.95).setDepth(69);
+        this.tweens.add({ targets: o, scale: 2, alpha: 0, duration: 300, onComplete: () => o.destroy() });
+      } else if (e.t === 'letgo') {
+        this.float(e.at, 'Vrrrr!', '#ffd98a');
+        lines.push(BENCH_ON_RAID.LETGO);
+        if (!this.letGo && (palHere(r) || houndHere(r))) lines.push(r.pal ? BENCH_ON_RAID.LETGO_MOOSE : BENCH_ON_RAID.LETGO_CUMIN);
+        this.letGo = true;
+      } else if (e.t === 'bumped') lines.push(BENCH_ON_RAID.BUMPED);
+      else if (e.t === 'spent') lines.push(BENCH_ON_RAID.SPENT);
+      else if (e.t === 'clipped') this.float(e.at, 'Click', '#ffd98a'), lines.push(BENCH_ON_RAID.CLIPPED);
+      else if (e.t === 'unclipped') lines.push(BENCH_ON_RAID.UNCLIPPED);
       else if (e.t === 'squirted') lines.push(BENCH_ON_RAID.SQUIRTED);
       else if (e.t === 'sunk') lines.push(BREWERY.SUNK);
-      else if (e.t === 'killed') this.float(e.at, 'Down'), lines.push(ev.some((o) => o.t === 'noise' && o.from !== 'saw' && o.from !== 'alarm' && o.from !== 'bark') ? (woke ? 'Down.' : 'Down. The fight made some noise.') : drowned ? 'Down. The rain drowned it out.' : 'Down, and nothing heard it.');
+      else if (e.t === 'killed') this.float(e.at, 'Down'), lines.push(ev.some((o) => o.t === 'noise' && !GOES_ON.includes(o.from) && o.from !== 'bark') ? (woke ? 'Down.' : 'Down. The fight made some noise.') : drowned ? 'Down. The rain drowned it out.' : 'Down, and nothing heard it.');
       else if (e.t === 'bashed') lines.push('A solid hit. One more should do it.');
       else if (e.t === 'tipped') this.float(e.at, 'Flop', '#ffd98a'), lines.push(POLING.TIPPED[this.tips++ % POLING.TIPPED.length]);
       else if (e.t === 'shoved' && r.kit?.poles) ev.some((o) => o.t === 'tipped') || lines.push(POLING.WISE);

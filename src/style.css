@@ -354,8 +354,15 @@ textarea { height: 76px; resize: none; font: 14px/1.35 ui-monospace, monospace; 
   .sheet:has(.packing) > .btn { grid-column: auto; min-height: 48px; }
   .sheet:has(.packing) .about { min-height: 3.8em; }
 }
+/* Thirteen things, with everything owned: five rows, and still no scrolling */
+@media (max-height: 619px) {
+  .packing:has(> :nth-child(13)) { gap: 4px 7px; }
+  .packing:has(> :nth-child(13)) .stuff { min-height: 0; padding-block: 1px; line-height: 1.15; }
+  .packing:has(> :nth-child(13)) .stuff canvas { width: 26px; height: 26px; }
+}
 /* And on a narrow one */
 @media (max-width: 374px) {
+  .acts.five .do.gadget { font-size: 14px; }
   .panel:has(.picks) { padding-left: 8px; padding-right: 8px; }
   .sheet:has(.picks) { padding-left: 12px; padding-right: 12px; }
   .sheet:has(.picks) .talk { grid-template-columns: 76px 1fr; gap: 12px; }

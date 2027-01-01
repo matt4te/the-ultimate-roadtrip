@@ -2,9 +2,10 @@
 import { isNight } from './camp.ts';
 import { dice } from './dice.ts';
 import type { Loot } from './raid.ts';
+import { MAX_GADGETS } from './bench.ts';
 import { GEAR, MAX_HEADS, MAX_SETS, MAX_SPARE, type Gear, type Trip } from './trip.ts';
 
-export type Ware = 'food' | 'bottle' | 'heads' | Gear | 'crate' | 'swap' | 'batteries';
+export type Ware = 'food' | 'bottle' | 'heads' | Gear | 'crate' | 'swap' | 'batteries' | 'bell';
 /** `night`: only sold after dark, wherever it's sold. The swap is paid with a bike part, and gives scrap. */
 export const WARES: Record<Ware, { scrap: number; night?: true }> = {
   food: { scrap: 1 },
@@ -17,6 +18,7 @@ export const WARES: Record<Ware, { scrap: number; night?: true }> = {
   rod: { scrap: 10 },
   lamp: { scrap: 8, night: true },
   poles: { scrap: 8 },
+  bell: { scrap: 2 },
   crate: { scrap: 3, night: true },
   swap: { scrap: 0 },
   batteries: { scrap: 2, night: true },
@@ -25,7 +27,7 @@ export const SWAP_SCRAP = 2; // for one bike part
 export const HEADS = 2; // fish heads are sold by the pair
 
 /** What each town has that the ones before it didn't, in the order of TOWNS. Every shop has food, bottles and the swap besides, and Portland's and Burns' nothing else. */
-export const OWN: readonly (readonly Ware[])[] = [['bat', 'bag', 'light'], ['coat', 'crate'], ['heads', 'rod', 'lamp'], [], ['poles'], []];
+export const OWN: readonly (readonly Ware[])[] = [['bat', 'bag', 'light'], ['coat', 'crate'], ['heads', 'rod', 'lamp'], [], ['poles', 'bell'], []];
 /** What somebody in the street sells there, instead of the shop: the battery seller, in Portland. Not sold in later towns. */
 export const STALL: Readonly<Record<number, readonly Ware[]>> = { 3: ['batteries'] };
 export const stallOf = (t: Trip): readonly Ware[] => STALL[t.town] ?? [];
@@ -46,7 +48,7 @@ export function stockOf(t: Trip): Ware[] {
 }
 
 /** You've heard about it in a shop, or have had some. */
-export const knows = (t: Trip, id: Ware) => t.looked.includes(id) || (isGear(id) && t.gear.includes(id)) || (id === 'heads' && t.heads > 0) || (id === 'crate' && t.crates > 0) || (id === 'batteries' && t.batteries > 0);
+export const knows = (t: Trip, id: Ware) => t.looked.includes(id) || (isGear(id) && t.gear.includes(id)) || (id === 'heads' && t.heads > 0) || (id === 'crate' && t.crates > 0) || (id === 'batteries' && t.batteries > 0) || (id === 'bell' && t.gadgets.bell > 0);
 /** The shop's own goods that you haven't heard about yet. */
 export const newGoods = (t: Trip): Ware[] => (OWN[t.town] ?? []).filter((id) => !knows(t, id));
 /** `trip.looked` once you have. */
@@ -57,7 +59,7 @@ export function wareState(t: Trip, id: Ware): 'owned' | 'dark' | 'full' | 'short
   const w = WARES[id];
   if (isGear(id) && t.gear.includes(id)) return 'owned';
   if (w.night && !isNight(t.half)) return 'dark';
-  if ((id === 'bottle' && t.bottles >= MAX_SPARE) || (id === 'heads' && t.heads + HEADS > MAX_HEADS) || (id === 'batteries' && t.batteries >= MAX_SETS)) return 'full';
+  if ((id === 'bottle' && t.bottles >= MAX_SPARE) || (id === 'heads' && t.heads + HEADS > MAX_HEADS) || (id === 'batteries' && t.batteries >= MAX_SETS) || (id === 'bell' && t.gadgets.bell >= MAX_GADGETS)) return 'full';
   return t.stash.scrap < w.scrap || (id === 'swap' && !t.stash.parts) ? 'short' : 'ready';
 }
 
@@ -78,6 +80,7 @@ export function buy(t: Trip, id: Ware): Trip | null {
   if (id === 'bottle') return { ...t, stash, bottles: t.bottles + 1 };
   if (id === 'heads') return { ...t, stash, heads: t.heads + HEADS };
   if (id === 'batteries') return { ...t, stash, batteries: t.batteries + 1 };
+  if (id === 'bell') return { ...t, stash, gadgets: { ...t.gadgets, bell: t.gadgets.bell + 1 } };
   if (id === 'swap') {
     stash.parts--;
     stash.scrap += SWAP_SCRAP;

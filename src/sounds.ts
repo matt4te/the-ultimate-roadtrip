@@ -425,6 +425,30 @@ function slurp(o: Out) {
   tone(o, { f: 420, to: 210, type: 'triangle', at: 0.56, len: 0.09, vol: 0.35 }); // and down it goes
 }
 
+/** A bottle rocket on its way up, whistling. */
+function whee(o: Out) {
+  puff(o, { f: 1800, to: 4200, q: 0.7, len: 0.5, vol: 0.5, attack: 0.02 });
+  tone(o, { f: 620, to: 2300, type: 'triangle', len: 0.5, vol: 0.16, attack: 0.03 });
+}
+/** And coming down. */
+function bang(o: Out) {
+  puff(o, { f: 2600, to: 300, q: 0.4, len: 0.45, vol: 2.2, attack: 0.001 });
+  tone(o, { f: 420, to: 90, type: 'triangle', len: 0.3, vol: 0.7, attack: 0.001 });
+  for (let i = 0; i < 9; i++) puff(o, { f: rnd(3000, 5600), q: 3, at: 0.14 + i * rnd(0.03, 0.06), len: 0.02, vol: 0.5 * (1 - i / 11) }); // bits of bottle
+}
+/** A very small engine, giving it everything. */
+function toyCar(o: Out) {
+  for (let i = 0; i < 20; i++) {
+    const f = 330 + Math.sin(i * 0.5) * 45 + rnd(-8, 8);
+    tone(o, { f, type: 'sawtooth', at: i * 0.022, len: 0.03, vol: 0.23 });
+    puff(o, { f: 2700, q: 2, at: i * 0.022, len: 0.012, vol: 0.4 });
+  }
+}
+/** A bear bell, on somebody with a bad walk. */
+function jingle(o: Out) {
+  for (const at of [0, 0.11, 0.3]) for (const [k, part] of [[1, 1], [1.47, 0.6], [2.09, 0.4]]) tone(o, { f: 2950 * k * rnd(0.985, 1.015), at: at + rnd(0, 0.015), len: 0.16, vol: 0.13 * part, attack: 0.001 });
+}
+
 /** A tap opened on far too much pressure: a clunk, a long hiss, and a glug or two. */
 function fizz(o: Out) {
   tone(o, { f: 210, to: 120, type: 'triangle', len: 0.08, vol: 0.4, attack: 0.001 });
@@ -508,7 +532,7 @@ export const SOUNDS = {
   bottle: (o: Out) => bottle(o, { shards: 26, spread: 0.55, low: 0.9 }),
   bark: (o: Out) => bark(o, { times: 4, gap: 0.27, pitch: 330, breath: 0.25 }),
   cans, creak, power, whistle, topple, crackle, woof, whine, pant,
-  gulls, shutter, parks, sputter, glug, starts, door, shopbell, beep, chomp, hiss: catHiss, yowl, horn, truck, log, crush, clank, trundle, bikeBell, snap, spin, tvOn, tvOff, rewind, alarm, marbles, slurp, fizz, pop, bong, cough,
+  gulls, shutter, parks, sputter, glug, starts, door, shopbell, beep, chomp, hiss: catHiss, yowl, horn, truck, log, crush, clank, trundle, bikeBell, snap, spin, tvOn, tvOff, rewind, alarm, marbles, slurp, whee, bang, toyCar, jingle, fizz, pop, bong, cough,
 };
 export type Sound = keyof typeof SOUNDS;
 

@@ -976,6 +976,21 @@ export const GOODS: Record<Ware, (g: Ctx, p: Palette) => void> = {
       g.restore();
     }
   },
+  /** A big jingle bell on a strap, with a clip that means it. */
+  bell(g, p) {
+    line(g, p.ink, 10, () => { g.moveTo(0, -4); g.lineTo(0, -20); });
+    line(g, p.red, 6, () => { g.moveTo(0, -4); g.lineTo(0, -20); });
+    line(g, p.ink, 7, () => { g.ellipse(0, -25, 8, 8, 0, 0, Math.PI * 2); });
+    line(g, p.metal, 3.4, () => { g.ellipse(0, -25, 8, 8, 0, 0, Math.PI * 2); });
+    dot(g, p.ink, 0, 10, 21);
+    dot(g, '#efc24a', 0, 10, 18.6);
+    shape(g, '#d09a2e', () => { g.arc(0, 10, 18.6, 0, Math.PI); g.closePath(); });
+    line(g, p.ink, 2.6, () => { g.moveTo(-18, 9); g.quadraticCurveTo(0, 14, 18, 9); });
+    line(g, p.ink, 3.4, () => { g.moveTo(0, 14); g.lineTo(0, 23); });
+    dot(g, p.ink, -7, 17, 3);
+    dot(g, p.ink, 7, 17, 3);
+    dot(g, '#fff6dc', -7, 1, 3.6);
+  },
   lamp(g, p) {
     for (const s of [-1, 1]) poly(g, 'rgba(255,207,115,.6)', 8 * s, -9, 33 * s, -20, 33 * s, 16, 8 * s, 5); // its beams
     line(g, p.ink, 3.5, () => { g.moveTo(-10, -24); g.bezierCurveTo(-10, -37, 10, -37, 10, -24); });

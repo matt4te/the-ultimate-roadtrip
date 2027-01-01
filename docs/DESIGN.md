@@ -289,7 +289,7 @@ Built. Matt decided the details on 2026-12-30:
 - **Later in development:** raid twists, two companions on one raid, packing the trunk as a puzzle, a daily raid, a sticker on the car for each town, and a reminder to copy the backup code.
 - **Not in this game:** companions dying, real-world timers, random bad luck, and an undo button.
 
-**Crafting: put any two things together.** Designed with Matt on 2026-12-30. What Wren has from the start is built, on practice links, for Matt to try: the alarm clock, marbles, soup, the sandwich and Bend's two upgrades. The rest isn't. It starts in Bend and grows until Moab (10).
+**Crafting: put any two things together.** Designed with Matt on 2026-12-30. What Wren has from the start is built, on practice links, for Matt to try: the alarm clock, marbles, soup, the sandwich, Bend's two upgrades, and the bottle rocket and the toy car. The rest isn't. It starts in Bend and grows until Moab (10).
 - **Who:** you pick two things at Wren's workbench at camp, and she builds it, with an opinion. You see what it makes before you agree, and it's ready at once.
 - **From what:** food, scrap, a part or a bottle, one of each. Every town from 5 to 10 adds one new material, which opens new pairs. Bend's is the fuel you brew.
 - **What:** gadgets, which are used up on a raid, and better versions of gear you own, which last.
@@ -418,7 +418,8 @@ Burns' two upgrades: bag + string is a drawstring, and the first bite of each ra
 - Every number and price, to check with the bots before Matt plays. With so little packed, raids get harder than before, so Bend's zombies may have to start gentler.
 - You can keep 2 of each gadget. Like bought bottles, those you didn't use come home, won or lost.
 - Built, for Matt to try: every gadget is used where you stand and takes a turn. The alarm clock rings for 6 turns and is heard 9 steps off, like a bottle, also by zombies who are after you. The quiet bat takes 6 scrap, and the rod's extra cast 2 parts. Agreed with Matt on 2026-12-30: both prices, and that every gadget you own comes along until packing is there. Wren's words at the bench, in `src/talks/bench.ts`, are agreed too, after he played it.
-- Prices: trekking poles about 8 scrap, a bear bell about 2.
+- Prices: trekking poles about 8 scrap. The bear bell is 2 (Matt, 2026-12-31).
+- **The bottle rocket, the toy car and the bear bell** (built on practice links, for Matt to try). Matt chose these on 2026-12-31: the rocket goes to any spot, over walls too, is heard 12 steps off, and shows who would come before you launch it. The toy car drives one tile a turn, zombies within 6 steps trail it, and where it stops it buzzes for 3 more turns. The bell rings for 12 turns with a countdown, zombies within 6 steps follow him, and if he spots you, they all come. All the words are first drafts.
 - Parts are in both raids, about 1 by day and 2 by night, and the brewery has more food than the video store.
 - The list of goals says “Get the car running”, so the still stays a surprise.
 
@@ -426,7 +427,7 @@ Burns' two upgrades: bag + string is a drawstring, and the first bite of each ra
 - **At night** (agreed): the lady from Dad's radio, who names the stars after her cats, in a lawn chair with her radio. She knows who you are, because Dad talks about you, and she named a star after you. And somebody on a ladder who is putting up the googly eyes, and denies it. They sell nothing.
 - **By day:** somebody in an inner tube in the middle of the road, waiting for the river.
 - **The sculptures:** a deer, a ball called Doug, a salmon and a knot. Tap one and its eyes roll.
-- **The shop** is called “Leave No Trace”. It sells the trekking poles. The bear bell comes later.
+- **The shop** is called “Leave No Trace”. It sells the trekking poles and the bear bell.
 - **Where the garage usually is:** gas pumps, dry, with a sign to wait for the attendant.
 - **The road out:** the zombies are already going around the last roundabout.
 

@@ -20,13 +20,16 @@ export const isBetter = (id: Stuff): id is Better => (BETTER as readonly Stuff[]
 export const MAX_GADGETS = 2; // how many of each you can keep
 export const EXTRA_CASTS = 1; // a raid, with the better rod
 
-/** What two things make. Gadgets take one of each. Better gear takes more, and lasts. */
-export type Recipe = { of: readonly [Stuff, Stuff]; cost: Partial<Record<Supply, number>>; /** She only works it out once you've made it out of there with something. */ after?: Site } & ({ gadget: Gadget } | { better: Better });
+/** What two things make. The bear bell is a gadget too, but it comes from Bend's shop. Gadgets take one of each. Better gear takes more, and lasts. */
+export type Recipe = { of: readonly [Stuff, Stuff]; cost: Partial<Record<Supply, number>>; /** She only works it out once you've made it out of there with something. */ after?: Site } & ({ gadget: Exclude<Gadget, 'bell'> } | { better: Better });
 export const RECIPES: readonly Recipe[] = [
   { of: ['scrap', 'parts'], cost: { scrap: 1, parts: 1 }, gadget: 'alarm' },
   { of: ['scrap', 'bottle'], cost: { scrap: 1, bottle: 1 }, gadget: 'marbles' },
   { of: ['food', 'bottle'], cost: { food: 1, bottle: 1 }, gadget: 'soup' },
   { of: ['parts', 'bottle'], cost: { parts: 1, bottle: 1 }, gadget: 'foam', after: 'brewery' },
+  // Fuel is only on the bench once you've brewed
+  { of: ['bottle', 'fuel'], cost: { bottle: 1, fuel: 1 }, gadget: 'rocket' },
+  { of: ['parts', 'fuel'], cost: { parts: 1, fuel: 1 }, gadget: 'toy' },
   { of: ['bat', 'scrap'], cost: { scrap: 6 }, better: 'bat' },
   { of: ['rod', 'parts'], cost: { parts: 2 }, better: 'rod' },
 ];

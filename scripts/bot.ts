@@ -10,7 +10,7 @@ import { figureAt, grabs, WHISTLE_TESTS } from '../src/rules/figures.ts';
 import { afterwards } from '../src/rules/farm.ts';
 import { tapUsed } from '../src/rules/foam.ts';
 import { EXTRA_CASTS, MAX_GADGETS } from '../src/rules/bench.ts';
-import { cantUse, GADGETS, HEAR_ALARM, USE } from '../src/rules/gadgets.ts';
+import { canDrive, canLaunch, cantUse, clipOn, GADGETS, HEAR_ALARM, HEAR_BANG, HEAR_JINGLE, toyWay, USE, wouldCome, wouldFollow } from '../src/rules/gadgets.ts';
 import { canCharge, canRun, lane } from '../src/rules/hound.ts';
 import { canFetch } from '../src/rules/pal.ts';
 import { canCast, CASTS } from '../src/rules/rod.ts';
@@ -29,7 +29,7 @@ const CUMIN = process.env.CUMIN;
 const WREN = process.env.WREN;
 
 // GEAR=rod,heads,lamp: what they bring. They cast at the boat adrift, at high shelves, at the vending machine even on their last heart, and at what they can't safely walk up to (reckless ones at whatever they see).
-// And what Wren makes: quiet (the wrapped bat), rod4 (one more cast), and two each of alarm, marbles, soup and foam. As packed from Bend on: poles (in place of the bat), coat, bottles. HAND=none: bare hands, to compare with. They eat when hurt with nobody near, drop marbles for whoever is after them, set a clock when every safe way is shut, and open the foam then too, or with someone after them. At the brewery careful ones open a tap for the same reasons (TAPS=none: they never do). At the solar farm they work the control that opens the way to the most (TILT=none: they never do).
+// And what Wren makes: quiet (the wrapped bat), rod4 (one more cast), and two each of alarm, marbles, soup, foam, rocket and toy, and of the shop's bell. As packed from Bend on: poles (in place of the bat), coat, bottles. HAND=none: bare hands, to compare with. They eat when hurt with nobody near, drop marbles for whoever is after them, set a clock when every safe way is shut, and open the foam then too, or with someone after them. Rockets go far from them and from what they want, at whoever is after them or when every safe way is shut, and the toy car too. The bell goes on anyone they're about to hit from behind, if others would follow. At the brewery careful ones open a tap for the same reasons (TAPS=none: they never do). At the solar farm they work the control that opens the way to the most (TILT=none: they never do).
 const GEAR = (process.env.GEAR ?? '').split(',');
 const BATLESS = GEAR.includes('poles') || process.env.HAND === 'none';
 const kit = { bottles: GEAR.includes('bottles') ? 3 : 0, hits: process.env.HAND === 'none' ? -10 : 0, room: 0, hearts: 0, ...(GEAR.includes('lamp') ? { light: 2 } : GEAR.includes('light') ? { light: 1 } : {}), ...(GEAR.includes('rod4') ? { rod: CASTS + EXTRA_CASTS } : GEAR.includes('rod') ? { rod: CASTS } : {}), ...(GEAR.includes('heads') ? { heads: MAX_HEADS } : {}), ...(GEAR.includes('quiet') ? { quiet: 1 } : {}), ...(GEAR.includes('poles') ? { poles: 1 } : {}), ...(GEAR.includes('coat') ? { coat: 1 } : {}), ...Object.fromEntries(GADGETS.filter((g) => GEAR.includes(g)).map((g) => [g, MAX_GADGETS])) };
@@ -84,6 +84,7 @@ function choose(r: Raid, careful: boolean): Act {
   if (save) return `c${save.d}`;
   const zAt = new Map(r.zombies.map((z) => [idx(z.at), z]));
   const foe = DIRS.map((d) => [d, r.zombies.find((z) => same(z.at, step(r.at, d)))] as const).find(([, z]) => z && z.mood !== 'asleep');
+  if (foe && clipOn(r, foe[0]) && !cantUse(r, 'bell') && wouldCome(r, foe[1]!.at, HEAR_JINGLE, foe[1]!).length) return `j${foe[0]}`;
   if (foe && r.bat && (foe[1]!.mood === 'chase' || careful)) return foe[0];
   // With the bat left home they shove whoever is after them, for as long as it falls for that
   if (foe && BATLESS && foe[1]!.mood === 'chase' && !foe[1]!.stun && !foe[1]!.held && r.turn >= foe[1]!.braced) return foe[0];
@@ -91,6 +92,21 @@ function choose(r: Raid, careful: boolean): Act {
   if (r.hp <= Math.max(1, r.hearts - 2) && !after.some((n) => n < 4) && !cantUse(r, 'soup')) return USE.soup;
   if (after.some((n) => n === 2 || n === 3) && !cantUse(r, 'marbles')) return USE.marbles;
   if (after.some((n) => n > 1 && n < 5) && !cantUse(r, 'foam')) return USE.foam;
+  // Away from here: the spot, or the end of the line, that draws the most of them, at least 5 steps from them and from `off`
+  const lure = (least: number, off: number[]): Act | null => {
+    const far = (s: Spot) => apart(s, r.at) >= 5 && off.every((i) => apart(s, spot(i)) >= 4);
+    const best = <T>(all: T[], n: (o: T) => number) => all.map((o) => ({ o, n: n(o) })).filter((o) => o.n >= least).sort((a, b) => b.n - a.n)[0]?.o;
+    if (!cantUse(r, 'toy') && !r.toys.length) {
+      const d = best(DIRS.filter((d) => canDrive(r, d) && far(toyWay(r, d).at(-1)!)), (d) => wouldFollow(r, d).length);
+      if (d) return `v${d}`;
+    }
+    const i = cantUse(r, 'rocket') || r.zombies.some((z) => z.lured) ? undefined : best(r.tiles.flatMap((_, i) => (canLaunch(r, spot(i)) && far(spot(i)) ? [i] : [])), (i) => wouldCome(r, spot(i), HEAR_BANG).length);
+    return i === undefined ? null : `b${i}`;
+  };
+  if (after.some((n) => n > 1 && n < 5)) {
+    const away = lure(1, []);
+    if (away) return away;
+  }
   const hers = forWren(r, careful);
   if (hers) return hers;
   const bad = new Set(careful ? [...r.zombies.flatMap((z) => watched(r, z)), ...r.tiles.flatMap((t, i) => (t === 'x' ? [i] : [])), ...touchy(r), ...grabs(r).might, ...grabs(r).will, ...armed(r), ...onScreen(r), ...r.clocks.flatMap((c) => r.tiles.flatMap((_, i) => (apart(spot(i), c.at) <= 2 ? [i] : []))), ...(r.coming && r.coming.left <= 2 ? [idx(r.coming.at), ...watched(r, comer(r)!)] : [])] : []);
@@ -139,6 +155,10 @@ function choose(r: Raid, careful: boolean): Act {
     }
   }
   if (careful && !done && !grab && goals.size && !r.clocks.length && !cantUse(r, 'alarm') && !safe() && r.zombies.filter((z) => z.mood !== 'asleep' && apart(z.at, r.at) <= HEAR_ALARM).length > 1) return USE.alarm;
+  if (careful && !done && !grab && goals.size && !safe()) {
+    const away = lure(2, [...goals].sort((a, b) => apart(spot(a), r.at) - apart(spot(b), r.at)).slice(0, 1));
+    if (away) return away;
+  }
   // With zombies in the way of everything, the nearest tap they can get to, unless there's foam out
   if (careful && !done && !grab && goals.size && r.tiles.includes('X') && process.env.TAPS !== 'none' && !r.foams.length && !safe()) {
     const near = r.tiles.flatMap((t, i) => (t === 'X' && !tapUsed(r, spot(i)) && wayTo(r, r.at, spot(i), (s) => bad.has(idx(s)) || zAt.has(idx(s))) ? [i] : [])).sort((a, b) => apart(spot(a), r.at) - apart(spot(b), r.at));

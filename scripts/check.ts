@@ -22,7 +22,7 @@ import { BREWERY, BREWERY_CARD, KETTLE, ON_KETTLE } from '../src/brewery.ts';
 import { FARM, FARM_CARD, PANEL } from '../src/farm.ts';
 import { afterwards, dozing, inBed, shadeOf, warmOf, wouldMove } from '../src/rules/farm.ts';
 import { covered, flows, foamy, leftOf, next as nextFoam, SPREAD, SQUIRT, STAYS } from '../src/rules/foam.ts';
-import { cantUse, clockAt, GADGETS, noGadgets, RINGS, TICKS } from '../src/rules/gadgets.ts';
+import { BUZZ, canDrive, canLaunch, cantUse, clipOn, clockAt, GADGETS, HEAR_BANG, HEAR_JINGLE, HEAR_TOY, isAimed, JINGLES, noGadgets, RINGS, TICKS, toyWay, wouldCome, wouldFollow } from '../src/rules/gadgets.ts';
 import { BELT_CARD, CLANKING, handLine, loopLine, loopName, PACK, POLING } from '../src/talks/pack.ts';
 import { brings, handsOf, hasPick, holdThis, LOOPS, loopsOf, MAX_LOOPS, needsBelt, packs, pickOf, readPacks, toggleLoop } from '../src/rules/pack.ts';
 import { BENCH, BETTER_WORDS, GADGET_WORDS, NOT_YET, ON_RAID as BENCH_RAID, bringing } from '../src/talks/bench.ts';
@@ -1589,7 +1589,7 @@ for (const over of ['left', 'lost'] as const) {
 assert.deepEqual([openRaid(setOut(buy(rich, 'bat')!).raid!).bat, openRaid(setOut(buy(rich, 'bag')!).raid!).room], [15, 6], 'they work from the next raid on');
 assert.equal(wareState({ ...rich, bottles: MAX_SPARE }, 'bottle'), 'full');
 for (const id of Object.keys(WARES) as Ware[]) {
-  const only = id === 'batteries' ? HARBOR + 1 : OWN[HARBOR].includes(id) ? HARBOR : id === 'poles' ? OWN.length - 1 : FIRST;
+  const only = id === 'batteries' ? HARBOR + 1 : OWN[HARBOR].includes(id) ? HARBOR : id === 'poles' || id === 'bell' ? OWN.findIndex((own) => own.includes(id)) : FIRST;
   const exact = { ...later, town: only, reached: only, stops: Array(only).fill(null), stash: { food: 0, scrap: price(id), parts: id === 'swap' ? 1 : 0 } };
   assert(buy(exact, id), `${id}: exactly enough is enough`);
   assert.equal(buy({ ...exact, stash: { food: 0, scrap: price(id) - 1, parts: 0 } }, id), null, `${id}: less isn't`);
@@ -2868,11 +2868,11 @@ for (const [mood, { day, night }] of Object.entries(TUNES))
   assert.equal(Object.keys(NOT_YET).length + RECIPES.filter((r) => !r.after).length, pairs.length);
   const words = [...BENCH.FIRST, ...BENCH.HELLO, BENCH.AND, BENCH.FULL, BENCH.FOAM, ...Object.values(GADGET_WORDS).flatMap((w) => [w.line, w.said]), ...Object.values(BETTER_WORDS).flatMap((w) => [w.line, w.done]), ...Object.values(NOT_YET)];
   for (const w of words) assert(w.length <= 106, `too long to stand beside her: ${w}`);
-  for (const w of [BENCH.WAITS, BENCH_RAID.POUCH, ...Object.values(BENCH_RAID).flatMap((w) => (typeof w === 'string' ? [w] : Object.values(w)))]) assert(w.length <= 125, `too long: ${w}`);
+  for (const w of [BENCH.WAITS, BENCH_RAID.POUCH, ...Object.values(BENCH_RAID).flatMap((w) => (typeof w === 'string' ? [w] : Object.values(w).flatMap((o) => (typeof o === 'string' ? [o] : Object.values(o)))))]) assert(w.length <= 125, `too long: ${w}`);
 
   // One of each, two at most, and nothing for what you can't afford
   const clock = make(there, of('scrap', 'parts'))!;
-  assert.deepEqual([clock.gadgets, clock.stash, clock.bottles], [{ alarm: 1, marbles: 0, soup: 0, foam: 0 }, { food: 5, scrap: 11, parts: 5 }, 3]);
+  assert.deepEqual([clock.gadgets, clock.stash, clock.bottles], [{ ...noGadgets(), alarm: 1 }, { food: 5, scrap: 11, parts: 5 }, 3]);
   const jar = make(there, of('bottle', 'scrap'))!;
   assert.deepEqual([jar.gadgets.marbles, jar.stash.scrap, jar.bottles], [1, 11, 2]);
   const soup = make(there, of('food', 'bottle'))!;
@@ -2899,7 +2899,7 @@ for (const [mood, { day, night }] of Object.entries(TUNES))
   assert(make(given, of('scrap', 'parts')), 'just enough for the first alarm clock');
 
   // Saved, and in the code. Older saves have none of it, and nonsense is left out
-  const full: Trip = { ...both, gadgets: { alarm: 2, marbles: 1, soup: 2, foam: 0 }, gifted: true };
+  const full: Trip = { ...both, gadgets: { alarm: 2, marbles: 1, soup: 2, foam: 0, rocket: 0, toy: 0, bell: 0 }, gifted: true };
   const inPortland = { ...full, town: 3, reached: 3, at: newTrip(0, 'A', 5).at };
   const back = readCode(makeCode(inPortland))!;
   assert.deepEqual([back.better, back.gadgets, back.gifted], [['bat', 'rod'], full.gadgets, true]);
@@ -2910,18 +2910,18 @@ for (const [mood, { day, night }] of Object.entries(TUNES))
 
   // On a raid they're in the kit, and what you didn't use comes home, won or lost
   const out = setOut({ ...full, place: 'town' }, 'video');
-  assert.deepEqual(GADGETS.map((g) => out.raid!.kit![g]), [2, 1, 2, undefined]);
+  assert.deepEqual(GADGETS.map((g) => out.raid!.kit![g]), [2, 1, 2, undefined, undefined, undefined, undefined]);
   const saved = readTrip({ ...out, town: 3, reached: 3, at: inPortland.at, raid: { ...out.raid!, site: 'workshop', acts: ['ga', 'N', 'gm'] } })!;
   assert.deepEqual([saved.raid!.kit, saved.raid!.acts], [out.raid!.kit, ['ga', 'N', 'gm']], 'and in a raid that was saved halfway');
   for (const over of ['left', 'lost'] as const) {
     const r = openRaid({ ...out.raid!, acts: ['ga'] });
     r.over = over;
-    assert.deepEqual(comeBack(out, r).gadgets, { alarm: 1, marbles: 1, soup: 2, foam: 0 });
+    assert.deepEqual(comeBack(out, r).gadgets, { ...noGadgets(), alarm: 1, marbles: 1, soup: 2 });
   }
 
   // The clock: down now, and it rings from the third turn after. It draws even those after you, and goes on for a while
   const kit = { bottles: 0, hits: 0, room: 0, hearts: 0, alarm: 2, marbles: 2, soup: 2 };
-  const with3 = (more: Partial<Raid> = {}): Raid => ({ ...empty(), kit, gadgets: { alarm: 2, marbles: 2, soup: 2, foam: 0 }, ...more });
+  const with3 = (more: Partial<Raid> = {}): Raid => ({ ...empty(), kit, gadgets: { ...noGadgets(), alarm: 2, marbles: 2, soup: 2 }, ...more });
   const kinds = (r: Raid, a: Act) => act(r, a).filter((e) => e.t !== 'noise').map((e) => e.t);
   {
     const r = with3();
@@ -2954,7 +2954,7 @@ for (const [mood, { day, night }] of Object.entries(TUNES))
   }
   assert.deepEqual(bringing({ bottles: 0, gadgets: noGadgets(), better: [] }), []);
   assert.deepEqual(bringing({ bottles: 1, gadgets: noGadgets(), better: [] }), ["You're bringing 1 extra bottle."]);
-  assert.deepEqual(bringing({ bottles: 2, gadgets: { alarm: 1, marbles: 0, soup: 2, foam: 0 }, better: ['rod'] }), ["You're bringing 2 extra bottles, 1 clock and 2 soups.", 'Your rod has 4 casts.']);
+  assert.deepEqual(bringing({ bottles: 2, gadgets: { ...noGadgets(), alarm: 1, soup: 2 }, better: ['rod'] }), ["You're bringing 2 extra bottles, 1 clock and 2 soups.", 'Your rod has 4 casts.']);
   {
     // Also on the way to a seat in front of a TV
     let fell = 0;
@@ -3021,9 +3021,127 @@ for (const [mood, { day, night }] of Object.entries(TUNES))
   assert(beside >= 145, `beside her in ${beside} of 150`);
 }
 
+// ---- The bottle rocket, the toy car and the bear bell ----
+{
+  const kit = { bottles: 0, hits: 0, room: 0, hearts: 0, rocket: 2, toy: 2, bell: 2 };
+  const site = (more: Partial<Raid> = {}): Raid => ({ ...empty(), toys: [], kit, gadgets: { ...noGadgets(), rocket: 2, toy: 2, bell: 2 }, ...more });
+  const walls = (...at: [number, number][]) => { const tiles = [...empty().tiles]; for (const [x, y] of at) tiles[idx({ x, y })] = '#'; return tiles; };
+  const heard = (ev: Event[], from: string) => ev.flatMap((e) => (e.t === 'noise' && e.from === from ? [e.heard] : []));
+
+  // At the bench, once there's fuel. The bell isn't hers
+  const brewed: Trip = { ...newTrip(0, 'A', 5), town: 4, reached: 4, wren: RIDDEN, kettle: true, still: true, fueled: true, jars: 2, bottles: 1, stash: { food: 0, scrap: 5, parts: 1 } };
+  const rocket = make(brewed, recipeFor(brewed, 'fuel', 'bottle')!)!;
+  assert.deepEqual([rocket.gadgets.rocket, rocket.jars, rocket.bottles], [1, 1, 0]);
+  const toy = make(rocket, recipeFor(rocket, 'parts', 'fuel')!)!;
+  assert.deepEqual([toy.gadgets.toy, toy.jars, toy.stash.parts], [1, 0, 0]);
+  assert(!onBench({ ...brewed, fueled: false }).includes('fuel') && make({ ...brewed, jars: 0 }, recipeFor(brewed, 'fuel', 'bottle')!) === null, 'nothing without fuel');
+  assert(!RECIPES.some((o) => 'gadget' in o && (o.gadget as string) === 'bell'));
+  const one = buy(brewed, 'bell')!;
+  const two = buy(one, 'bell')!;
+  assert.deepEqual([one.gadgets.bell, one.stash.scrap, two.gadgets.bell, wareState(two, 'bell'), buy(two, 'bell')], [1, 3, 2, 'full', null]);
+  assert(!stockOf({ ...brewed, town: 3 }).includes('bell') && !stockOf({ ...brewed, town: 5 }).includes('bell'), 'only in Bend');
+  assert(knows(one, 'bell') && !knows(brewed, 'bell'));
+  assert.deepEqual(GADGETS.filter(isAimed), ['rocket', 'toy', 'bell']);
+  for (const a of ['b75', 'vN', 'jW']) assert(isAct(a));
+  for (const a of ['b', 'bN', 'v3', 'jX', 'gr']) assert(!isAct(a), a);
+
+  // Saved with the trip and with a raid. Saves from before have none
+  const packed: Trip = { ...two, gadgets: { ...two.gadgets, rocket: 1, toy: 2 }, town: 3, reached: 3, place: 'town' };
+  const out = setOut(packed, 'workshop');
+  const back = readTrip(JSON.parse(JSON.stringify({ ...out, raid: { ...out.raid!, acts: ['N', 'vW', 'b75', 'jN'] } })))!;
+  assert.deepEqual([back.gadgets, back.raid!.kit, back.raid!.acts], [packed.gadgets, out.raid!.kit, ['N', 'vW', 'b75', 'jN']]);
+  const old = readTrip(JSON.parse(JSON.stringify({ ...out, gadgets: { alarm: 1, marbles: 2, soup: 0, foam: 1 }, raid: { ...out.raid!, kit: { bottles: 0, hits: 0, room: 0, hearts: 0, alarm: 1 }, acts: ['ga', 'N'] } })))!;
+  assert.deepEqual([old.gadgets, old.raid!.acts, openRaid(old.raid!).toys], [{ ...noGadgets(), alarm: 1, marbles: 2, foam: 1 }, ['ga', 'N'], []], 'a raid under way goes on');
+
+  // The rocket: over a wall, 12 steps, also those after you, and it never goes on your own tile or into a wall
+  {
+    const wall = walls(...Array.from({ length: 8 }, (_, x) => [x, 5] as [number, number]));
+    const r = site({ tiles: wall, at: { x: 2, y: 8 }, zombies: [zombie(6, 8, { mood: 'chase', goal: { x: 2, y: 8 }, timer: 3 }), zombie(1, 2, { id: 2 })] });
+    const to = { x: 4, y: 1 };
+    assert(canLaunch(r, to) && !canLaunch(r, r.at) && !canLaunch(r, { x: 3, y: 5 }) && !canLaunch(r, { x: -1, y: 3 }));
+    assert.deepEqual(wouldCome(r, to, HEAR_BANG).map((z) => z.id), [1, 2]);
+    const ev = act(r, `b${idx(to)}`);
+    assert.deepEqual([heard(ev, 'bang'), r.zombies.map((z) => [z.mood, z.lured]), r.gadgets.rocket], [[[1, 2]], [['curious', true], ['curious', true]], 1], 'who was shown is who comes');
+    assert(act(r, `b${idx({ x: 3, y: 5 })}`).length === 0 && r.gadgets.rocket === 1, "into a wall: no turn, and it's kept");
+    assert.deepEqual([cantUse(site({ tiles: Array(108).fill('c') }), 'rocket'), cantUse({ ...site(), gadgets: noGadgets() }, 'rocket')], ['here', 'none']);
+  }
+  {
+    const r = site({ at: { x: 4, y: 8 }, zombies: [zombie(4, 7, { mood: 'chase', goal: { x: 4, y: 8 }, timer: 3, stun: 2 })] });
+    assert.deepEqual([wouldCome(r, { x: 0, y: 0 }, HEAR_BANG), heard(act(r, 'b0'), 'bang')], [[], [[]]], 'not one that is right on you');
+  }
+
+  // The toy car: a tile a turn to the end of the line, then it buzzes. Whoever is near trails behind
+  {
+    const r = site({ at: { x: 0, y: 6 }, tiles: walls([7, 6]), zombies: [zombie(3, 3), zombie(8, 0, { id: 2 })] });
+    assert.deepEqual([toyWay(r, 'E').length, canDrive(r, 'E'), canDrive(r, 'W')], [6, true, false]);
+    assert.deepEqual(act(r, 'vW').length, 0);
+    const near = wouldFollow(r, 'E').map((z) => z.id);
+    assert(near.includes(1) && HEAR_TOY === 6);
+    const at: number[] = [];
+    const seen: string[] = [];
+    let ev = act(r, 'vE');
+    for (let i = 0; i < 12; i++) {
+      seen.push(...ev.map((e) => e.t).filter((t) => t === 'letgo' || t === 'bumped' || t === 'spent'));
+      if (r.toys.length) at.push(r.toys[0].at.x);
+      ev = act(r, '.');
+    }
+    assert.deepEqual([at, seen], [[1, 2, 3, 4, 5, 6, ...Array(BUZZ - 1).fill(6)], ['letgo', 'bumped', 'spent']]);
+    assert(steps(r.zombies[0].at, { x: 6, y: 6 }) <= 1, 'it has come all the way along');
+    assert.deepEqual([r.gadgets.toy, r.toys], [1, []]);
+  }
+
+  // The bell: only on one who has no idea. It walks about, and the others come with it
+  {
+    const r = site({ at: { x: 4, y: 6 }, zombies: [zombie(4, 5), zombie(8, 5, { id: 2 }), zombie(0, 11, { id: 3 })] });
+    assert.deepEqual([clipOn(r, 'N')?.id, clipOn(r, 'S'), cantUse(r, 'bell')], [1, null, null]);
+    const follow = wouldCome(r, { x: 4, y: 5 }, HEAR_JINGLE, r.zombies[0]).map((z) => z.id);
+    assert.deepEqual(follow, [2]);
+    assert(!heard(act(r, 'jN'), 'jingle').length && r.zombies[0].bell === JINGLES);
+    let rang = 0;
+    for (let i = 0; i < JINGLES + 3; i++) {
+      for (const ids of heard(act(r, '.'), 'jingle')) rang++, assert(!ids.includes(1), 'he never follows himself');
+      if (i === 5) assert(r.zombies[1].lured && steps(r.zombies[1].at, r.zombies[0].at) <= 2);
+    }
+    assert.deepEqual([rang, r.zombies[0].bell, r.gadgets.bell], [JINGLES, undefined, 1]);
+    assert(!same(r.zombies[0].at, { x: 4, y: 5 }), 'one that only ever stood there walks off to look for it');
+  }
+  for (const [name, z] of Object.entries({ 'after you': { mood: 'chase' as const, goal: { x: 4, y: 6 }, timer: 3, stun: 3 }, asleep: { mood: 'asleep' as const }, 'belled already': { bell: 4 } })) {
+    const r = site({ at: { x: 4, y: 6 }, zombies: [zombie(4, 5, z)] });
+    assert.deepEqual([cantUse(r, 'bell'), act(r, 'jN').length, r.gadgets.bell], ['nobody', 0, 2], name);
+  }
+
+  const used = noGadgets();
+  // All three, at random, at every site: what's shown is what comes, and a raid replays the same
+  for (const name of Object.keys(SITES) as Site[])
+    for (let seed = 1; seed <= 4; seed++) {
+      const setup: Setup = { seed, night: seed % 2 === 0, hungry: false, tier: 2, site: name, kit };
+      const live = newRaid(setup);
+      const acts: Act[] = [];
+      const d = dice(seed, 'lures');
+      for (let i = 0; i < 60 && !live.over; i++) {
+        const clips = DIRS.filter((w) => clipOn(live, w));
+        const cars = DIRS.filter((w) => canDrive(live, w));
+        const spots = live.tiles.flatMap((_, k) => (canLaunch(live, spot(k)) ? [k] : []));
+        const a: Act = clips.length && live.gadgets.bell ? `j${clips[0]}` : i % 9 === 4 && cars.length ? `v${d.pick(cars)}` : i % 13 === 6 && spots.length ? `b${d.pick(spots)}` : d.pick([...DIRS, '.'] as Act[]);
+        const would = a[0] === 'b' ? wouldCome(live, spot(Number(a.slice(1))), HEAR_BANG).map((z) => z.id) : null;
+        const ev = act(live, a);
+        if (would) assert.deepEqual(heard(ev, 'bang')[0] ?? [], would);
+        acts.push(a);
+      }
+      assert.deepEqual(replay(setup, acts), live);
+      for (const g of ['rocket', 'toy', 'bell'] as const) used[g] += 2 - live.gadgets[g];
+    }
+  assert(used.rocket > 40 && used.toy > 40 && used.bell > 3, `they really get used: ${JSON.stringify(used)}`);
+
+  const said = [BENCH_RAID.POUCH_ALL, ...Object.values(BENCH_RAID.POINT).flatMap((w) => Object.values(w)), ...Object.values(BENCH_RAID.MISSED), ...Object.values(BENCH_RAID.BANG)];
+  for (const w of said) assert(w.length <= 105, `too long: ${w}`);
+  const kinds3 = Object.values(BENCH_RAID.POUCHED).sort((a, b) => b.length - a.length).slice(0, 3).join(' ');
+  assert(kinds3.length <= 125, `three in the pouch: ${kinds3}`);
+}
+
 // ---- Packing, from Bend on ----
 {
-  const all: Trip = { ...newTrip(0, 'A', 5), town: 4, reached: 4, wren: RIDDEN, grade: 'A', stash: { food: 5, scrap: 12, parts: 6 }, bottles: 3, heads: 4, batteries: 2, gear: ['bat', 'bag', 'coat', 'rod', 'lamp', 'poles'], better: ['bat', 'rod'], gadgets: { alarm: 2, marbles: 1, soup: 2, foam: 0 }, place: 'town' };
+  const all: Trip = { ...newTrip(0, 'A', 5), town: 4, reached: 4, wren: RIDDEN, grade: 'A', stash: { food: 5, scrap: 12, parts: 6 }, bottles: 3, heads: 4, batteries: 2, gear: ['bat', 'bag', 'coat', 'rod', 'lamp', 'poles'], better: ['bat', 'rod'], gadgets: { ...noGadgets(), alarm: 2, marbles: 1, soup: 2 }, place: 'town' };
   const everything = { bottles: 3, hits: 5, room: 1, hearts: 0, light: 2, coat: 1, rod: CASTS + EXTRA_CASTS, heads: 4, quiet: 1, alarm: 2, marbles: 1, soup: 2 };
   const pack = (t: Trip, hand: 'bat' | 'poles', ...loops: (typeof LOOPS)[number][]): Trip => ({ ...t, pack: { day: { hand, loops }, night: { hand, loops } } });
 
@@ -3037,7 +3155,7 @@ for (const [mood, { day, night }] of Object.entries(TUNES))
   assert.deepEqual(kitOf(pack(all, 'poles', 'coat', 'soup', 'bottles')), { bottles: 3, hits: 0, room: 1, hearts: 0, coat: 1, heads: 4, poles: 1, soup: 2 });
   assert.equal(openRaid(setOut(pack(all, 'poles'), 'video').raid!).bat, 0);
   assert.equal(openRaid(setOut(pack(all, 'bat'), 'video').raid!).bottles, 3);
-  const loaded: Trip = { ...all, gadgets: { ...all.gadgets, foam: 1 } };
+  const loaded: Trip = { ...all, gadgets: { ...all.gadgets, foam: 1, rocket: 1, toy: 1, bell: 1 } };
   for (const id of LOOPS) assert(brings(pack(loaded, 'bat', id), id) && !brings(pack(loaded, 'bat'), id));
 
   // By night, no light means the tiles beside you, and no batteries used up
@@ -3072,7 +3190,7 @@ for (const [mood, { day, night }] of Object.entries(TUNES))
   for (const over of ['left', 'lost'] as const) {
     const home = setOut(pack(all, 'bat', 'alarm'), 'video');
     const r = { ...openRaid(home.raid!), over };
-    assert.deepEqual([comeBack(home, { ...r, bottles: 0, gadgets: { alarm: 1, marbles: 0, soup: 0, foam: 0 } }).bottles, comeBack(home, { ...r, gadgets: { alarm: 1, marbles: 0, soup: 0, foam: 0 } }).gadgets], [3, { alarm: 1, marbles: 1, soup: 2, foam: 0 }]);
+    assert.deepEqual([comeBack(home, { ...r, bottles: 0, gadgets: { ...noGadgets(), alarm: 1 } }).bottles, comeBack(home, { ...r, gadgets: { ...noGadgets(), alarm: 1 } }).gadgets], [3, { ...noGadgets(), alarm: 1, marbles: 1, soup: 2 }]);
     const brought = setOut(pack(all, 'bat', 'bottles'), 'video');
     assert.equal(comeBack(brought, { ...openRaid(brought.raid!), over, bottles: 1 }).bottles, 1);
   }

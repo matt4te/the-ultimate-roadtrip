@@ -105,7 +105,7 @@ export function handOver(r: Raid, ev: Event[]) {
 export function palTurn(r: Raid, was: Spot, ev: Event[]) {
   const { pal } = r;
   if (!pal || pal.busy) return; // cuminTurn() lets him go
-  const noisy = ev.some((e) => e.t === 'noise' && e.from !== 'saw' && e.from !== 'bark' && e.from !== 'roll' && e.from !== 'tv' && e.from !== 'rewind' && e.from !== 'alarm'); // the saw is far off, and only drones. A shelf he sees coming. A TV he approves of. An alarm clock he has never once got up for. Sea lions he ignores, on principle
+  const noisy = ev.some((e) => e.t === 'noise' && e.from !== 'saw' && e.from !== 'bark' && e.from !== 'roll' && e.from !== 'tv' && e.from !== 'rewind' && e.from !== 'alarm' && e.from !== 'toy' && e.from !== 'jingle'); // the saw is far off, and only drones. A shelf he sees coming. A TV he approves of. An alarm clock he has never once got up for. A toy car is beneath him, and so is a bell. Sea lions he ignores, on principle
   if (pal.away) {
     if (noisy) {
       pal.away += BOLT;

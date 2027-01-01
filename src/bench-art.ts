@@ -31,6 +31,55 @@ function marble(g: Ctx, x: number, y: number, r: number, c: string) {
   dot(g, '#ffffff', x - r * 0.35, y - r * 0.42, r * 0.22);
 }
 
+/** A bottle with fins and a paper nose, pointing up. `lit`: on its way. */
+export function paintRocket(g: Ctx, lit = false) {
+  if (lit) {
+    poly(g, GOLD, -7, 24, 7, 24, 0, 46);
+    poly(g, CREAM, -3.5, 24, 3.5, 24, 0, 35);
+  } else line(g, INK, 2.4, () => { g.moveTo(0, 22); g.quadraticCurveTo(2, 32, 9, 30); });
+  for (const s of [-1, 1]) {
+    poly(g, INK, 9 * s, 2, 23 * s, 27, 9 * s, 22);
+    poly(g, TEAL, 10 * s, 7, 19.5 * s, 23.6, 10 * s, 19.6);
+  }
+  box(g, INK, -12.5, -16, 25, 41, 6);
+  box(g, '#8fcabd', -10, -13.6, 20, 36, 4);
+  box(g, '#8f7cc4', -10, 3, 20, 19.4, 4); // the fuel
+  box(g, CREAM, -10, -6, 20, 7);
+  poly(g, INK, -15, -14, 0, -38, 15, -14);
+  poly(g, RED, -11, -16.4, 0, -33.6, 11, -16.4);
+  dot(g, '#ffffff', -5.5, -10, 2);
+}
+/** Wren's toy car: a can on four bottle caps, with a key in its back and a flag. Around (0, 0), about 60 long, driving right. `end`: seen from in front or behind, as on its way down or up the screen. */
+export function paintToyCar(g: Ctx, end?: 'front' | 'back') {
+  const cap = (x: number, y: number, r: number) => { dot(g, INK, x, y, r + 2); dot(g, GOLD, x, y, r); dot(g, INK, x, y, r * 0.3); };
+  const flag = (x: number) => { line(g, INK, 2.4, () => { g.moveTo(x, -10); g.lineTo(x, -33); }); poly(g, RED, x, -34, x - 14, -28.5, x, -23); };
+  if (end) {
+    flag(9);
+    for (const x of [-16, 11]) box(g, INK, x, 8, 7, 16, 3);
+    box(g, INK, -16.5, -8, 33, 26, 8);
+    box(g, '#5aa9dc', -14, -5.6, 28, 21, 6);
+    box(g, INK, -10.5, -20, 21, 15, 5);
+    box(g, CREAM, -8, -17.6, 16, 11, 3);
+    if (end === 'front') for (const x of [-8, 8]) dot(g, '#ffe7a6', x, 5, 4);
+    else {
+      line(g, STEEL, 3.6, () => { g.moveTo(0, 5); g.lineTo(0, 9); g.ellipse(-4.5, 11, 4.5, 3, 0, 0, TAU); g.ellipse(4.5, 11, 4.5, 3, 0, Math.PI, Math.PI * 3); });
+    }
+    return;
+  }
+  flag(-12);
+  line(g, INK, 4, () => { g.moveTo(-28, 3); g.lineTo(-34, 3); }); // the key
+  for (const y of [-1.5, 7.5]) dot(g, INK, -36, y, 5.2), dot(g, STEEL, -36, y, 2.8);
+  box(g, INK, -29, -8, 59, 23, 9);
+  box(g, '#5aa9dc', -26.5, -5.6, 54, 18, 7);
+  box(g, CREAM, -26.5, 2, 54, 4);
+  box(g, INK, -14, -21, 28, 16, 6);
+  box(g, CREAM, -11.5, -18.6, 23, 12, 4);
+  line(g, INK, 2.4, () => { g.moveTo(0, -19); g.lineTo(0, -6); });
+  dot(g, '#ffe7a6', 25, -1, 3.6);
+  cap(-15, 15, 8);
+  cap(16, 15, 8);
+}
+
 export const GADGET_ART: Record<Gadget, (g: Ctx, p: Palette) => void> = {
   /** Two bicycle bells, a can and a bent spoke. */
   alarm(g) {
@@ -90,6 +139,14 @@ export const GADGET_ART: Record<Gadget, (g: Ctx, p: Palette) => void> = {
     for (const [x, y, r] of [[-20, -24, 9], [-10, -31, 7], [-25, -12, 6]]) dot(g, INK, x, y, r + 2);
     for (const [x, y, r] of [[-20, -24, 9], [-10, -31, 7], [-25, -12, 6]]) dot(g, '#ffffff', x, y, r);
   },
+  rocket(g) {
+    g.save();
+    g.rotate(0.35);
+    paintRocket(g);
+    g.restore();
+  },
+  toy: (g) => paintToyCar(g),
+  bell: (g, p) => GOODS.bell(g, p),
 };
 
 export const BETTER_ART: Record<Better, (g: Ctx, p: Palette) => void> = {
@@ -174,6 +231,9 @@ export function paintWorkbench(g: Ctx, p: Palette, night: boolean, have: Record<
   if (have.soup) put(-2, -21, 0.36, () => GADGET_ART.soup(g, p));
   if (have.marbles) put(10, -15, 0.3, () => GADGET_ART.marbles(g, p));
   if (have.foam) put(22, -26, 0.34, () => GADGET_ART.foam(g, p));
+  if (have.rocket) put(-9, -25, 0.34, () => paintRocket(g));
+  if (have.toy) put(0, 7, 0.34, () => paintToyCar(g));
+  if (have.bell) put(-22, 7, 0.28, () => GADGET_ART.bell(g, p));
   if (!GADGETS.some((id) => have[id])) {
     gear(g, -14, -14, 5, p.gold);
     line(g, p.metal, 2.4, () => { g.moveTo(-3, -12); g.lineTo(9, -14); });

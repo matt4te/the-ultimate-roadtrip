@@ -19,12 +19,20 @@ Every raid starts with 3 free bottles, a fresh 10-hit bat and a bag for 5. `kit`
 - **Wren's gadgets** (`src/rules/gadgets.ts`): `alarm`, `marbles` and `soup` in the kit, and what's left in `r.gadgets`. The acts are `ga`, `gm` and `gs`. Each is used where you stand and takes a turn. Not in a hiding place, nor on a tile that already has one, and no soup at full hearts: that costs nothing. Unused ones come home, won or lost. **Changing their rules raises `RAID_RULES`.**
   - The alarm clock rings on the third turn after, for `RINGS` (6) turns, `HEAR_ALARM` (9) steps far. It works like a bottle: they hurry, hardly look around, and even one that's after you goes, unless it's right beside you. A downpour drowns it out, and Moose doesn't get up for it.
   - Marbles put the next zombie on that tile flat for `FLAT` turns, however it got there, and it forgets what it was up to. So anything that moves a zombie has to go through `treads()` or call `slip()`, and mustn't count on `z.goal` afterwards. You can walk over them.
-  - On screen they're behind one button at the end of the bag, the pouch. It swaps the buttons below for the gadgets and Back, so there's never a third row.
+  - On screen they're behind one button at the end of the bag, the pouch. It swaps the buttons below for the gadgets and Back, so there's never a third row. With more than four kinds, which only happens before the belt, they take the bag's row as well.
+- **The gadgets you point** (`isAimed()`, the same file): the bottle rocket, the toy car and the bear bell. The toy car's id is `toy`, since `&car=` is the hatchback's jobs. Tapping one in the pouch starts aiming, `point()` in `Raid.ts` shows what it would do and rings the zombies you can see who'd come, and only the button uses it up. `wouldCome()` and `wouldFollow()` are the same rules the turn uses, so the rings never lie.
+  - The rocket (`b75`, to tile 75): any floor tile, over walls and in the dark (`canLaunch()`). One noise, `HEAR_BANG` (12) steps far. Moose bolts at it.
+  - The toy car (`vN`): drives one tile a turn along `toyWay()`, until something's in the way, and needs 2 tiles at least. It makes a noise every turn, `HEAR_TOY` (6) steps far, then buzzes for `BUZZ` (3) turns where it stopped.
+  - The bear bell (`jN`): on a zombie right beside you who's awake and not after you (`clipOn()`; with nobody there `cantUse()` says `'nobody'`). It rings every turn for `JINGLES` (12) turns, `HEAR_JINGLE` (6) steps far, and is heard by everybody but him. He keeps to his rounds, and one who never walked starts to. If he notices you, they all come along behind him. Then it falls off.
+  - All three work like a bottle, so even one that's after you goes, unless it's right beside you. A downpour drowns them out. Moose doesn't get up for the car or the bell. `lureTurn()` runs them: bells first, then cars.
+  - They came without raising `RAID_RULES`: a raid without them plays exactly as before. Changing them from here on raises it.
+  - `paintToyCar()` and `paintRocket()` in `src/bench-art.ts` draw them anywhere, also outside a raid.
+  - Practice links: `&rocket=2`, `&toy=2` and `&bell=2`, or `&pack=bat,rocket,toy,bell`. With those and `?at=raid&site=video&tier=1&with=moose`: `&seed=46&did=WNNN` has a zombie to the north to clip the bell on, `&seed=3&did=E` a long way north for the car, and `&time=night&seed=65&did=WEENNWNNNE` is the bell by night.
 - **Her upgrades**: `quiet` in the kit (no hit with the bat makes a noise, but a shove still does) and one more in `rod`.
 - **The trekking poles**: `poles` in the kit, instead of the bat, so `r.bat` is 0. Their numbers are `POLES` in `raid.ts`. Walking into a zombie shoves it `back` (2) steps, without a sound, and leaves it flat for `flat` (4) turns, with its goal forgotten (`flatten()`, and the event is `tipped`). It stops early at a wall, at an armed trap or at marbles. Like any shove it works once per zombie in 8 turns (`braced`). After that there's only the `shoved` event, and it stays put. **Changing their rules now raises `RAID_RULES`.**
 - **No light**: `dark` in the kit means it stayed home, and `lit()` reaches just the tiles beside you, corners too. By day it changes nothing.
 - **Batteries** (`trip.batteries`, up to `MAX_SETS`): on a night raid one set goes in by itself, whatever light you have, also the one you start with, but only if it's packed. `setOut()` takes it from the trip, adds it to the kit's `light` and marks the raid with `batteries`, so a raid that's called off gives it back. It's gone however the raid ends. A day raid takes none. Nothing in `raid.ts` knows about them.
-- Practice links: `&batteries=2`. `&bottles=2&heads=4&gear=bat,bag,light,coat,rod,lamp`. `&did=NNE.` starts a raid with those steps taken, so it needs a `&seed`, and only holds for the current rules. `&pack=poles,coat,soup` is what you packed. `?at=raid&site=video&seed=120&tier=1&pack=poles,coat,soup&did=ENNN`, then up: a shove with the poles. `?at=raid&site=video&time=night&seed=87&tier=1&pack=bat,coat&did=WNN`: a night without a light. In `&did=`, `ga`, `gm` and `gs` are Wren's gadgets, `f81` is food tossed to tile 81, `t81` a bottle, `r81` the rod, and `pS` pulls a shelf down.
+- Practice links: `&batteries=2`. `&bottles=2&heads=4&gear=bat,bag,light,coat,rod,lamp`. `&did=NNE.` starts a raid with those steps taken, so it needs a `&seed`, and only holds for the current rules. `&pack=poles,coat,soup` is what you packed. `?at=raid&site=video&seed=120&tier=1&pack=poles,coat,soup&did=ENNN`, then up: a shove with the poles. `?at=raid&site=video&time=night&seed=87&tier=1&pack=bat,coat&did=WNN`: a night without a light. In `&did=`, `ga`, `gm` and `gs` are Wren's gadgets, `b75` is a rocket to tile 75, `vN` the toy car going north, `jN` the bell on the zombie to the north, `f81` is food tossed to tile 81, `t81` a bottle, `r81` the rod, and `pS` pulls a shelf down.
 
 ## A turn
 1. You act. A step, a wait, a throw, a hit, or finding something takes a turn. Dropping things, bumping into walls, and searching something empty don't.
@@ -223,6 +231,21 @@ Wren's gadgets and upgrades at the video store, on 2026-12-30, `GEAR=alarm,marbl
 | The rod, 3 casts | 99%, 3.4 | 96%, 3.1 | 86%, 2.5 |
 | The rod, 4 casts | 99%, 3.4 | 96%, 3.1 | 88%, 2.7 |
 | All of it | 100%, 3.7 | 99%, 3.6 | 95%, 3.2 |
+
+The rocket, the toy car and the bell, on 2026-12-31, 100 raids a case on the two harder settings, day and night:
+
+| What they bring | Video store: careful, clumsy, reckless | Brewery |
+|---|---|---|
+| The bat, no gadgets | 97, 94, 83% | 96, 92, 88% |
+| 2 alarm clocks | 98, 95, 83% | 98, 92, 88% |
+| 2 rockets | 98, 96, 87% | 99, 96, 94% |
+| 2 toy cars | 100, 97, 92% | 98, 97, 96% |
+| 2 bells | 98, 94, 84% | 96, 89, 88% |
+| All three | 100, 100, 97% | 100, 98, 98% |
+| The poles | 64, 51, 56% | 67, 54, 54% |
+| The poles and all three | 90, 82, 85% | 81, 75, 71% |
+
+No one of them makes a raid safe, and the toy car helps most. Bots get nothing out of the bell, since they don't plan around where he walks.
 
 A few points either way mean nothing. Bots only use the rod on some things and never plan ahead with a clock, so people should get more out of both. Without any of it, every site plays exactly as before.
 

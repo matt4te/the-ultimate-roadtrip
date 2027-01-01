@@ -53,7 +53,7 @@ function practiceTrip() {
   t.heads = Math.min(n('heads'), MAX_HEADS);
   t.batteries = Math.min(n('batteries'), MAX_SETS);
   t.gear = GEAR.filter((g) => q.get('gear')?.split(',').includes(g));
-  // From Wren's workbench: `&alarm=2&marbles=1&soup=1&foam=2`, `&better=bat,rod`, and `&gifted` once she has given you what the first alarm clock takes
+  // From Wren's workbench: `&alarm=2&marbles=1&soup=1&foam=2&rocket=2&toy=2` (`&car` is the hatchback), `&bell=2` from the shop, `&better=bat,rod`, and `&gifted` once she has given you what the first alarm clock takes
   for (const g of GADGETS) t.gadgets[g] = Math.min(n(g), MAX_GADGETS);
   t.better = BETTER.filter((b) => q.get('better')?.split(',').includes(b));
   if (t.better.includes('rod')) t.gear = GEAR.filter((g) => g === 'rod' || t.gear.includes(g));
@@ -169,7 +169,7 @@ function practiceTrip() {
   const out = setOut(t, site);
   if (q.has('seed')) out.raid!.seed = n('seed'); // the very raid asked for
   if (q.has('tier')) out.raid!.tier = Math.min(n('tier'), 2);
-  out.raid!.acts = (q.get('did')?.match(/[ftr]\d+|[cp][NESW]|g[amsf]|./g) ?? []).map((a) => (a === 'w' ? 'whistle' : a === 'h' ? 'hand' : a)).filter(isAct); // steps already taken, such as `NNE.`, with `w` for a whistle, `h` for giving Wren her parts, `f15` for food tossed to tile 15, `r15` for the rod cast there `cN` for sending Cumin up, and `pS` for backing down with the shelf above you, and `ga`, `gm`, `gs` and `gf` for the alarm clock, the marbles, the soup and the foam bottle
+  out.raid!.acts = (q.get('did')?.match(/[ftrb]\d+|[cpvj][NESW]|g[amsf]|./g) ?? []).map((a) => (a === 'w' ? 'whistle' : a === 'h' ? 'hand' : a)).filter(isAct); // steps already taken, such as `NNE.`, with `w` for a whistle, `h` for giving Wren her parts, `f15` for food tossed to tile 15, `r15` for the rod cast there `cN` for sending Cumin up, and `pS` for backing down with the shelf above you, and `ga`, `gm`, `gs` and `gf` for the alarm clock, the marbles, the soup and the foam bottle, `b15` for a bottle rocket to tile 15, `vN` for letting the toy car go up, and `jN` for the bear bell on the zombie above you
   return out;
 }
 
