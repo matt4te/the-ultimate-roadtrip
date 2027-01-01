@@ -67,7 +67,7 @@ import { buildSuv, canBuildSuv, canGetIn, carGoes, hearPitch, isQuiet, keyHome, 
 import type { Lately } from '../src/towns/index.ts';
 import { hasCard, POSTCARDS } from '../src/talks/postcards.ts';
 import { INTRO } from '../src/talks/intro.ts';
-import { perform, TUNES, type Tune } from '../src/tunes.ts';
+import { perform, REGIONS, tuneFor, TUNES, type Mood, type Tune } from '../src/tunes.ts';
 import * as dogTalk from '../src/talks/cumin.ts';
 import * as wrenTalk from '../src/talks/wren.ts';
 import { morning, STRIP } from '../src/talks/left.ts';
@@ -2838,15 +2838,15 @@ for (let seed = 0; seed < 50; seed++)
   }
 
 // ---- The music ----
-for (const [mood, { day, night }] of Object.entries(TUNES))
-  for (const [when, tune] of Object.entries<Tune>({ day, night })) {
-    const which = `${mood} ${when}`;
+for (const { from, tunes } of REGIONS) for (const [mood, both] of Object.entries(tunes))
+  for (const [when, tune] of Object.entries<Tune>(both)) {
+    const which = `${mood} ${when}, from ${from} on`;
     for (const bar of Object.values(tune.parts).flat(2)) {
       const picks = bar.split(' ');
       assert(picks.length === 8, `eight picks to a bar in ${which}: ${bar}`);
       for (const one of picks.filter((x) => x !== '-')) {
         const notes = one.split('+');
-        assert(notes.every((n) => /^[1-6]\.\d+[h/~,]*$/.test(n)), `can be read, in ${which}: ${bar}`);
+        assert(notes.every((n) => /^[1-6]\.\d+[h/=~,]*$/.test(n)), `can be read, in ${which}: ${bar}`);
         assert(new Set(notes.map((n) => n[0])).size === notes.length, `one note to a string in ${which}: ${bar}`);
       }
     }
@@ -2859,6 +2859,19 @@ for (const [mood, { day, night }] of Object.entries(TUNES))
       last = way;
     }
   }
+{
+  const at = (name: string) => TOWNS.findIndex((t) => t.name === name);
+  const starts = REGIONS.map((r) => at(r.from));
+  assert(starts[0] === 0 && starts.every((s, i) => i === 0 || s > starts[i - 1]), 'each region starts in a town, further on than the one before');
+  for (const mood of Object.keys(TUNES) as Mood[]) for (const night of [false, true]) {
+    const when = night ? 'night' : 'day';
+    assert.equal(tuneFor(mood, night), TUNES[mood][when], 'without a trip, it plays the first tunes');
+    for (const town of ['Forks', 'Aberdeen', 'Astoria', 'Portland']) assert.equal(tuneFor(mood, night, at(town)), TUNES[mood][when], `${town} sounds like the coast`);
+    for (const town of ['Burns', 'Boise']) assert.equal(tuneFor(mood, night, at(town)), tuneFor(mood, night, at('Bend')), `${town} sounds like Bend`);
+  }
+  for (const mood of ['camp', 'town', 'raid', 'ride'] as const) for (const night of [false, true]) assert.notEqual(tuneFor(mood, night, at('Bend')), tuneFor(mood, night), `Bend has its own for ${mood}`);
+  for (const song of ['song0', 'song1', 'song2'] as const) assert.equal(tuneFor(song, true, at('Burns')), TUNES[song].night, 'the jukebox keeps its songs');
+}
 // ---- The last roundabout in Bend: everybody finds the way out, in one line ----
 for (const many of [4, 6, 7]) for (let wait = 0; wait < 60; wait++) for (const secs of [1 / 60, 1 / 10]) {
   const r = goingRound(many);
@@ -4604,6 +4617,7 @@ for (const many of [4, 6, 7]) for (let wait = 0; wait < 60; wait++) for (const s
     return who;
   };
   let hidden = 0;
+  let behind = 0; // the still, where only a head shows too
   let sets = 0;
   for (const [town, { name }] of TOWNS.entries())
     for (let seed = 0; seed < 30; seed++) {
@@ -4629,9 +4643,22 @@ for (const many of [4, 6, 7]) for (let wait = 0; wait < 60; wait++) for (const s
           assert(full.cells.every((t, i) => (t ? !isUsable(t) || near1({ x: i % c.w, y: Math.floor(i / c.w) }) : can.has(i))), `${where}: and everything else is in reach`);
           sets++;
           if (who.wren && thingAt(c, { x: who.wren.x, y: who.wren.y + 1 }) === 'car') hidden++;
+          if (c.back && [who.moose, who.cumin, who.wren].some((s) => s && s.x === c.back!.x && s.y + 1 === c.back!.y)) behind++;
         }
     }
   assert(hidden < sets * 0.03, `Wren is hardly ever half hidden behind the car: ${hidden} of ${sets}`);
+
+  // ---- Found in the rehearsal for the whole playtest ----
+  assert(behind < sets * 0.02, `and hardly anybody is half hidden behind the still: ${behind} of ${sets}`);
+  // Dad's star lady can only have seen you once you've been out at night
+  const nights = (t: Trip) => [0, 1, 2, 3, 4, 5, 6, 7].map((n) => LOOKS[4].camp.radio({ ...t, half: n * 2 + 1 }));
+  const inBend: Trip = { ...newTrip(4, 'Riley', 5), town: 4, reached: 4 };
+  assert(!nights(inBend).some((s) => /star lady saw you/.test(s)) && nights({ ...inBend, won: { video: 1 } }).some((s) => /star lady saw you/.test(s)));
+  // Nobody says what stopped being true: that Dad can't hear you, that there's no car yet, or that there are trees around the barn
+  for (const [id, last] of [['radio', 1], ['driver', 1], ['squirrel', 4]] as const) {
+    const only = TALKS.filter((k) => k.id === id);
+    for (let town = 0; town < 7; town++) assert.equal(!!nextTalk({ ...newTrip(4, 'Riley', 5), town, reached: town, moose: 3, half: 2 }, 'moose', only), town <= last, `${id} in town ${town}`);
+  }
 }
 // ---- Learning a new item by using it ----
 /** A trip with that one still to learn. */

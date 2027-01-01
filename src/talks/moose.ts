@@ -6,10 +6,11 @@ import type { Story, Talk } from '../rules/friends.ts';
 /** What he thinks of you, by level. The panel shows it by his name. */
 export const LEVELS = ['Tolerates you', 'Used to you', "Likes you (don't tell)", 'Trusts you', 'Freaking family'];
 
-/** One each half-day, in this order. `town`: only there. `fitted`: only with that in the car, and then it comes first. The id is saved, so never change one. */
+/** One each half-day, in this order. `town`: only there. `until`: up to that town, and no later. `fitted`: only with that in the car, and then it comes first. The id is saved, so never change one. */
 export const TALKS: readonly Talk[] = [
   {
     id: 'radio',
+    until: 1, // from Astoria on, Dad can hear her
     line: '“You talk to that radio like he can hear you.”',
     replies: [
       { say: "He can't. I do it anyway.", back: "“Talking to someone who isn't listening. I do that with YOU, every freaking day.”" },
@@ -29,6 +30,7 @@ export const TALKS: readonly Talk[] = [
   {
     id: 'squirrel',
     when: 'day',
+    until: 4, // no trees by Burns' barn
     line: "“I went exploring. Past the trees. There's a stump out there that thinks it's better than me.”",
     replies: [
       { say: "Don't go too far, okay?", back: "“I'm a cat, not a freaking balloon. I come back.”" },
@@ -95,6 +97,7 @@ export const TALKS: readonly Talk[] = [
   },
   {
     id: 'driver',
+    until: 1, // Aberdeen's hatchback is a real car
     line: '“When we get a real car, who drives?”',
     replies: [
       { say: 'You nap. I drive.', back: '“And I pick the music. And the window. This is freaking even better than I hoped.”', liked: true },

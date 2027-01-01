@@ -116,6 +116,8 @@ export const BEND: TownLook = {
       `“${t.name}, go outside and look up. ...You ARE outside. Well, look up. I'm looking too. Same ones. I checked.”`,
       "“There's a lady on here at night who names the stars. After her cats. We're up to Mister Pickles.”",
       "“Can you hear the river? Hold the radio up to it. ...Oh, that's nice. Leave it there a minute.”",
+      // A raid sets out from the street or ends there, and one of the two is at night, when she's out
+      ...(t.won.video || t.won.brewery ? ["“The star lady saw you go by! She says you're real. I KNEW you were real. It's just nice to hear it.”"] : []),
       ...(t.calls.wren === HEARD ? ['“Is the bird up on her bike, looking at the sky? Tell her it\'s bedtime. ...Tell her five more minutes.”'] : []),
     ] : [
       `“Morning, ${t.name}! Your dot hasn't moved. I've never been so glad to see a dot not move.”`,

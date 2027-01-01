@@ -10,6 +10,9 @@ export type Guitar = { ring: number; bright: number; pick: number; body: [number
 /** Steel strings on a big old acoustic, played with the thumb and fingers. Matt picked it over nylon and an old electric. */
 export const STEEL: Guitar = { ring: 5, bright: 0.6, pick: 0.19, body: [[108, 4, 2.5], [215, 4, 2.5], [430, 2.5, 1.5], [1700, -3, 0.8], [3200, 2, 1]], click: 0.12 };
 
+/** The same guitar with a glass bottleneck on the string, which keeps it ringing. */
+export const GLASS: Guitar = { ...STEEL, ring: 8, click: 0.06 };
+
 /** A bell or dip in the tone, in place. */
 function peak(d: Float32Array, f: number, db: number, q: number) {
   const a = 10 ** (db / 40);

@@ -175,7 +175,7 @@ export const STORIES: Partial<Record<number, Story>> = {
     { line: '“I waited really well. Then it went quiet, and I came out, and there was nobody. I checked ALL the houses.”', replies: ['They left without you?', 'What did you do?'] },
     { line: '“They were in a hurry. So I went where it was still loud. And there they were! Big, and wet, and yelling!”', replies: ['The sea lions.', "Didn't they mind you?"] },
     { line: "“I lay down at the edge. The big one looked at me. Then he moved his elbow. So I stayed! That's the whole thing.”", replies: ['I like that one.', "I'm glad you stayed."] },
-    { line: "Moose hasn't said a word. He looks at the river for a while. Then he moves over a few inches.", replies: ['Say nothing.'] },
+    { line: "Moose hasn't said a word. He looks at his own paws for a while. Then he moves over a few inches.", replies: ['Say nothing.'] },
   ],
 };
 

@@ -198,7 +198,7 @@ export function dogSeat(c: Camp, you: Spot, moose: Spot | null): Spot | null {
   const i = c.cells.indexOf('tent');
   const tent = { x: i % c.w, y: Math.floor(i / c.w) };
   const all = c.cells.map((_, i) => ({ x: i % c.w, y: Math.floor(i / c.w) }));
-  const off = (s: Spot) => Math.abs(Math.hypot(s.x - tent.x, s.y - tent.y) - 2) + (moose && steps(s, moose) < 2 ? 1.5 : 0) + (s.y < tent.y ? 1.2 : 0) + (behindCar(c, s) ? 1 : 0); // Moose has rules about how near, and in front of the tent there's more light
+  const off = (s: Spot) => Math.abs(Math.hypot(s.x - tent.x, s.y - tent.y) - 2) + (moose && steps(s, moose) < 2 ? 1.5 : 0) + (s.y < tent.y ? 1.2 : 0) + (behindCar(c, s) ? 2 : 0); // Moose has rules about how near, and in front of the tent there's more light
   const free = all.filter((s) => !same(s, you) && !(moose && same(s, moose)) && !thingAt(c, s)).sort((a, b) => off(a) - off(b));
   const alone = (s: Spot) => roomFor(c, [s, ...(moose ? [moose] : [])]);
   // With room for someone right beside him, for later on (sitBy() in together.ts)

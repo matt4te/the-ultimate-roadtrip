@@ -35,7 +35,7 @@ Only what Matt has said or approved is under "Decided". The rest is Claude's pro
 
 **Sound.** On from the start, with a switch in the menu, and the game is just as playable on mute: sound never tells you something the screen doesn't. Quiet, with loud moments: footsteps and groans sit low, and what carries is loud, such as a bottle, a bark, the saw or a downpour. Made in code first, with nothing downloaded. Matt found the first five fine for now.
 
-**Music.** Agreed on 2026-12-30: warm, dusty road-trip guitar, for camp, town, raids and rides, by day and by night. On raids it's sparse and tense. It has a switch of its own. Played on steel strings, which Matt picked over nylon and an old electric.
+**Music.** Agreed on 2026-12-30: warm, dusty road-trip guitar, for camp, town, raids and rides, by day and by night. On raids it's sparse and tense. It has a switch of its own. Played on steel strings, which Matt picked over nylon and an old electric. Each stretch of the country gets tunes of its own. The desert, from Bend on, has the same guitar in an open tuning, with a bottleneck and a faint echo. Matt heard its first tune on 2027-01-01 and liked it.
 
 **Shape.** One linear journey that always moves forward. The only loops are the raids within a town. It's long and slow to progress, a game to kill time with, so there are 30 towns, listed in `docs/JOURNEY.md`.
 
@@ -451,7 +451,7 @@ Burns' two upgrades: bag + string is a drawstring, and the first bite of each ra
 - The list of goals says “Get the car running”, so the still stays a surprise.
 
 **Bend's street** (built). Matt chose to keep both people at night, on 2026-12-30. All the words are first drafts, and so is the rest:
-- **At night** (agreed): the lady from Dad's radio, who names the stars after her cats, in a lawn chair with her radio. She knows who you are, because Dad talks about you, and she named a star after you. And somebody on a ladder who is putting up the googly eyes, and denies it. They sell nothing.
+- **At night** (agreed): the lady from Dad's radio, who names the stars after her cats, in a lawn chair with her radio. She knows who you are, because Dad talks about you, and she named a star after you. Once you've been on a raid in Bend, Dad says on the radio that she saw you go by (first draft). And somebody on a ladder who is putting up the googly eyes, and denies it. They sell nothing.
 - **By day:** somebody in an inner tube in the middle of the road, waiting for the river.
 - **The sculptures:** a deer, a ball called Doug, a salmon and a knot. Tap one and its eyes roll.
 - **The shop** is called “Leave No Trace”. It sells the trekking poles and the bear bell.
