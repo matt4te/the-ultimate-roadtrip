@@ -364,7 +364,7 @@ Bend's two upgrades: bat + scrap makes your hits quiet, and rod + part gives one
 3. **The panel** is at the solar farm. It takes no room in your bag, and if you lose the raid it's back there. Once it leans against your tent, the radio works again, and Dad is still in the middle of his sentence. He never noticed.
 4. **The solar sidecar** takes more parts and scrap than the SUV did. The panel goes on Wren's sidecar, which is its upgrade, and keeps the car charged for good. Then you pack 16 food and 12 scrap.
 
-**The SUV** is white and boxy, with 5 seats: you and four friends. It isn't old or beat up. It looks like a Rivian, from photos Matt sent (2027-01-01): a dark roof, a slanted white pillar, black around the wheels, upright headlights and one red light across the back. There's no badge. It gets replaced later only because there are more of you. It takes the place of the sedan and the station wagon (Matt, 2026-12-30).
+**The SUV** is white and boxy, with 5 places: you drive, Moose has the passenger seat, Cumin the trunk, and the two back seats are open. Wren never counts, because she rides her bike wherever possible (Matt, 2027-01-01). It isn't old or beat up. It looks like a Rivian, from photos Matt sent (2027-01-01): a dark roof, a slanted white pillar, black around the wheels, upright headlights and one red light across the back. There's no badge. It gets replaced later only because there are more of you. It takes the place of the sedan and the station wagon (Matt, 2026-12-30).
 - **Built:** the key is kept, Wren builds the SUV for it and 2 parts, and everything on the hatchback moves over. It won't start, the radio goes quiet, and the shopkeeper's pitch opens the gate to the solar farm. Once the panel is home Dad finishes his sentence, and Wren builds the solar sidecar. The car starts, and its lights work at camp.
 - First drafts (Claude's), until Matt has played it: all the words. The hatchback's shell gets the sheet and the sunny spot, with a note: “Gone driving. Back by nine.” The radio dies because it ran off the car.
 
@@ -433,7 +433,7 @@ Burns' two upgrades: bag + string is a drawstring, and the first bite of each ra
 - **Where the solar farm will be:** a gate, chained twice, with no fence on either side of it, and a sign hanging the wrong way round.
 - **The billboard** is for ice cream, 212 miles away.
 
-**Still open after Burns.** Boise has no new companion (Matt, 2027-01-01), so the SUV's last seat stays free there. Still open: where the minivan comes, and where the new companions join. Matt wants to decide that after he has played Burns. The SUV holds four friends, and the fifth, the nurse, joins in Durango (11), so on the current list a bigger car has to come before then. Claude suggests the minivan in Salt Lake City (9), and armor for it in Amarillo (13).
+**Still open after Burns.** Boise has no new companion, and the minivan stays in Amarillo (13) (Matt, 2027-01-01). Wren doesn't take a seat, so the SUV has room for two more: the nurse, who joins in Durango (11), and one other. Still open: where the raccoon joins. Claude suggests a town between 8 and 12, while there's a seat.
 
 **Crafting, packing and Bend, the details** (Claude's, not agreed).
 - Every number and price, to check with the bots before Matt plays. With so little packed, raids get harder than before, so Bend's zombies may have to start gentler.
@@ -534,7 +534,7 @@ Burns' two upgrades: bag + string is a drawstring, and the first bite of each ra
 - **The milestones:** find the pipe and the cannon, build the launcher, and pack 16 food and 12 scrap.
 - Both raids are open from the start, with about 1 part by day and 2 by night in each. That should come to 6 or 7 raids, a little less than Burns, because friends bring supplies too.
 
-**What Boise changes for others** (Claude's). Without the raccoon, the SUV's fourth seat is free for the nurse in Durango (11), so the minivan can stay in Amarillo (13). In Twin Falls (8) the launcher could shoot a rope across the canyon, to repair the bridge.
+**What Boise changes for others** (Claude's). In Twin Falls (8) the launcher could shoot a rope across the canyon, to repair the bridge.
 
 **Ideas from other games, the details** (Claude's, not agreed). 2 or 3 favors a town, tried in Portland first, and "the first raid" meaning the first in each town. All the postcards are on Dad's fridge in the finale.
 
@@ -661,7 +661,7 @@ Burns' two upgrades: bag + string is a drawstring, and the first bite of each ra
 - **What she likes in a reply:** being taken seriously, or argued with. She can't stand being called cute, or being told she's right too fast.
 - **Tapping her** opens the talk, like the others, with a button for work on the car while there's any to do. The workbench keeps its own tap. Her everyday lines stay, as what she says once you've talked. A story that's ready shows a "!", but the sidecar goes first.
 - **To start with:** about 12 conversations, with one of their own for Portland, Bend, the workbench and each thing she builds on the car. In Burns, one about the solar sidecar.
-- **To build it:** she becomes a third `Companion` in `src/rules/friends.ts`, once `trip.wren` is `RIDDEN`. New for her are the point for building, which needs its own half-day in the save, and gadgets as something she leaves. Levels 4 and 5 stay shut until their towns are picked and their stories written.
+- **To build it:** she becomes a third `Companion` in `src/rules/friends.ts`, once `trip.wren` is `RIDDEN`. New for her are the point for building, which needs its own half-day in the save, and gadgets as something she leaves. Level 4 opens in Boise. Level 5 stays shut until its town is picked. Both need their stories written.
 - **Kevin, as proposed here,** is the 10 mm wrench that went missing in March. That fits the three lines about him already in the game: the lockers full of his stuff, the noise in the car that's named after him, and what he said about the mountains, which she'll tell him “if I see him”.
 
 Her story at level 2, “Hold the flashlight”:

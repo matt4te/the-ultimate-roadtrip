@@ -6,12 +6,14 @@ The cities emptied out, so a town's size in the game is how many people live the
 
 Every town has a new idea of its own, so the raids don't blur together. Moving on also takes supplies for the road. What that costs goes up until Portland, at 16 food and 12 scrap, and then stays there. A town can ask for more as its own gimmick, if it also gives you a way to earn it.
 
+The number after a vehicle is how many friends ride in it. Wren never counts: she rides her bike on the outside wherever possible (Matt, 2027-01-01).
+
 | # | Town | New here | Main milestone |
 |---|---|---|---|
 | | **Bike** (1 companion) | | |
 | 1 | Forks, WA | The basics: raids, a small shop, a mechanic. Companion: **Moose the cat** | Find Moose and fix the bike |
 | 2 | Aberdeen, WA | Rain, which covers your noise | Build the hatchback |
-| | **Rusty hatchback** (3) | | |
+| | **Rusty hatchback** (2) | | |
 | 3 | Astoria, OR | Sea lions, which bark at anyone close and draw zombies. Companion: **Cumin the dog** | Win Cumin over |
 | 4 | Portland, OR | Moving things around. Companion: **Wren, the teen mechanic**. A small night market | Rescue Wren |
 | 5 | Bend, OR | Crafting: put any two things together. Packing: one hand and 3 loops on a raid | Brew your own fuel |
@@ -80,7 +82,7 @@ A wildcard town is a big, rare change of direction with an intro and mini games 
 - What it takes to leave a stopover. Little or nothing would be best, since there's hardly a way to earn supplies there.
 - A town about car battles, maybe one of the next ones (Matt's idea, 2027-01-01). The potato launcher is already on the car's hood by then. Claude suggests Moab (10), where fighting starts and the milestone is opening the canyon road. It has to work without quick fingers.
 - Salt Lake City (9) needs a milestone. Ideas: the cult and the shop owner both want to dress you, and notice what you're wearing, so the mirror matters there. The milestone could be getting them to put on one fashion show together.
-- Where the minivan comes, and where the new companions join. Matt will decide after playing Burns. The SUV holds four friends, and the fifth joins in Durango (11), before the minivan in Amarillo (13).
+- Where the raccoon joins. The SUV has two open back seats, one of them for the nurse in Durango (11), and the minivan stays in Amarillo (13) (Matt, 2027-01-01). Claude suggests a town between 8 and 12.
 - Whether Branson's scammers and its con artist fit a wildcard town, or move.
 - Fits already: Twin Falls' bridge repair (8) for crafting, and Roswell (12) and Dodge City's raider boss (14) for fighting.
 - Other first stops in a new vehicle, where a later wildcard could go: Vicksburg (19), with its riverboat, looks best, then Birmingham (22) and Macon (26).

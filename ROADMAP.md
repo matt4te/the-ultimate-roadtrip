@@ -128,6 +128,7 @@ What waits for Matt to play it, gathered from the sections above and below.
 - [ ] Wren at level 3, in Bend: whether the alarm clock or marbles she leaves now and then make raids too easy, and the words of her two scenes with Cumin and Moose
 - [ ] The SUV, in Burns: the new car on his phone, the words, and whether the click comes as a surprise
 - [ ] The solar sidecar, in Burns: how Dad comes back, whether 5 parts and 10 scrap is a fair price, and whether charged batteries make nights too easy
+- [ ] Burns from start to finish, now on a real trip: does food feel tight? A raid brings about 1.7, against 3.1 in Bend. Bots take 8 raids with the shop's help, and 18 for the food alone without it. Also the new lines about the solar sidecar
 - [ ] Burns' road out, by day and by night: whether doing nothing is funny, and how the fan sounds, which nobody has judged yet
 - [ ] Then decide whether "Rethink how raids play" should come sooner. Not before
 
@@ -150,11 +151,11 @@ Any time, beside bigger work. The first three came from comparing the game with 
 - [x] Nobody at camp is ever boxed in: you can always walk up to everyone, the workbench, the book and the still. A test checks it on every build
 - [x] The still shows behind the car on the rides, the map and the title screen
 - [x] On Portland's map, the label “Bend · not open yet” ran slightly past the frame. Bend is open now, so it's gone
-- [ ] On Portland's map, Portland's own name runs slightly past the frame on 375 px wide phones
+- [x] On Portland's map, Portland's own name runs slightly past the frame on 375 px wide phones
 - [ ] On a raid, the line at the top wraps to two when it's long, such as “Bat 15 · Moose hiding”
 - [ ] Dad mentions on the radio that the lady who names the stars has met you, on Bend's street at night
-- [ ] In Burns, the solar saleswoman reacts once her first customer has a panel
-- [ ] Moose and Cumin each get a conversation about the solar sidecar
+- [x] In Burns, the solar saleswoman reacts once her first customer has a panel
+- [x] Moose and Cumin each get a conversation about the solar sidecar
 
 ## Fourth town
 Portland, where Wren the teen mechanic is. Designed with Matt on 2026-12-30 (details in `docs/DESIGN.md`). Real trips can go there and finish it since 2026-12-30. Favors and Wren on raids are still to come.
@@ -194,7 +195,7 @@ Bend, where crafting starts: bring your own trick. Designed with Matt on 2026-12
 - [ ] After the video store: an overdue tape at camp, with a late fee that keeps growing
 
 ## Sixth town
-Burns: everyone wants to be comfortable. By day the zombies look for shade, and by night for warmth. Designed with Matt on 2026-12-30 (details in `docs/DESIGN.md`). In build order, one session each. The two raids can be built side by side once the street is in, if they agree who edits the shared raid files. The SUV needs both.
+Burns: everyone wants to be comfortable. By day the zombies look for shade, and by night for warmth. Designed with Matt on 2026-12-30 (details in `docs/DESIGN.md`). Real trips can go there and finish it since 2027-01-01. String is still to come.
 - [x] Design it with Matt
 - [x] The ride there, with the hitchhiker nobody lets in and the card that introduces hitchhikers, its camp in the round barn, and Dad's first call
 - [x] Its street by day and night: the solar saleswoman's shop, the town poet, the lady with the last ice cube, the ball of string, and the haystack to search. The shop also needs words for the trekking poles, which it sells to anyone who skipped them
@@ -205,8 +206,23 @@ Burns: everyone wants to be comfortable. By day the zombies look for shade, and 
 - [ ] String, its material: its gadgets and two upgrades. And the shop's foil blanket and solar tile. The bots check whether the blanket is too strong
 - [x] The ride to Burns, driven yourself. Its trick: once the sky melts, only what has a shadow is real. You have to stop for the hitchhiker
 - [x] The road out, where you do nothing until the billboard's shade moves, and at night until the sun comes up. And Burns' postcard. Practice links only
-- [ ] Open Burns for real trips, after the bots' check of the whole town: how many raids the SUV, the solar sidecar and the road's supplies take
-- [ ] Once Matt has played it: decide with him where the minivan comes, and where new companions join. The SUV holds four friends, and the fifth joins in Durango (11), before the minivan in Amarillo (13)
+- [x] Open Burns for real trips, after the bots' check of the whole town. They take about 8 raids
+- [x] Decide where the minivan comes: it stays in Amarillo (13). Wren rides her bike and never takes a seat, so the SUV has two open back seats
+
+## Seventh town
+Boise, the potato town: put something in its place. Designed with Matt on 2027-01-01 (details in `docs/DESIGN.md`). In build order, one session each. Nothing is built yet.
+- [x] Design it with Matt
+- [ ] The ride there, where boxes of beavers land on their shadows, its camp in a giant potato, Dad's first call, and the potato hat for the mirror
+- [ ] Its street by day and night: the auctioneer's shop with ordinary goods, the shepherd, the party host, the potato truck, and the giant potato hanging over the road out
+- [ ] The first raid: the State Capitol, where guards notice what's missing, so you leave a potato in its place. The launcher's pipe and the road map are in there
+- [ ] The second raid: the blue football field, where everybody wants the ball. The T-shirt cannon is in the mascot's locker
+- [ ] The road map, to open at camp and from the menu, and Dad's second call. It needs the Capitol. At camp the launcher will be on the hood too, so the map needs a spot beside it
+- [ ] Friends go out on their own while you raid, and never fail. What they bring mustn't be too strong: the bots check that it saves one raid a town at most
+- [ ] The potato launcher, built with Wren and bolted to the hood (`docs/look/boise-launcher.png`), the main milestone. It needs both raids
+- [ ] The road out, where you aim the launcher yourself, and Boise's postcard
+- [ ] Potatoes, its material: the gadgets with the snack tin, two upgrades, the opera glasses and the SOLD sticker. String has to come first
+- [ ] Wren's friendship at level 4, with its story and the second stool. It needs the launcher
+- [ ] Open Boise for real trips, after the bots' check of the whole town: 6 or 7 raids is the aim
 
 ## The shape of the journey
 From Matt on 2026-12-29, and settled with him on 2026-12-30. Details in `docs/JOURNEY.md`. Portland, in the section above, is a raiding town and comes before all of these.
@@ -214,7 +230,7 @@ From Matt on 2026-12-29, and settled with him on 2026-12-30. Details in `docs/JO
 - [x] Supplies for the road stop going up after Portland, at 16 food and 12 scrap. A town can ask for more as its own gimmick, if it also gives you a way to earn it
 - [ ] Stopover towns, among the 30: short stops with one small challenge for the team you already have, such as a strange landmark or car trouble. No raid and no new character needed. Decide which towns, what it takes to leave one (Claude suggests little or nothing), and how they differ from wildcard towns. Claude suggests Twin Falls (8) first, then Macon (26) and Waycross (28)
   - [ ] Later on, one can be a hard fight, once fighting is in the game, or a hitchhiker who rides along for a while
-- [x] Something to play on the rides: you drive there yourself. Hold to drive, slide to steer, lift to stop. In for Aberdeen (puddles), Astoria (wind on the bridge), Portland (hedges) and Bend (tumbleweeds), and on practice links for Burns (mirages)
+- [x] Something to play on the rides: you drive there yourself. Hold to drive, slide to steer, lift to stop. In for Aberdeen (puddles), Astoria (wind on the bridge), Portland (hedges), Bend (tumbleweeds) and Burns (mirages)
 - [ ] Every later ride is one you drive, with a trick of its own
 - [ ] Every new town from Boise on adds one thing to wear at the mirror (`PIECES` in `src/rules/look.ts`)
 - [x] Design crafting (towns 5 to 10)
@@ -226,7 +242,8 @@ From Matt on 2026-12-29, and settled with him on 2026-12-30. Details in `docs/JO
 - [ ] Salt Lake City (9): design it with Matt. It's the fashion and design town, with the cult of beige and their feud with the fashion shop owner. It still needs a milestone
 - [ ] All equipment moves from car to car, always
 - [ ] Memphis (18) needs its own take on music, because Burns' dance hall comes close
-- [ ] Design fighting (towns 10 to 15)
+- [ ] Design fighting (towns 10 to 15). The first weapon is Boise's potato launcher
+- [ ] A town about car battles, maybe one of the next ones. Claude suggests Moab (10), where fighting starts. It has to work without quick fingers
 - [ ] Design farming (towns 15 to 20)
 - [ ] Wildcard towns: design the first, Branson (16), and decide on the later ones. A different direction and loop, with its own intro and mini games, and no raids
 
@@ -235,8 +252,8 @@ Each town from here on is mostly data, plus one new idea of its own, so that 30 
 - [ ] The car tiers, each with room for more companions
 - [ ] Raiders, who fight differently from zombies
 - [ ] Weapon stores
-- [ ] Companion raids: a limited number go, and bigger groups do better
 - [ ] New site types, puzzles and companions
+- [ ] Pick the raccoon's town. Claude suggests one between 8 and 12, while the SUV has a seat
 
 ## Rethink how raids play
 Matt wants to get through a few towns first. It sits before the van towns because every site built until then would need reworking too.
@@ -257,7 +274,7 @@ Matt wants to get through a few towns first. It sits before the van towns becaus
 
 ## Later, not to be forgotten
 From comparing the game with others. Matt wants these, but not yet.
-- [ ] Wren's friendship at levels 4 and 5, with the second stool, a wrench of your own and her third scene. First pick their towns with Matt
+- [ ] Wren's friendship at level 5, with a wrench of your own and her third scene. First pick its town with Matt
 - [ ] Raid twists, shown before you go, such as a power cut
 - [ ] Two companions along on one raid
 - [ ] Packing the trunk as a small puzzle when you leave a town
