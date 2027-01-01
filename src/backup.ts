@@ -6,23 +6,44 @@ import { button, el, panel } from './ui.ts';
 
 const about = (t: Trip) => `${t.name}, day ${dayNumber(t.half)}`;
 
+/** The trip's code, and a button that copies it. If the browser won't, the code is there to copy by hand. */
+function codeOf(trip: Trip, kind = '', copied = () => {}) {
+  const mine = el('textarea', { label: 'Your backup code' });
+  mine.readOnly = true;
+  mine.value = makeCode(trip);
+  mine.onfocus = () => mine.select();
+  const copy = button('Copy code', async () => {
+    try {
+      await navigator.clipboard.writeText(mine.value);
+      copy.textContent = 'Copied';
+      copied();
+    } catch {
+      mine.hidden = false;
+      mine.focus();
+      mine.select();
+      copy.textContent = 'Press and hold the code to copy';
+    }
+  }, kind);
+  return { mine, copy };
+}
+
+/** The reminder as you leave a town, for a card that has its own button to go on: it's as easy to skip as not tapping it. The code is the trip as it's saved right then. */
+export function copyReminder() {
+  const trip = theTrip();
+  if (!trip) return null;
+  const words = el('p', { text: 'Your trip lives only on this phone. Keep a copy in your notes.' });
+  words.setAttribute('aria-live', 'polite');
+  const { mine, copy } = codeOf(trip, 'gold', () => (words.textContent = 'Now paste it into your notes. “Backup code” in the menu brings it back.'));
+  copy.textContent = 'Copy my backup code';
+  mine.hidden = true; // only if the button can't copy it
+  return el('div', { class: 'keep' }, words, mine, copy);
+}
+
 export function openBackup(onRestore: () => void) {
   const trip = theTrip();
   const kids: Node[] = [];
   if (trip) {
-    const mine = el('textarea', { label: 'Your backup code' });
-    mine.readOnly = true;
-    mine.value = makeCode(trip);
-    mine.onfocus = () => mine.select();
-    const copy = button('Copy code', async () => {
-      try {
-        await navigator.clipboard.writeText(mine.value);
-        copy.textContent = 'Copied';
-      } catch {
-        mine.focus();
-        copy.textContent = 'Press and hold the code to copy';
-      }
-    });
+    const { mine, copy } = codeOf(trip);
     kids.push(el('p', { text: `Your trip so far (${about(trip)}). Keep this code somewhere safe, like your notes.` }), mine, copy);
   }
   const theirs = el('textarea', { label: 'A code to restore' });

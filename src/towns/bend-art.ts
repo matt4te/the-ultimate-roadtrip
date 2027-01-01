@@ -109,6 +109,27 @@ export function paintFlipFlop(g: Ctx) {
   line(g, '#fff6dc', 1.8, () => { g.moveTo(-2, -4); g.quadraticCurveTo(1, -5, 6, -1.4); g.quadraticCurveTo(1, 1, -2, 3.2); });
 }
 
+/** A video tape in its box, on the ground around (0, 14), with a fire on the cover and a sticker that says it's late. */
+export function paintTape(g: Ctx, night: boolean) {
+  oval(g, 'rgba(40,25,50,.28)', 2, 21, 19, 4.5);
+  g.save();
+  g.translate(0, 9);
+  g.rotate(-0.1);
+  box(g, '#1f1a2b', -12, -18, 27, 31, 2);
+  box(g, '#3a3047', -15, -18, 25, 31, 2);
+  box(g, '#7d2f2f', -12.5, -15, 20, 19, 1);
+  // The fireplace
+  box(g, '#2f2635', -9, -9, 13, 13, 1);
+  poly(g, '#f08a3c', -7, 4, -6, -3, -4, -1, -2, -8, 0.5, -2, 2, -4, 2.5, 4);
+  poly(g, '#ffd873', -4.5, 4, -2, -3, 0.5, 4);
+  box(g, '#f8e3b8', -12.5, 6, 20, 4, 0.5);
+  g.translate(8, -15);
+  g.rotate(0.2);
+  box(g, night ? '#e8c35a' : '#ffd23c', -9, -5, 18, 10, 1.5);
+  words(g, 'LATE', 0, 0.5, 7, '#a8301f');
+  g.restore();
+}
+
 // ---- The camp ----
 /** Across the river: junipers and sage, the hills, and all the mountains in a row. */
 export function paintRiverView(g: Ctx, w: number, h: number, p: Palette, night: boolean, clear: number) {

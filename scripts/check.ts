@@ -12,6 +12,7 @@ import { builtYou, canFeed, canGrow, canTalk, closer, feed, headStart, HEATER_PU
 import { AFTER_DRIVE } from '../src/talks/drive.ts';
 import { beaverAt, casts, CLEAR, CLOSE, COURSES, drive, EDGE, falling, gapAt, inPuddle, isLoot, LANES, layRoad, letThrough, lineAt, lineOn, REACH, rideMood, roofing, setOff, SPEED, stretches, stretchOf, talkAt, trickAt, unload, where, windAt } from '../src/rules/drive.ts';
 import { postcard, postcards } from '../src/rules/postcards.ts';
+import { daysLate, hasTape, lateFee, tapeAt } from '../src/rules/tape.ts';
 import { hasStreet, HOME, LAST_OPEN, miles, placeAfter, TOWNS } from '../src/rules/journey.ts';
 import { CHOICES, CLOTH, HAIR, HEROES, offered, PANTS_COLORS, PARTS, PIECES, readLook, shuffled } from '../src/rules/look.ts';
 import { allDone, canFinish, canPack, endOfTheRoad, goalsDone, hasOpened, milestones, pack, roadOpen } from '../src/rules/milestones.ts';
@@ -1762,6 +1763,7 @@ assert.equal(readTrip({ ...later, crates: -1 })!.crates, 0);
 // Each shop has words for everything it can sell. The towns' files draw as well, so they need something like a page
 (globalThis as { document?: unknown }).document ??= { querySelector: () => null };
 const { campNow, LOOKS, shopHello } = await import('../src/towns/index.ts');
+const { OVERDUE } = await import('../src/towns/bend.ts');
 for (const [town, { shop: words }] of LOOKS.entries()) {
   if (!hasStreet(town)) continue; // so no shop
   if (words.queue) for (const line of [...words.queue.waits, ...words.queue.duck]) assert(line.length <= 100, `too long for the bubble: ${line}`);
@@ -2600,6 +2602,7 @@ for (let seed = 0; seed < 50; seed++) {
       const dog = dogSeat(kept, c.start, cat)!;
       const her = benchAt(kept, c.start, [cat, dog]);
       const taken = [cat, dog, c.start, ...(c.back ? [workbenchAt(kept, c.start, her, [cat, dog])!] : [])];
+      if (town === 4) taken.push(tapeAt(kept, c.start, her, taken.filter((s) => s !== c.start))!); // the overdue tape
       const { front, back } = byWren(kept, her, taken);
       assert(steps(front, back) === 1 && steps(front, her) <= 3 && [front, back].every((s) => !thingAt(kept, s) && ![her, ...taken].some((o) => same(o, s))), `${town} ${seed}: ${steps(front, her)}`);
     }
@@ -4600,7 +4603,7 @@ for (const many of [4, 6, 7]) for (let wait = 0; wait < 60; wait++) for (const s
 // Seats everyone the way Camp.ts does, in every way they can be there together, and then walks from where you are
 {
   const same = (a: Spot, b: Spot) => a.x === b.x && a.y === b.y;
-  type Who = Partial<Record<'moose' | 'cumin' | 'book' | 'wren' | 'workbench' | 'still', Spot>>;
+  type Who = Partial<Record<'moose' | 'cumin' | 'book' | 'wren' | 'workbench' | 'still' | 'tape', Spot>>;
   /** `mode`: Moose on a tile of his own (on his book or not), in the basket with the book out, or off it all, in the basket or the car. */
   const seated = (c: Camp, town: number, you: Spot, level: number, mode: 'open' | 'book' | 'away', near: number): Who => {
     const free = keepBack(c);
@@ -4614,6 +4617,7 @@ for (const many of [4, 6, 7]) for (let wait = 0; wait < 60; wait++) for (const s
     const others = Object.values(who);
     if (town > 2) who.wren = benchAt(free, you, others);
     if (c.back) Object.assign(who, { workbench: need(workbenchAt(free, you, who.wren!, others)), still: c.back });
+    if (TOWNS[town].raids.includes('video')) who.tape = need(tapeAt(free, you, who.wren!, [...others, who.workbench!]));
     return who;
   };
   let hidden = 0;
@@ -4659,6 +4663,22 @@ for (const many of [4, 6, 7]) for (let wait = 0; wait < 60; wait++) for (const s
     const only = TALKS.filter((k) => k.id === id);
     for (let town = 0; town < 7; town++) assert.equal(!!nextTalk({ ...newTrip(4, 'Riley', 5), town, reached: town, moose: 3, half: 2 }, 'moose', only), town <= last, `${id} in town ${town}`);
   }
+}
+// ---- The overdue tape, in Bend ----
+{
+  const BEND = TOWNS.findIndex((t) => t.raids.includes('video'));
+  const t: Trip = { ...newTrip(0, 'A', 5), town: BEND, reached: BEND, stops: [null, null, null, { half: 60, raids: 30 }], half: 61 };
+  const won = { ...t, won: { video: 1 } };
+  assert(!hasTape(t) && hasTape(won) && TOWNS.every((_, town) => hasTape({ ...won, town }) === (town === BEND)), "it's there once you've been, and only there");
+  let last = 0;
+  for (let half = 61; half < 61 + 2 * 39; half++) {
+    const fee = lateFee(daysLate({ ...won, half }))!;
+    assert(half === 61 || half % 2 ? fee === last || half === 61 : fee > last, 'more every morning, and the same that night');
+    last = fee;
+  }
+  assert.deepEqual([daysLate(won), lateFee(0), lateFee(6), lateFee(39), lateFee(40), lateFee(900)], [0, 1, 64, 549755813888, null, null]);
+  assert.equal(daysLate({ half: 12, stops: [null, null, null, null] }), 6, 'an old trip counts from its first day');
+  for (const line of OVERDUE.LINES) for (const fee of ['$549,755,813,888', OVERDUE.ALL]) assert(line.includes('{}') && line.replace('{}', fee).length <= 125, `too long: ${line}`);
 }
 // ---- Learning a new item by using it ----
 /** A trip with that one still to learn. */

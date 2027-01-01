@@ -1,4 +1,5 @@
 // The postcards: getting one as you ride on, and looking through them at your tent. Which you have is in src/rules/postcards.ts, Moose's lines are in src/talks/postcards.ts, and the pictures in src/postcard-art.ts.
+import { copyReminder } from './backup.ts';
 import { dealCard } from './item-card.ts';
 import { paintPicture, paintStamp, PICTURE, STAMP } from './postcard-art.ts';
 import { sheet } from './art.ts';
@@ -27,11 +28,11 @@ function paper({ town, days, raids }: Postcard) {
     days === null || raids === null ? null : el('p', { class: 'count', text: `${some(days, 'day')} · ${some(raids, 'raid')}` }));
 }
 
-/** The one for the town you're leaving. */
+/** The one for the town you're leaving, which you get once. So the reminder to copy the backup code is on it too. */
 export function dealPostcard(card: Postcard, onClose: () => void) {
   const it = paper(card);
   if (!it) return onClose();
-  dealCard(`Goodbye, ${TOWNS[card.town].name}`, 'Hit the road', onClose, it, el('p', { class: 'note', text: card.town ? 'It goes up on your tent' : 'It goes up on your tent. Tap the tent to see it again' }));
+  dealCard(`Goodbye, ${TOWNS[card.town].name}`, 'Hit the road', onClose, it, el('p', { class: 'note', text: card.town ? 'It goes up on your tent' : 'It goes up on your tent. Tap the tent to see it again' }), ...[copyReminder()].filter((k) => k !== null));
 }
 
 /** All of them, one at a time, from the newest. Swipe, or use the buttons. */

@@ -28,6 +28,9 @@ import { openPostcards } from '../postcards.ts';
 import { addRain } from '../rain.ts';
 import { readouts, type Readouts } from '../readouts.ts';
 import { asleepOnBook, hasBook } from '../rules/book.ts';
+import { daysLate, hasTape, lateFee, tapeAt } from '../rules/tape.ts';
+import { OVERDUE } from '../towns/bend.ts';
+import { paintTape } from '../towns/bend-art.ts';
 import { holds, nextCall, onRadio, signWaits, tuneIn } from '../rules/calls.ts';
 import { giftWaits, hasBench } from '../rules/bench.ts';
 import { isNight, isUsable, keepBack, STEP, step, thingAt, type Camp as Place, type Dir, type Spot, type Thing, type Usable } from '../rules/camp.ts';
@@ -96,6 +99,8 @@ export class Camp extends Phaser.Scene {
   private rest: Rest = 'open';
   private asleep = false; // he's on the book from Portland
   private book: Spot | null = null; // where that lies: under him, or on its own while he's in the basket
+  private tape: Spot | null = null; // overdue, from Bend's video store
+  private taped = 0; // how often you've looked at it
   private radio!: Phaser.GameObjects.Image;
   private signal: Phaser.GameObjects.GameObject[] = []; // what shows there's something to hear
   private said = 0; // how many things he has said
@@ -421,6 +426,16 @@ export class Camp extends Phaser.Scene {
         this.wrenBubble(); // building something brings her closer
       };
     }
+    // Last, so that it never takes anybody's place
+    this.tape = hasTape(trip) && !this.arriving ? tapeAt(seats, this.at, this.wren, [this.moose, this.cumin, this.book, this.bench].filter((s) => s !== null)) : null;
+    if (this.tape) {
+      make('tape', 50, 60, (g) => {
+        g.translate(25, 30);
+        paintTape(g, night);
+      });
+      const { x, y } = this.middle(this.tape);
+      this.add.image(x, y, 'tape').setDepth(this.tape.y + 0.05);
+    }
     if (errand !== null && this.wren && this.moose && this.cumin) this.bringWrench(make, seats, things, ERRANDS[errand]);
     this.covers = (['coverL', 'coverR'] as const).flatMap((c) => (things.get(c) ?? []) as Phaser.GameObjects.Image[]);
     this.crew = (['moose', 'cumin', 'wren', 'radio'] as const).flatMap((who) => ((things.get(who) ?? []) as Phaser.GameObjects.Image[]).filter((o, i) => (who === 'radio' ? !i : o.texture?.key === who))); // without beds and bubbles
@@ -670,7 +685,7 @@ export class Camp extends Phaser.Scene {
     const [her, cat, dog] = [this.wren!, this.moose!, this.cumin!];
     const s = this.middle(her);
     // On the side of her where nobody and nothing is
-    const others = [cat, dog, this.book, this.bench, this.at].filter((o) => o !== null);
+    const others = [cat, dog, this.book, this.bench, this.tape, this.at].filter((o) => o !== null);
     const empty = (x: number, y: number) => !thingAt(seats, { x: her.x + x, y: her.y + y }) && !others.some((o) => o.x === her.x + x && o.y === her.y + y);
     const [dx, dy] = empty(1, 0) ? [0.92, 0.3] : empty(0, 1) ? [0.3, 0.74] : empty(-1, 0) ? [-0.72, 0.3] : [0.3, 0.6];
     make('loose-wrench', 40, 24, (g) => {
@@ -767,11 +782,12 @@ export class Camp extends Phaser.Scene {
     const onWren = !!this.wren && walked.at.x === this.wren.x && walked.at.y === this.wren.y;
     const onBench = !!this.bench && walked.at.x === this.bench.x && walked.at.y === this.bench.y;
     const onStill = !!this.still && walked.at.x === this.still.x && walked.at.y === this.still.y && !(from.x === this.still.x && from.y === this.still.y);
-    const at = onMoose || onCumin || onBook || onWren || onBench || onStill ? from : walked.at;
+    const onTape = !!this.tape && walked.at.x === this.tape.x && walked.at.y === this.tape.y;
+    const at = onMoose || onCumin || onBook || onWren || onBench || onStill || onTape ? from : walked.at;
     const { hit } = walked;
     if (d === 'E' || d === 'W') this.hero.setFlipX(d === 'W');
     this.busy = true;
-    if (hit || onMoose || onCumin || onBook || onWren || onBench || onStill) {
+    if (hit || onMoose || onCumin || onBook || onWren || onBench || onStill || onTape) {
       this.swipes.release(); // one bump for each swipe
       const m = this.middle(from);
       const reach = this.tile * 0.16;
@@ -783,6 +799,7 @@ export class Camp extends Phaser.Scene {
       else if (onBench) this.toBench();
       else if (onBook) this.say(ON_BOOK.alone);
       else if (onStill) this.toStill();
+      else if (onTape) this.readTape();
       else if (hit === 'spud') this.use('tent');
       else if (isUsable(hit)) this.use(hit, { x: from.x + STEP[d].x, y: from.y + STEP[d].y });
       return;
@@ -821,7 +838,7 @@ export class Camp extends Phaser.Scene {
     if (this.loose) {
       const far = (o: Spot) => Math.hypot(x - o.x, y - o.y);
       const { foot, play } = this.loose;
-      if (far(foot) < this.tile * 0.7 && ![this.moose, this.cumin, this.wren, this.bench, this.book].some((s) => s && far(this.middle(s)) < far(foot))) return play();
+      if (far(foot) < this.tile * 0.7 && ![this.moose, this.cumin, this.wren, this.bench, this.book, this.tape].some((s) => s && far(this.middle(s)) < far(foot))) return play();
     }
     const up = this.rest === 'car' ? this.tile * 0.4 : 0; // he's in its window
     if (this.moose && Math.max(Math.abs(x - this.middle(this.moose).x), Math.abs(y + up - this.middle(this.moose).y)) < this.tile * 0.5) return this.mooseTalks();
@@ -830,6 +847,7 @@ export class Camp extends Phaser.Scene {
     if (this.bench && off(this.bench) < this.tile * 0.5) return this.toBench();
     if (this.book && off(this.book) < this.tile * 0.5) return this.say(ON_BOOK.alone); // with him on it, he has answered already
     if (this.still && off(this.still) < this.tile * 0.5) return this.toStill();
+    if (this.tape && off(this.tape) < this.tile * 0.5) return this.readTape();
     for (const thing of ['sign', 'tent', 'radio'] as const) {
       const i = cells.indexOf(thing);
       if (off({ x: i % w, y: Math.floor(i / w) }) < this.tile * 0.8) return this.use(thing);
@@ -843,6 +861,12 @@ export class Camp extends Phaser.Scene {
     if (this.moose && off(this.moose) < this.tile * 0.8) return this.mooseTalks();
     if (cells.some((c, i) => c === 'car' && off({ x: i % w, y: Math.floor(i / w) }) < this.tile * 0.6)) this.use('car');
     if (cells.some((c, i) => (c === 'coverL' || c === 'coverR') && off({ x: i % w, y: Math.floor(i / w) }) < this.tile * 0.6)) this.use('coverL');
+  }
+
+  /** What it costs by now, and what somebody thinks of that. */
+  private readTape() {
+    const fee = lateFee(daysLate(theTrip()!));
+    this.say(OVERDUE.LINES[this.taped++ % OVERDUE.LINES.length].replace('{}', fee === null ? OVERDUE.ALL : `$${fee.toLocaleString('en-US')}`));
   }
 
   private cuminTalks() {
