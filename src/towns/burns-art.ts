@@ -2,6 +2,7 @@
 import { box, dot, line, oval, paintThing, poly, shape, type Ctx, type Palette } from '../art.ts';
 import type { Camp, Thing } from '../rules/camp.ts';
 import { dice } from '../rules/dice.ts';
+import { paintShell } from '../suv-art.ts';
 import { desertPalette, paintStars, sage } from './bend-art.ts';
 
 const BARN_DAY: Palette = { ...desertPalette(false), floor: '#a98468', floor2: '#a27d62', edge: '#4a3438', shade: 'rgba(50,30,40,.32)', trunk: '#8f6248', rock: '#7b6668', rock2: '#9a8482' };
@@ -226,6 +227,18 @@ export function paintPeek(g: Ctx, p: Palette, night: boolean) {
   const [cloth, under] = night ? ['#adabc9', '#7a789c'] : ['#fff6dc', '#d3bd97'];
   poly(g, under, 18, -14, 47, -17, 41, -32, 25, -25);
   poly(g, cloth, 18, -14, 25, -25, 41, -32, 30, -18);
+}
+
+/** Your old car, once the new one is built: half of it on each of the tiles that had. */
+export function paintLeft(g: Ctx, half: 'coverL' | 'coverR', p: Palette, night: boolean) {
+  const left = half === 'coverL';
+  g.save();
+  g.translate(left ? 25 : -25, 0);
+  g.beginPath();
+  g.rect(left ? -56 : 0, -44, left ? 0.5 + 56 : 56, 74);
+  g.clip();
+  paintShell(g, p, night);
+  g.restore();
 }
 
 /** What Cumin sleeps in: hay, with a hollow just his size. `front`: the near side of it, over him. */

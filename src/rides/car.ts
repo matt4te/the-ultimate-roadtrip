@@ -1,4 +1,4 @@
-// The hatchback on the road, with everybody in it, for the rides from Portland on and the title screen: you at the wheel, Moose beside you, Cumin on his bed with his head out of the window, and Wren up on the sidecar. Whoever hasn't joined isn't there. The still comes along behind, once it's built.
+// The car on the road, the hatchback or the SUV after it, with everybody in it, for the rides from Portland on and the title screen: you at the wheel, Moose beside you, Cumin on his bed with his head out of the window, and Wren up on the sidecar. Whoever hasn't joined isn't there. The still comes along behind, once it's built.
 import type Phaser from 'phaser';
 import { box, dot, line, paintHero, paintMoose, sheet, type Palette } from '../art.ts';
 import { cuminHead } from '../cumin-art.ts';
@@ -9,7 +9,7 @@ import { towed } from '../rules/still.ts';
 import { RIDDEN } from '../rules/wren.ts';
 import type { Trip } from '../rules/trip.ts';
 import { paintTowed, paintTowedWheel, puff, TOW_BACK, TOW_TOP, TOW_WHEEL } from '../still-art.ts';
-import { paintCar } from '../towns/aberdeen-art.ts';
+import { paintSpokes, paintYourCar } from '../suv-art.ts';
 
 const SIZE = 7.4; // how big it's drawn
 const FRONT = 52; // how far it reaches ahead of its middle
@@ -48,25 +48,30 @@ export function carload(scene: Phaser.Scene, paint: (key: string, c: HTMLCanvasE
     box(g, p.ink, -67, -48, 5, 34, 2.5);
     box(g, p.red, -65, -44, 5, 5, 1);
     line(g, p.metal, 2.2, () => { g.moveTo(-50, -16); g.lineTo(-66, -16); g.moveTo(-46, -40); g.lineTo(-66, -40); });
-    paintCar(g, p, 4, trip.fitted, () => {
-      if (night) box(g, 'rgba(255,190,90,.45)', -41, -52, 62, 19);
+    paintYourCar(g, p, trip, () => {
+      if (night) box(g, 'rgba(255,190,90,.45)', -47, trip.suv ? -57 : -52, 74, 20);
       g.save();
       g.beginPath();
-      g.moveTo(-13, -34); g.lineTo(-13, -51); g.lineTo(5, -51); g.lineTo(19, -34);
-      g.closePath();
-      g.clip();
+      if (trip.suv) g.translate(5, -4); // its front window
+      else {
+        g.moveTo(-13, -34); g.lineTo(-13, -51); g.lineTo(5, -51); g.lineTo(19, -34);
+        g.closePath();
+        g.clip();
+      }
       g.save();
-      g.translate(-5, -31);
-      g.scale(0.78, 0.78);
+      g.translate(trip.suv ? 1 : -5, -31);
+      g.scale(trip.suv ? 0.68 : 0.78, trip.suv ? 0.68 : 0.78);
       paintHero(g, trip.look);
       g.restore();
-      g.translate(7.5, -34);
-      g.scale(0.62, 0.62);
+      g.translate(trip.suv ? 11 : 7.5, trip.suv ? -31 : -34);
+      g.scale(trip.suv ? 0.48 : 0.62, trip.suv ? 0.48 : 0.62);
       if (trip.moose >= WON_OVER) paintMoose(g);
       g.restore();
     }, riding);
   }))).setOrigin(70 / 140, 124 / 136));
-  const hub = paint('hub', sheet(11, 11, CAR, (g) => {
+  const hub = paint('hub', sheet(14, 14, CAR, (g) => {
+    g.translate(1.5, 1.5);
+    if (trip.suv) return void (dot(g, '#2b2636', 5.5, 5.5, 6.7), paintSpokes(g, 5.5, 5.5));
     dot(g, p.rock2, 5.5, 5.5, 5);
     dot(g, p.metal, 5.5, 5.5, 2);
     for (let i = 0; i < 4; i++) dot(g, p.metal, 5.5 + Math.cos(i * 1.571) * 3.4, 5.5 + Math.sin(i * 1.571) * 3.4, 0.7);
@@ -76,7 +81,7 @@ export function carload(scene: Phaser.Scene, paint: (key: string, c: HTMLCanvasE
   for (const pic of wheels) turning.push({ pic, r: 9.5 });
   // Cumin, once he's yours and has his bed
   if (trip.cumin >= YOURS && trip.fitted.includes('seat')) {
-    const dog = scene.add.image(-28.5 * CAR, -42 * CAR, paint('dog-head', sheet(44, 44, CAR * 0.78, (g) => {
+    const dog = scene.add.image((trip.suv ? -36 : -28.5) * CAR, (trip.suv ? -46 : -42) * CAR, paint('dog-head', sheet(44, 44, CAR * 0.78, (g) => {
       g.translate(22, 20);
       cuminHead(g, night ? 'scared' : 'happy', helmetOn(trip));
     }))).setOrigin(0.5, 20 / 44);

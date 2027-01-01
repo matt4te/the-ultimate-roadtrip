@@ -280,34 +280,40 @@ export function paintYardFloor(g: Ctx, c: Camp, p: Palette, seed: number) {
 }
 
 // ---- The hatchback ----
+// What moves from car to car (the next one is in src/suv-art.ts), each where it is on this one
+/** Moose's heater, from outside. */
+export function paintStovepipe(g: Ctx, p: Palette) {
+  // Its stovepipe goes out at the back, and up
+  line(g, p.ink, 5, () => { g.moveTo(-40, -36); g.lineTo(-47, -38); g.lineTo(-47, -64); });
+  poly(g, p.ink, -54, -64, -47, -70, -40, -64);
+  dot(g, 'rgba(255,246,220,.55)', -53, -69, 3.6);
+  dot(g, 'rgba(255,246,220,.35)', -58, -72, 2.6);
+}
+/** The roof rack, with what's on it. */
+export function paintLoad(g: Ctx, p: Palette) {
+  // What's strapped on it: a suitcase, a crate and a spare tire
+  box(g, '#7d2f2f', -31, -71, 16, 11, 2);
+  box(g, p.cream, -26, -71, 2, 11);
+  box(g, p.cloth2, -13, -74, 12, 14, 1);
+  line(g, p.trunk, 1.6, () => { g.moveTo(-13, -69.5); g.lineTo(-1, -69.5); g.moveTo(-13, -65); g.lineTo(-1, -65); });
+  box(g, p.ink, 1, -67, 15, 7, 3.5);
+  line(g, p.metal, 3, () => { g.moveTo(-34, -60); g.lineTo(18, -60); for (const x of [-29, -9, 5]) { g.moveTo(x, -60); g.lineTo(x, -55); } });
+}
+/** Cumin's. */
+export function paintMattress(g: Ctx, x: number, y: number, wide: number, tall: number) {
+  box(g, '#d98d86', x, y, wide, tall, 2.5);
+  for (let s = x + 3; s < x + wide - 2; s += 6) box(g, '#fff6dc', s, y, 2.4, tall);
+}
 /** By how many of its jobs are done: 1 the tires, 2 the battery, 3 the engine, 4 the doors and seats. Stands on y = 0, about 100 across, facing right. `fitted`: what's been added since, up to 74 tall. `inside` paints who's in it, behind the doors. With the sidecar it's 90 tall, and 114 with Wren up there (`riding`). */
 export function paintCar(g: Ctx, p: Palette, done: number, fitted: readonly Fitting[] = [], inside?: () => void, riding = false) {
   const [body, rust] = ['#d08a3e', '#8d4a35'];
   oval(g, p.shade, 0, 0, 52, 6);
   if (fitted.includes('sidecar')) paintSidecar(g, p, riding); // on the far side
-  if (fitted.includes('heater')) {
-    // Its stovepipe goes out at the back, and up
-    line(g, p.ink, 5, () => { g.moveTo(-40, -36); g.lineTo(-47, -38); g.lineTo(-47, -64); });
-    poly(g, p.ink, -54, -64, -47, -70, -40, -64);
-    dot(g, 'rgba(255,246,220,.55)', -53, -69, 3.6);
-    dot(g, 'rgba(255,246,220,.35)', -58, -72, 2.6);
-  }
-  if (fitted.includes('rack')) {
-    // What's strapped on it: a suitcase, a crate and a spare tire
-    box(g, '#7d2f2f', -31, -71, 16, 11, 2);
-    box(g, p.cream, -26, -71, 2, 11);
-    box(g, p.cloth2, -13, -74, 12, 14, 1);
-    line(g, p.trunk, 1.6, () => { g.moveTo(-13, -69.5); g.lineTo(-1, -69.5); g.moveTo(-13, -65); g.lineTo(-1, -65); });
-    box(g, p.ink, 1, -67, 15, 7, 3.5);
-    line(g, p.metal, 3, () => { g.moveTo(-34, -60); g.lineTo(18, -60); for (const x of [-29, -9, 5]) { g.moveTo(x, -60); g.lineTo(x, -55); } });
-  }
-  const bed = (x: number, y: number, wide: number, tall: number) => {
-    box(g, '#d98d86', x, y, wide, tall, 2.5);
-    for (let s = x + 3; s < x + wide - 2; s += 6) box(g, '#fff6dc', s, y, 2.4, tall);
-  };
+  if (fitted.includes('heater')) paintStovepipe(g, p);
+  if (fitted.includes('rack')) paintLoad(g, p);
   if (fitted.includes('seat')) {
     // The mattress is longer than the car, so it sticks out the back, with a flag on it
-    bed(-61, -33, 20, 9);
+    paintMattress(g, -61, -33, 20, 9);
     line(g, p.ink, 1.4, () => { g.moveTo(-59, -25); g.lineTo(-59, -14); });
     poly(g, p.red, -59, -24, -51, -20.5, -59, -16);
   }
@@ -324,7 +330,7 @@ export function paintCar(g: Ctx, p: Palette, done: number, fitted: readonly Fitt
       g.beginPath();
       g.moveTo(-40, -34); g.lineTo(-32, -51); g.lineTo(-17, -51); g.lineTo(-17, -34);
       g.clip();
-      bed(-42, -40, 26, 8);
+      paintMattress(g, -42, -40, 26, 8);
       box(g, p.teal, -25, -45, 9, 6, 2.5); // and the pillow
       g.restore();
     }

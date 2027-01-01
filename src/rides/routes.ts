@@ -108,10 +108,10 @@ function frames({ paint, add, PX, night }: Kit, from: number, to: number) {
   const frame = paint('drive-frame', sheet(1160, 1510, 0.8, (g) => (g.translate(580, 1505), paintFrame(g, night, 510))));
   for (let z = from; z < to; z += 26) add(frame, z, 0, PX / 0.8).pic.setOrigin(0.5, 1505 / 1510);
 }
-/** The hatchback from behind. */
+/** Your car from behind, the hatchback or the SUV. */
 function car({ paint, PX, trip, night }: Kit, p: Palette): Route['you'] {
   const size = (PX * 270) / 100;
-  const [wide, tall] = trip.fitted.includes('sidecar') ? [168, 154] : [136, 114]; // room for Wren
+  const [wide, tall] = trip.fitted.includes('sidecar') ? [168, 154] : [136, trip.suv ? 124 : 114]; // room for Wren
   const how = towed(trip);
   const tow = how ? { fire: how.fire, foot: 74 / 82, pic: paint('drive-towed', sheet(76, 82, size * 1.1, (g) => (g.translate(38, 74), paintTowedBehind(g, p, how)))) } : undefined;
   return { tow, size: 1 / 1.1, foot: (tall - 10) / tall, pics: [false, true].map((looks) => paint(`drive-car-${looks}`, sheet(wide, tall, size * 1.1, (g) => (g.translate(wide / 2, tall - 10), paintBehind(g, p, trip, night, looks))))) };

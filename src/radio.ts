@@ -12,7 +12,7 @@ import { callFor, DOG, HELLO, MOOSE_BACK, WREN_JOINED, type Ask, type Said } fro
 import { button, el, panel } from './ui.ts';
 
 /** You only hear him, so it's the radio you see. */
-const DAD: Person = {
+export const DAD: Person = {
   name: 'Dad, on the radio',
   paint(g, p) {
     box(g, p.sky[2], -52, -62, 104, 124);
@@ -29,6 +29,15 @@ const DAD: Person = {
     dot(g, p.ink, -17, 22, 15);
     for (const x of [-25, -17, -9]) for (const y of [14, 22, 30]) dot(g, p.rock2, x, y, 1.9);
     for (const y of [14, 31]) { dot(g, p.gold, 20, y, 6.5); line(g, p.ink, 2, () => { g.moveTo(20, y); g.lineTo(23, y - 4); }); }
+  },
+};
+
+/** The same radio, with nobody on it. */
+export const SILENT: Person = {
+  name: 'The radio, silent',
+  paint(g, p) {
+    DAD.paint(g, p);
+    box(g, 'rgba(36,26,58,.62)', -52, -62, 104, 124);
   },
 };
 

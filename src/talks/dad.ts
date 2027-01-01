@@ -130,6 +130,21 @@ export const FUELED: Call = {
   tip: 'The still comes along from here, behind the car',
 };
 
+/** In the new car, in Burns, until Wren turns the key. It breaks off in the middle of the last line, so this isn't in callFor(): src/suv.ts plays it. The end of it, “...and that's why I don't own a canoe.”, is for once the radio is back. He never notices he was gone. */
+export const CANOE: readonly (Said | Ask)[] = [
+  {
+    line: "“Everybody in? Seatbelts. I'll wait. ...I can hear that nobody is doing it. I'll wait.”",
+    replies: [
+      { say: '“Okay. NOW everybody is.”', back: ["“That's my kid. A new car! You know what this calls for? The canoe story.”"] },
+      { say: '“There are FIVE, Dad.”', back: ['“FIVE seatbelts! We had one, and the cooler wore it. Did I ever tell you about the canoe?”'] },
+      { say: '“Cumin ate his.”', back: ["“Then he's wearing it on the inside. That counts. Did I ever tell you about the canoe?”"] },
+    ],
+  },
+  '“So my friend Gary finds a canoe by the road. It has a sign on it: ‘FREE’. And that, {name}, was the first sign.”',
+  'Wren sits up very straight, and puts the key in.',
+  "“So we're out in the middle of the lake. Gary stops paddling. And he looks down, and he says, ‘Is it supposed to—’”",
+];
+
 /** Each town's goals, in the order of TOWNS (src/rules/journey.ts). The list of them comes up after it, with the tip. */
 export const GOALS: readonly Call[] = [
   {

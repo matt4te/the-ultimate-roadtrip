@@ -147,7 +147,7 @@ Agreed with Matt on 2026-12-30, after he found raids too easy and hearts worth n
 - `afterwards()` says who would end up where, and the screen marks it with rings as you stand beside a control or tap it. By night it only shows those you can see.
 - **The panel** is in the shed (`d`, searched from the tile in front). It takes no room, `r.gotPanel` says you have it, and it's there on every raid: the trip doesn't remember it yet. The rod can't reach it. Someone always sleeps by the door, and `farmFair()` checks the layout.
 - **What's where:** the racks' crates have the parts (1 by day, 2 by night) and most of the scrap.
-- Nothing here, on its card or on the street may hint at the dead battery or at what the panel is for. `check.ts` looks for the words. The gate is open on practice links; on a real trip it has to stay shut until the car won't start.
+- Nothing here, on its card or on the street may hint at the dead battery or at what the panel is for. `check.ts` looks for the words. The gate stays shut until the car won't start and the shopkeeper has told you about the farm (`siteOpen()` in `src/rules/suv.ts`), on practice links too. `?at=raid&site=farm` goes straight there, and `&suv=gate` opens the gate.
 - **Any change to its rules has to raise `RAID_RULES`** once it has shipped.
 - Practice links: `&at=raid&site=farm&town=burns`, `&time=night`, `&tier=2`. `&seed=0&did=NNWWW`, then up, works the first control, by day or by night. `&time=night&seed=0&did=NNWWWWNNNNNNNESSSSES`, then down, turns off the last box. `&seed=0&with=moose&tier=1&did=NWWWNEEEENEESWWWWWWWWNNNNNNEEENNEEESSS....NEW.EWEW....E...E.....EEEEEENNWW`, then up: the panel.
 
@@ -159,16 +159,13 @@ Agreed with Matt on 2026-12-30, after he found raids too easy and hearts worth n
 - **Dancers** (`dances`) each have a `slot`, where they stand as the song starts. They all move alike, so two never collide. One that's blocked stamps, and falls in again where it is (`fallIn()`). One that loses you walks back to the floor (`backInLine()`), and on its way only notices who's right beside it.
 - **The music:** dancers hear nothing from farther than `HEAR_DANCING` (3) steps, however loud. The others hear as always.
 - **The jukebox** (`j`) takes one scrap from the bag and starts the next song. Nobody steps or minds you that turn. Walking into it costs nothing and shows both songs (`askSong()`). In `&did=`, walking into it pays.
-- **The coat check** (`q`) has the car key and 2 parts. `hallFair()` checks that you can get to it, to the jukebox and to the floor.
+- **The coat check** (`q`) has the car key and 2 parts, until you've brought the key home. `hallFair()` checks that you can get to it, to the jukebox and to the floor.
 - **At night** there are more dancers. The floor lights itself.
 - **Moose** isn't minded. **Cumin** dances, badly, and isn't afraid of dancers at night (`nervesNow()`).
 - **Any change to its rules has to raise `RAID_RULES`** once it has shipped.
 - Practice links: `&at=raid&site=dance&town=burns`, `&time=night`, `&tier=2`. `&seed=3&did=E.NNN`, then up: you're in the line. `&seed=3&did=E.NNNNNNNNNN`, then left: the coat check. `&seed=3&did=E.NWEENNEE`, then down: the jukebox, without a scrap.
 
-**For whoever builds the SUV.** The trip doesn't remember the key yet, so it's there on every raid, and so are its 2 parts. To hook up, as the kettle does:
-- a flag on the trip, and one in the raid's setup, so that the key and its parts are only in the coat check until you have it. `HALL.COATS_BARE` is what it says after that.
-- `comeBack()` saves it from `r.gotCarKey`, only if you made it out, and counts a raid with nothing but the key as a good one.
-- the milestone, and an option for practice links. Nothing may say that the battery is dead: `check.ts` looks for the words here too.
+**The key is kept**, as the kettle is: `setOut()` puts `carkey` in the raid while `trip.carkey` is false, and only then are the key and its 2 parts in the coat check. After that it's bare (`HALL.COATS_BARE`). `comeBack()` saves it if you made it out, and a raid with nothing but the key counts as won. What it's for is in "The SUV" in `foundations.md`. `KEY=none npm run sim 60 dance` plays raids where you have it already, and `&suv=key` is a practice link for one.
 
 **Wren**, the teen mechanic, is at the workshop: rules in `src/rules/wren.ts`, words, talks and cards in `src/wren.ts`, art in `src/wren-art.ts`. `trip.wren` is how far you've got: 0 not met, 1 she gave you the list, 2 her overtime is done, 3 (`RIDDEN`) the bike is finished, and she's at your camp ("Wren at camp" in `foundations.md`): a raid begun after that has her as `moved`, and the bench is empty. `setOut()` puts it in the raid as `wren`, and she's `r.maker`. A raid without it has no `maker`.
 - `addWren()` runs once a layout is fair, and moves nothing. On the third visit it finds her line (`lineOut()`), past one cart and one trap at least, that can always be cleared. Without such a line, another layout is tried.

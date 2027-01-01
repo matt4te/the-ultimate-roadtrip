@@ -36,7 +36,7 @@ const GEAR = (process.env.GEAR ?? '').split(',');
 const BATLESS = GEAR.includes('poles') || process.env.HAND === 'none';
 const kit = { bottles: GEAR.includes('bottles') ? 3 : 0, hits: process.env.HAND === 'none' ? -10 : 0, room: 0, hearts: 0, ...(GEAR.includes('lamp') ? { light: 2 } : GEAR.includes('light') ? { light: 1 } : {}), ...(GEAR.includes('rod4') ? { rod: CASTS + EXTRA_CASTS } : GEAR.includes('rod') ? { rod: CASTS } : {}), ...(GEAR.includes('heads') ? { heads: MAX_HEADS } : {}), ...(GEAR.includes('quiet') ? { quiet: 1 } : {}), ...(GEAR.includes('poles') ? { poles: 1 } : {}), ...(GEAR.includes('coat') ? { coat: 1 } : {}), ...Object.fromEntries(GADGETS.filter((g) => GEAR.includes(g)).map((g) => [g, MAX_GADGETS])) };
 
-const setupOf = (seed: number, night: boolean, tier: number, site: Site): Setup => ({ seed, night, hungry: false, tier, site, ...(process.env.GEAR ? { kit } : {}), ...(MOOSE ? { withMoose: true } : {}), ...(CUMIN === 'along' ? { withCumin: true } : CUMIN && site === 'docks' ? { cumin: Number(CUMIN) } : {}), ...(site === 'brewery' ? { kettle: true } : {}), ...(WREN && site === 'workshop' ? withWren(Number(WREN), night) : {}) });
+const setupOf = (seed: number, night: boolean, tier: number, site: Site): Setup => ({ seed, night, hungry: false, tier, site, ...(process.env.GEAR ? { kit } : {}), ...(MOOSE ? { withMoose: true } : {}), ...(CUMIN === 'along' ? { withCumin: true } : CUMIN && site === 'docks' ? { cumin: Number(CUMIN) } : {}), ...(site === 'brewery' ? { kettle: true } : {}), ...(site === 'dance' && process.env.KEY !== 'none' ? { carkey: true } : {}), ...(WREN && site === 'workshop' ? withWren(Number(WREN), night) : {}) });
 export const withWren = (wren: number, night: boolean) => ({ wren, ...(isDue(wren, night) ? { parcel: LIST } : {}) });
 
 const step = (s: Spot, d: Dir) => ({ x: s.x + STEP[d].x, y: s.y + STEP[d].y });
@@ -112,7 +112,7 @@ function choose(r: Raid, careful: boolean): Act {
   const hers = forWren(r, careful);
   if (hers) return hers;
   const bad = new Set(careful ? [...r.zombies.flatMap((z) => watched(r, z)), ...r.tiles.flatMap((t, i) => (t === 'x' ? [i] : [])), ...touchy(r), ...grabs(r).might, ...grabs(r).will, ...armed(r), ...onScreen(r), ...r.clocks.flatMap((c) => r.tiles.flatMap((_, i) => (apart(spot(i), c.at) <= 2 ? [i] : []))), ...(r.coming && r.coming.left <= 2 ? [idx(r.coming.at), ...watched(r, comer(r)!)] : [])] : []);
-  const done = r.turn > 160 || (grab && r.pal!.sent && !r.pal!.has) || (!LOOT.some((l) => fits(r, l)) && !(r.racks.length && !r.gotPanel) && !(r.dance && !r.gotCarKey)) || (careful && r.hp === 1);
+  const done = r.turn > 160 || (grab && r.pal!.sent && !r.pal!.has) || (!LOOT.some((l) => fits(r, l)) && !(r.racks.length && !r.gotPanel) && !(r.dance && r.carkey && !r.gotCarKey)) || (careful && r.hp === 1);
   const goals = new Set<number>();
   if (!done && r.pal && !r.pal.sent) r.tiles.forEach((t, i) => (t === 'D' || t === 'K' || ((t === 'B' || t === 'A') && r.finds[i]?.length)) && goals.add(i));
   if (!done && !grab) r.tiles.forEach((t, i) => (searchable(t) && r.finds[i]?.length && !(LOOT.includes(r.finds[i][0] as Loot) && !fits(r, r.finds[i][0] as Loot)) && !(r.finds[i][0] === 'bandage' && r.hp >= HEARTS) && !(r.finds[i][0] === 'bottle' && r.bottles >= 3) || (t === 'G' && r.fuse && !r.power) || (t === 'K' && r.key) || (t === 'B' && fits(r, 'parts'))) && goals.add(i));

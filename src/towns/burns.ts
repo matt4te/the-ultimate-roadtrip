@@ -1,12 +1,14 @@
 // Burns: sagebrush, flat-topped hills, and a round barn with somebody else's car in it. How it's drawn is in burns-art.ts, and its street in burns-street-art.ts. Its rules are in src/rules/journey.ts.
 // It's still closed: only practice links get here. Matt approved the street's words on 2026-12-31. The camp's and the ride's are first drafts, except the hitchhiker's, which are his own (src/talks/hitchhiker.ts). Words in the strip have to fit at 375 wide.
-// That the new car won't start stays a surprise, so nothing here may hint at its battery. Only the shop may talk about the sun for a living, and nobody mentions the solar farm. It's behind the gate: on practice links that's always open, but on a real trip it has to stay shut until the car won't start.
+// That the new car won't start stays a surprise, so nothing here may hint at its battery. Only the shop may talk about the sun for a living, and nobody mentions the solar farm. It's behind the gate, which stays shut until the car won't start and she has told you about it (src/rules/suv.ts). Only what's under `dead` comes after that.
 import { inTurn, isNight } from '../rules/camp.ts';
 import { MINUS } from '../talks/hitchhiker.ts';
 import { paintCar } from './aberdeen-art.ts';
-import { barnPalette, paintAround, paintBarnDoor, paintBarnFloor, paintBarnThing, paintHayBed, paintPeek, STANDS, streetPalette } from './burns-art.ts';
+import { barnPalette, paintAround, paintBarnDoor, paintBarnFloor, paintBarnThing, paintHayBed, paintLeft, paintPeek, STANDS, streetPalette } from './burns-art.ts';
 import { paintBillboard, paintBrightSide, paintDanceHall, paintFlatHills, paintHaystack, paintIceLady, paintNoFence, paintOldTown, paintPoet, paintPorch, paintRoundBarn, paintShadeFolk, paintVent, paintVentFolk, SALESWOMAN, VENT } from './burns-street-art.ts';
 import type { Trip } from '../rules/trip.ts';
+import { paintSuv } from '../suv-art.ts';
+import { AFTER, SUV_WORDS } from '../talks/suv.ts';
 import type { Lounger, TownLook } from './index.ts';
 
 /** Everybody goes where it's comfortable: by day under one awning, by night around one vent. Except whoever looks after Gerald, who likes it cold. */
@@ -74,10 +76,11 @@ export const BURNS: TownLook = {
     floor: paintBarnFloor,
     bike: () => "Your bike. That's two cars it has outlived now. It's trying very hard not to look smug.",
     car: {
-      paint: (g, p, _, fitted, riding) => paintCar(g, p, 4, fitted, undefined, riding),
-      about: () => 'Your car. It got you over the mountains, and then it was done. Wren has a list of the parts worth keeping.',
+      paint: (g, p, _, fitted, riding, suv) => (suv ? paintSuv(g, p, fitted, undefined, riding, false) : paintCar(g, p, 4, fitted, undefined, riding)),
+      about: (t) => t.dead ? AFTER.CAR : 'Your car. It got you over the mountains, and then it was done. Wren has a list of the parts worth keeping.',
     },
-    covered: () => "Somebody's car, under a sheet. The note on it says “Gone dancing. Back by nine.” It doesn't say which nine.",
+    covered: (t) => t.suv ? SUV_WORDS.SHELL : "Somebody's car, under a sheet. The note on it says “Gone dancing. Back by nine.” It doesn't say which nine.",
+    left: paintLeft,
     settle: {
       enter: 'A clunk, a sigh, and the car rolls into a big round barn and stops for good. “Again,” says Moose.',
       look: 'Another car, under a sheet, right in the middle. Yours must have wanted company.',
@@ -136,6 +139,80 @@ export const BURNS: TownLook = {
         "“I knew what his sign meant. The first time. The second time I don't think HE knew.”",
       ],
       short: ["But I need more parts than that. I looked under the hay. It was more hay.”", "Bring me the parts first. I can't make them out of barn. I've thought about it.”"],
+    },
+    // Once the new car is built. That it won't start is still a surprise
+    built: {
+      moose: {
+        day: [
+          "“Five seats. I've picked mine. It's whichever one you were about to sit in.”",
+          "“It's CLEAN. Nobody has freaking even sneezed in it. Give the dog an hour.”",
+        ],
+        night: [
+          '“Big white thing, in a dark barn. It looks like a stinking ghost with good manners.”',
+          "“I lay down on its hood. As a test. It passed. Tell nobody it passed.”",
+        ],
+        basket: [
+          '“Five seats, and no basket. Somebody freaking even DESIGNED it like that. On purpose.”',
+          "“I'm up here to compare. The new one has a roof. This one has ME.”",
+        ],
+      },
+      cumin: {
+        day: [
+          '“The ghost was a CAR! It was a car the whole TIME! I KNEW it smelled like a car!”',
+          '“My bed goes ALL the way in! I can be in bed and in the car! At ONCE! ARF!”',
+        ],
+        night: [
+          "“The old car is sleeping! Somebody tucked it in! Will somebody tuck ME in?”",
+          "“The new one is so WHITE that the dARFk can't hide it! I'm going to lie next to it!”",
+        ],
+      },
+      wren: {
+        day: [
+          "“I opened the hood, and everything was where you'd put it. I just stood there for a while.”",
+          "“I moved ALL of it. Except the dent. You can't move a dent. I sort of miss the dent.”",
+        ],
+        night: [
+          '“I keep waking up and thinking of one more thing to label. I labeled the labels.”',
+          "“I kept one bolt from the old one. In my pocket. It isn't sad. It's a SPARE.”",
+        ],
+      },
+    },
+    // And once it won't start, with the radio gone
+    dead: {
+      moose: {
+        day: [
+          "“Five seats, and it goes nowhere. That's a couch. We have a freaking COUCH.”",
+          "“Is WHAT supposed to WHAT? I wasn't even listening. But is it supposed to freaking WHAT?”",
+        ],
+        night: [
+          "“It's too quiet. I hated the crackling. I'd like the stinking crackling back.”",
+          "“I'm lying next to the radio because the floor is flat there. That's the only reason. Very flat.”",
+        ],
+        basket: [
+          '“The bike still goes. I\'m only saying. Nobody ever had to freaking even START a bike.”',
+          "“I can see the radio from up here. Not that I'm looking. It's just where my eyes go.”",
+        ],
+      },
+      cumin: {
+        day: [
+          '“I barked at the car, and it went click! That\'s the smallest bARFk I ever heard! It needs practice!”',
+          "“I'm guarding the radio! If Dad comes out, I'll be the first to know!”",
+        ],
+        night: [
+          "“Is Dad asleep? It's dARFk, so he's allowed. But he was asleep in the DAY, too.”",
+          "“I told the radio good night. It didn't say it back. So I said it back, FOR it.”",
+        ],
+      },
+      wren: {
+        day: [
+          "“It's a good car. It isn't its fault. I've told it that, so now it's been told.”",
+          '“I can fix anything with a part in it. This needs something you can\'t HOLD. It\'s very annoying.”',
+        ],
+        night: [
+          "“Your dad says good night on that thing. To everybody. I wasn't listening. I just noticed he didn't.”",
+          "“I took the radio apart, and put it back. There's nothing wrong with it. It's just hungry.”",
+        ],
+      },
     },
   },
   // Nobody works here either: the ball of string stands in the garage's place. It only talks for now, so nothing here may promise a piece. And nobody jokes about who made it

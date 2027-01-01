@@ -1,10 +1,11 @@
 // What Wren says, and the panels for her three visits. The rules are in src/rules/wren.ts, how she looks in src/wren-art.ts.
 // At your camp she's a friend, and the mechanic: openWren(). What you talk about there is in src/talks/wren.ts. All the words are first drafts. She's 16, good at this, and a bit insufferable about it. She never needed rescuing.
+import { converse, type Line } from './converse.ts';
 import { CUMIN } from './cumin.ts';
 import { openFriend, type FriendLook } from './friends.ts';
 import { itemCard, type Item } from './item-card.ts';
 import { MOOSE } from './moose.ts';
-import { talk, type Person } from './people.ts';
+import type { Person } from './people.ts';
 import { pickMenu } from './pick-menu.ts';
 import { fit, FITTINGS, fittingsOf, fittingState, type Fitting } from './rules/bike.ts';
 import { HEARD } from './rules/calls.ts';
@@ -13,18 +14,18 @@ import { isReady } from './rules/friends.ts';
 import type { Raid } from './rules/raid.ts';
 import { blame, KEEP_OFF, LIST, RIDDEN, WORK, type Grade } from './rules/wren.ts';
 import { canBuildStill } from './rules/still.ts';
+import { canBuildSuv } from './rules/suv.ts';
 import type { Trip } from './rules/trip.ts';
 import { change, saveTrip, theTrip } from './save.ts';
 import { FED, LEVELS, STORIES, TALKS } from './talks/wren.ts';
-import { lookOf } from './towns/index.ts';
+import { campNow, lookOf } from './towns/index.ts';
 import { FITTING_CARDS } from './towns/astoria-art.ts';
-import { button, el, panel } from './ui.ts';
 import { paintGraded, paintList, paintMark, paintOvertime, paintWrenUp, WREN_CARDS } from './wren-art.ts';
 
 export const WREN: Person = { name: 'Wren', paint: paintWrenUp };
 
 type Who = 'wren' | 'moose' | 'cumin';
-type Line = string | { who: Who; text: string } | { line: string; replies: { say: string; pick: () => void; back: Line[] }[] };
+type Said = Line<Who>;
 
 const MEET = {
   /** By whose fault it is that traps went off. */
@@ -182,42 +183,11 @@ export function onCard(t: Trip, night: boolean) {
 }
 
 /** Wren, and anyone else, one bubble at a time. Closing the game halfway only means missing the rest. */
-export function speak(title: string, lines: Line[], night: boolean, onClose: () => void, last = 'Go on') {
-  const rows: Record<Who, ReturnType<typeof talk>> = { wren: talk(WREN, night), moose: talk(MOOSE.person, night), cumin: talk(CUMIN.person, night) };
-  const replies = el('div', { class: 'replies' });
-  const todo = [...lines];
-  let from = 0;
-  const tooSoon = () => performance.now() - from < 300; // a double tap
-  const next = () => {
-    const now = todo.shift()!;
-    const who = typeof now !== 'string' && 'who' in now ? now.who : 'wren';
-    for (const id of Object.keys(rows) as Who[]) rows[id].row.hidden = id !== who;
-    rows[who].say(typeof now === 'string' ? now : 'who' in now ? now.text : now.line);
-    const asks = typeof now !== 'string' && 'replies' in now ? now.replies : [];
-    replies.replaceChildren(...asks.map(({ say, pick, back }) => el('button', { class: 'reply', text: say, click: () => {
-      if (tooSoon()) return;
-      pick();
-      todo.unshift(...back);
-      next();
-    } })));
-    replies.hidden = !asks.length;
-    go.hidden = !!asks.length;
-    go.textContent = todo.length ? 'Go on' : last;
-    from = performance.now();
-  };
-  const go = button('Go on', () => {
-    if (tooSoon()) return;
-    if (todo.length) return next();
-    close();
-    onClose();
-  });
-  const close = panel(title, rows.wren.row, rows.moose.row, rows.cumin.row, replies, go);
-  next();
-}
+export const speak = (title: string, lines: readonly Said[], night: boolean, onClose: () => void, last?: string) => converse<Who>(title, { wren: WREN, moose: MOOSE.person, cumin: CUMIN.person }, lines, night, onClose, last);
 
 /** You grade the bike. It's saved the moment you pick, and changes nothing but what she says. `here`: she's at your camp already. */
 export function gradeHer(night: boolean, onClose: () => void, before: string[] = [], here = false) {
-  const ask: Line = { line: RIDE.ASK, replies: (Object.keys(RIDE.SAY) as Grade[]).map((grade) => ({ say: RIDE.SAY[grade], pick: () => change({ grade }), back: here ? RIDE.BACK[grade] : [...RIDE.BACK[grade], RIDE.PACK] })) };
+  const ask: Said = { line: RIDE.ASK, replies: (Object.keys(RIDE.SAY) as Grade[]).map((grade) => ({ say: RIDE.SAY[grade], pick: () => change({ grade }), back: here ? RIDE.BACK[grade] : [...RIDE.BACK[grade], RIDE.PACK] })) };
   speak('The class project', [...before, ask], night, () => {
     const grade = theTrip()!.grade!;
     itemCard({ ...RIDE.CARD, about: RIDE.CARD.about[grade], paint: (g, p) => paintGraded(g, p, MARKS[grade]), ...(here ? { note: "You've found a mechanic, and she has moved in" } : {}) }, night, onClose);
@@ -228,7 +198,7 @@ export function gradeHer(night: boolean, onClose: () => void, before: string[] =
 export function visit(step: 'met' | 'overtime' | 'ridden', r: Raid, onClose: () => void) {
   if (step === 'ridden') return gradeHer(r.night, onClose, RIDE.SAYS);
   if (step === 'overtime') return speak('Wren', OVERTIME.SAYS, r.night, () => itemCard(OVERTIME.CARD, r.night, onClose));
-  const friend: Line[] = r.hound ? [{ who: 'cumin', text: MEET.CUMIN }] : r.pal ? [{ who: 'moose', text: MEET.MOOSE }] : [];
+  const friend: Said[] = r.hound ? [{ who: 'cumin', text: MEET.CUMIN }] : r.pal ? [{ who: 'moose', text: MEET.MOOSE }] : [];
   speak('Somebody works here', [MEET.FIRST[blame(r)], ...MEET.REST, ...friend], r.night, () => itemCard(MEET.CARD, r.night, onClose));
 }
 
@@ -271,13 +241,13 @@ const herJobs = (t: Trip) => fittingsOf(t).filter((id): id is Buildable => id in
 const workLeft = (t: Trip) => herJobs(t).some((id) => !t.fitted.includes(id));
 /** You have the parts for the one thing the road needs. */
 const sidecarReady = (t: Trip) => fittingsOf(t).includes('sidecar') && fittingState(t, 'sidecar') === 'ready';
-/** She has something for you: her bike still has no grade, you have the parts for the sidecar, or she has a story to tell. Or for the kettle, which Camp.ts opens. */
-export const wantsYou = (t: Trip) => t.wren === RIDDEN && (!t.grade || sidecarReady(t) || canBuildStill(t) || isReady(t, 'wren'));
+/** She has something for you: her bike still has no grade, you have the parts for the sidecar, or she has a story to tell. Or for the kettle or the new car, which Camp.ts opens. */
+export const wantsYou = (t: Trip) => t.wren === RIDDEN && (!t.grade || sidecarReady(t) || canBuildStill(t) || canBuildSuv(t) || isReady(t, 'wren'));
 
 /** Her everyday lines, in turn: by the day, and by how often you've been (`nth`). */
 export function everyday(t: Trip, nth: number) {
   const night = isNight(t.half);
-  const { day, night: late } = (t.fueled ? lookOf(t).camp.running?.wren : null) ?? lookOf(t).camp.wren ?? { day: AT_CAMP.DAY, night: AT_CAMP.NIGHT };
+  const { day, night: late } = campNow(t)?.wren ?? lookOf(t).camp.wren ?? { day: AT_CAMP.DAY, night: AT_CAMP.NIGHT };
   const lines = [...(t.grade ? [AT_CAMP.GRADED[t.grade]] : []), ...(night ? late : day), ...(t.calls.wren === HEARD ? [AT_CAMP.DAD] : []), ...(herJobs(t).length && !workLeft(t) ? [AT_CAMP.FINISHED] : [])];
   return lines[(Math.floor(t.half / 2) + nth) % lines.length];
 }

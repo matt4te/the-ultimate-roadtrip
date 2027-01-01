@@ -16,10 +16,11 @@ It's the same as Moose's (see "The friendship" in `moose.md`), as `wren` in `COM
 1. Her bike's grade, if it has none.
 2. In Bend, what she gives you for the first alarm clock (`giftWaits()`, in `Camp.ts`).
 3. In Bend, the kettle, if you have the parts for the still, once each half-day (also in `Camp.ts`).
-4. The sidecar's menu, if you have its parts, once each half-day. After that she talks as usual.
-5. The talk, or a story. While there's any work on the car, it has a button for the menu (`job` in `openFriend()`), but not during a story.
+4. In Burns, the new car, if you have its key and parts, once each half-day (`toSuv()` in `Camp.ts`).
+5. The sidecar's menu, if you have its parts, once each half-day. After that she talks as usual.
+6. The talk, or a story. While there's any work on the car, it has a button for the menu (`job` in `openFriend()`), but not during a story.
 
-- `wantsYou()` is when the bubble is a "!": the grade, the sidecar, the kettle, or a story. Otherwise it shows that she has something to say. Building at the workbench can make a story ready without the scene starting again, so `benchMade()` looks again (`wrenBubble()`).
+- `wantsYou()` is when the bubble is a "!": the grade, the sidecar, the kettle, the new car, or a story. Otherwise it shows that she has something to say. Building at the workbench can make a story ready without the scene starting again, so `benchMade()` looks again (`wrenBubble()`).
 - Her everyday lines (`everyday()`) are what she says once you've talked.
 
 ## What her lines may not say

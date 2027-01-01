@@ -7,7 +7,7 @@ import { brew, brewFood, BREW_JARS, buildStill, canBrew, canBuildStill, MAX_JARS
 import { saveTrip, theTrip } from './save.ts';
 import { paintStill } from './still-art.ts';
 import { KETTLE_WORDS, STILL_WORDS } from './talks/still.ts';
-import { paintCar } from './towns/aberdeen-art.ts';
+import { paintYourCar } from './suv-art.ts';
 import { button, el, panel } from './ui.ts';
 import { speak, WREN } from './wren.ts';
 
@@ -19,7 +19,7 @@ type Then = {
 };
 
 /** She says something, and there's one thing to do about it. */
-function offer(title: string, line: string, note: string, action: string, go: (() => void) | null) {
+export function offer(title: string, line: string, note: string, action: string, go: (() => void) | null) {
   const { row, say } = talk(WREN, isNight(theTrip()!.half));
   const opened = performance.now();
   const act = button(action, () => {
@@ -82,5 +82,5 @@ export function openStill(nth: number, then: Then): string | null {
 /** Once the engine is going. */
 export function carRuns(onClose: () => void) {
   const t = theTrip()!;
-  itemCard({ ...STILL_WORDS.RUNS, paint: (g, p) => (g.translate(0, 27), g.scale(0.72, 0.72), paintCar(g, p, t.car, t.fitted)) }, isNight(t.half), onClose);
+  itemCard({ ...STILL_WORDS.RUNS, paint: (g, p) => (g.translate(0, 27), g.scale(0.72, 0.72), paintYourCar(g, p, t)) }, isNight(t.half), onClose);
 }

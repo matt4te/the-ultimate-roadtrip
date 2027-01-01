@@ -5,6 +5,7 @@ import { YOURS } from './rules/cumin.ts';
 import { placeAfter, TOWNS } from './rules/journey.ts';
 import { allDone, canFinish, canPack, endOfTheRoad, hasOpened, isPacked, milestones, pack, roadOpen, suppliesFor, type Goal } from './rules/milestones.ts';
 import { FIRST_FOOD, STILL_PARTS, stillState } from './rules/still.ts';
+import { SUV_PARTS } from './rules/suv.ts';
 import { canRideBack } from './rules/travel.ts';
 import type { Trip } from './rules/trip.ts';
 import { saveTrip, theTrip } from './save.ts';
@@ -13,7 +14,7 @@ import { button, el, panel } from './ui.ts';
 import { RIDDEN } from './rules/wren.ts';
 import { wrenHint } from './wren.ts';
 
-const NAMES: Record<Goal, string> = { moose: 'Find Moose', bike: 'Fix the bike', car: 'Build the hatchback', crank: "Find the bridge's crank", dog: 'Find someone loud', room: 'Make room in the car', mechanic: 'Find a mechanic', sidecar: 'Get work done on the car', kettle: 'Find the kettle', fuel: 'Get the car running', newcar: 'Build the new car', supplies: 'Pack supplies' };
+const NAMES: Record<Goal, string> = { moose: 'Find Moose', bike: 'Fix the bike', car: 'Build the hatchback', crank: "Find the bridge's crank", dog: 'Find someone loud', room: 'Make room in the car', mechanic: 'Find a mechanic', sidecar: 'Get work done on the car', kettle: 'Find the kettle', fuel: 'Get the car running', newcar: 'Build the new car', power: 'Find some power', supplies: 'Pack supplies' };
 const need = (t: Trip) => `${suppliesFor(t).food} food and ${suppliesFor(t).scrap} scrap`;
 const HINTS: Record<Goal, (t: Trip) => string> = {
   moose: (t) => ["He's in Forks somewhere. Look where you raid.", 'You saw his eyes. Bring him some food.', 'He took your food. Now wait near him, quietly.', 'Back with you, and happy about it.'][t.moose],
@@ -30,8 +31,10 @@ const HINTS: Record<Goal, (t: Trip) => string> = {
   kettle: (t) => t.still ? 'It has a fire under it now, and wheels. It has never looked happier.' : t.kettle ? "It's at camp, behind the car. Wren has already hugged it." : "A big copper one, in the brewery's back room. Wren wants it, and won't say why.",
   fuel: (t) => t.fueled ? 'It runs. On dinner.' : stillState(t) === 'ready' ? 'Something at camp has stopped bubbling. Go and see.' : t.brewing !== null ? "It's bubbling at camp. Go on a raid, or sleep, and it's done."
     : t.still ? `The still at camp makes fuel out of food. It takes ${FIRST_FOOD}.` : t.kettle ? `Wren wants ${STILL_PARTS} parts for the kettle at camp. She still won't say why.` : 'The needle is on E, and nobody here sells fuel. Wren says it is under control.',
-  // That it won't start stays a surprise
-  newcar: () => "It's in the barn, under a sheet. Wren says some of it is missing, and so is the key.",
+  // That it won't start stays a surprise, until it does. Only then is there a `power` on the list
+  newcar: (t) => t.dead ? 'White, boxy, and all yours. It does everything but go.' : t.suv ? "It's built! Everybody is standing around it at camp, waiting for you to get in."
+    : t.carkey ? `You have the key. Wren needs ${SUV_PARTS} parts, and the rest comes out of your old one.` : "It's in the barn, under a sheet. Wren says some of it is missing, and so is the key.",
+  power: (t) => t.gate ? "There's a solar farm behind the gate in town. Walk around the gate." : 'The battery is dead, and the radio with it. Somebody in town must know about power. Ask in the shop.',
   supplies: (t) => (isPacked(t) ? 'Packed, and mostly not eaten.' : `${need(t)}, for the road.`),
 };
 

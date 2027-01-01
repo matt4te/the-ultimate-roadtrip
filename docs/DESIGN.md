@@ -362,7 +362,9 @@ Bend's two upgrades: bat + scrap makes your hits quiet, and rod + part gives one
 3. **The panel** is at the solar farm. It takes no room in your bag, and if you lose the raid it's back there. Once it leans against your tent, the radio works again, and Dad is still in the middle of his sentence. He never noticed.
 4. **The solar sidecar** takes more parts and scrap than the SUV did. The panel goes on Wren's sidecar, which is its upgrade, and keeps the car charged for good. Then you pack 16 food and 12 scrap.
 
-**The SUV** is white and boxy, with 5 seats: you and four friends. It isn't old or beat up. It gets replaced later only because there are more of you. It takes the place of the sedan and the station wagon (Matt, 2026-12-30).
+**The SUV** is white and boxy, with 5 seats: you and four friends. It isn't old or beat up. It looks like a Rivian, from photos Matt sent (2027-01-01): a dark roof, a slanted white pillar, black around the wheels, upright headlights and one red light across the back. There's no badge. It gets replaced later only because there are more of you. It takes the place of the sedan and the station wagon (Matt, 2026-12-30).
+- **Built, on practice links:** the key is kept, Wren builds the SUV for it and 2 parts, and everything on the hatchback moves over. It won't start, the radio goes quiet, and the shopkeeper's pitch opens the gate to the solar farm.
+- First drafts (Claude's), until Matt has played it: all the words. The hatchback's shell gets the sheet and the sunny spot, with a note: “Gone driving. Back by nine.” The radio dies because it ran off the car.
 
 **Everything moves from car to car** (Matt, 2026-12-30): the still, the roof rack, the solar sidecar, Moose's heater, Cumin's bed, and whatever comes later.
 

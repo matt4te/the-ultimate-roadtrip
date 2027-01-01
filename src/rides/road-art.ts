@@ -7,6 +7,7 @@ import { YOURS } from '../rules/cumin.ts';
 import { RIDDEN } from '../rules/wren.ts';
 import { dice } from '../rules/dice.ts';
 import type { Trip } from '../rules/trip.ts';
+import { paintSuvTail } from '../suv-art.ts';
 import { GREEN } from '../towns/astoria-art.ts';
 import { googly } from '../towns/bend-art.ts';
 
@@ -231,20 +232,29 @@ export function paintBehind(g: Ctx, p: Palette, trip: Trip, night: boolean, look
     }
     g.restore();
   }
+  const up = trip.suv ? 10 : 0; // how much higher its roof is
   if (fitted.includes('rack')) {
+    g.save();
+    g.translate(0, -up);
     line(g, p.ink, 3, () => { g.moveTo(-27, -87); g.lineTo(27, -87); });
     box(g, p.teal, -24, -99, 26, 11, 3);
     box(g, p.red, 4, -97, 19, 9, 3);
+    g.restore();
   }
-  paintTail(g, p, '#d08a3e', night ? '#8d6a4a' : '#f2d9a8', () => {
-    yourBack(g, look, -17, -62);
-    mooseBack(g, 16, -56, 0.92, looks);
-  });
-  for (const [x, y, r] of [[-40, -38, 4], [38, -16, 5], [30, -80, 3], [-12, -14, 3.5]]) dot(g, '#8d4a35', x, y, r);
-  box(g, p.metal, -50, -16, 100, 8, 3);
+  const glass = night ? '#8d6a4a' : '#f2d9a8';
+  const inside = () => {
+    yourBack(g, look, -17, -62 - up);
+    mooseBack(g, 16, -56 - up, 0.92, looks);
+  };
+  if (trip.suv) paintSuvTail(g, p, glass, inside);
+  else {
+    paintTail(g, p, '#d08a3e', glass, inside);
+    for (const [x, y, r] of [[-40, -38, 4], [38, -16, 5], [30, -80, 3], [-12, -14, 3.5]]) dot(g, '#8d4a35', x, y, r);
+  }
+  if (!trip.suv) box(g, p.metal, -50, -16, 100, 8, 3);
   for (const s of [-1, 1]) {
-    box(g, p.red, s * 42 - 5, -40, 10, 12, 2.5);
-    if (night) dot(g, 'rgba(255,90,60,.35)', s * 42, -34, 12);
+    if (!trip.suv) box(g, p.red, s * 42 - 5, -40, 10, 12, 2.5); // the SUV has one all the way across
+    if (night) dot(g, 'rgba(255,90,60,.35)', s * 42, trip.suv ? -43 : -34, 12);
   }
   // The bike
   line(g, p.ink, 3, () => { for (const x of [-19, 19]) { g.moveTo(x + 13, -24); g.arc(x, -24, 13, 0, Math.PI * 2); } });

@@ -542,6 +542,13 @@ export const SOUNDS = {
   },
   bottle: (o: Out) => bottle(o, { shards: 26, spread: 0.55, low: 0.9 }),
   bark: (o: Out) => bark(o, { times: 4, gap: 0.27, pitch: 330, breath: 0.25 }),
+  /** A car key, turned all the way, and nothing. */
+  click: (o: Out) => {
+    for (const [at, vol] of [[0, 0.9], [0.055, 0.5]]) {
+      puff(o, { f: 2300, to: 1200, q: 1.2, at, len: 0.025, vol, attack: 0.001 });
+      tone(o, { f: 760, to: 420, type: 'triangle', at, len: 0.04, vol: vol * 0.35, attack: 0.001 });
+    }
+  },
   cans, creak, power, whistle, topple, crackle, woof, whine, pant,
   gulls, shutter, parks, sputter, glug, starts, door, shopbell, beep, chomp, hiss: catHiss, yowl, horn, truck, log, crush, clank, trundle, bikeBell, snap, spin, tvOn, tvOff, rewind, alarm, marbles, slurp, whee, bang, toyCar, jingle, fizz, pop, bong, cough,
 };

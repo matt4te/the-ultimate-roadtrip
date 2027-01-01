@@ -5,6 +5,7 @@ import { YOURS } from './cumin.ts';
 import { TOWNS } from './journey.ts';
 import { movedOn, roadOpen } from './milestones.ts';
 import { WON_OVER } from './moose.ts';
+import { isQuiet } from './suv.ts';
 import { RIDDEN } from './wren.ts';
 import type { Site } from './sites.ts';
 import type { Trip } from './trip.ts';
@@ -30,8 +31,8 @@ function isDue(t: Trip, id: CallId) {
   return id === goalsCall(t.town) && (t.town > 0 || t.raids > 0);
 }
 
-/** The call on the radio now, if there's one you haven't heard. */
-export const nextCall = (t: Trip): CallId | null => ALL_CALLS.find((id) => isDue(t, id) && t.calls[id] !== HEARD) ?? null;
+/** The call on the radio now, if there's one you haven't heard, and it works. */
+export const nextCall = (t: Trip): CallId | null => isQuiet(t) ? null : ALL_CALLS.find((id) => isDue(t, id) && t.calls[id] !== HEARD) ?? null;
 /** Things wait until you've heard this one. */
 export const holds = (t: Trip, id: CallId) => isDue(t, id) && t.calls[id] === undefined;
 /** You've been told what the town's goals are. */
@@ -54,7 +55,7 @@ export function townWaits(t: Trip, place: Site | 'road' | 'other'): 'gas' | 'rad
 export const tuneIn = (t: Trip): Trip => ({ ...t, tuned: t.half + 1 });
 export const hear = (t: Trip, id: CallId): Trip => ({ ...tuneIn(t), calls: { ...t.calls, [id]: HEARD } });
 /** What the radio shows: a call, something new to hear by night or by day, or nothing. */
-export const onRadio = (t: Trip): 'call' | 'night' | 'day' | null => (nextCall(t) ? 'call' : t.tuned === t.half + 1 ? null : isNight(t.half) ? 'night' : 'day');
+export const onRadio = (t: Trip): 'call' | 'night' | 'day' | null => (isQuiet(t) ? null : nextCall(t) ? 'call' : t.tuned === t.half + 1 ? null : isNight(t.half) ? 'night' : 'day');
 
 /** `t`: the rest of the trip, read already. Without calls it's from before them: the one for the furthest town can be heard, and nothing is held back. */
 export function readCalls(raw: unknown, t: Trip): Calls {

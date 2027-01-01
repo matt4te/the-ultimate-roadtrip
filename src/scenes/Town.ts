@@ -38,6 +38,8 @@ import { BREWERY_CARD } from '../brewery.ts';
 import { DANCE_CARD } from '../dance.ts';
 import { FARM_CARD } from '../farm.ts';
 import { RIDDEN } from '../rules/wren.ts';
+import { pitchWaits, siteOpen } from '../rules/suv.ts';
+import { playPitch } from '../suv.ts';
 import { button, el, panel, panelOpen, screenSize, setNight, show, tapSpot } from '../ui.ts';
 
 /** What's said about a place that waits for one of Dad's calls. */
@@ -212,6 +214,7 @@ export class Town extends Phaser.Scene {
       this.beckon(x, y - look.street.road.tall * k * 0.4, 100 * k);
     }
     if (nextCall(trip)) this.beckon(spots.camp.x, spots.camp.y - look.street.camp.tall * k * 0.55, 100 * k);
+    if (pitchWaits(trip)) this.beckon(spots.shop.x, spots.shop.y - look.street.shop.tall * k * 0.55, 100 * k);
     if (look.rain) addRain(this, 50, night);
 
     // ---- What there is to tap: each building and its name ----
@@ -460,6 +463,7 @@ export class Town extends Phaser.Scene {
     const waits = townWaits(trip, slot === 'road' ? slot : (lookOf(trip).street[slot].raid ?? 'other'));
     if (waits) return this.say(WAITS[waits]);
     if (slot === 'garage') return this.mechanic();
+    if (slot === 'shop' && pitchWaits(trip)) return playPitch(lookOf(trip).shop.who, () => this.scene.restart());
     if (slot === 'shop') return lookOf(trip).shop.queue && !hasQueued(trip) ? standInLine(() => this.shop()) : this.shop();
     if (slot === 'wreck') return this.wreck();
     if (slot === 'road') {
@@ -475,7 +479,7 @@ export class Town extends Phaser.Scene {
       });
     }
     const { raid: site, shut: closed = '' } = lookOf(trip).street[slot];
-    if (!site) return this.say(closed);
+    if (!site || !siteOpen(trip, site)) return this.say(closed);
     const paid = trip.stash.food >= RAID_FOOD;
     const about = site === 'dance' ? DANCE_CARD[night ? 'night' : 'day'] : site === 'farm' ? FARM_CARD[night ? 'night' : 'day'] : site === 'brewery' ? BREWERY_CARD[night ? 'night' : 'day'] : site === 'video'
       ? night ? "It's dark, and more of them are about. A TV that's on lights up the room, and whoever hears it comes to watch. There's more in the returns bins by night." : "The last video store. Turn on a TV, and every zombie who hears it comes to watch. Don't stand in front of it. Car parts are in the returns bins."
@@ -506,7 +510,7 @@ export class Town extends Phaser.Scene {
         site === 'sawmill' && !trip.crank ? el('p', { text: "The drawbridge's crank is locked in the office." }) : null,
         site === 'brewery' && !trip.kettle ? el('p', { text: BREWERY_CARD.kettle }) : null,
         site === 'farm' ? el('p', { text: FARM_CARD.panel }) : null,
-        site === 'dance' ? el('p', { text: DANCE_CARD.key }) : null,
+        site === 'dance' && !trip.carkey ? el('p', { text: DANCE_CARD.key }) : null,
         wrens ? el('p', { text: wrens }) : null,
         trip.rested ? el('p', { text: "You're rested: one extra heart." }) : null,
         usesBatteries(trip) ? el('p', { text: 'Fresh batteries are in: you see farther.' }) : null,

@@ -13,7 +13,7 @@ import { towed } from '../rules/still.ts';
 import { saveTrip, theTrip, whereYouAre } from '../save.ts';
 import { music } from '../sound.ts';
 import { paintTowed, puff, TOW_BACK, TOW_TOP } from '../still-art.ts';
-import { paintCar } from '../towns/aberdeen-art.ts';
+import { paintYourCar } from '../suv-art.ts';
 import { LOOKS } from '../towns/index.ts';
 import { dealPostcard } from '../postcards.ts';
 import { button, el, panel, panelOpen, setNight, show, tapSpot } from '../ui.ts';
@@ -79,7 +79,7 @@ export class RoadMap extends Phaser.Scene {
     const bike = this.add.image(hx + (tow ? 77 : driving ? 42 : 34) * u, hy - 4 * u, paint('rider', driving ? sheet(behind + 70, 144, 0.5 * u, (g) => {
       g.translate(behind, 122); // room for Wren, up on the sidecar
       if (tow) paintTowed(g, p, tow);
-      paintCar(g, p, trip.car, trip.fitted, undefined, true);
+      paintYourCar(g, p, trip, undefined, true);
     }) : sheet(60, 70, 0.8 * u, (g) => {
       g.translate(30, 40);
       paintBike(g, p, REPAIRS.length);
