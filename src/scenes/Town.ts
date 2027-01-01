@@ -21,7 +21,7 @@ import { TOWNS } from '../rules/journey.ts';
 import { hasQueued, wantsTip } from '../rules/tips.ts';
 import { goalsDone, hasOpened, milestones, roadOpen as goalsMet } from '../rules/milestones.ts';
 import { scavenge, underTheSeats } from '../rules/scavenge.ts';
-import { buy, HEADS, hearOf, inCrate, isGear, knows, newGoods, OWN, stockOf, SWAP_SCRAP, WARES, wareState, type Prize, type Ware } from '../rules/shop.ts';
+import { buy, enterShop, HEADS, hearOf, inCrate, isGear, knows, newGoods, OWN, remindsOfShop, shopWaits, stockOf, SWAP_SCRAP, WARES, wareState, type Prize, type Ware } from '../rules/shop.ts';
 import { turns } from '../rules/street.ts';
 import { hasPick, needsBelt, packs, pickOf } from '../rules/pack.ts';
 import type { Site } from '../rules/sites.ts';
@@ -35,6 +35,7 @@ import { lookOf, shopHello, type Fitter, type Lounger, type ShutGarage, type Slo
 import { ambience, music, play } from '../sound.ts';
 import { bringing } from '../talks/bench.ts';
 import { BELT_CARD, CLANKING, CLANKS, PACK } from '../talks/pack.ts';
+import { SHOP_REMINDER } from '../talks/shop.ts';
 import { onCard, speak } from '../wren.ts';
 import { BREWERY_CARD } from '../brewery.ts';
 import { DANCE_CARD } from '../dance.ts';
@@ -74,6 +75,7 @@ export class Town extends Phaser.Scene {
   private nextLine = turns(); // and from the shop and each person about. The sea lions share theirs
   private fading = false; // time is passing: taps wait
   private news = ''; // what to say once the street is back
+  private shopMark: Phaser.GameObjects.GameObject[] = []; // until you've been in
   private ready = false; // all is done, and someone waits at the road to clear it
 
   constructor() {
@@ -98,8 +100,9 @@ export class Town extends Phaser.Scene {
     this.news = '';
     const held = roadOpen(trip) && !hasOpened(trip) && look.road.ready ? townWaits(trip, 'road') : null;
     this.ready = !!look.road.ready && roadOpen(trip) && !hasOpened(trip) && !held;
-    this.say(news ? news : savingFails() ? "This browser isn't letting the game save. A private window can cause that."
-      : !knowsGoals(trip) ? WAITS[townWaits(trip, 'road')!] : held ? WAITS[held] : this.ready ? look.road.ready! : (hasOpened(trip) && look.hello[night ? 'openNight' : 'open']) || look.hello[night ? 'night' : 'day']);
+    const remind = !news && !savingFails() && remindsOfShop(trip) && knowsGoals(trip) && !held && !this.ready ? SHOP_REMINDER[mateOf(trip)] : null;
+    this.say(remind ? remind.line : news ? news : savingFails() ? "This browser isn't letting the game save. A private window can cause that."
+      : !knowsGoals(trip) ? WAITS[townWaits(trip, 'road')!] : held ? WAITS[held] : this.ready ? look.road.ready! : (hasOpened(trip) && look.hello[night ? 'openNight' : 'open']) || look.hello[night ? 'night' : 'day'], remind?.who);
 
     // ---- Where everything goes: the street fits below what's said, and its sky goes on behind that ----
     const { width: w, height: h } = this.scale;
@@ -216,6 +219,8 @@ export class Town extends Phaser.Scene {
     }
     if (nextCall(trip)) this.beckon(spots.camp.x, spots.camp.y - look.street.camp.tall * k * 0.55, 100 * k);
     if (stringWaits(trip)) this.beckon(spots.garage.x, spots.garage.y - look.street.garage.tall * k * 0.55, 100 * k);
+    this.shopMark = [];
+    if (shopWaits(trip) && !pitchWaits(trip)) this.shopMark = this.beckon(spots.shop.x, spots.shop.y - look.street.shop.tall * k * 0.55, 100 * k);
     if (pitchWaits(trip)) this.beckon(spots.shop.x, spots.shop.y - look.street.shop.tall * k * 0.55, 100 * k);
     if (look.rain) addRain(this, 50, night);
 
@@ -384,9 +389,11 @@ export class Town extends Phaser.Scene {
   }
 
   /** Something waits for you there. For Dad on the radio at camp: the same "!" and rings as over the radio itself. */
-  private beckon(x: number, y: number, size: number) {
+  private beckon(x: number, y: number, size: number): Phaser.GameObjects.GameObject[] {
+    const all: Phaser.GameObjects.GameObject[] = [];
     for (const delay of [0, 800]) {
       const ring = this.add.circle(x, y, size * 0.4).setStrokeStyle(size * 0.06, 0xd9573f).setAlpha(0).setDepth(2);
+      all.push(ring);
       this.tweens.add({ targets: ring, scale: { from: 0.6, to: 2 }, alpha: { from: 0.95, to: 0 }, duration: 1600, delay, repeat: -1, ease: 'Sine.out' });
     }
     const key = `calling${Math.round(x)}`;
@@ -397,6 +404,7 @@ export class Town extends Phaser.Scene {
     }));
     const bubble = this.add.image(x + size * 0.35, y - size * 0.45, key).setDepth(2);
     this.tweens.add({ targets: bubble, y: bubble.y - size * 0.1, duration: 700, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
+    return [...all, bubble];
   }
 
   private header() {
@@ -442,8 +450,8 @@ export class Town extends Phaser.Scene {
     return key;
   }
 
-  private say(text: string) {
-    this.top.say(text);
+  private say(text: string, who = '') {
+    this.top.say(text, { who });
   }
 
   // First drafts of these lines: Matt hasn't approved them yet
@@ -609,6 +617,9 @@ export class Town extends Phaser.Scene {
   /** Opens the shop, or puts it back up after you've bought something, with what they say about that, or what was in the crate. */
   private shop(bought: Ware | null = null, found?: string) {
     const trip = theTrip()!;
+    if (!trip.shops.includes(trip.town)) change({ shops: enterShop(trip).shops });
+    for (const o of this.shopMark) this.tweens.killTweensOf(o), o.destroy();
+    this.shopMark = [];
     const night = isNight(trip.half);
     const { scrap, parts } = trip.stash;
     const s = lookOf(trip).shop;

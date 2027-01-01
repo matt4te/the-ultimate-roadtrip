@@ -7,6 +7,7 @@ import { YOURS } from './cumin.ts';
 import { closer, COMPANIONS, isTested, joined, leftTonight, newFriend, readFriend, type Companion, type Friend } from './friends.ts';
 import { LEASHED } from './foil.ts';
 import { GADGETS, noGadgets, type Gadget } from './gadgets.ts';
+import { lessonFor, LESSONS, unlocked, type Lesson } from './lessons.ts';
 import { LAST_OPEN, TOWNS } from './journey.ts';
 import { readLook, type Look } from './look.ts';
 import { WON_OVER } from './moose.ts';
@@ -59,6 +60,9 @@ export type Trip = {
   gear: Gear[]; // upgrades that last
   better: Better[]; // which of your gear Wren has made a better version of (src/rules/bench.ts)
   gadgets: Record<Gadget, number>; // what she has made you to use up on raids (src/rules/gadgets.ts). From Bend on you pack them, or they stay home (src/rules/pack.ts)
+  unlocked: Lesson[]; // the items you could have had by your last raid, in the order they came
+  shops: number[]; // the towns whose shop you've been in, from Bend on
+  learned: Lesson[]; // the items whose cupboard you've got past on a raid (src/rules/lessons.ts)
   gifted: boolean; // she has given you what the first alarm clock takes
   pack: Packs | null; // your last picks of what comes along on raids, once Wren has made you the belt (src/rules/pack.ts)
   crates: number; // how many unmarked crates you've opened, which decides what's in the next (src/rules/shop.ts)
@@ -87,7 +91,7 @@ export type Place = 'camp' | 'town';
 export type Gear = 'bat' | 'bag' | 'light' | 'coat' | 'rod' | 'lamp' | 'poles' | 'foil';
 export type Stash = Record<Loot, number>;
 /** A raid as it's saved: how it began and everything you did (src/rules/raid.ts). `paid` is the food it cost. */
-export type RaidLog = { rules: number; seed: number; night: boolean; hungry: boolean; tier: number; site: Site; paid: number; kit?: Kit; moose?: number; crank?: boolean; kettle?: boolean; carkey?: boolean; panel?: boolean; string?: number; withMoose?: boolean; withCumin?: boolean; cumin?: number; wren?: number; parcel?: number; handed?: boolean; /** A set of batteries went in, and it's in the kit's `light` too. */ batteries?: boolean; acts: Act[] };
+export type RaidLog = { rules: number; seed: number; night: boolean; hungry: boolean; tier: number; site: Site; paid: number; kit?: Kit; moose?: number; crank?: boolean; kettle?: boolean; carkey?: boolean; panel?: boolean; string?: number; lesson?: Lesson; withMoose?: boolean; withCumin?: boolean; cumin?: number; wren?: number; parcel?: number; handed?: boolean; /** A set of batteries went in, and it's in the kit's `light` too. */ batteries?: boolean; acts: Act[] };
 
 export const MATES: Mate[] = ['moose', 'cumin', 'nobody'];
 export const LOOT: Loot[] = ['food', 'scrap', 'parts'];
@@ -104,7 +108,7 @@ const whole = (n: unknown, below = Number.MAX_SAFE_INTEGER) => (Number.isInteger
 
 /** `look`: its parts, or the number of a ready-made one. */
 export function newTrip(look: Look | number, name: string, seed: number): Trip {
-  return { v: 2, look: readLook(look), name: cleanName(name), seed, half: 0, town: 0, reached: 0, stops: [], at: makeCamp(seed).start, place: 'camp', stash: { food: 3, scrap: 0, parts: 0 }, bike: 0, car: 0, fitted: [], crank: false, kettle: false, still: false, brewing: null, fueled: false, jars: 0, strung: false, string: 0, carkey: false, suv: false, dead: false, gate: false, panel: false, packed: false, opened: false, bottles: 0, heads: 0, batteries: 0, gear: [], better: [], gadgets: noGadgets(), gifted: false, pack: null, crates: 0, looked: [], rested: false, wins: 0, won: {}, raids: 0, raid: null, moose: 0, cumin: 0, wren: 0, handed: false, grade: null, mate: 'moose', calls: {}, tuned: 0, tips: [], foundFood: false, scenes: [], errands: [], friends: { moose: newFriend(), cumin: newFriend(), wren: newFriend() } };
+  return { v: 2, look: readLook(look), name: cleanName(name), seed, half: 0, town: 0, reached: 0, stops: [], at: makeCamp(seed).start, place: 'camp', stash: { food: 3, scrap: 0, parts: 0 }, bike: 0, car: 0, fitted: [], crank: false, kettle: false, still: false, brewing: null, fueled: false, jars: 0, strung: false, string: 0, carkey: false, suv: false, dead: false, gate: false, panel: false, packed: false, opened: false, bottles: 0, heads: 0, batteries: 0, gear: [], better: [], gadgets: noGadgets(), unlocked: [], shops: [], learned: [], gifted: false, pack: null, crates: 0, looked: [], rested: false, wins: 0, won: {}, raids: 0, raid: null, moose: 0, cumin: 0, wren: 0, handed: false, grade: null, mate: 'moose', calls: {}, tuned: 0, tips: [], foundFood: false, scenes: [], errands: [], friends: { moose: newFriend(), cumin: newFriend(), wren: newFriend() } };
 }
 
 /** The camp you're at, or that belongs to the town you're in. */
@@ -141,6 +145,9 @@ export function readTrip(raw: unknown): Trip | null {
   // Missing from saves before Wren's workbench, like the next two
   if (Array.isArray(t.better)) trip.better = BETTER.filter((b) => t.better!.includes(b) && (b === 'bat' || trip.gear.includes(b)));
   for (const g of GADGETS) trip.gadgets[g] = whole(t.gadgets?.[g], MAX_GADGETS + 1);
+  if (Array.isArray(t.unlocked)) trip.unlocked = [...new Set(t.unlocked)].filter((id) => LESSONS.includes(id));
+  if (Array.isArray(t.shops)) trip.shops = TOWNS.flatMap((_, i) => (t.shops!.includes(i) ? [i] : []));
+  if (Array.isArray(t.learned)) trip.learned = LESSONS.filter((id) => t.learned!.includes(id)); // missing from saves before the lessons: they're all still to come
   trip.gifted = t.gifted === true;
   trip.pack = readPacks(t.pack); // missing from saves before packing
   trip.crates = whole(t.crates); // missing from saves before Aberdeen sold them
@@ -212,6 +219,8 @@ export function readTrip(raw: unknown): Trip | null {
       if (log.carkey === true) trip.raid.carkey = true;
       if (log.panel === true) trip.raid.panel = true;
       if (whole(log.string, 3)) trip.raid.string = whole(log.string, 3);
+      const lesson = LESSONS.find((id) => id === log.lesson); // missing from raids begun before those, which go on as they were
+      if (lesson) trip.raid.lesson = lesson;
       if (log.withMoose === true) trip.raid.withMoose = true;
       else if (log.withCumin === true) trip.raid.withCumin = true;
       if (log.cumin !== undefined) trip.raid.cumin = whole(log.cumin, YOURS + 1); // the same for Cumin
@@ -286,8 +295,9 @@ export function setOut(t: Trip, site: Site = 'gas'): Trip {
   const mate = mateOf(t);
   const parcel = parcelFor(t, site);
   const string = stringHere(t);
-  const raid: RaidLog = { rules: RAID_RULES, seed: (t.seed + Math.imul(raids, 7919)) >>> 0, night: t.half % 2 === 1, hungry: paid < RAID_FOOD, tier: site === 'workshop' && t.wren === 1 && isDue(t.wren, t.half % 2 === 1) ? OVERTIME_TIER : tierFor(winsAt(t, site), site), site, paid, kit: kitOf(t), ...(site === 'sawmill' && !t.crank ? { crank: true } : {}), ...(site === 'brewery' && !t.kettle ? { kettle: true } : {}), ...(site === 'dance' && !t.carkey ? { carkey: true } : {}), ...(site === 'farm' && !t.panel ? { panel: true } : {}), ...(string ? { string } : {}), ...(t.moose < WON_OVER ? { moose: t.moose } : mate === 'moose' ? { withMoose: true } : mate === 'cumin' ? { withCumin: true } : {}), ...(site === 'docks' && t.cumin < YOURS ? { cumin: t.cumin } : {}), ...(site === 'workshop' ? { wren: t.wren, ...(parcel ? { parcel } : {}), ...(t.handed ? { handed: true } : {}) } : {}), ...(usesBatteries(t) ? { batteries: true } : {}), acts: [] };
-  return { ...t, raids, raid, rested: false, batteries: t.batteries - (usesBatteries(t) ? 1 : 0), stash: { ...t.stash, food: t.stash.food - paid, parts: t.stash.parts - parcel } };
+  const lesson = lessonFor(t, site);
+  const raid: RaidLog = { rules: RAID_RULES, seed: (t.seed + Math.imul(raids, 7919)) >>> 0, night: t.half % 2 === 1, hungry: paid < RAID_FOOD, tier: site === 'workshop' && t.wren === 1 && isDue(t.wren, t.half % 2 === 1) ? OVERTIME_TIER : tierFor(winsAt(t, site), site), site, paid, kit: kitOf(t), ...(site === 'sawmill' && !t.crank ? { crank: true } : {}), ...(site === 'brewery' && !t.kettle ? { kettle: true } : {}), ...(site === 'dance' && !t.carkey ? { carkey: true } : {}), ...(site === 'farm' && !t.panel ? { panel: true } : {}), ...(string ? { string } : {}), ...(lesson ? { lesson } : {}), ...(t.moose < WON_OVER ? { moose: t.moose } : mate === 'moose' ? { withMoose: true } : mate === 'cumin' ? { withCumin: true } : {}), ...(site === 'docks' && t.cumin < YOURS ? { cumin: t.cumin } : {}), ...(site === 'workshop' ? { wren: t.wren, ...(parcel ? { parcel } : {}), ...(t.handed ? { handed: true } : {}) } : {}), ...(usesBatteries(t) ? { batteries: true } : {}), acts: [] };
+  return { ...t, raids, raid, unlocked: unlocked(t), rested: false, batteries: t.batteries - (usesBatteries(t) ? 1 : 0), stash: { ...t.stash, food: t.stash.food - paid, parts: t.stash.parts - parcel } };
 }
 export const openRaid = (log: RaidLog) => replay(log, log.acts);
 
@@ -304,7 +314,9 @@ export function comeBack(t: Trip, r: Raid): Trip {
   const kit = t.raid?.kit;
   const gadget = (g: Gadget) => leftOf(t.gadgets[g], kit ? Math.min(kit[g] ?? 0, t.gadgets[g]) : t.gadgets[g], r.gadgets[g]);
   const together = mate && joined(t, mate) ? closer(t, mate, 1) : t;
-  return { ...together, ...(site === 'gas' ? { wins } : wins ? { won: { ...t.won, [site]: wins } } : {}), stash, foundFood: t.foundFood || stash.food > t.stash.food, crank: t.crank || (r.over === 'left' && !!r.gotCrank), kettle: t.kettle || (r.over === 'left' && !!r.gotKettle), carkey: t.carkey || (r.over === 'left' && !!r.gotCarKey), panel: t.panel || (r.over === 'left' && !!r.gotPanel), string: t.string + (r.over === 'left' ? r.gotString : 0), bottles: leftOf(t.bottles, kit ? Math.min(kit.bottles, t.bottles) : t.bottles, r.bottles), heads: Math.min(t.heads, r.heads), gadgets: Object.fromEntries(GADGETS.map((g) => [g, gadget(g)])) as Trip['gadgets'], moose: Math.max(t.moose, r.moose ?? 0), cumin: Math.max(t.cumin, r.cumin ?? 0), wren: Math.max(t.wren, r.wren ?? 0), handed: r.maker?.handed ?? t.handed, raid: null, place: r.over === 'left' ? 'town' : 'camp', half: t.half + 1 };
+  // Once you've got past it you know, however the raid ended. If not, it's there again on the next one
+  const learned = LESSONS.filter((id) => t.learned.includes(id) || (r.cupboard?.past && r.cupboard.item === id));
+  return { ...together, learned, ...(site === 'gas' ? { wins } : wins ? { won: { ...t.won, [site]: wins } } : {}), stash, foundFood: t.foundFood || stash.food > t.stash.food, crank: t.crank || (r.over === 'left' && !!r.gotCrank), kettle: t.kettle || (r.over === 'left' && !!r.gotKettle), carkey: t.carkey || (r.over === 'left' && !!r.gotCarKey), panel: t.panel || (r.over === 'left' && !!r.gotPanel), string: t.string + (r.over === 'left' ? r.gotString : 0), bottles: leftOf(t.bottles, kit ? Math.min(kit.bottles, t.bottles) : t.bottles, r.bottles), heads: Math.min(t.heads, r.heads), gadgets: Object.fromEntries(GADGETS.map((g) => [g, gadget(g)])) as Trip['gadgets'], moose: Math.max(t.moose, r.moose ?? 0), cumin: Math.max(t.cumin, r.cumin ?? 0), wren: Math.max(t.wren, r.wren ?? 0), handed: r.maker?.handed ?? t.handed, raid: null, place: r.over === 'left' ? 'town' : 'camp', half: t.half + 1 };
 }
 
 // ---- The backup code: the trip as text, with a checksum so half a code is refused ----
