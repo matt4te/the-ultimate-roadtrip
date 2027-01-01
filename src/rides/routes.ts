@@ -1,6 +1,6 @@
 // What each ride you drive looks like (src/scenes/Drive.ts): the sky, the ground, what stands along the road, and what you're in. The rules don't know about any of it.
 import type Phaser from 'phaser';
-import { dot, grain, palette, pine, poly, sheet, type Ctx, type Palette } from '../art.ts';
+import { dot, grain, palette, pine, poly, shape, sheet, type Ctx, type Palette } from '../art.ts';
 import { paintHitchhiker, paintSign as paintBoard } from '../hitchhiker-art.ts';
 import { dice } from '../rules/dice.ts';
 import { gapAt, lineAt, stretches, trickAt, windAt, type Road } from '../rules/drive.ts';
@@ -13,6 +13,7 @@ import { GREEN, hillPalette } from '../towns/astoria-art.ts';
 import { desertPalette, paintStars, peak, ponderosa, sage } from '../towns/bend-art.ts';
 import { greenPalette, parked, rose, tree } from '../towns/portland-art.ts';
 import { paintRim } from '../towns/burns-art.ts';
+import { fieldPalette, paintSpud, plant } from '../towns/boise-art.ts';
 import { gauge, needleAt } from './gauge.ts';
 import { melt } from './melt.ts';
 import { paintBehind, paintBikeBehind, paintFrame, paintGate, paintHedge, paintHouse, paintSign, paintSock, paintStack } from './road-art.ts';
@@ -385,5 +386,53 @@ const basin = (kit: Kit): Route => {
   };
 };
 
+// ---- To Boise: the last of the sagebrush, and then potato fields, with boxes coming down on the road. And at the end of it, what she has been waiting for ----
+const field = (kit: Kit): Route => {
+  const { night, paint, add, PX, R, cue, road, trip, horizon, wide } = kit;
+  const [dry, p] = [desertPalette(night), fieldPalette(night)];
+  const idaho = cue('idaho');
+  const r = dice(trip.seed, 'potato fields');
+  const brush = [0, 1].map((k) => paint(`drive-sage-${k}`, sheet(300, 170, 1, (g) => (sage(g, dry, 150, 166, 7.4 + k * 0.6), k && sage(g, dry, 225, 166, 4.4)))));
+  for (let z = 8; z < idaho - 6; z += 9) for (const s of [-1, 1]) for (const row of [0, 1, 2]) {
+    if (r.next() < 0.3) continue;
+    add(brush[r.below(2)], z + r.next() * 8, s * (1.6 + row * 1.5 + r.next() * 1.4), (0.5 + r.next() * 0.6) * PX).pic.setOrigin(0.5, 0.98);
+  }
+  // Rows of them, as straight as a ruler, and a line of poplars now and then
+  const green = [true, false].map((blooms) => paint(`drive-plants-${blooms}`, sheet(420, 110, 1, (g) => { for (const x of [60, 160, 260, 360]) plant(g, p, x, 104, 8, blooms); })));
+  for (let z = idaho + 4; z < road.long + 200; z += 11) for (const s of [-1, 1]) for (const row of [0, 1, 2]) add(green[(row + Math.round(z)) % 2], z, s * (1.72 + row * 1.15), PX).pic.setOrigin(0.5, 0.97);
+  const poplar = paint('drive-poplar', sheet(220, 700, 1, (g) => {
+    poly(g, p.trunk, 100, 700, 104, 560, 116, 560, 120, 700);
+    shape(g, p.leaf, () => g.ellipse(110, 320, 92, 312, 0, 0, Math.PI * 2));
+    shape(g, p.leaf2, () => g.ellipse(82, 300, 42, 240, 0.05, 0, Math.PI * 2));
+  }));
+  for (let z = idaho + 30; z < road.long - 120; z += 210) for (let k = 0; k < 6; k++) add(poplar, z + k * 15, (Math.round(z / 210) % 2 ? 1 : -1) * 5.6, PX * 0.95).pic.setOrigin(0.5, 0.99);
+
+  sign(kit, 66, -1.6, dry, 'BOISE', 'KEEP GOING', 160);
+  sign(kit, idaho + 22, 1.65, p, 'IDAHO', 'YES, THOSE', 160);
+  sign(kit, cue('boxes') - 30, -1.6, p, 'FALLING BEAVERS', 'THEY WILL NOT HURRY', 230, p.gold);
+  sign(kit, lineAt(stretches(road) - 1) + 8, 1.65, p, 'GIANT POTATO', 'YOU CAN\'T MISS IT', 220);
+  // There it is. On the right, since the road bends left there
+  add(paint('drive-spud', sheet(170, 104, 5, (g) => (g.translate(85, 76), paintSpud(g, p, night)))), road.long + 30, 2.9, (PX * 8.2) / 5).pic.setOrigin(0.5, 96 / 104);
+
+  const skies = [
+    { pic: sky(kit, 'drive-dry', dry, night, (g) => paintRim(g, dry, wide, horizon + 2, R / 210)), alpha: () => 1 },
+    { pic: sky(kit, 'drive-field', p, night), alpha: (at: number) => smooth(idaho - 60, idaho + 40, at) },
+  ];
+  return {
+    skies,
+    stripe: (z, odd) => {
+      const k = smooth(idaho - 8, idaho + 8, z);
+      const land = odd ? mix(dry.floor, p.floor, k) : mix(dry.floor2, p.floor2, k);
+      // Pale enough to see a shadow on
+      return { land: [land, land], water: [false, false], glint: p.orb, edge: mix(night ? dry.rock : '#c4a878', p.near, k), edgeAt: 1.14, road: night ? '#62648c' : '#a8948c', line: night ? '#a9a4b8' : '#f6e6c0', rails: [false, false], steel: p.metal };
+    },
+    rain: () => 0,
+    loops: (at, moving) => [...(moving ? ['engine' as const] : []), ...(night && at < idaho ? ['crickets' as const] : [])],
+    colors: (z) => (z > idaho ? p : dry),
+    you: car(kit, p),
+    through: () => false,
+  };
+};
+
 /** By the town they go to, like COURSES. */
-export const ROUTES: Partial<Record<number, (kit: Kit) => Route>> = { 1: coast, 2: river, 3: city, 4: desert, 5: basin };
+export const ROUTES: Partial<Record<number, (kit: Kit) => Route>> = { 1: coast, 2: river, 3: city, 4: desert, 5: basin, 6: field };

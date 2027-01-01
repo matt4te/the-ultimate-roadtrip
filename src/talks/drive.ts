@@ -7,6 +7,7 @@ export const HOW_TO = {
     3: 'Hold your thumb down to drive, slide to steer, lift to stop. Bumps shake things out. Where hedges close in, follow the gap.',
     4: 'Hold to drive, slide to steer, lift to stop. Tumbleweeds cross the whole road: steer for where they just were.',
     5: 'Hold to drive, slide to steer, lift to stop. Not everything out here is real: only what has a shadow is.',
+    6: 'Hold to drive, slide to steer, lift to stop. Watch for shadows on the road: something is coming down there.',
   } as Partial<Record<number, string>>,
   hint: 'Hold here to drive, and slide to steer',
   stopped: 'Parked. Hold to drive on',
@@ -27,4 +28,6 @@ export const AFTER_DRIVE = {
   bush: "“We had a bush on the car. It let go at the last bend. Even the BUSH knows we're on E.”",
   /** On the way to Burns, after going for food that wasn't there. */
   fooled: '“I bit that snack. My teeth went CLACK. There was no snack. I want that written down somewhere.”',
+  /** On the way to Boise, with the last box on the roof. */
+  rider: "“There's a beaver on our roof. He hasn't said ONE word. Finally, somebody in this car with freaking manners.”",
 };

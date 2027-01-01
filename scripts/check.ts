@@ -9,7 +9,8 @@ import { ALL_CALLS, FREE, goalsCall, hear, HEARD, holds, knowsGoals, nextCall, o
 import { CAR_JOBS, fit, fitterIn, FITTINGS, fittingsOf, fittingState, helmetOn, jobsOf, mechanicIn, nextRepair, partsToGo, repair, REPAIRS, repairState } from '../src/rules/bike.ts';
 import { dice } from '../src/rules/dice.ts';
 import { builtYou, canFeed, canGrow, canTalk, closer, feed, headStart, HEATER_PUSH, HELMET_PUSH, isReady, isTested, leftFor, leftTonight, levelUp, LIKED, needed, newFriend, nextTalk, readFriend, talked, TOP, type Friend } from '../src/rules/friends.ts';
-import { casts, CLEAR, CLOSE, COURSES, drive, EDGE, gapAt, inPuddle, isLoot, layRoad, letThrough, lineAt, lineOn, REACH, rideMood, setOff, SPEED, stretches, stretchOf, talkAt, trickAt, unload, where, windAt } from '../src/rules/drive.ts';
+import { AFTER_DRIVE } from '../src/talks/drive.ts';
+import { beaverAt, casts, CLEAR, CLOSE, COURSES, drive, EDGE, falling, gapAt, inPuddle, isLoot, LANES, layRoad, letThrough, lineAt, lineOn, REACH, rideMood, roofing, setOff, SPEED, stretches, stretchOf, talkAt, trickAt, unload, where, windAt } from '../src/rules/drive.ts';
 import { postcard, postcards } from '../src/rules/postcards.ts';
 import { hasStreet, HOME, LAST_OPEN, miles, placeAfter, TOWNS } from '../src/rules/journey.ts';
 import { CHOICES, CLOTH, HAIR, HEROES, offered, PANTS_COLORS, PARTS, PIECES, readLook, shuffled } from '../src/rules/look.ts';
@@ -49,7 +50,7 @@ import { hasQueued, newLoot, sawTips, TIPS, wantsTip } from '../src/rules/tips.t
 import { bed, DAWN, heap, HOURS, inShade, isShaded, onRoad, ROAD, SLEEPERS, sunny } from '../src/rules/billboard.ts';
 import { DAY as SHADE_DAY, NIGHT as SHADE_NIGHT } from '../src/talks/billboard.ts';
 import { allGone, atSign, GAP, goingRound, goOn, hasRoom, letGo, OUT } from '../src/rules/roundabout.ts';
-import { canRide, canRideBack, partsFetch, partsKept, RACK_HOLDS, ride, waitsForTown } from '../src/rules/travel.ts';
+import { canRide, canRideBack, firstMorning, firstNight, partsFetch, partsKept, RACK_HOLDS, ride, waitsForTown } from '../src/rules/travel.ts';
 import { campOf, chargesTonight, cleanName, comeBack, DEFAULT_NAME, GEAR, kitOf, makeCode, mateOf, matesOf, newTrip, openRaid, readCode, readTrip, MAX_HEADS, MAX_SETS, MAX_SPARE, setOut, sleep, SLEEP_FOOD, tierFor, winsAt, type RaidLog, type Trip } from '../src/rules/trip.ts';
 import { inTurn, LONG, moodOf, recap, SHORT } from '../src/rules/recap.ts';
 import { AFTER, ALONE } from '../src/talks/recap.ts';
@@ -2724,7 +2725,7 @@ for (const town of TOWNS.keys()) {
   for (const id of ALL_CALLS) for (const l of callFor(id).lines) {
     fits(typeof l === 'string' ? l : 'moose' in l ? l.moose : l.line);
     if (typeof l === 'string' || !('replies' in l)) continue;
-    assert(id === 'town2' || id === 'town3' || id === 'town4' || id === 'town5' || id === 'dog' || id === 'wren' || id === 'fuel' || id === 'canoe', 'nobody answers him before Astoria');
+    assert(id === 'town2' || id === 'town3' || id === 'town4' || id === 'town5' || id === 'town6' || id === 'dog' || id === 'wren' || id === 'fuel' || id === 'canoe', 'nobody answers him before Astoria');
     assert.equal(l.replies.length, 3);
     for (const { say, back } of l.replies) {
       assert(say.length <= 34 && back.length > 0, say);
@@ -3044,7 +3045,7 @@ for (const many of [4, 6, 7]) for (let wait = 0; wait < 60; wait++) for (const s
   for (const line of [road.ready, road.packed, road.blocked, hello.open, hello.openNight]) assert(line.length <= 125, `fits in the strip: ${line}`);
   // It ends at the map, with the next town on it, where nobody can go yet
   const t: Trip = { ...newTrip(0, 'A', 5), town: BURNS, reached: BURNS, packed: true, opened: true };
-  assert(placeAfter(BURNS)?.name === 'Boise' && waitsForTown(t, BURNS + 1) && !canRide(t, BURNS + 1) && !canRide(t, BURNS + 1, true));
+  assert(placeAfter(BURNS)?.name === 'Boise' && waitsForTown(t, BURNS + 1) && !canRide(t, BURNS + 1) && canRide(t, BURNS + 1, true), 'except on a practice link');
 }
 
 // ---- The SUV: the key, building it, the click, and the gate ----
@@ -3960,7 +3961,7 @@ for (const many of [4, 6, 7]) for (let wait = 0; wait < 60; wait++) for (const s
     // The talk and the road go together
     const lines = LOOKS[Number(to)].ride!;
     assert.equal(course!.talks, lines.length, `the road to ${TOWNS[Number(to)].name} has a stretch for each line`);
-    assert.equal(course!.from, lines.findIndex((l) => l.cue === { wind: 'bridge', puddles: 'rain', hedges: 'city', weeds: 'desert', mirages: 'melt' }[course!.trick]), 'the trick starts with its line');
+    assert.equal(course!.from, lines.findIndex((l) => l.cue === { wind: 'bridge', puddles: 'rain', hedges: 'city', weeds: 'desert', mirages: 'melt', boxes: 'boxes' }[course!.trick]), 'the trick starts with its line');
     // Every line is said once, in order, whether on its own stretch or while you stand still
     const told = [...Array(stretches(course!)).keys()].flatMap((n) => [...Array(n === course!.stop?.line ? 1 + course!.stop.says : 1).keys()].map((i) => lineOn(course!, n) + i));
     assert.deepEqual(told, [...lines.keys()]);
@@ -3974,7 +3975,7 @@ for (const many of [4, 6, 7]) for (let wait = 0; wait < 60; wait++) for (const s
       for (const t of road.things) assert(t.at - lineAt(talkAt(road, t.at)) >= CLEAR, 'time to read each line first');
       for (const g of road.gusts) assert(g.from > trickAt(road) && !road.things.some((t) => !isLoot(t.kind) && t.at > g.from && t.at < g.from + 14), 'the wind only blows on the bridge, and you have a moment to feel it');
 
-      assert.deepEqual([road.gusts, road.puddles, road.hedges, road.things.filter((t) => t.kind === 'weed'), road.things.filter((t) => t.mirage)].map((l) => l.length > 0), ['wind', 'puddles', 'hedges', 'weeds', 'mirages'].map((t) => t === course!.trick), 'each ride has its own trick');
+      assert.deepEqual([road.gusts, road.puddles, road.hedges, road.things.filter((t) => t.kind === 'weed'), road.things.filter((t) => t.mirage), road.things.filter((t) => t.drop)].map((l) => l.length > 0), ['wind', 'puddles', 'hedges', 'weeds', 'mirages', 'boxes'].map((t) => t === course!.trick), 'each ride has its own trick');
       for (const p of road.puddles) assert(p.from - lineAt(talkAt(road, p.from)) >= CLEAR && !road.things.some((t) => !isLoot(t.kind) && t.at > p.from - 25 && t.at < p.from), 'time to line up');
       for (const h of road.hedges) {
         assert(h.from - lineAt(talkAt(road, h.from)) >= CLEAR);
@@ -4146,6 +4147,72 @@ for (const many of [4, 6, 7]) for (let wait = 0; wait < 60; wait++) for (const s
   assert.deepEqual([there.stash.food, there.stash.scrap, there.foundFood], [t.stash.food + 2, t.stash.scrap + 3, true]);
   assert.deepEqual(unload(t, setOff()), { stash: t.stash, foundFood: t.foundFood }, 'skipping right away changes nothing');
 }
+// ---- Boise: boxes on parachutes, and a camp in a potato ----
+{
+  const BOISE = TOWNS.findIndex((t) => t.name === 'Boise');
+  const course = COURSES[BOISE]!;
+  // Each one shows four seconds before you get there, is down a second and a half before, and always leaves a lane free. What's in the free lane is food
+  let [hits, rows] = [0, 0];
+  for (let seed = 0; seed < 300; seed++) {
+    const road = layRoad(seed, course);
+    const drops = road.things.filter((t) => t.drop);
+    assert(drops.every((t) => t.at > trickAt(road) && falling(t, t.at - 4 * SPEED) === 0 && falling(t, t.at - 3 * SPEED) > 0.1 && falling(t, t.at - 1.5 * SPEED) === 1));
+    assert(!road.things.some((t) => t.kind === 'box' && !t.drop) && road.things.filter((t) => t.kind === 'food' && t.at > trickAt(road)).every((t) => t.drop || talkAt(road, t.at) > course.rider!));
+    for (const row of Map.groupBy(drops, (t) => t.at).values()) {
+      const boxes = row.filter((t) => t.kind === 'box');
+      const free = LANES.filter((x) => boxes.every((t) => Math.abs(t.x - x) > REACH.box + 0.06));
+      assert(boxes.length > 0 && free.length > 0, 'always a way around');
+      for (const t of row) if (t.kind === 'food') assert(free.some((x) => Math.abs(x - t.x) < 0.1), 'and the food is in it');
+      rows++;
+    }
+    // He gets out on the side he's nearer to, and never comes back into your way
+    for (const t of drops) if (t.kind === 'box') assert(beaverAt(t, t.at - 1.5 * SPEED) === t.x && Math.sign(beaverAt(t, t.at) - t.x) === t.drop && Math.sign(t.x) !== -t.drop! || Math.abs(t.x) < 0.1);
+    // Whoever stays in one lane gets hit, in every lane
+    for (const x of LANES) {
+      const d = { ...setOff(), x, aim: x };
+      while (!d.over) drive(d, { ...road, things: road.things.filter((t) => t.kind === 'box') }, 50, true);
+      hits += d.bumps;
+      assert(d.rider, 'and the last one comes along, whoever you are');
+    }
+    // The last one: once, on the roof, wherever you steer, and it costs nothing
+    const roof = road.roof!;
+    assert(talkAt(road, roof) === course.rider && !road.things.some((t) => talkAt(road, t.at) === course.rider), 'with the road to itself');
+    for (const x of [-EDGE, 0, EDGE]) {
+      const d = { ...setOff(), at: roof - 100, x, aim: x, speed: 1, met: road.things.filter((t) => t.at < roof).length, haul: { food: 1, scrap: 1 } };
+      const ev = [...Array(300)].flatMap(() => (d.at < roof + 20 ? drive(d, road, 16, true) : []));
+      assert.deepEqual([ev, d.haul, d.bumps, d.rider], [[{ t: 'rider' }], { food: 1, scrap: 1 }, 0, true]);
+    }
+    assert(roofing(road, roof - 130) === 0 && roofing(road, roof) === 1);
+  }
+  assert(hits > rows * 0.6, `staying put doesn't work: ${hits} hits for ${rows} rows`);
+
+  // The potato: three tiles, its door at the front, and the fire and the bike near it. Nothing you use is behind it
+  for (let seed = 0; seed < 300; seed++) {
+    const c = campOf({ seed, town: BOISE });
+    const door = c.cells.indexOf('tent');
+    assert.deepEqual([c.cells[door - 1], c.cells[door + 1], c.cells[door - c.w], c.cells[door + c.w], c.cells.filter((t) => t === 'spud').length], ['spud', 'spud', 'tree', null, 2]);
+    assert(reachable(c).has(door + c.w) && bikeOff(c) < 2.3 && c.cells.includes('fire') && c.back, 'you can walk up to it, and everything came along');
+    for (const i of [door - 1, door + 1]) assert(![ 'bike', 'radio', 'fire' ].includes(c.cells[i - c.w] ?? ''));
+  }
+  for (const [town, { potato }] of TOWNS.entries()) if (!potato) assert(!campOf({ seed: 3, town }).cells.includes('spud'));
+
+  // Moose won't sleep in a vegetable: until the first morning, and that morning he has
+  const t: Trip = { ...newTrip(0, 'A', 5), town: BOISE, reached: BOISE, moose: WON_OVER, stash: { food: 20, scrap: 0, parts: 0 } };
+  assert(firstNight(t) && !firstMorning(t));
+  const woke = t.half % 2 ? sleep(t)! : sleep(sleep(t)!)!;
+  assert(!firstNight(woke) && firstMorning(woke) && !firstMorning(sleep(woke)!) && !firstNight(sleep(woke)!));
+  // What can't be done yet stays blocked kindly, and a real trip can't get here at all
+  assert(TOWNS[BOISE].closed && !roadOpen(t) && !canFinish(t) && milestones(t).every((m) => !m.done));
+  const { camp, ride: way, arrive, pitch } = LOOKS[BOISE];
+  const { settle, fresh, dawn } = camp;
+  const says = [...way!.map((l) => l.text('M'.repeat(12), t)), arrive, camp.bike(t), camp.car!.about(t), ...[0, 1, 2, 3, 4, 5].map((half) => camp.radio({ ...t, name: 'M'.repeat(12), half })), ...[camp.moose!, fresh!, camp.cumin!].flatMap((by) => Object.values(by).flat() as string[]), ...dawn!.moose, ...camp.wren!.day, ...camp.wren!.night, AFTER_DRIVE.rider];
+  for (const text of says) assert(text.length <= 125, `too long: ${text}`);
+  for (const text of [settle.enter, settle.look!, settle.seen!, settle.camp, dawn!.wake]) assert(text.length <= 105, `too long: ${text}`);
+  // On the map in Burns already, where the car not starting is a surprise. And the launcher is one here
+  assert(pitch && !GIVEAWAY.test(pitch));
+  for (const text of [...says, JSON.stringify(callFor(goalsCall(BOISE)))]) assert(!/launch|cannon|hood/i.test(text), `gives it away: ${text}`);
+}
+
 // ---- Nobody at camp is ever boxed in ----
 // Seats everyone the way Camp.ts does, in every way they can be there together, and then walks from where you are
 {

@@ -7,10 +7,11 @@ import { face } from '../mates.ts';
 import { driveFrom } from '../practice.ts';
 import { addRain } from '../rain.ts';
 import { readouts, type Readouts } from '../readouts.ts';
+import { paintBeaver, paintCrate, paintDrop, paintRider } from '../rides/boxes-art.ts';
 import { paintCone, paintFind, paintHole, paintWeed, paintWreck } from '../rides/road-art.ts';
 import { ROUTES, type Prop, type Route } from '../rides/routes.ts';
 import { isNight } from '../rules/camp.ts';
-import { casts, COURSES, drive, inPuddle, isLoot, layRoad, letThrough, lineAt, lineOn, rideMood, setOff, START, stretchOf, talkAt, unload, where, windAt, type Drive as Driving, type Road } from '../rules/drive.ts';
+import { beaverAt, casts, COURSES, drive, falling, inPuddle, isLoot, LANDS, layRoad, letThrough, lineAt, lineOn, rideMood, roofing, setOff, START, stretchOf, talkAt, unload, where, windAt, type Drive as Driving, type Road } from '../rules/drive.ts';
 import { TOWNS } from '../rules/journey.ts';
 import { wantsTip } from '../rules/tips.ts';
 import { change, theTrip } from '../save.ts';
@@ -64,6 +65,7 @@ export class Drive extends Phaser.Scene {
       this.road = layRoad(trip.seed, course);
       this.d.at = Math.min(driveFrom, this.road.long - 1);
       this.d.met = this.road.things.filter((t) => t.at <= this.d.at).length;
+      this.d.rider = this.road.roof !== null && this.d.at >= this.road.roof;
     }
     this.leaving = false;
     this.said = -1;
@@ -162,14 +164,35 @@ export class Drive extends Phaser.Scene {
     const ROUND = 108 * PX; // half of one
     const FINDS = { food: '', scrap: '' };
     for (const what of ['food', 'scrap'] as const) FINDS[what] = paint(`drive-${what}`, sheet(52, 52, 4, (g) => (g.translate(26, 26), paintFind(g, p, () => paintLoot(g, what, p)))));
+    // What comes down by parachute: the box, and what's in it
+    const K = 4; // pixels to a unit of them
+    const drops: { n: number; crate: Prop; beaver?: Prop; find?: Prop }[] = [];
+    const falls = road.things.some((t) => t.drop);
+    const BOX = { whole: '', drop: '', open: '' };
+    const BEAVER = ['', ''];
+    if (falls) {
+      const boxed = (key: string, high: number, draw: (g: CanvasRenderingContext2D) => void) => paint(key, sheet(124, high + 14, K, (g) => (g.translate(62, high), draw(g))));
+      BOX.drop = boxed('drive-box-drop', 158, paintDrop);
+      BOX.open = boxed('drive-box-open', 158, (g) => paintCrate(g, true));
+      for (const step of [0, 1] as const) BEAVER[step] = paint(`drive-beaver-${step}`, sheet(70, 64, K, (g) => (g.translate(36, 58), paintBeaver(g, step))));
+    }
     road.things.forEach((t, n) => {
       if (n < d.met) return;
+      if (t.drop) {
+        const crate = add(BOX.drop, t.at, t.x, (PX * 2.7) / K, t.kind === 'box' ? { n } : {});
+        crate.pic.setOrigin(0.5, 158 / 172);
+        const beaver = t.kind === 'box' ? add(BEAVER[0], t.at + 0.6, t.x, (PX * 2.7) / K) : undefined;
+        beaver?.pic.setOrigin(36 / 70, 58 / 64).setFlipX(t.drop < 0);
+        const find = isLoot(t.kind) ? add(FINDS[t.kind], t.at, t.x, (PX * 150) / 208, { n }) : undefined;
+        find?.pic.setOrigin(0.5, 1.15);
+        return void drops.push({ n, crate, beaver, find });
+      }
       if (t.kind === 'hole' && shade) add(CONED, t.at, t.x, (PX * 200) / 336, { n, under: true, ...cast(t, 0.055, 9) }).pic.setOrigin(0.5, 60 / 84);
       else if (t.kind === 'hole') add(HOLES[(route.colors(t.at) === near ? 0 : 2) + (route.through(t.at) ? 1 : 0)], t.at, t.x, (PX * 200) / 336, { n, under: true });
       else if (t.kind === 'wreck') add(WRECKS[n % 3], t.at, t.x, (PX * 245) / 300, { n, ...cast(t, 0.22, 11) }).pic.setOrigin(0.5, 94 / 104);
       else if (t.kind === 'zombie') add(ZOMBIE, t.at, t.x, (PX * 230) / 300, { n, way: Math.sign(t.drift), ...cast(t, 0.085, 13) }).pic.setOrigin(0.46, 49 / 56).setFlipX(t.drift < 0);
       else if (t.kind === 'weed') add(weedOf(n), t.at, t.x, ROUND / (50 * 2.4), { n });
-      else add(FINDS[t.kind], t.at, t.x, (PX * 150) / 208, { n, ...cast(t, 0.08, 9) }).pic.setOrigin(0.5, 1.15);
+      else if (isLoot(t.kind)) add(FINDS[t.kind], t.at, t.x, (PX * 150) / 208, { n, ...cast(t, 0.08, 9) }).pic.setOrigin(0.5, 1.15);
     });
 
     // ---- The car ----
@@ -181,6 +204,13 @@ export class Drive extends Phaser.Scene {
     const stick = (n: number) => void bush.setTexture(weedOf(n)).setScale((ROUND * 0.62) / 120).setVisible(true);
     car.add(bush);
     if (this.bush !== null) stick(this.bush);
+    // The last box, which comes down on the roof wherever you steer, and stays there
+    const UP = (trip.suv ? 103 : 95) + (trip.fitted.includes('rack') ? 10 : 0);
+    const rider = this.add.image(0, 0, BOX.drop || '__DEFAULT').setVisible(false);
+    if (road.roof !== null) {
+      paint('drive-rider', sheet(124, 172, K, (g) => (g.translate(62, 158), paintRider(g))));
+      car.add(rider.setOrigin(0.5, 158 / 172).setScale((PX * 2.7 * 0.8) / K));
+    }
     // The still is between the car and you, so it's lower on the screen. It's only a picture: nothing on the road ever touches it
     const { tow } = route.you;
     const UNIT = 2.7 * PX; // one unit of the car's picture
@@ -272,12 +302,21 @@ export class Drive extends Phaser.Scene {
         const { x, y, s } = place(t.at, where(t, d.at));
         ground.fillStyle(0x281930, 0.34).fillEllipse(x, y, ROUND * 1.9 * s, ROUND * 0.5 * s);
       }
+      const shadow = (at: number, x: number, k: number, wide: number) => {
+        if (k <= 0 || at > d.at + FAR || at < d.at + NEAR + 1) return;
+        const o = place(at, x);
+        const size = 0.3 + 0.7 * k;
+        ground.fillStyle(0x1a1028, 0.25 + 0.4 * k).fillEllipse(o.x, o.y, wide * size * o.s, wide * 0.3 * size * o.s);
+      };
       if (night) {
         // Your headlights
         const [a, b] = [place(d.at + 75, d.x), place(d.at + 3, d.x)];
         quad(0xffe08a, a, b, -0.75, 0.75, 0.09);
         quad(0xffe08a, a, b, -0.5, 0.5, 0.1);
       }
+      // Where a box is going to land. Over the headlights too: it's all the warning there is
+      for (const { n, crate } of drops) if (crate.size > 0) shadow(road.things[n].at, road.things[n].x, falling(road.things[n], d.at), 250 * PX);
+      if (!d.rider) shadow(d.at + 0.5, d.x * 0.98, roofing(road, d.at), 440 * PX);
       // Long shadows, toward you and a little to the side. Over the headlights, which would hide them
       const dark = (at: number, x: number, { half, long }: NonNullable<Prop['cast']>) => {
         const fades = Math.min(1, (FAR - (at - d.at)) / 40);
@@ -314,8 +353,29 @@ export class Drive extends Phaser.Scene {
         if (t?.kind === 'zombie') o.pic.setAngle(Math.sin(this.clock / 330 + o.at) * 6);
       }
 
+      for (const { n, crate, beaver, find } of drops) {
+        const t = road.things[n];
+        const ahead = t.at - d.at;
+        const k = falling(t, d.at);
+        const { s } = place(t.at, 0);
+        if (crate.size > 0) {
+          const sway = still ? 0 : Math.sin(ahead / 7 + n) * (1 - k);
+          if (crate.pic.visible) crate.pic.setTexture(k < 1 ? BOX.drop : BOX.open).setOrigin(0.5, 158 / 172).setVisible(k > 0).setAlpha(Math.min(1, k * 8)).setAngle(sway * 7).setPosition(crate.pic.x + sway * R * 0.3 * s, crate.pic.y - (1 - k) * R * 1.05);
+        }
+        if (beaver?.pic.visible) {
+          const x = beaverAt(t, d.at);
+          const on = place(beaver.at, x);
+          beaver.pic.setVisible(k >= 1).setTexture(BEAVER[still ? 0 : Math.floor(Math.abs(x) * 9) % 2]).setX(on.x).setDepth(crate.pic.depth + (x === t.x ? -0.01 : 0.01));
+        }
+        if (find?.pic.visible) find.pic.setVisible(k >= 1).setDepth(crate.pic.depth + 0.02);
+      }
+
       const lean = d.aim + windAt(road, d.at) - d.x;
       car.setPosition(w / 2 + d.x * 0.7 * R, feet - (still ? 0 : Math.abs(Math.sin(this.clock / 85)) * 5 * d.speed) - hop.up).setAngle(Math.max(-5, Math.min(5, lean * 9)));
+      if (road.roof !== null) {
+        const k = d.rider ? 1 : roofing(road, d.at);
+        rider.setVisible(k > 0).setTexture(d.rider ? 'drive-rider' : BOX.drop).setOrigin(0.5, 158 / 172).setAlpha(Math.min(1, k * 8)).setPosition(24 * UNIT, -UP * UNIT - (1 - k) * (feet - words)).setAngle(d.rider || still ? 0 : Math.sin(d.at / 7) * 6 * (1 - k));
+      }
       if (trailer) {
         // It swings out behind as you steer, and gets to every bump a moment after you
         const swing = Math.max(-1, Math.min(1, lean * 1.6));
@@ -378,6 +438,7 @@ export class Drive extends Phaser.Scene {
             if (this.bush !== googly) stick((this.bush = e.n!)); // the one with the eyes stays
             fly(o, { x: car.x + bush.x, y: feet + bush.y }, 200);
           }
+          if (o && kind === 'box') fly(o, { x: car.x + (o.pic.x < car.x ? -1 : 1) * R * 1.4, y: feet - 260 * PX }, o.pic.x < car.x ? -160 : 160); // he's out already
           // Nobody gets hurt: it sits down at the side of the road for a while
           if (o && kind === 'zombie') fly(o, { x: car.x + (o.pic.x < car.x ? -1 : 1) * R * 1.5, y: feet - 120 * PX }, o.pic.x < car.x ? -200 : 200);
           if (e.t === 'gentle') {
@@ -385,7 +446,7 @@ export class Drive extends Phaser.Scene {
             continue;
           }
           glance = 1500;
-          play(kind === 'hedge' || kind === 'weed' ? 'rustle' : kind === 'wreck' ? 'clank' : kind === 'zombie' ? 'groan' : 'bump', { vol: 0.9 });
+          play(kind === 'hedge' || kind === 'weed' ? 'rustle' : kind === 'wreck' ? 'clank' : kind === 'box' ? 'planks' : kind === 'zombie' ? 'groan' : 'bump', { vol: 0.9 });
           play('hit', { vol: 0.5 });
           float(e.lost ? `-1 ${e.lost}` : 'Bump!', '#ff9d7a');
           if (!still) {
@@ -409,12 +470,19 @@ export class Drive extends Phaser.Scene {
           }
           float(HOW_TO.mirage, '#cdeef0');
           play('gust', { vol: t.kind === 'food' ? 0.4 : 0.25 });
+        } else if (e.t === 'rider') {
+          glance = 2600;
+          play('bump', { vol: 0.9 });
+          play('planks', { vol: 0.7 });
+          if (!still) jump(40, 130);
         } else if (e.t === 'halt') {
           play('gravel', { vol: 0.4 });
           hint.textContent = hints();
         } else return this.finish();
       }
       glance -= ms;
+      // One lands
+      if (falls) for (const t of road.things) if (t.drop && from < t.at - LANDS && d.at >= t.at - LANDS) play('bump', { vol: 0.3, gap: 0 });
       // One goes by
       for (let n = met; n < d.met; n++) if (road.things[n].kind === 'weed') play('rustle', { vol: 0.22 });
       if (route.coughs?.some((at) => from < at && d.at >= at)) {
@@ -511,7 +579,7 @@ export class Drive extends Phaser.Scene {
     const tell = (n: number, what: string, good = false) => el('p', { class: good ? 'good' : '' }, el('strong', { text: `${n} ` }), el('span', { text: what }));
     const close = panel(`Into ${TOWNS[trip.town].name}`,
       el('div', { class: 'tally' }, tell(haul.food, 'food'), tell(haul.scrap, 'scrap'), tell(bumps, bumps === 1 ? 'bump' : 'bumps', !bumps)),
-      el('div', { class: 'word' }, face('moose', trip), el('p', { class: 'bubble', text: AFTER_DRIVE[this.d.fooled ? 'fooled' : this.bush === null ? rideMood(this.d) : 'bush'] })),
+      el('div', { class: 'word' }, face('moose', trip), el('p', { class: 'bubble', text: AFTER_DRIVE[this.d.rider ? 'rider' : this.d.fooled ? 'fooled' : this.bush === null ? rideMood(this.d) : 'bush'] })),
       button('Find a place to camp', () => {
         close();
         this.arrive();

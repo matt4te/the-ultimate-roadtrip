@@ -32,7 +32,7 @@ export const FITTINGS: Record<Fitting, { name: string; parts: number; scrap?: nu
   solar: { name: 'Solar sidecar', parts: SOLAR_PARTS, scrap: SOLAR_SCRAP }, // the panel from Burns' solar farm, on the sidecar. Then the SUV runs
 };
 /** Which the mechanic in each town does (from Portland on that's Wren, at camp), in the order of TOWNS. */
-const FITS: readonly (readonly Fitting[])[] = [[], [], ['heater', 'rack', 'seat'], ['sidecar', 'helmet', 'rack'], ['helmet', 'rack'], ['solar', 'helmet', 'rack']];
+const FITS: readonly (readonly Fitting[])[] = [[], [], ['heater', 'rack', 'seat'], ['sidecar', 'helmet', 'rack'], ['helmet', 'rack'], ['solar', 'helmet', 'rack'], ['helmet', 'rack']];
 
 /** Each is also the name of its count in the trip. */
 export type Vehicle = 'bike' | 'car';

@@ -39,6 +39,7 @@ import { restsAt, seat, WON_OVER, type Rest } from '../rules/moose.ts';
 import { newLoot, wantsTip } from '../rules/tips.ts';
 import { byWren, errandDue, ranErrand } from '../rules/errands.ts';
 import { nearness, sawScene, sceneDue, sitBy } from '../rules/together.ts';
+import { firstMorning, firstNight } from '../rules/travel.ts';
 import { campOf, chargesTonight, sleep, SLEEP_FOOD } from '../rules/trip.ts';
 import { benchAt, RIDDEN, workbenchAt } from '../rules/wren.ts';
 import { askedToSettle, change, practising, saveTrip, savingFails, theTrip } from '../save.ts';
@@ -145,7 +146,7 @@ export class Camp extends Phaser.Scene {
       : canGetIn(trip) ? SUV_WORDS.WAITING
       : trip.wren === RIDDEN && fittingsOf(trip).includes('solar') && fittingState(trip, 'solar') === 'ready' ? SOLAR_WORDS.WAITS
       : waiting !== null ? 'Cumin has found a ball, and he keeps looking at Moose. Tap the ball to see what happens.'
-      : errand !== null ? WAITS[errand] : 'Swipe to take a step, and hold to keep walking. Walk into things to use them, or tap the tent, radio or road sign.'));
+      : errand !== null ? WAITS[errand] : 'Swipe to take a step, and hold to keep walking. Walk into things to use them, or tap the tent, radio or road sign.').replace('the tent', look.camp.home ? 'the potato' : 'the tent'));
 
     const w = this.scale.width;
     const perPx = w / this.scale.displaySize.width;
@@ -197,22 +198,23 @@ export class Camp extends Phaser.Scene {
       things.set(thing, [...(things.get(thing) ?? []), o]);
       return o;
     };
-    const { trees = 1 } = look.camp;
-    for (const thing of new Set(this.place.cells.filter((c): c is Thing => !!c && c !== 'car')))
+    const { trees = 1, home } = look.camp;
+    for (const thing of new Set(this.place.cells.filter((c): c is Thing => !!c && c !== 'car' && c !== 'spud'))) // the potato is all one picture, with its door
       for (let kind = 0; kind < (thing === 'tree' ? trees : 1); kind++)
-        make(kind ? thing + kind : thing, 60, 70, (g) => {
-          g.translate(30, 40);
+        make(kind ? thing + kind : thing, ...(thing === 'tent' && home ? [home.w, home.h] as const : [60, 70] as const), (g) => {
+          if (thing === 'tent' && home) g.translate(home.x, home.y);
+          else g.translate(30, 40);
           if (thing === 'fire') paintFirePit(g, p, night);
           else if (trip.suv && look.camp.left && (thing === 'coverL' || thing === 'coverR')) look.camp.left(g, thing, p, night);
           else look.camp.thing(g, thing, p, night, trip.bike, kind);
-          if (thing === 'tent') paintPegged(g, trip.stops.length, look.rain);
+          if (thing === 'tent' && !(home && this.arriving)) paintPegged(g, trip.stops.length, look.rain, home?.cards); // not on what was here before you
         });
     this.place.cells.forEach((thing, i) => {
-      if (!thing || thing === 'car') return;
+      if (!thing || thing === 'car' || thing === 'spud') return;
       const s = { x: i % cols, y: Math.floor(i / cols) };
       const { x, y } = this.middle(s);
       const kind = thing === 'tree' ? ((s.x * 73 + 11) * (s.y * 37 + 5) >> 3) % trees : 0;
-      const o = keep(thing, this.add.image(x, y, kind ? thing + kind : thing).setOrigin(0.5, 40 / 70).setDepth(s.y));
+      const o = keep(thing, this.add.image(x, y, kind ? thing + kind : thing).setOrigin(...(thing === 'tent' && home ? [home.x / home.w, home.y / home.h] as const : [0.5, 40 / 70] as const)).setDepth(s.y));
       if (thing === 'radio') this.radio = o;
     });
     this.carPic = null;
@@ -781,6 +783,7 @@ export class Camp extends Phaser.Scene {
       else if (onBench) this.toBench();
       else if (onBook) this.say(ON_BOOK.alone);
       else if (onStill) this.toStill();
+      else if (hit === 'spud') this.use('tent');
       else if (isUsable(hit)) this.use(hit, { x: from.x + STEP[d].x, y: from.y + STEP[d].y });
       return;
     }
@@ -831,6 +834,12 @@ export class Camp extends Phaser.Scene {
       const i = cells.indexOf(thing);
       if (off({ x: i % w, y: Math.floor(i / w) }) < this.tile * 0.8) return this.use(thing);
     }
+    // All of the potato, which is higher than its tiles
+    if (cells.some((c, i) => {
+      if (c !== 'spud' && !(c === 'tent' && cells[i + 1] === 'spud')) return false;
+      const m = this.middle({ x: i % w, y: Math.floor(i / w) });
+      return Math.abs(x - m.x) < this.tile * 0.5 && y > m.y - this.tile && y < m.y + this.tile * 0.4;
+    })) return this.use('tent');
     if (this.moose && off(this.moose) < this.tile * 0.8) return this.mooseTalks();
     if (cells.some((c, i) => c === 'car' && off({ x: i % w, y: Math.floor(i / w) }) < this.tile * 0.6)) this.use('car');
     if (cells.some((c, i) => (c === 'coverL' || c === 'coverR') && off({ x: i % w, y: Math.floor(i / w) }) < this.tile * 0.6)) this.use('coverL');
@@ -1033,10 +1042,10 @@ export class Camp extends Phaser.Scene {
     if (holds(trip, 'moose')) return this.pointToRadio("Moose is staring at the radio. He won't look away until you answer it.");
     if (holds(trip, 'canoe')) return this.pointToRadio(SOLAR_WORDS.HUSH);
     const { camp } = lookOf(trip);
-    const { day, night, basket, car, tarp }: NonNullable<typeof camp.moose> = campNow(trip)?.moose ?? camp.moose ?? { day: BY_DAY, night: BY_NIGHT, basket: IN_BASKET };
+    const { day, night, basket, car, tarp }: NonNullable<typeof camp.moose> = (firstNight(trip) ? camp.fresh : undefined) ?? campNow(trip)?.moose ?? camp.moose ?? { day: BY_DAY, night: BY_NIGHT, basket: IN_BASKET };
     const doors = nextRepair(trip) ? 'open' : 'shut'; // the car's last job
     const usual = this.rest === 'basket' ? basket : isNight(trip.half) ? [...(this.rest === 'tarp' ? (tarp ?? []) : []), ...night] : [...(this.rest === 'car' ? (car?.[doors] ?? []) : []), ...day];
-    const lines = this.asleep ? [...ON_BOOK[isNight(trip.half) ? 'night' : 'day'], ...usual] : usual;
+    const lines = camp.dawn && firstMorning(trip) ? camp.dawn.moose : this.asleep ? [...ON_BOOK[isNight(trip.half) ? 'night' : 'day'], ...usual] : usual;
     this.swipes.release();
     // Something may have changed: the food, where he sits, or whether he has more to say
     openFriend('moose', MOOSE, lines[this.said++ % lines.length], () => this.scene.restart({ news: `Moose: ${lines[this.said++ % lines.length]}` }));
@@ -1087,6 +1096,8 @@ export class Camp extends Phaser.Scene {
       this.signal = [];
       return this.say(lookOf(trip).camp.radio(trip));
     }
+    const { home, dawn } = lookOf(trip).camp;
+    const title = home?.name ?? 'Your tent';
     const rested = sleep(trip);
     const hungry = "You're too hungry to sleep. Find some food first. A raid passes the time too, even on an empty stomach.";
     const cards = trip.stops.length ? button('Look at your postcards', () => {
@@ -1108,7 +1119,7 @@ export class Camp extends Phaser.Scene {
     }, 'gold') : null;
     const extra = mirror && piece ? el('p', { class: 'note', text: `New by the mirror: ${piece.words}.` }) : null;
     if (!rested && !cards && !mirror) return this.say(hungry);
-    const close = !rested ? panel('Your tent', el('p', { text: hungry }), cards, extra, mirror, button('Not now', () => close(), 'plain')) : panel('Your tent', el('p', { text: `${night ? 'Sleep until morning?' : 'Rest until dark?'} It takes ${SLEEP_FOOD} food. You have ${trip.stash.food}.` }),
+    const close = !rested ? panel(title, el('p', { text: hungry }), cards, extra, mirror, button('Not now', () => close(), 'plain')) : panel(title, el('p', { text: `${night ? 'Sleep until morning?' : 'Rest until dark?'} It takes ${SLEEP_FOOD} food. You have ${trip.stash.food}.` }),
       el('p', { text: trip.rested ? "You're already rested, so this only passes the time." : "You'll be rested: one extra heart on your next raid." }),
       chargesTonight(trip) ? el('p', { text: SOLAR_WORDS.CHARGES }) : null,
       button(night ? 'Sleep until morning' : 'Rest until dark', () => {
@@ -1117,7 +1128,7 @@ export class Camp extends Phaser.Scene {
         close();
         this.busy = true;
         this.cameras.main.fadeOut(350, 21, 18, 40);
-        this.cameras.main.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => this.scene.restart({ news: morning(left, rested.half, chargesTonight(trip)) }));
+        this.cameras.main.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => this.scene.restart({ news: morning(left, rested.half, chargesTonight(trip), dawn && firstMorning(rested) ? dawn.wake : '') }));
       }), cards, extra, mirror, button('Not yet', () => close(), 'plain'));
   }
 }

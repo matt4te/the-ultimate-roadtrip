@@ -1,4 +1,5 @@
 // Riding from one town to the next.
+import { isNight } from './camp.ts';
 import { placeAfter, TOWNS } from './journey.ts';
 import { roadOpen } from './milestones.ts';
 import { SWAP_SCRAP } from './shop.ts';
@@ -26,3 +27,13 @@ export function ride(t: Trip, to: number, early = false): Trip | null {
   if (to > t.reached) Object.assign(there, { reached: to, packed: false, opened: false, stops: [...t.stops, { half: t.half, raids: t.raids }] });
   return there;
 }
+
+/** You haven't been through a whole night here yet: from the half-day you got here until the first morning. Only about the furthest town. Nothing is saved for it: the last stop says when you left the town before. Without its number, as on a practice link, you got here on the first day. */
+export function firstNight(t: Pick<Trip, 'half' | 'stops' | 'town' | 'reached'>) {
+  if (t.town < t.reached) return false;
+  const left = t.stops.at(-1);
+  const came = left ? left.half + 1 : 0;
+  return t.half <= came + (isNight(came) ? 0 : 1);
+}
+/** The first morning here. */
+export const firstMorning = (t: Parameters<typeof firstNight>[0]) => t.town === t.reached && !isNight(t.half) && !firstNight(t) && firstNight({ ...t, half: t.half - 1 });

@@ -14,7 +14,7 @@ import { button, el, panel } from './ui.ts';
 import { RIDDEN } from './rules/wren.ts';
 import { wrenHint } from './wren.ts';
 
-const NAMES: Record<Goal, string> = { moose: 'Find Moose', bike: 'Fix the bike', car: 'Build the hatchback', crank: "Find the bridge's crank", dog: 'Find someone loud', room: 'Make room in the car', mechanic: 'Find a mechanic', sidecar: 'Get work done on the car', kettle: 'Find the kettle', fuel: 'Get the car running', newcar: 'Build the new car', power: 'Find some power', supplies: 'Pack supplies' };
+const NAMES: Record<Goal, string> = { moose: 'Find Moose', bike: 'Fix the bike', car: 'Build the hatchback', crank: "Find the bridge's crank", dog: 'Find someone loud', room: 'Make room in the car', mechanic: 'Find a mechanic', sidecar: 'Get work done on the car', kettle: 'Find the kettle', fuel: 'Get the car running', newcar: 'Build the new car', power: 'Find some power', launcher: 'Reach the potato', supplies: 'Pack supplies' };
 const need = (t: Trip) => `${suppliesFor(t).food} food and ${suppliesFor(t).scrap} scrap`;
 const HINTS: Record<Goal, (t: Trip) => string> = {
   moose: (t) => ["He's in Forks somewhere. Look where you raid.", 'You saw his eyes. Bring him some food.', 'He took your food. Now wait near him, quietly.', 'Back with you, and happy about it.'][t.moose],
@@ -36,6 +36,8 @@ const HINTS: Record<Goal, (t: Trip) => string> = {
     : t.carkey ? `You have the key. Wren needs ${SUV_PARTS} parts, and the rest comes out of your old one.` : "It's in the barn, under a sheet. Wren says some of it is missing, and so is the key.",
   power: (t) => carGoes(t) ? 'The car runs on the sun now. Nobody has told the sun.' : t.panel ? (holds(t, 'canoe') ? "The panel is home, and the radio at camp is crackling. Go and listen!" : `The panel runs the radio. For the car, Wren needs ${SOLAR_PARTS} parts and ${SOLAR_SCRAP} scrap. See her at camp.`)
     : t.gate ? "There's a solar farm behind the gate in town. Walk around the gate." : 'The battery is dead, and the radio with it. Somebody in town must know about power. Ask in the shop.',
+  // How stays a surprise
+  launcher: () => "Not yours: the other one. It hangs from a crane, over the road out, and a whole crowd is waiting under it.",
   supplies: (t) => (isPacked(t) ? 'Packed, and mostly not eaten.' : `${need(t)}, for the road.`),
 };
 

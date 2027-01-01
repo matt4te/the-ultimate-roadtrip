@@ -318,6 +318,42 @@ export const GOALS: readonly Call[] = [
     ],
     tip: 'Dad thinks the key is where the dancing is. This list is in the menu, too',
   },
+  // He has waited the whole trip for this town. What hangs over the road, but not what to do about it
+  {
+    lines: [
+      {
+        line: "“Are you there? You've stopped. Did you see one? {name}. Did you SEE one? Tell me EVERYTHING.”",
+        replies: [
+          { say: "“I'm standing in one.”", back: ["“You're—” Something falls over in Florida. “...I'm fine. That was the chair. You're IN one?”"] },
+          { say: '“It has a door, Dad.”', back: ['“A DOOR. A potato with a DOOR. Hold on. I have to put the radio down and walk around the table.”'] },
+          { say: '“I hugged it.”', back: ["“Course you did. How far round did you get? ...Not even HALF? Oh, that's a good one.”"] },
+        ],
+      },
+      "“I've been waiting for this town since Forks. I didn't say so. I thought, if I say it, you'll drive too fast.”",
+      {
+        line: "“You were three. I gave you a plate of dinner. You picked up the potato, you looked at me, and you said...”",
+        replies: [
+          { say: '“‘Mine.’”', back: ["“‘MINE.’ And you wouldn't eat it. You carried it around till Thursday. I've never been so proud.”"] },
+          { say: "“I don't remember.”", back: ["“You said ‘mine’. You took it to bed. I checked on the both of you. I still think about that.”"] },
+          { say: '“You tell everyone this.”', back: ['“I tell EVERYONE this! The dentist knows this! The dentist had to sit down!”'] },
+        ],
+      },
+      'Cumin barks into the radio, from very close by, for quite a while.',
+      {
+        line: "“And there's MY potato! You know I drew him on the map as one. Nobody ever asks why it's such a GOOD potato.”",
+        replies: [
+          { say: '“Why is it so good?”', back: ['“What did you think I practice on?”'] },
+          { say: "“It's an oval, Dad.”", back: ["“It's an oval with FEELING. What did you think I practice on? There's a drawer. There are two drawers.”"] },
+          { say: '“Moose, tell him.”', back: [{ moose: '“It looks like a foot. You drew the dog as a freaking FOOT.”' }, "“What did you think I PRACTICE on, buddy? That's forty years of work, that foot.”"] },
+        ],
+      },
+      '“Okay. The road. Folks on here say the way out of Boise is shut. A big crowd, and something hanging over them.”',
+      "“It's the New Year's potato, {name}. On a crane. They drop it at midnight. Only it never got to midnight.”",
+      '“So pack plenty, and go and reach that potato. I don\'t know how. But if anybody was born for this, it\'s you.”',
+      "“And draw me yours. With the door. Draw it badly, I don't mind. It's going on the wall next to mine.”",
+    ],
+    tip: 'Dad wants to hear about every potato. This list is in the menu, too',
+  },
 ];
 
 export const callFor = (id: CallId): Call => (id === 'hello' ? HELLO : id === 'moose' ? MOOSE_BACK : id === 'dog' ? DOG : id === 'wren' ? WREN_JOINED : id === 'fuel' ? FUELED : id === 'canoe' ? CANOE_END : GOALS[Number(id.slice(4))]);
