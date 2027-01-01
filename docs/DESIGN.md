@@ -605,7 +605,7 @@ Three sample conversations, with the reply she likes in bold:
   - ***I want to dispute the graph.*** “In WRITING? ...Nobody ever disputes the graph. Okay. Okay! Sit down.”
   - *That's cute.* “It has AXES.”
 
-**Wren's scenes with Moose and Cumin.** Three, seen once each, played like Moose and Cumin's own. A wrench lies by her toolbox while one waits, by day, never on the same day as one of theirs. They need a count of their own in the save.
+**Wren's scenes with Moose and Cumin.** Three, seen once each, played like Moose and Cumin's own. A wrench lies by her toolbox while one waits, by day, never on the same day as one of theirs. The first two are built.
 1. **The assistant,** from level 2: she asks Cumin for a wrench. He brings a stick, a shoe, and then Moose. She writes down “Moose: 1”.
 2. **The meeting,** from level 3: Moose sits on the exact tool she needs. Neither says a word. She works around him for an hour, and both think it went very well.
 3. **The ten,** held back until level 5 is ready, and right before its story: Cumin has had a wrench in his bed since Portland. It doesn't say WREN, so he was worried about it. “It doesn't know who it IS!” It's Kevin. She takes him, very calmly, and has to go and stand behind the car for a minute.

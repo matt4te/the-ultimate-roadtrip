@@ -29,13 +29,14 @@ import { readouts, type Readouts } from '../readouts.ts';
 import { asleepOnBook, hasBook } from '../rules/book.ts';
 import { holds, nextCall, onRadio, signWaits, tuneIn } from '../rules/calls.ts';
 import { giftWaits, hasBench } from '../rules/bench.ts';
-import { isNight, isUsable, keepBack, STEP, step, type Camp as Place, type Dir, type Spot, type Thing, type Usable } from '../rules/camp.ts';
+import { isNight, isUsable, keepBack, STEP, step, thingAt, type Camp as Place, type Dir, type Spot, type Thing, type Usable } from '../rules/camp.ts';
 import { dogSeat, YOURS } from '../rules/cumin.ts';
 import { canTalk, isReady, leftTonight } from '../rules/friends.ts';
 import { hasStreet, TOWNS } from '../rules/journey.ts';
 import { PARTS, PIECES } from '../rules/look.ts';
 import { restsAt, seat, WON_OVER, type Rest } from '../rules/moose.ts';
 import { newLoot, wantsTip } from '../rules/tips.ts';
+import { byWren, errandDue, ranErrand } from '../rules/errands.ts';
 import { nearness, sawScene, sceneDue, sitBy } from '../rules/together.ts';
 import { campOf, sleep, SLEEP_FOOD } from '../rules/trip.ts';
 import { benchAt, RIDDEN, workbenchAt } from '../rules/wren.ts';
@@ -50,10 +51,12 @@ import { openMaker } from '../maker.ts';
 import { morning } from '../talks/left.ts';
 import { BENCH } from '../talks/bench.ts';
 import { SCENES } from '../talks/together.ts';
+import { ERRANDS, WAITS } from '../talks/errands.ts';
+import { paintShoe, paintStick, playErrand } from '../errands.ts';
 import { paintBall, playTogether } from '../together.ts';
 import { button, el, panel, panelOpen, setNight, show } from '../ui.ts';
 import { AT_CAMP, everyday, openWren, wantsYou } from '../wren.ts';
-import { paintTallBike, paintWren, paintWrenAtCamp } from '../wren-art.ts';
+import { paintLooseWrench, paintTallBike, paintToolboxAtCamp, paintWren, paintWrenAtCamp } from '../wren-art.ts';
 
 const STEP_MS = 130;
 const HOLD_MS = 90; // the pause between steps while a swipe is held
@@ -98,7 +101,8 @@ export class Camp extends Phaser.Scene {
   private barked = 0; // and how many Cumin has
   private asked = 0; // how often you've been to see Wren
   private ball: { foot: Spot; play: () => void } | null = null; // he and Moose have a scene for you
-  private together: { tap: () => void } | null = null; // that scene, while it plays
+  private loose: { foot: Spot; play: () => void } | null = null; // a wrench: Wren has one with the two of them
+  private together: { tap: () => void } | null = null; // one of those, while it plays
   private settling: Settling | null = null; // the scene of that, while it plays
 
   constructor() {
@@ -117,9 +121,10 @@ export class Camp extends Phaser.Scene {
     this.at = trip.at;
     this.busy = false;
     this.next = null;
-    this.ball = this.together = null;
+    this.ball = this.loose = this.together = null;
     this.starting = false;
     const waiting = found || this.arriving ? null : sceneDue(trip, SCENES.length);
+    const errand = found || this.arriving || look.rain ? null : errandDue(trip, SCENES.length); // in the rain, Moose stays under cover
     if (found) this.arriving = { news };
     setNight(night);
 
@@ -136,7 +141,8 @@ export class Camp extends Phaser.Scene {
       : canBuildStill(trip) ? KETTLE_WORDS.WAITS
       : canBuildSuv(trip) ? SUV_WORDS.WAITS
       : canGetIn(trip) ? SUV_WORDS.WAITING
-      : waiting !== null ? 'Cumin has found a ball, and he keeps looking at Moose. Tap the ball to see what happens.' : 'Swipe to take a step, and hold to keep walking. Walk into things to use them, or tap the tent, radio or road sign.'));
+      : waiting !== null ? 'Cumin has found a ball, and he keeps looking at Moose. Tap the ball to see what happens.'
+      : errand !== null ? WAITS[errand] : 'Swipe to take a step, and hold to keep walking. Walk into things to use them, or tap the tent, radio or road sign.'));
 
     const w = this.scale.width;
     const perPx = w / this.scale.displaySize.width;
@@ -302,7 +308,7 @@ export class Camp extends Phaser.Scene {
     }
     if (this.cumin) {
       const bed = look.camp.dogBed;
-      const naps = !!bed && waiting === null; // not while he has a ball for Moose
+      const naps = !!bed && waiting === null && errand === null; // not while he has a ball for Moose, or Wren needs him
       make('cumin', 80, 76, (g) => {
         g.translate(40, 48);
         if (bed) g.translate(0, 3); // down in it
@@ -395,6 +401,7 @@ export class Camp extends Phaser.Scene {
         this.wrenBubble(); // building something brings her closer
       };
     }
+    if (errand !== null && this.wren && this.moose && this.cumin) this.bringWrench(make, seats, things, ERRANDS[errand]);
     this.covers = (['coverL', 'coverR'] as const).flatMap((c) => (things.get(c) ?? []) as Phaser.GameObjects.Image[]);
     this.crew = (['moose', 'cumin', 'wren', 'radio'] as const).flatMap((who) => ((things.get(who) ?? []) as Phaser.GameObjects.Image[]).filter((o, i) => (who === 'radio' ? !i : o.texture?.key === who))); // without beds and bubbles
     // It's built, and it's waiting for you. Before that, Wren has the bubble
@@ -636,6 +643,81 @@ export class Camp extends Phaser.Scene {
     } };
   }
 
+  /** A wrench by Wren's toolbox. Tapping it plays the scene, with pictures of their own for Moose and Wren: he may be in a basket or asleep, and her toolbox stays where it is. */
+  private bringWrench(make: (key: string, w: number, h: number, paint: (g: CanvasRenderingContext2D) => void) => void, seats: Place, things: Map<Thing | 'moose' | 'cumin' | 'wren', (Phaser.GameObjects.Image | Phaser.GameObjects.Arc)[]>, beats: (typeof ERRANDS)[number]) {
+    const t = this.tile;
+    const [her, cat, dog] = [this.wren!, this.moose!, this.cumin!];
+    const s = this.middle(her);
+    // On the side of her where nobody and nothing is
+    const others = [cat, dog, this.book, this.bench, this.at].filter((o) => o !== null);
+    const empty = (x: number, y: number) => !thingAt(seats, { x: her.x + x, y: her.y + y }) && !others.some((o) => o.x === her.x + x && o.y === her.y + y);
+    const [dx, dy] = empty(1, 0) ? [0.92, 0.3] : empty(0, 1) ? [0.3, 0.74] : empty(-1, 0) ? [-0.72, 0.3] : [0.3, 0.6];
+    make('loose-wrench', 40, 24, (g) => {
+      g.translate(20, 12);
+      paintLooseWrench(g);
+    });
+    const foot = { x: s.x + t * dx, y: s.y + t * dy };
+    const pic = this.add.image(foot.x, foot.y, 'loose-wrench').setDepth(99.4);
+    this.tweens.add({ targets: pic, y: foot.y - t * 0.16, angle: -10, duration: 260, yoyo: true, repeat: -1, repeatDelay: 900, ease: 'Quad.easeOut' });
+    this.loose = { foot, play: () => {
+      this.swipes.release();
+      this.loose = null;
+      this.tweens.killTweensOf(pic);
+      pic.setPosition(foot.x, foot.y).setAngle(0);
+      make('errand-moose', 64, 80, (g) => {
+        g.translate(32, 50);
+        paintMoose(g);
+      });
+      make('errand-wren', 84, 84, (g) => {
+        g.translate(26, 52);
+        paintWren(g);
+      });
+      make('errand-box', 84, 84, (g) => {
+        g.translate(36, 52);
+        paintToolboxAtCamp(g);
+      });
+      make('errand-run', 80, 76, (g) => {
+        g.translate(40, 48);
+        paintCuminSide(g, 'run', helmetOn(theTrip()));
+      });
+      for (const [key, paint] of [['errand-stick', paintStick], ['errand-shoe', paintShoe]] as const)
+        make(key, 40, 24, (g) => {
+          g.translate(20, 12);
+          paint(g);
+        });
+      const pictures = (who: 'moose' | 'cumin' | 'wren') => (things.get(who) ?? []) as Phaser.GameObjects.Image[];
+      // Their bubbles are gone meanwhile, and so are the two who have other pictures
+      const gone = [...pictures('moose'), ...[...pictures('cumin'), ...pictures('wren')].filter((o) => o.texture?.key === 'wren' || /bubble|wren-/.test(o.texture?.key ?? ''))].filter((o) => o.visible);
+      const inBasket = this.rest === 'basket';
+      for (const o of gone) o.setVisible(false);
+      const m = this.middle(cat);
+      const moose = this.add.image(m.x, m.y, 'errand-moose').setOrigin(0.5, 50 / 80).setDepth(cat.y + 0.1);
+      if (inBasket) moose.setPosition(m.x + t * 0.6, m.y); // he climbs out next to it
+      const wren = this.add.image(s.x, s.y, 'errand-wren').setOrigin(36 / 84, 52 / 84).setDepth(her.y + 0.1);
+      const box = this.add.image(s.x, s.y, 'errand-box').setOrigin(36 / 84, 52 / 84).setDepth(her.y + 0.11);
+      const cumin = pictures('cumin').find((o) => o.texture.key === 'cumin')!;
+      const { front, back } = byWren(seats, her, others);
+      const drop = this.middle(front); // at his feet
+      const bring = (key: string, x: number) => ({ o: this.add.image(0, 0, key).setVisible(false), at: { x: drop.x + t * x, y: drop.y + t * 0.52 } });
+      const [stick, shoe] = [bring('errand-stick', -0.34), bring('errand-shoe', 0.34)];
+      this.together = playErrand({
+        scene: this, tile: t, beats, moose, cumin, wren, stick: stick.o, shoe: shoe.o, feet: { stick: stick.at, shoe: shoe.at }, wrench: { x: foot.x, y: foot.y - t * 0.12 },
+        front: this.middle(front), back: this.middle(back), off: { x: cumin.x < this.scale.width / 2 ? -t : this.scale.width + t, y: cumin.y }, looks: { sit: 'cumin', run: 'errand-run' },
+        say: (text) => this.top.say(text, { hint: 'Tap to go on' }),
+        done: () => {
+          saveTrip(ranErrand(theTrip()!));
+          this.top.calm();
+        },
+        home: () => {
+          this.together = null;
+          for (const o of gone) o.setVisible(true);
+          for (const o of [moose, wren, box]) o.destroy();
+          this.tweens.add({ targets: [pic, stick.o, shoe.o], alpha: 0, duration: 400 });
+        },
+      });
+    } };
+  }
+
   /** Something waits until you've listened: says why, and the radio hops. */
   private pointToRadio(why: string) {
     this.swipes.release();
@@ -712,6 +794,12 @@ export class Camp extends Phaser.Scene {
       const far = (o: Spot) => Math.hypot(x - o.x, y - o.y);
       const { foot, play } = this.ball;
       if (far(foot) < this.tile * 0.8 && ![this.moose, this.cumin].some((s) => s && far(this.middle(s)) < far(foot))) return play();
+    }
+    // The same for the wrench, by Wren's toolbox
+    if (this.loose) {
+      const far = (o: Spot) => Math.hypot(x - o.x, y - o.y);
+      const { foot, play } = this.loose;
+      if (far(foot) < this.tile * 0.7 && ![this.moose, this.cumin, this.wren, this.bench, this.book].some((s) => s && far(this.middle(s)) < far(foot))) return play();
     }
     const up = this.rest === 'car' ? this.tile * 0.4 : 0; // he's in its window
     if (this.moose && Math.max(Math.abs(x - this.middle(this.moose).x), Math.abs(y + up - this.middle(this.moose).y)) < this.tile * 0.5) return this.mooseTalks();

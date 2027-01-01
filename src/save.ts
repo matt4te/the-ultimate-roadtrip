@@ -18,6 +18,7 @@ import { MAX_JARS } from './rules/still.ts';
 import { SUV_PARTS } from './rules/suv.ts';
 import { SITES, type Site } from './rules/sites.ts';
 import { TIPS } from './rules/tips.ts';
+import { ERRAND_LEVELS } from './rules/errands.ts';
 import { SCENE_EVERY } from './rules/together.ts';
 import { ride } from './rules/travel.ts';
 import { SCENES } from './talks/together.ts';
@@ -127,6 +128,15 @@ function practiceTrip() {
     const seen = Math.min(Math.max(n('scene'), 1), SCENES.length + 1) - 1;
     t.scenes = Array.from({ length: seen }, (_, i) => i * SCENE_EVERY);
     t.half += seen * SCENE_EVERY;
+  }
+  if (q.has('errand')) {
+    // The same for Wren's scenes, with one of Moose and Cumin's seen yesterday, so that none of those is in the way
+    const seen = Math.min(Math.max(n('errand'), 1), ERRAND_LEVELS.length + 1) - 1;
+    Object.assign(t, { moose: WON_OVER, cumin: YOURS, wren: RIDDEN, handed: false, grade: t.grade ?? 'A' });
+    t.friends.wren = { ...t.friends.wren, level: Math.max(t.friends.wren.level, ERRAND_LEVELS[Math.min(seen, ERRAND_LEVELS.length - 1)]) };
+    t.half += SCENE_EVERY;
+    t.errands = Array(seen).fill(t.half - SCENE_EVERY);
+    if (!q.has('scene')) t.scenes = [t.half - 2];
   }
   // Every call is heard, unless the link asks for one, or shows you getting here
   for (const id of ALL_CALLS) t.calls[id] = HEARD;

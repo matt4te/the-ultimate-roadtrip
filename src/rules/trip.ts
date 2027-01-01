@@ -75,6 +75,7 @@ export type Trip = {
   tips: TipId[]; // the tutorial cards you've seen (src/rules/tips.ts)
   foundFood: boolean; // on top of what you set out with, for its card
   scenes: number[]; // the half-day of each scene of Moose and Cumin you've seen, in order (src/rules/together.ts)
+  errands: number[]; // the same for Wren's own scenes with the two of them (src/rules/errands.ts)
   friends: Record<Companion, Friend>; // how close you are, once they've joined you (src/rules/friends.ts)
 };
 export type Mate = 'moose' | 'cumin' | 'nobody';
@@ -99,7 +100,7 @@ const whole = (n: unknown, below = Number.MAX_SAFE_INTEGER) => (Number.isInteger
 
 /** `look`: its parts, or the number of a ready-made one. */
 export function newTrip(look: Look | number, name: string, seed: number): Trip {
-  return { v: 2, look: readLook(look), name: cleanName(name), seed, half: 0, town: 0, reached: 0, stops: [], at: makeCamp(seed).start, place: 'camp', stash: { food: 3, scrap: 0, parts: 0 }, bike: 0, car: 0, fitted: [], crank: false, kettle: false, still: false, brewing: null, fueled: false, jars: 0, carkey: false, suv: false, dead: false, gate: false, packed: false, opened: false, bottles: 0, heads: 0, batteries: 0, gear: [], better: [], gadgets: noGadgets(), gifted: false, pack: null, crates: 0, looked: [], rested: false, wins: 0, won: {}, raids: 0, raid: null, moose: 0, cumin: 0, wren: 0, handed: false, grade: null, mate: 'moose', calls: {}, tuned: 0, tips: [], foundFood: false, scenes: [], friends: { moose: newFriend(), cumin: newFriend(), wren: newFriend() } };
+  return { v: 2, look: readLook(look), name: cleanName(name), seed, half: 0, town: 0, reached: 0, stops: [], at: makeCamp(seed).start, place: 'camp', stash: { food: 3, scrap: 0, parts: 0 }, bike: 0, car: 0, fitted: [], crank: false, kettle: false, still: false, brewing: null, fueled: false, jars: 0, carkey: false, suv: false, dead: false, gate: false, packed: false, opened: false, bottles: 0, heads: 0, batteries: 0, gear: [], better: [], gadgets: noGadgets(), gifted: false, pack: null, crates: 0, looked: [], rested: false, wins: 0, won: {}, raids: 0, raid: null, moose: 0, cumin: 0, wren: 0, handed: false, grade: null, mate: 'moose', calls: {}, tuned: 0, tips: [], foundFood: false, scenes: [], errands: [], friends: { moose: newFriend(), cumin: newFriend(), wren: newFriend() } };
 }
 
 /** The camp you're at, or that belongs to the town you're in. */
@@ -177,6 +178,7 @@ export function readTrip(raw: unknown): Trip | null {
   trip.tips = readTips(t.tips); // missing from saves before the cards: none are shown then
   for (const who of COMPANIONS) trip.friends[who] = readFriend((t.friends as Partial<Trip['friends']> | undefined)?.[who], trip.half);
   if (Array.isArray(t.scenes)) trip.scenes = t.scenes.filter((h) => Number.isInteger(h) && h >= 0 && h <= trip.half); // missing from saves before Cumin's life at camp
+  if (Array.isArray(t.errands)) trip.errands = t.errands.filter((h) => Number.isInteger(h) && h >= 0 && h <= trip.half); // missing from saves before Wren's scenes: none seen yet
   const log = t.raid as Partial<RaidLog> | null | undefined;
   if (log && Array.isArray(log.acts)) {
     // A raid begun under older rules would play out differently, so it's called off and its food given back

@@ -148,6 +148,22 @@ export function paintWrenAtCamp(g: Ctx, night: boolean) {
   box(g, INK, 20.5, -4, 7, 11, 2);
   box(g, '#ffe3a0', 22, -2, 4, 6, 1);
 }
+/** The same without her, for while she walks: as paintWrenAtCamp() by day. */
+export function paintToolboxAtCamp(g: Ctx) {
+  oval(g, 'rgba(40,25,50,.28)', 17, 20, 15, 3.5);
+  g.translate(24, 28);
+  paintToolbox(g);
+}
+/** One she left lying by it, about 30 wide around (0, 0). */
+export function paintLooseWrench(g: Ctx) {
+  oval(g, 'rgba(40,25,50,.25)', 0, 5, 14, 3);
+  g.translate(-11, 3);
+  g.rotate(1.25);
+  for (const [w, c] of [[6, INK], [3.4, '#e3e7ee']] as const) {
+    line(g, c, w, () => { g.moveTo(0, 0); g.lineTo(0, -14); });
+    line(g, c, w, () => g.arc(0, -19, 5, -0.75, Math.PI + 0.75));
+  }
+}
 /** Red, and too small for all of it. */
 export function paintToolbox(g: Ctx) {
   for (const [x, a] of [[-16, -0.5], [-10, -0.2], [-4, 0.15], [2, 0.5]]) { g.save(); g.translate(x, -12); g.rotate(a); wrench(g, 9, 2.2, '#8d97a5'); g.restore(); }

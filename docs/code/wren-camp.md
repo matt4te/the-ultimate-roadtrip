@@ -23,6 +23,15 @@ It's the same as Moose's (see "The friendship" in `moose.md`), as `wren` in `COM
 - `wantsYou()` is when the bubble is a "!": the grade, the sidecar, the kettle, the new car, or a story. Otherwise it shows that she has something to say. Building at the workbench can make a story ready without the scene starting again, so `benchMade()` looks again (`wrenBubble()`).
 - Her everyday lines (`everyday()`) are what she says once you've talked.
 
+## Scenes with Cumin and Moose
+Words and moves: `ERRANDS` in `src/talks/errands.ts`, with what the strip says while each waits in `WAITS`. When: `src/rules/errands.ts`. Playing one: `src/errands.ts`. They work like Moose and Cumin's own (see `cumin-camp.md`), with a count of their own.
+- `trip.errands` holds the half-day you saw each one. They come in order, once each, so only add to the end. A save without it has seen none.
+- `errandDue()`: by day, once all three live at camp, Moose talks, her bike has its grade, and she's at the scene's level (`ERRAND_LEVELS`). At least two days after her last one, and never on the same day as one of Moose and Cumin's: theirs go first.
+- A wrench lies by her toolbox while one waits, and Cumin stays awake. Tapping it plays the scene, a tap for each line. It's saved after the last line, so closing the game halfway means seeing it again. None wait while you're being shown a new camp, or in the rain, when Moose stays under cover.
+- `bringWrench()` in `Camp.ts` hides the usual Moose, Wren and bubbles, and uses pictures of its own, since he may be in the basket or asleep. Everybody goes back to their place at the end (`home`).
+- `byWren()` finds two free tiles by her for whoever brings her something.
+- **To add one:** its lines in `ERRANDS`, a line in `WAITS`, and its level in `ERRAND_LEVELS`. Anything new they do is a `does`, played in `src/errands.ts`.
+
 ## What her lines may not say
 - Why she watches the road, or that she's waiting for anybody.
 - Before her story at level 2, that Kevin is a wrench. Until then she talks about him as a person.
@@ -39,3 +48,4 @@ All with `?at=camp&town=portland`:
 - `&town=bend&gifted&bird=2&ready`: the story at level 3.
 - `&town=bend&gifted&bird=3&talk=borrowed` (or `bolt`, `list`, `testing`, `practice`, `deer`; with `&time=night` also `horn` and `pillow`): that conversation is next. It works for all of hers, by their id, at the right time and level.
 - `&town=bend&gifted&bird=3&time=night&seed=2`, then sleep: an alarm clock. `&seed=4`: marbles, and `scrap` with `&marbles=2`. `&seed=370&friend=2&dog=2`: all three leave you something.
+- `&town=bend&gifted&errand=1`: the first scene with Cumin and Moose is waiting. `2`: the second. `3`: you've seen both. Also in Portland and Burns.
