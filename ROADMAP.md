@@ -118,13 +118,15 @@ What waits for Matt to play it, gathered from the sections above and below.
 - [ ] The solar farm, in Burns: does a raid feel too long, and is moving the zombies worth a turn? If it drags, the rows of panels come closer to the road before any zombies go
 - [ ] Wren's friendship: nine of her 13 conversations, her lines for food and scrap, and the names of her levels are first drafts
 - [ ] The still, in Bend: its new sounds (the glug, the bubbling, the engine starting), and everyone's lines about it, which are first drafts
-- [ ] The tumbleweeds on the way to Bend, on a real trip once Bend opens
+- [ ] The tumbleweeds on the way to Bend, on a real trip
 - [ ] The bear bell, in Bend: is it worth one of the 3 loops? It does almost nothing for the bots. If it isn't, it rings longer or is heard farther first
 - [ ] The bottle rocket and the toy car, in Bend: do raids stay tense? At the video store, reckless bots get home in 92% of raids with the car and 83% without. With all three new gadgets and the bat, 97 to 100%
 - [ ] The new gadgets' sounds (the bang, the car, the jingle), which nobody has judged yet, and everyone's lines about them, which are first drafts
 - [ ] The mirages on the way to Burns: can you spot the shadows at full speed, above all at night? And is it right that you drive past the hitchhiker the second time?
-- [ ] Bend from start to finish, before it opens: is food a grind? Bots have everything after 5 raids if they use the shop, and after 9 without it, because the fuel takes 6 food on top of the road's 16. And the words of its road out and its postcard, which are first drafts
+- [ ] Bend from start to finish, now on a real trip: is food a grind? Bots have everything after 5 raids if they use the shop, and after 9 without it, because the fuel takes 6 food on top of the road's 16. And the words of its road out and its postcard, which are first drafts
 - [ ] The dance hall, in Burns: does getting across on the claps feel clever or slow, and is it too easy? With the bat, careful bots get home in 97 to 100% of raids, and reckless ones in 27 to 70%. Also its words, its three songs, and the stomps and claps
+- [ ] Wren at level 3, in Bend: whether the alarm clock or marbles she leaves now and then make raids too easy, and the words of her two scenes with Cumin and Moose
+- [ ] The SUV, in Burns: the new car on his phone, the words, and whether the click comes as a surprise
 - [ ] Then decide whether "Rethink how raids play" should come sooner. Not before
 
 ## Small additions
@@ -145,7 +147,9 @@ Any time, beside bigger work. The first three came from comparing the game with 
 - [x] A mirror in your tent, from Aberdeen on: change anything about her for free. Each town adds something to wear, so far up to Burns
 - [x] Nobody at camp is ever boxed in: you can always walk up to everyone, the workbench, the book and the still. A test checks it on every build
 - [x] The still shows behind the car on the rides, the map and the title screen
-- [ ] On Portland's map, the label “Bend · not open yet” runs slightly past the frame. Opening Bend should shorten it
+- [x] On Portland's map, the label “Bend · not open yet” ran slightly past the frame. Bend is open now, so it's gone
+- [ ] On Portland's map, Portland's own name runs slightly past the frame on 375 px wide phones
+- [ ] On a raid, the line at the top wraps to two when it's long, such as “Bat 15 · Moose hiding”
 - [ ] Dad mentions on the radio that the lady who names the stars has met you, on Bend's street at night
 
 ## Fourth town
@@ -165,10 +169,10 @@ Portland, where Wren the teen mechanic is. Designed with Matt on 2026-12-30 (det
 - [x] The book from the bookstore at camp, with Moose asleep on it
 - [x] Design Wren's friendship with Matt: her levels and stories
 - [x] Wren's friendship up to level 2: about 12 conversations, the car work in the same panel, a plate of food, a point when she builds something, scrap she leaves you, and the story about Kevin
-- [ ] Her first scene, now that level 2 is in: she asks Cumin for a wrench
+- [x] Her first scene with Cumin and Moose: she asks Cumin for a wrench
 
 ## Fifth town
-Bend, where crafting starts: bring your own trick. Designed with Matt on 2026-12-30 (details in `docs/DESIGN.md`). All of it is built, on practice links only until Matt has played it.
+Bend, where crafting starts: bring your own trick. Designed with Matt on 2026-12-30 (details in `docs/DESIGN.md`). All of it is built, and real trips can go there and finish it since 2027-01-01.
 - [x] Design it with Matt, with crafting and packing
 - [x] The ride there, its camp by the river, where the car rolls to a stop, and Dad's first call
 - [x] Its street by day and night: the hiker's shop, the flip-flop lost and found, two people at night, and the video store with its card
@@ -180,9 +184,9 @@ Bend, where crafting starts: bring your own trick. Designed with Matt on 2026-12
 - [x] The still, on its bike trailer: brew the fuel, the main milestone. Dad's second call, and fuel as a material. The still takes the kettle's place at camp, in every town
 - [x] The ride to Bend, driven yourself like the three before it. Its trick: tumbleweeds bounce across the road, so you steer for where one just was
 - [x] The fuel gadgets, the bottle rocket and the toy car, and the shop's bear bell
-- [x] The road out, where Wren's toy car leads the zombies off the roundabout, and Bend's postcard. Practice links only
-- [ ] Open Bend for real trips, once Matt has played it. It's one small change, and then tests and words: see “To open Bend” in `docs/code/foundations.md`
-- [ ] Wren's friendship at level 3: the big rig story, the gadgets she leaves you, and talks about Bend and the workbench. Then her second scene, where Moose sits on the tool she needs
+- [x] The road out, where Wren's toy car leads the zombies off the roundabout, and Bend's postcard
+- [x] Open Bend for real trips
+- [x] Wren's friendship at level 3: the big rig story, the gadgets she leaves you, and talks about Bend and the workbench. Then her second scene, where Moose sits on the tool she needs
 - [ ] After the video store: an overdue tape at camp, with a late fee that keeps growing
 
 ## Sixth town
@@ -191,8 +195,9 @@ Burns: everyone wants to be comfortable. By day the zombies look for shade, and 
 - [x] The ride there, with the hitchhiker nobody lets in and the card that introduces hitchhikers, its camp in the round barn, and Dad's first call
 - [x] Its street by day and night: the solar saleswoman's shop, the town poet, the lady with the last ice cube, the ball of string, and the haystack to search. The shop also needs words for the trekking poles, which it sells to anyone who skipped them
 - [x] Shade and warmth, and the solar farm: tilt the panels, and the zombies move with the shade. Practice links only, and the trip doesn't remember the panel yet
-- [x] The dance hall: do the zombies' line dance, and they take you for one of them. Practice links only, and the trip doesn't remember the car key yet
-- [ ] The SUV, which Wren builds from the hatchback, its dead battery, Dad's radio going quiet, and the solar sidecar that fixes both. All your equipment moves over. The trip starts to remember the panel here, a raid that brings home nothing but the panel has to count as won (`comeBack` in `src/rules/trip.ts`), and on a real trip the farm's gate stays shut until the car won't start. It remembers the dance hall's car key too (see “For whoever builds the SUV” in `docs/code/raids.md`). Once the new car can be built, Burns needs `noRoad` until its road out is done
+- [x] The dance hall: do the zombies' line dance, and they take you for one of them. Practice links only
+- [x] The SUV, first half: the dance hall's key stays yours, and Wren builds the car from it, 2 parts and the hatchback. Then the dead battery, Dad's radio going quiet, and the shopkeeper's pitch, which opens the solar farm's gate. Practice links only
+- [ ] The SUV, second half: the trip remembers the solar panel, and a raid that brings home nothing else counts as won. Wren builds the solar sidecar from it, 5 parts and 10 scrap. The car starts, Dad is back and finishes his sentence, and sleeping through a day charges batteries. What to hook up is under “The SUV” in `docs/code/foundations.md`. The goal `power` keeps the road blocked until then, and after that Burns needs `noRoad` until its road out is done
 - [ ] String, its material: its gadgets and two upgrades. And the shop's foil blanket and solar tile. The bots check whether the blanket is too strong
 - [x] The ride to Burns, driven yourself. Its trick: once the sky melts, only what has a shadow is real. You have to stop for the hitchhiker
 - [ ] The road out, where you wait for the billboard's shade to move. Burns' postcard, the bots' check of the whole town, and opening the road from Bend
@@ -204,7 +209,7 @@ From Matt on 2026-12-29, and settled with him on 2026-12-30. Details in `docs/JO
 - [x] Supplies for the road stop going up after Portland, at 16 food and 12 scrap. A town can ask for more as its own gimmick, if it also gives you a way to earn it
 - [ ] Stopover towns, among the 30: short stops with one small challenge for the team you already have, such as a strange landmark or car trouble. No raid and no new character needed. Decide which towns, what it takes to leave one (Claude suggests little or nothing), and how they differ from wildcard towns. Claude suggests Twin Falls (8) first, then Macon (26) and Waycross (28)
   - [ ] Later on, one can be a hard fight, once fighting is in the game, or a hitchhiker who rides along for a while
-- [x] Something to play on the rides: you drive there yourself. Hold to drive, slide to steer, lift to stop. In for Aberdeen (puddles), Astoria (wind on the bridge) and Portland (hedges), and on practice links for Bend (tumbleweeds) and Burns (mirages)
+- [x] Something to play on the rides: you drive there yourself. Hold to drive, slide to steer, lift to stop. In for Aberdeen (puddles), Astoria (wind on the bridge), Portland (hedges) and Bend (tumbleweeds), and on practice links for Burns (mirages)
 - [ ] Every later ride is one you drive, with a trick of its own
 - [ ] Every new town from Boise on adds one thing to wear at the mirror (`PIECES` in `src/rules/look.ts`)
 - [x] Design crafting (towns 5 to 10)
