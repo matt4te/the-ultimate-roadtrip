@@ -4653,7 +4653,7 @@ for (const many of [4, 6, 7]) for (let wait = 0; wait < 60; wait++) for (const s
           assert(without.tiles[at] === '#' && with_.tiles.every((t, i) => (i === at ? t === 'z' : t === without.tiles[i])), `${where}: it's in a wall`);
           assert(!without.cupboard && with_.finds[at].length === 2 && with_.gadgets[item] === 1 && !without.gadgets[item], `${where}: two things, and one on loan`);
           assert(reach(with_).has(idx(inFront(c))), `${where}: you can get to it`);
-const ways = [...reach(with_)].filter((i) => !['c', 'H'].includes(with_.tiles[i])).map(spot);
+          const ways = [...reach(with_)].filter((i) => !['c', 'H'].includes(with_.tiles[i])).map(spot);
           const from = (at: Spot) => ({ ...with_, at });
           assert(item === 'foam' || item === 'bell' ? true : item === 'toy' ? ways.some((w) => DIRS.some((d) => canDrive(from(w), d) && toyWay(from(w), d).some((o) => inEarshot(c, o)))) : ways.some((w) => inEarshot(c, w) && steps(c.at, w) >= 4), `${where}: there's somewhere to use it that isn't beside him`);
           if (item === 'bell') assert(with_.zombies.some((z) => z.mood !== 'asleep'), `${where}: there's somebody to clip it on`);
@@ -4748,6 +4748,29 @@ const ways = [...reach(with_)].filter((i) => !['c', 'H'].includes(with_.tiles[i]
     for (const text of [w.GUARD, w.HERE.yes, w.HERE.no, w.POINT?.yes ?? '', w.POINT?.no ?? '', `${w.UP} ${w.GONE}`]) assert(text.length <= 125, `too long: ${text}`);
     for (const text of [w.card.name, w.card.about, w.card.note, w.GUARD, w.UP, w.GONE, w.HERE.yes, w.HERE.no]) assert(!GIVEAWAY.test(text), `gives it away: ${text}`);
   }
+}
+
+// ---- Notes from a playtest ----
+{
+  const { moreLine, notesText, readNotes, readReplay, replayCode, whereLine } = await import('../src/rules/notes.ts');
+  const camp = newTrip(0, 'Riley', 5);
+  assert.equal(whereLine(camp, 'Camp near Forks'), 'Camp near Forks, day 1, daytime');
+  assert.equal(whereLine({ ...camp, half: 3, town: 1 }, 'street', true), 'Aberdeen, street, day 2, night (practice)');
+  assert.equal(moreLine(camp, 'x'), `build x, seed 5, standing at ${camp.at.x},${camp.at.y}`);
+  const out = setOut({ ...camp, moose: WON_OVER, half: 1 }, 'gas');
+  const acts: Act[] = ['.', '.', 't40', '.'];
+  for (const raid of [out.raid!, { ...out.raid!, acts }]) {
+    const back = readReplay(replayCode(raid));
+    assert.deepEqual(back, raid, 'a raid comes back from its code as it was');
+    assert.deepEqual(openRaid(back), openRaid(raid), 'and is at the very same moment');
+  }
+  const there = { ...out, raid: { ...out.raid!, acts } };
+  assert.equal(whereLine(there, 'Gas station'), `Forks, Gas station, day 1, night, turn ${openRaid(there.raid).turn}, with Moose`);
+  assert(!moreLine(there, 'x').includes('oose'), 'what it takes to replay a raid gives nothing away');
+  assert.deepEqual(readNotes(null), []);
+  const good = { text: 'Zombies \u{1F9DF}\nare slow', where: 'a', more: 'b' };
+  assert.deepEqual(readNotes([good, null, 3, { where: 'x' }, { text: 'bare' }]), [good, { text: 'bare', where: '', more: '' }], 'whatever else is in there, your words stay');
+  assert.equal(notesText([good, good]), 'Roadtrip notes: 2\n\n1. a\nZombies \u{1F9DF}\nare slow\n\n2. a\nZombies \u{1F9DF}\nare slow\n\nFor Claude, to look into them:\n1: b\n2: b');
 }
 await others;
 console.log('Rules: all good');

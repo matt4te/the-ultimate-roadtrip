@@ -2,6 +2,7 @@
 import type Phaser from 'phaser';
 import { openBackup } from './backup.ts';
 import { openMilestones } from './milestones.ts';
+import { noteButton } from './notes.ts';
 import { knowsGoals } from './rules/calls.ts';
 import { dayNumber, isNight } from './rules/camp.ts';
 import { goalsDone, hasOpened, milestones, roadOpen } from './rules/milestones.ts';
@@ -17,7 +18,7 @@ export function tripHead(scene: Phaser.Scene, title: string, kind = '') {
     el('button', { class: 'menu', text: 'Menu', click: () => tripMenu(scene) }));
 }
 
-/** Sound and music, for every menu during play. */
+/** What every menu during play has: sound and music, and a note for the playtest. */
 export function soundSwitch() {
   const one = (name: string, on: () => boolean, flip: () => void) => {
     const words = () => `${name}: ${on() ? 'on' : 'off'}`;
@@ -27,7 +28,9 @@ export function soundSwitch() {
     }, 'gold');
     return b;
   };
-  return el('div', { class: 'switches' }, one('Sound', soundOn, switchSound), one('Music', musicOn, switchMusic));
+  const both = document.createDocumentFragment();
+  both.append(el('div', { class: 'switches' }, one('Sound', soundOn, switchSound), one('Music', musicOn, switchMusic)), noteButton());
+  return both;
 }
 
 function tripMenu(scene: Phaser.Scene) {
