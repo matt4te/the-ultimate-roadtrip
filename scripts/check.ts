@@ -8,7 +8,7 @@ import { besideThing, bikeOff, DIRS, dayNumber, fair, isNight, isUsable, keepBac
 import { ALL_CALLS, FREE, goalsCall, hear, HEARD, holds, knowsGoals, nextCall, onRadio, signWaits, townWaits, tuneIn } from '../src/rules/calls.ts';
 import { CAR_JOBS, fit, fitterIn, FITTINGS, fittingsOf, fittingState, helmetOn, jobsOf, mechanicIn, nextRepair, partsToGo, repair, REPAIRS, repairState } from '../src/rules/bike.ts';
 import { dice } from '../src/rules/dice.ts';
-import { builtYou, canFeed, canGrow, canTalk, closer, feed, headStart, HEATER_PUSH, HELMET_PUSH, isReady, leftFor, levelUp, LIKED, needed, newFriend, nextTalk, readFriend, talked, TOP, type Friend } from '../src/rules/friends.ts';
+import { builtYou, canFeed, canGrow, canTalk, closer, feed, headStart, HEATER_PUSH, HELMET_PUSH, isReady, isTested, leftFor, leftTonight, levelUp, LIKED, needed, newFriend, nextTalk, readFriend, talked, TOP, type Friend } from '../src/rules/friends.ts';
 import { casts, CLEAR, CLOSE, COURSES, drive, EDGE, gapAt, inPuddle, isLoot, layRoad, letThrough, lineAt, lineOn, REACH, rideMood, setOff, SPEED, stretches, stretchOf, talkAt, trickAt, unload, where, windAt } from '../src/rules/drive.ts';
 import { postcard, postcards } from '../src/rules/postcards.ts';
 import { hasStreet, HOME, LAST_OPEN, miles, placeAfter, TOWNS } from '../src/rules/journey.ts';
@@ -2483,11 +2483,15 @@ for (let seed = 0; seed < 50; seed++) {
     assert.equal(n, most);
   }
 
-  // Level 3 isn't there yet: whatever you do, she has nothing to tell, and takes no food
+  // Bend opens level 3, and level 4 isn't there yet: whatever you do, she has nothing to tell, and takes no food
   const second = levelUp(closer(bird(), 'wren', 99), 'wren')!;
-  assert.deepEqual([second.friends.wren.level, points(second)], [2, 0]);
-  for (const town of TOWNS.keys()) for (const n of [0, needed(2), needed(2) + HEATER_PUSH]) {
-    const waits = { ...second, ...at(town), reached: 99, friends: { ...second.friends, wren: { ...second.friends.wren, points: n } } };
+  assert.deepEqual([second.friends.wren.level, points(second), canGrow(second, 'wren')], [2, 0, false], 'not in Portland');
+  const inBend = closer({ ...second, ...at(4) }, 'wren', 99);
+  assert.deepEqual([points(inBend), isReady(inBend, 'wren'), isReady({ ...inBend, ...at(3), reached: 4 }, 'wren')], [needed(2), true, true], 'and it stays open if you ride back');
+  const third = levelUp(inBend, 'wren')!;
+  assert.deepEqual([third.friends.wren.level, points(third), readCode(makeCode({ ...third, ...at(3) }))!.friends.wren.level], [3, 0, 3]);
+  for (const town of TOWNS.keys()) for (const n of [0, needed(3), needed(3) + HEATER_PUSH]) {
+    const waits = { ...third, ...at(town), reached: 99, friends: { ...third.friends, wren: { ...third.friends.wren, points: n } } };
     assert.deepEqual([canGrow(waits, 'wren'), isReady(waits, 'wren'), canFeed(waits, 'wren'), levelUp(waits, 'wren'), closer(waits, 'wren', 5)], [false, false, false, null, waits]);
     assert(canTalk(waits, 'wren'), 'you can still talk');
   }
@@ -2501,12 +2505,28 @@ for (let seed = 0; seed < 50; seed++) {
     const up = sleep(bird({ level: 2 }, { seed }))!;
     assert.equal(up.stash.scrap, leftFor(up, 'wren') ? 1 : 0, 'it is in the stash when you wake up');
   }
+  // From level 3, one time in three it's an alarm clock or marbles, but never a third of either
+  {
+    const gifts = Array.from({ length: 6000 }, (_, seed) => leftFor(bird({ level: 3 }, { seed, half: seed % 40 }), 'wren')).filter((g) => g !== null);
+    const share = (id: string) => gifts.filter((g) => g === id).length / gifts.length;
+    assert(Math.abs(gifts.length / 6000 - 1 / 4) < 0.03 && Math.abs(share('scrap') - 2 / 3) < 0.05 && Math.abs(share('alarm') - 1 / 6) < 0.04 && Math.abs(share('marbles') - 1 / 6) < 0.04);
+    for (const had of [0, 1, MAX_GADGETS]) for (let seed = 0; seed < 150; seed++) {
+      const t = bird({ level: 3 }, { seed, gadgets: { ...noGadgets(), alarm: had, marbles: had } });
+      const got = leftTonight(t).wren;
+      const up = sleep(t)!;
+      assert(!(had === MAX_GADGETS && got && isTested(got)), 'scrap, if you have two already');
+      assert.deepEqual([up.stash.scrap, up.gadgets], [got === 'scrap' ? 1 : 0, { ...t.gadgets, ...(got && isTested(got) ? { [got]: had + 1 } : {}) }], 'what she says she left is what you get');
+      assert.deepEqual([t.gadgets.alarm, readCode(makeCode(up))], [had, up]);
+    }
+  }
   // In words, whoever left something: it fits, and nobody is left out
   assert.equal(morning({}, 3), '');
-  for (let half = 0; half < 12; half++) for (const moose of [null, 'food', 'scrap', 'parts'] as const) for (const cumin of [null, 'silly', 'scrap'] as const) for (const wren of [null, 'scrap'] as const) {
+  for (let half = 0; half < 12; half++) for (const moose of [null, 'food', 'scrap', 'parts'] as const) for (const cumin of [null, 'silly', 'scrap'] as const) for (const wren of [null, 'scrap', 'alarm', 'marbles'] as const) {
     const text = morning({ moose, cumin, wren }, half);
     assert(text.length <= STRIP && !text.includes('{'), text);
     assert.deepEqual([/Moose left/, /Cumin left/, /Wren left/].map((r) => r.test(text)), [!!moose, !!cumin, !!wren], text);
+    if (wren) assert(text.includes({ scrap: 'Wren left you a bit of scrap', alarm: 'Wren left you an alarm clock', marbles: 'Wren left you a bag of marbles' }[wren]), text);
+    if (wren && !moose && !cumin) assert(text.endsWith('”'), 'on her own, there is room for what she says');
   }
 
   // Her conversations: in every town there's enough, and those about a thing only once it's there
@@ -2523,9 +2543,20 @@ for (let seed = 0; seed < 50; seed++) {
     const again = heard.findIndex((id, i) => heard.indexOf(id) < i);
     assert(again >= 5 && heard.every((id, i) => !i || id !== heard[i - 1]), `${TOWNS[town].name}: something again after ${again}`);
   }
-  // Kevin being a wrench is for her story to say. And nothing says why she watches the road
-  const words = [...wrenTalk.TALKS.flatMap((k) => [k.line, ...k.replies.flatMap((r) => [r.say, r.back])]), ...wrenTalk.FED, ...wrenTalk.LEFT];
-  for (const text of words) assert(!/waiting for|big rig|\brig\b|Kevin('s| is) (a |missing)/i.test(text), text);
+  // At level 3 she has new things to say, even if you've heard all the rest. First about the bench, and then what came with the level
+  {
+    const old = wrenTalk.TALKS.filter((k) => !k.from).map((k) => k.id);
+    let k = bird({ level: 3, heard: old }, at(4));
+    const fresh: string[] = [];
+    for (; !fresh.includes(says(k)); k = { ...talked(k, 'wren', says(k), true), half: k.half + 1 }) if (!old.includes(says(k))) fresh.push(says(k));
+    assert.deepEqual([...fresh].sort(), wrenTalk.TALKS.filter((k) => k.from).map((k) => k.id).sort());
+    assert.deepEqual([fresh[0], says(bird({ level: 3, heard: ['testing', 'bench', 'borrowed'] }, { ...at(4), half: 1 })), says(bird({ level: 2, heard: ['bench', 'bend'] }, { ...at(4), half: 1 }))], ['testing', 'horn', 'deer']);
+  }
+  // Kevin being a wrench is for her story to say, and so is the big rig, which is only ever shopping. And nothing says why else she watches the road
+  const words = (talks: typeof wrenTalk.TALKS) => talks.flatMap((k) => [k.line, ...k.replies.flatMap((r) => [r.say, r.back])]);
+  const leaves = [...wrenTalk.LEFT, ...Object.values(wrenTalk.LEFT_TESTED).flat()];
+  for (const text of [...words(wrenTalk.TALKS.filter((k) => (k.from ?? 1) < 3)), ...wrenTalk.FED, ...leaves]) assert(!/big rig|\brig\b|Kevin('s| is) (a |missing)/i.test(text), text);
+  for (const text of [...words(wrenTalk.TALKS), ...wrenTalk.FED, ...leaves, ...Object.values(wrenTalk.STORIES).flatMap((s) => s!.flatMap((b) => [b.line, ...b.replies]))]) assert(!/waiting for|(come|coming|comes) back for/i.test(text), text);
 }
 // Nonsense in a save
 for (const bad of [null, 'x', 7, { level: 9 }, { level: 0, points: -1 }, { points: 99, talked: 50, fed: 'x', heard: 'x' }]) assert.deepEqual(readFriend(bad, 4), newFriend());

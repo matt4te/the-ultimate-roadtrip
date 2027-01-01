@@ -4,7 +4,7 @@ import { CAR_JOBS, FITTINGS, REPAIRS, type Fitting } from './bike.ts';
 import { goalsCall, readCalls, type Calls } from './calls.ts';
 import { makeCamp, thingAt, withFire, type Camp, type Spot } from './camp.ts';
 import { YOURS } from './cumin.ts';
-import { closer, COMPANIONS, joined, leftFor, newFriend, readFriend, type Companion, type Friend } from './friends.ts';
+import { closer, COMPANIONS, isTested, joined, leftTonight, newFriend, readFriend, type Companion, type Friend } from './friends.ts';
 import { GADGETS, noGadgets, type Gadget } from './gadgets.ts';
 import { LAST_OPEN, TOWNS } from './journey.ts';
 import { readLook, type Look } from './look.ts';
@@ -202,13 +202,13 @@ export function readTrip(raw: unknown): Trip | null {
   return trip;
 }
 
-/** Sleeps until the next half-day, for an extra heart on the next raid (just the one, however long you sleep), or null without the food for it. A friend may leave you something (`leftFor()` of the trip this gives back says what). You can still raid hungry, so you're never stuck. */
+/** Sleeps until the next half-day, for an extra heart on the next raid (just the one, however long you sleep), or null without the food for it. A friend may leave you something (`leftTonight()` says what, if you ask before this). You can still raid hungry, so you're never stuck. */
 export function sleep(t: Trip): Trip | null {
   if (t.stash.food < SLEEP_FOOD) return null;
   const up: Trip = { ...t, half: t.half + 1, rested: true, stash: { ...t.stash, food: t.stash.food - SLEEP_FOOD } };
-  for (const who of COMPANIONS) {
-    const left = leftFor(up, who);
-    if (left && left !== 'silly') up.stash[left]++;
+  for (const left of Object.values(leftTonight(t))) {
+    if (left && isTested(left)) up.gadgets = { ...up.gadgets, [left]: up.gadgets[left] + 1 };
+    else if (left && left !== 'silly') up.stash[left]++;
     if (left === 'food') up.foundFood = true;
   }
   return up;

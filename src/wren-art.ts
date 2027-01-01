@@ -156,7 +156,7 @@ export function paintToolbox(g: Ctx) {
 }
 
 // ---- For the cards, around (0, 0) ----
-export const WREN_CARDS: Record<'sidecar' | 'helmet' | 'flashlight', (g: Ctx, p: Palette) => void> = {
+export const WREN_CARDS: Record<'sidecar' | 'helmet' | 'flashlight' | 'wrench', (g: Ctx, p: Palette) => void> = {
   sidecar(g, p) {
     // The bike, and just enough of the car to bolt it to
     g.save();
@@ -202,6 +202,35 @@ export const WREN_CARDS: Record<'sidecar' | 'helmet' | 'flashlight', (g: Ctx, p:
     box(g, INK, -5, 2, 10, 24, 3);
     box(g, RED, -8, -5, 16, 9, 2);
     box(g, '#ffe3a0', -7, -7, 14, 3, 1);
+    g.restore();
+  },
+  /** Lent, so it has a label on a string too, in case you missed the name. */
+  wrench(g) {
+    g.save();
+    g.translate(-16, 24);
+    g.rotate(0.6);
+    for (const [w, c] of [[13, INK], [9.6, STEEL]] as const) {
+      line(g, c, w, () => { g.moveTo(0, 0); g.lineTo(0, -34); });
+      line(g, c, w - 2, () => g.arc(0, -45, 11, -0.75, Math.PI + 0.75));
+    }
+    dot(g, INK, 0, 0.5, 1.7);
+    g.rotate(-Math.PI / 2);
+    g.fillStyle = RED;
+    g.font = '800 9px Jost, sans-serif';
+    g.textBaseline = 'middle';
+    g.fillText('WREN', 5, 0.5);
+    g.restore();
+    line(g, INK, 1.4, () => { g.moveTo(-15.7, 24.4); g.bezierCurveTo(-12, 36, -2, 34, 3, 25); });
+    g.save();
+    g.translate(3, 25);
+    g.rotate(-0.12);
+    box(g, INK, -5, -8, 38, 16, 3);
+    box(g, '#fff6dc', -3.5, -6.5, 35, 13, 2);
+    dot(g, INK, 0, 0, 1.7);
+    g.fillStyle = RED;
+    g.font = '800 8px Jost, sans-serif';
+    g.textBaseline = 'middle';
+    g.fillText('WREN', 5, 0.5);
     g.restore();
   },
 };

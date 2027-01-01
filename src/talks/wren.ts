@@ -2,8 +2,9 @@
 // She's flat and practical, and cares a lot, but only ever about wrenches. She likes being taken seriously, or argued with. She can't stand being called cute, or being told she's right too fast.
 // She's 16, and you look out for her: it's never romantic. Nothing may explain why she watches the road, or hint at somebody she's waiting for.
 // Kevin is a wrench, but only her story at level 2 says so. Before that she talks about him as if he were a person.
+// The big rig is for her story at level 3, and for talks that come after it (`from: 3`). It's shopping, and that's all it is.
 // Lines have to fit beside her portrait at 375 wide: about 120 letters. Replies go on one line: about 34.
-import type { Story, Talk } from '../rules/friends.ts';
+import type { Story, Talk, Tested } from '../rules/friends.ts';
 
 /** How much she lets you touch, by level. The panel shows it by her name. */
 export const LEVELS = ["Don't touch anything", 'Hold the flashlight', 'Borrow a wrench', 'Touch anything', 'Your own wrench'];
@@ -98,6 +99,81 @@ export const TALKS: readonly Talk[] = [
       { say: 'Was the map upside down?', back: "“I thought of that. I turned it over. Now it's the back of the map. ...Good check, though. That was a real check.”", liked: true },
     ],
   },
+  {
+    id: 'deer',
+    town: 4,
+    line: "“Somebody put a DEER in the middle of the road. On PURPOSE. It's steel. I checked the welds.”",
+    replies: [
+      { say: 'How were the welds?', back: '“GOOD. Really good. I left a note. It says ‘good’. I underlined it.”', liked: true },
+      { say: "I think it's art.", back: "“It's a traffic deer. It can be two things.”" },
+      { say: 'Did you try to bring it home?', back: "“It weighs more than the car. I didn't try. I tried a BIT.”" },
+    ],
+  },
+
+  // ---- Once you've borrowed a wrench (`from`), so these may mention the big rig, and Kevin being a wrench ----
+  {
+    id: 'borrowed',
+    from: 3,
+    line: "“I counted last night. Forty-six. I was already under the car with a flashlight. Then I remembered. You've got one.”",
+    replies: [
+      { say: "It's right here. See?", back: '“I see it. Turn it around. Now the other side. ...Okay. Forty-seven. You can put it away.”' },
+      { say: 'I wrote you a receipt.', back: "“With the TIME on it? ...I'm putting this in the toolbox. It gets its own drawer.”", liked: true },
+      { say: 'Do you want it back?', back: "“No! It's BORROWED. That's how borrowing works. I looked it up. ...Is it dry, though?”" },
+    ],
+  },
+  {
+    id: 'horn',
+    when: 'night',
+    from: 3,
+    line: "“A big rig has an air horn. Two, sometimes. I'm not saying I need two. I'm saying they come in twos.”",
+    replies: [
+      { say: 'What would you do with it?', back: "“Honk it. Once. Then we'd have to move to another state.”" },
+      { say: 'Zombies would hear that.', back: "“In three COUNTIES. That's how you know it's a good one.”", liked: true },
+      { say: 'You should get some sleep.', back: '“I am. This is how I do it. Sitting up, with a list.”' },
+    ],
+  },
+  {
+    id: 'practice',
+    when: 'day',
+    from: 3,
+    line: "“Practice time. I say what's on the road, and you yell. Ready? Okay. ...Tumbleweed.”",
+    replies: [
+      { say: 'RIG!', back: "“That was a TUMBLEWEED. ...It was good and loud, though. I'm giving you half.”" },
+      { say: "That's not a rig.", back: '“CORRECT. It was a trick question. Nobody ever gets the trick question. I made it up today.”', liked: true },
+      { say: 'Look! Wow!', back: '“Those are the two words. Those are the ONLY two words I said not to.”' },
+    ],
+  },
+  {
+    id: 'bolt',
+    from: 3,
+    line: "“You tightened something. Third bolt on the left. I can tell. It's a quarter turn happier than the others.”",
+    replies: [
+      { say: 'Did I do it wrong?', back: "“No. I checked it. I didn't redo it. ...I'm TELLING you that I didn't redo it.”" },
+      { say: 'It was loose.', back: "“It WAS loose. I was saving it. ...You can do the next one. I'll tell you which. Don't pick your own.”", liked: true },
+      { say: "That wasn't me.", back: "“It's got your grip on it. I know everybody's grip. Moose's is just teeth.”" },
+    ],
+  },
+  {
+    id: 'list',
+    from: 3,
+    line: "“I'm writing down everything a big rig has that we don't. I'm up to forty. One of them is a BED.”",
+    replies: [
+      { say: "What's number one?", back: "“The horn. Two is the mirrors. Three is the horn. It's the same list. It's just longer now.”" },
+      { say: "What do we have that it doesn't?", back: "“...That's a different list. That's a GOOD list. Dog. Cat. Me. You, I guess. I need more paper.”", liked: true },
+      { say: 'You have a bed.', back: "“Mine doesn't have a STEERING WHEEL.”" },
+    ],
+  },
+  {
+    id: 'pillow',
+    when: 'night',
+    from: 3,
+    line: "“The wrench I lent you. Where does it sleep? I'm not worried. I'm asking for the chart.”",
+    replies: [
+      { say: 'Under my pillow.', back: "“That's for TEETH. You'll get a coin, and I'll be down a wrench.”" },
+      { say: 'By the door, facing out.', back: "“Facing OUT. So it's ready. ...That's where I'd put it. I mean, I'd put it in the BOX. But after that.”", liked: true },
+      { say: 'Do wrenches sleep?', back: "“No. They're off duty. It's different. They keep their mouths open.”" },
+    ],
+  },
 
   // ---- What she builds ----
   {
@@ -108,6 +184,17 @@ export const TALKS: readonly Talk[] = [
       { say: 'What if I pick three?', back: "“Three isn't a pick. Three's a PROJECT. ...Which three? No, wait. I need a bigger pencil.”", liked: true },
       { say: 'What if it was graded?', back: "“Then you'd have a B. You were fast. Fast isn't on the list.”" },
       { say: "I'm not nervous.", back: '“You said ‘um’ to the scrap. I heard it. The SCRAP heard it.”' },
+    ],
+  },
+  {
+    id: 'testing',
+    bench: true,
+    from: 3,
+    line: '“I test everything before you get it. The alarm clock works. I know, because I was holding it. Asleep.”',
+    replies: [
+      { say: 'You should be careful.', back: "“I AM careful. I stood back. Then I stood back from where I'd stood back.”" },
+      { say: 'Who tests the tests?', back: '“...Nobody. NOBODY tests the tests. How long has that been going on? Get me a pencil. The long one.”', liked: true },
+      { say: "That's sweet of you.", back: "“It's QUALITY CONTROL.”" },
     ],
   },
   {
@@ -161,6 +248,12 @@ export const STORIES: Partial<Record<number, Story>> = {
     { line: "“So I painted my name on the other forty-seven. And then on the paint. Nobody's lost one since. I mean me.”", replies: ['Can I help look?', 'It works.'] },
     { line: "“You can hold the flashlight. It's not a wrench. We're not there yet. Point it where I'm LOOKING.”", replies: ['Like this?'] },
   ],
+  3: [
+    { line: "“I'm not watching the road. I'm watching the road for a BIG RIG. That's different. That's shopping.”", replies: ['What for?', 'Where would we put it?'] },
+    { line: "“Parts. I've got a list. The horn. The mirrors. The horn. The seat, it BOUNCES.”", replies: ['You said horn twice.', 'It bounces?'] },
+    { line: "“They come in twos. If you see one, you yell ‘RIG’. Not ‘look’. Not ‘wow’. Go on. Practice.”", replies: ['Rig.', 'RIG!'] },
+    { line: "“...We'll work on it. Here. You can borrow this one. BORROW. It says WREN on it, so you know where it lives.”", replies: ["I'll bring it back."] },
+  ],
 };
 
 /** After a plate of food, sitting down. */
@@ -176,3 +269,14 @@ export const LEFT = [
   "Wren left you {}. “I had two of those. Now we're even.”",
   "Wren left you {}. “It's sorted. Don't unsort it.”",
 ];
+/** The same, from level 3, for a gadget: what she was “only testing”. */
+export const LEFT_TESTED: Record<Tested, readonly string[]> = {
+  alarm: [
+    "Wren left you {}. “I was only testing it. It passed. Everybody heard it pass.”",
+    "Wren left you {}. “Only testing. It's set for never. Don't touch ‘never’.”",
+  ],
+  marbles: [
+    "Wren left you {}. “I was only testing them. On the floor. Walk AROUND.”",
+    "Wren left you {}. “Only testing. I started with thirty. Look down.”",
+  ],
+};

@@ -20,6 +20,7 @@ import { TIPS } from './rules/tips.ts';
 import { SCENE_EVERY } from './rules/together.ts';
 import { ride } from './rules/travel.ts';
 import { SCENES } from './talks/together.ts';
+import { TALKS as WREN_TALKS } from './talks/wren.ts';
 import { campOf, GEAR, LOOT, MATES, MAX_HEADS, MAX_SETS, MAX_SPARE, newTrip, readTrip, setOut, type Trip } from './rules/trip.ts';
 
 const KEY = 'rt.trip';
@@ -117,6 +118,7 @@ function practiceTrip() {
     Object.assign(t, { wren: RIDDEN, handed: false, grade: t.grade ?? 'A' });
     const level = Math.min(Math.max(n('bird'), 1), TOP);
     t.friends.wren = { ...t.friends.wren, level, points: q.has('ready') ? needed(level) : 0 };
+    if (q.has('talk')) t.friends.wren.heard = WREN_TALKS.map((k) => k.id).filter((id) => id !== q.get('talk')); // `&talk=horn`: that one is next, at the right time and level
   }
   if (q.has('scene')) {
     // That one is waiting, and you've seen those before it

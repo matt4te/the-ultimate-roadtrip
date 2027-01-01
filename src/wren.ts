@@ -256,6 +256,12 @@ const FRIEND: FriendLook = {
       note: 'Some mornings and evenings, she may leave you a bit of scrap',
       paint: WREN_CARDS.flashlight,
     },
+    3: {
+      name: 'Borrow a wrench',
+      about: "It says WREN on this side. It says WREN on the other side. She watched you put it in your pocket, and then she watched the pocket.",
+      note: 'Now and then she may leave you a gadget she was “only testing”',
+      paint: WREN_CARDS.wrench,
+    },
   },
 };
 

@@ -6,9 +6,10 @@ It's the same as Moose's (see "The friendship" in `moose.md`), as `wren` in `COM
 
 - `trip.friends.wren` is hers. A save without it starts at level 1.
 - Points come from talks, plates of food, and what she builds you, each once a half-day. She can't come on raids. `builtYou()` in `src/rules/friends.ts` gives the point for building, and keeps its half-day in `built`. `make()` calls it for the workbench, and `fit()` for the car, but only at camp: a garage in town is somebody else's work. Cumin's helmet counts for both of them.
-- Portland opens level 2, which takes 8 points. The rest are `null` in `opens`, so nothing adds up past it, no "!" shows and she takes no food. **To open level 3:** its story in `STORIES`, its card in `FRIEND.cards`, then the town in `opens`. What she leaves from then on is in `docs/DESIGN.md`.
-- From level 2 she leaves scrap one sleep in four. `morning()` in `src/talks/left.ts` puts what everybody left in words. When that's too long for the strip, it only says who left what.
-- `bench` on a talk keeps it for where the workbench is up. It comes first, like `fitted`. `still` does the same for once the still is built.
+- Portland opens level 2, which takes 8 points, and Bend level 3, which takes 14. The rest are `null` in `opens`, so nothing adds up past it, no "!" shows and she takes no food. **To open level 4:** its story in `STORIES`, its card in `FRIEND.cards`, then the town in `opens`. What she leaves from then on is in `docs/DESIGN.md`.
+- From level 2 she leaves scrap one sleep in four. From level 3, one time in three it's a gadget she was “only testing”: an alarm clock or marbles (`Tested`), or scrap if you have `MAX_GADGETS` of that one.
+- `leftTonight()` says what everybody leaves. Ask it before `sleep()`, not after: by then the gadget is with your things, and a second one would read as scrap. `morning()` in `src/talks/left.ts` puts what everybody left in words. When that's too long for the strip, it only says who left what.
+- `bench` on a talk keeps it for where the workbench is up. It comes first, like `fitted`. `still` does the same for once the still is built. `from: 3` keeps one for after that level's story, and those come next, before the town's.
 
 ## Tapping her
 `openWren()` decides what comes first:
@@ -24,8 +25,9 @@ It's the same as Moose's (see "The friendship" in `moose.md`), as `wren` in `COM
 ## What her lines may not say
 - Why she watches the road, or that she's waiting for anybody.
 - Before her story at level 2, that Kevin is a wrench. Until then she talks about him as a person.
+- Before her story at level 3, the big rig. It's shopping, and that's all it is.
 
-`check.ts` looks for both in her talks.
+`check.ts` looks for all three.
 
 ## Practice links
 All with `?at=camp&town=portland`:
@@ -33,3 +35,6 @@ All with `?at=camp&town=portland`:
 - `&bird=1&parts=3`: she brings up the sidecar first. Add `&fitted=sidecar` to go straight to the talk.
 - `&bird=2&fitted=sidecar&seed=1`, then rest: she leaves you scrap.
 - `&town=bend&bird=1&gifted&fitted=sidecar&scrap=5&parts=5`: the workbench brings her closer too.
+- `&town=bend&gifted&bird=2&ready`: the story at level 3.
+- `&town=bend&gifted&bird=3&talk=borrowed` (or `bolt`, `list`, `testing`, `practice`, `deer`; with `&time=night` also `horn` and `pillow`): that conversation is next. It works for all of hers, by their id, at the right time and level.
+- `&town=bend&gifted&bird=3&time=night&seed=2`, then sleep: an alarm clock. `&seed=4`: marbles, and `scrap` with `&marbles=2`. `&seed=370&friend=2&dog=2`: all three leave you something.

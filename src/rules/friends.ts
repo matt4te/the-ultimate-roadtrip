@@ -1,6 +1,6 @@
 // The friendship with a companion: what brings you closer, how close you can get by now, and what they leave you. Rules only, no visuals.
 // The same for every companion. Their words are in src/talks/, and the panel in src/friends.ts.
-import { hasBench } from './bench.ts';
+import { hasBench, MAX_GADGETS } from './bench.ts';
 import type { Fitting } from './bike.ts';
 import { YOURS } from './cumin.ts';
 import { dice } from './dice.ts';
@@ -31,8 +31,12 @@ export const HEATER_PUSH = 9; // Moose's heater in the car: half of what his fou
 export const HELMET_PUSH = 7; // Cumin's helmet: half of what his third takes. Never more than the heater's, which is as far past a level as a save may be
 const GIFTS_FROM = 2; // the level they start leaving you things
 
+/** What Wren was “only testing”. */
+export type Tested = 'alarm' | 'marbles';
+const TESTED: readonly Tested[] = ['alarm', 'marbles'];
+export const isTested = (g: Gift): g is Tested => (TESTED as readonly Gift[]).includes(g);
 /** `silly`: a stick, say. It's only words, and nothing goes in the stash. */
-export type Gift = Loot | 'silly';
+export type Gift = Loot | Tested | 'silly';
 
 const BONDS: Record<Companion, {
   joined: (t: Trip) => boolean;
@@ -43,11 +47,11 @@ const BONDS: Record<Companion, {
 }> = {
   moose: { joined: (t) => t.moose >= WON_OVER, opens: [0, 0, 1, 2, null], gives: (level) => ({ odds: level < 4 ? 1 / 3 : 1 / 2, from: level < 3 ? ['food', 'scrap'] : ['food', 'scrap', 'parts'] }) },
   cumin: { joined: (t) => t.cumin >= YOURS, opens: [2, 2, null, null, null], gives: () => ({ odds: 1 / 4, from: ['silly', 'silly', 'silly', 'silly', 'food', 'scrap'] }) }, // useful one time in three
-  wren: { joined: (t) => t.wren >= RIDDEN, opens: [3, 3, null, null, null], gives: () => ({ odds: 1 / 4, from: ['scrap'] }) },
+  wren: { joined: (t) => t.wren >= RIDDEN, opens: [3, 3, 4, null, null], gives: (level) => ({ odds: 1 / 4, from: level < 3 ? ['scrap'] : ['scrap', 'scrap', 'scrap', 'scrap', ...TESTED] }) },
 };
 
 /** A conversation. They say `line`, you pick a reply, and they answer. They like one of the replies. */
-export type Talk = { id: string; when?: 'day' | 'night'; town?: number; /** Only with this in the car. */ fitted?: Fitting; /** Only where Wren's workbench is up. */ bench?: true; /** Only once she has built the still. */ still?: true; /** Only until this level. */ below?: number; line: string; replies: readonly Reply[] };
+export type Talk = { id: string; when?: 'day' | 'night'; town?: number; /** Only with this in the car. */ fitted?: Fitting; /** Only where Wren's workbench is up. */ bench?: true; /** Only once she has built the still. */ still?: true; /** Only until this level. */ below?: number; /** Only from this level on. */ from?: number; line: string; replies: readonly Reply[] };
 export type Reply = { say: string; back: string; liked?: true };
 /** What they tell you when you get closer: line by line. Any of your replies leads to the next one. */
 export type Story = readonly { line: string; replies: readonly string[] }[];
@@ -88,13 +92,13 @@ export function levelUp(t: Trip, who: Companion): Trip | null {
 // ---- Once each half-day ----
 export const canTalk = (t: Trip, who: Companion) => joined(t, who) && t.friends[who].talked !== t.half;
 
-/** What they want to talk about now, or null if you've talked already. What's new in the car or on the workbench first, then this town's, then new ones, then the one from longest ago. */
+/** What they want to talk about now, or null if you've talked already. What's new in the car or on the workbench first, then what a new level brought, then this town's, then new ones, then the one from longest ago. */
 export function nextTalk(t: Trip, who: Companion, talks: readonly Talk[]): Talk | null {
   if (!canTalk(t, who)) return null;
   const { heard, level } = t.friends[who];
-  const now = talks.filter((k) => (!k.when || (k.when === 'night') === (t.half % 2 === 1)) && (k.town === undefined || k.town === t.town) && (!k.fitted || t.fitted.includes(k.fitted)) && (!k.bench || hasBench(t)) && (!k.still || t.still) && level < (k.below ?? Infinity));
+  const now = talks.filter((k) => (!k.when || (k.when === 'night') === (t.half % 2 === 1)) && (k.town === undefined || k.town === t.town) && (!k.fitted || t.fitted.includes(k.fitted)) && (!k.bench || hasBench(t)) && (!k.still || t.still) && level < (k.below ?? Infinity) && level >= (k.from ?? 1));
   const fresh = now.filter((k) => !heard.includes(k.id));
-  return fresh.find((k) => k.fitted || k.bench || k.still) ?? fresh.find((k) => k.town !== undefined) ?? fresh[0] ?? now.sort((a, b) => heard.indexOf(a.id) - heard.indexOf(b.id))[0] ?? null;
+  return fresh.find((k) => k.fitted || k.bench || k.still) ?? fresh.find((k) => k.from) ?? fresh.find((k) => k.town !== undefined) ?? fresh[0] ?? now.sort((a, b) => heard.indexOf(a.id) - heard.indexOf(b.id))[0] ?? null;
 }
 
 export function talked(t: Trip, who: Companion, id: string, liked: boolean): Trip {
@@ -113,13 +117,20 @@ export function feed(t: Trip, who: Companion): Trip | null {
 /** Wren has just built you something, at her workbench or on the car: that brings you closer, once a half-day. She can't come on raids. */
 export const builtYou = (t: Trip): Trip => (joined(t, 'wren') && t.friends.wren.built !== t.half ? closer(set(t, 'wren', { built: t.half }), 'wren', 1) : t);
 
-/** What they left by your bed while you slept, if anything. `t.half` is when you wake up. The same however often you try. */
+/** What they left by your bed while you slept, if anything. `t` has what you went to sleep with, but `t.half` is when you wake up: leftTonight() sees to that. The same however often you try.
+ *  Scrap instead of a gadget, if you have all you can keep of that one. */
 export function leftFor(t: Trip, who: Companion): Gift | null {
   const { level } = t.friends[who];
   if (!joined(t, who) || level < GIFTS_FROM) return null;
   const d = dice(t.seed, `gift ${who} ${t.half}`);
   const { odds, from } = BONDS[who].gives(level);
-  return d.next() < odds ? d.pick(from) : null;
+  const gift = d.next() < odds ? d.pick(from) : null;
+  return gift && isTested(gift) && t.gadgets[gift] >= MAX_GADGETS ? 'scrap' : gift;
+}
+/** What everybody leaves if you go to sleep now. Ask before sleep(), which puts it with your things. */
+export function leftTonight(t: Trip): Record<Companion, Gift | null> {
+  const up = { ...t, half: t.half + 1 };
+  return { moose: leftFor(up, 'moose'), cumin: leftFor(up, 'cumin'), wren: leftFor(up, 'wren') };
 }
 
 // ---- Saves ----

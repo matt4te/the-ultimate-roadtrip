@@ -27,7 +27,7 @@ import { holds, nextCall, onRadio, signWaits, tuneIn } from '../rules/calls.ts';
 import { giftWaits, hasBench } from '../rules/bench.ts';
 import { isNight, isUsable, keepBack, STEP, step, type Camp as Place, type Dir, type Spot, type Thing, type Usable } from '../rules/camp.ts';
 import { dogSeat, YOURS } from '../rules/cumin.ts';
-import { canTalk, isReady, leftFor } from '../rules/friends.ts';
+import { canTalk, isReady, leftTonight } from '../rules/friends.ts';
 import { hasStreet, TOWNS } from '../rules/journey.ts';
 import { PARTS, PIECES } from '../rules/look.ts';
 import { restsAt, seat, WON_OVER, type Rest } from '../rules/moose.ts';
@@ -861,11 +861,12 @@ export class Camp extends Phaser.Scene {
     const close = !rested ? panel('Your tent', el('p', { text: hungry }), cards, extra, mirror, button('Not now', () => close(), 'plain')) : panel('Your tent', el('p', { text: `${night ? 'Sleep until morning?' : 'Rest until dark?'} It takes ${SLEEP_FOOD} food. You have ${trip.stash.food}.` }),
       el('p', { text: trip.rested ? "You're already rested, so this only passes the time." : "You'll be rested: one extra heart on your next raid." }),
       button(night ? 'Sleep until morning' : 'Rest until dark', () => {
+        const left = leftTonight(trip);
         saveTrip(rested);
         close();
         this.busy = true;
         this.cameras.main.fadeOut(350, 21, 18, 40);
-        this.cameras.main.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => this.scene.restart({ news: morning({ moose: leftFor(rested, 'moose'), cumin: leftFor(rested, 'cumin'), wren: leftFor(rested, 'wren') }, rested.half) }));
+        this.cameras.main.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => this.scene.restart({ news: morning(left, rested.half) }));
       }), cards, extra, mirror, button('Not yet', () => close(), 'plain'));
   }
 }
