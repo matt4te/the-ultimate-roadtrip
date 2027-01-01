@@ -3,7 +3,8 @@ import { isNight } from './camp.ts';
 import { dice } from './dice.ts';
 import type { Loot } from './raid.ts';
 import { MAX_GADGETS } from './bench.ts';
-import { GEAR, MAX_HEADS, MAX_SETS, MAX_SPARE, type Gear, type Trip } from './trip.ts';
+import { TOWNS } from './journey.ts';
+import { GEAR, MAX_HEADS, MAX_SETS, MAX_SPARE, winsAt, type Gear, type Trip } from './trip.ts';
 
 export type Ware = 'food' | 'bottle' | 'heads' | Gear | 'crate' | 'swap' | 'batteries' | 'bell' | 'flash';
 /** `night`: only sold after dark, wherever it's sold. The swap is paid with a bike part, and gives scrap. */
@@ -55,6 +56,11 @@ export function stockOf(t: Trip): Ware[] {
 export const knows = (t: Trip, id: Ware) => t.looked.includes(id) || (isGear(id) && t.gear.includes(id)) || (id === 'heads' && t.heads > 0) || (id === 'crate' && t.crates > 0) || (id === 'batteries' && t.batteries > 0) || (isSold(id) && t.gadgets[id] > 0);
 /** The shop's own goods that you haven't heard about yet. */
 export const newGoods = (t: Trip): Ware[] => (OWN[t.town] ?? []).filter((id) => !knows(t, id));
+/** From Bend on, the shop sells what goes on your belt: whether to remind you of it. Not if you already know any of its goods, as in trips from before this was kept. */
+export const shopWaits = (t: Trip) => !!TOWNS[t.town].trailer && !t.shops.includes(t.town) && !!OWN[t.town]?.length && newGoods(t).length === OWN[t.town].length;
+/** And once you've come home from a raid there with something, whoever is with you says so. */
+export const remindsOfShop = (t: Trip) => shopWaits(t) && TOWNS[t.town].raids.some((site) => winsAt(t, site) > 0);
+export const enterShop = (t: Trip): Trip => (t.shops.includes(t.town) ? t : { ...t, shops: [...t.shops, t.town] });
 /** `trip.looked` once you have. */
 export const hearOf = (t: Trip, id: Ware): Ware[] => SPECIAL.filter((o) => o === id || t.looked.includes(o));
 

@@ -7,6 +7,7 @@ import { thingAt } from './rules/camp.ts';
 import { YOURS } from './rules/cumin.ts';
 import { needed, TOP } from './rules/friends.ts';
 import { GADGETS } from './rules/gadgets.ts';
+import { LESSONS } from './rules/lessons.ts';
 import { hasStreet, TOWNS } from './rules/journey.ts';
 import { HEROES, PARTS, readLook } from './rules/look.ts';
 import { WON_OVER } from './rules/moose.ts';
@@ -78,6 +79,11 @@ function practiceTrip() {
   }
   t.crates = n('crates');
   if (q.has('looked')) t.looked = [...SPECIAL]; // nothing in the shops is new to you
+  // `&learn=alarm`, `foam`, `bell`, `rocket` or `toy`: you've just got it, so the next raid teaches it. With several, the last of those goes first. Without it, nothing is left to learn, and raids are as they always were
+  const learn = (q.get('learn')?.split(',') ?? []).flatMap((s) => LESSONS.filter((id) => id === s));
+  t.learned = LESSONS.filter((id) => !learn.includes(id));
+  t.unlocked = [...learn];
+  if (learn.includes('alarm')) t.gifted = true;
   t.rested = q.has('rested');
   t.bike = Math.min(n('bike'), REPAIRS.length);
   t.fitted = (Object.keys(FITTINGS) as Fitting[]).filter((f) => f !== 'solar' && q.get('fitted')?.split(',').includes(f));

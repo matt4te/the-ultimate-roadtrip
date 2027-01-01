@@ -8,6 +8,7 @@ import { SWAP_SCRAP, WARES } from '../src/rules/shop.ts';
 import { RAID_FOOD, tierFor } from '../src/rules/trip.ts';
 import type { Site } from '../src/rules/sites.ts';
 import { RECIPES } from '../src/rules/bench.ts';
+import { LESSONS, type Lesson } from '../src/rules/lessons.ts';
 import { play } from './bot.ts';
 import { LIST } from '../src/rules/wren.ts';
 import { FIRST_FOOD, STILL_PARTS } from '../src/rules/still.ts';
@@ -37,10 +38,15 @@ TOWNS.forEach(({ name, goals, raids: open, supplies: road }, town) => {
     const won: Partial<Record<Site, number>> = {};
     const got: Partial<Record<keyof typeof steps, number>> = {};
     const when: Partial<Record<keyof typeof at, number>> = {};
+    // The items it learns by using, newest first, in Bend: the bell as if it's bought after the first raid, which is the most it can bring. LESSONS=none: without them
+    const learned: Lesson[] = [];
+    const due = (n: number, site: Site) => (town !== 4 || process.env.LESSONS === 'none' ? undefined : LESSONS.filter((id) => ({ alarm: true, foam: !!won.brewery, bell: n > 1, rocket: have.parts >= STILL_PARTS, toy: have.parts >= STILL_PARTS })[id] && !learned.includes(id) && (id !== 'foam' || site !== 'brewery')).at(-1));
     for (let n = 1; n <= MOST && Object.keys(when).length < 4; n++) {
       const site = quest && !got.suv ? 'dance' : open[n % open.length];
       const night = ((n + (n >> 1)) & 1) === 1;
-      const { r } = play(k * 1000 + n, night, 'clumsy', tierFor(won[site] ?? 0, site), site, quest ? { carkey: site === 'dance' && !got.key, panel: site === 'farm' && !got.panel, string: night ? 2 : 1 } : {});
+      const lesson = due(n, site);
+      const { r } = play(k * 1000 + n, night, 'clumsy', tierFor(won[site] ?? 0, site), site, quest ? { carkey: site === 'dance' && !got.key, panel: site === 'farm' && !got.panel, string: night ? 2 : 1 } : lesson ? { lesson } : {});
+      if (lesson && r.cupboard!.past) learned.push(lesson);
       have.food = Math.max(0, have.food - RAID_FOOD);
       per.n++;
       if (r.over === 'left') {

@@ -23,6 +23,8 @@ const EVENTS: Partial<Record<Event['t'], [Sound, number]>> = {
   tilted: ['creak', 0.6], boxon: ['clank', 0.5], boxoff: ['clank', 0.5],
   // Wren's gadgets
   wound: ['reel', 0.5], spilled: ['marbles', 0.45], slipped: ['marbles', 0.7], slurped: ['slurp', 0.45], letgo: ['reel', 0.5], bumped: ['bump', 0.6], clipped: ['snap', 0.35],
+  // A lesson's sleeper
+  overslept: ['groan', 0.9],
   // And those with string
   strung: ['rattle', 0.3], frayed: ['snap', 0.5], lit: ['fwump', 0.8], tied: ['creak', 0.35],
   // The foil blanket, and the sample tile
