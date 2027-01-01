@@ -1,4 +1,4 @@
-// Someone clears the road out of a town, once everything is done: Cumin in Astoria (Clear.ts), Wren in Portland (Heap.ts) and in Bend (Round.ts). This is what those scenes share.
+// Someone clears the road out of a town, once everything is done: Cumin in Astoria (Clear.ts), Wren in Portland (Heap.ts) and in Bend (Round.ts), and in Burns nobody, since the shade moves by itself (Shade.ts). This is what those scenes share.
 // You tap through what's said, set them off, and end up at the map. `trip.opened` is only set at the end, so closing the game halfway means seeing it again.
 import Phaser from 'phaser';
 import { grain, sheet, type Ctx, type Palette } from '../art.ts';
@@ -12,7 +12,8 @@ import { Swipes } from '../swipe.ts';
 import { lookOf } from '../towns/index.ts';
 import { el, panelOpen, setNight, show } from '../ui.ts';
 
-export type Line = { who: 'Moose' | 'Cumin' | 'Wren'; text: string };
+/** Without `who`, nobody says it: it's what happens. `go`: what the button says under it, instead of “Next”. */
+export type Line = { who?: 'Moose' | 'Cumin' | 'Wren'; text: string; go?: string };
 /** `horizon`: where the road starts. `line`: where whoever is with you stands, `k` times as big as they're painted. `foot`: where the buttons are. */
 export type Stage = { trip: Trip; night: boolean; p: Palette; w: number; h: number; top: number; horizon: number; foot: number; line: number; k: number };
 
@@ -97,7 +98,7 @@ export abstract class RoadOut extends Phaser.Scene {
     this.top.say(l.text, { who: l.who });
     this.voice(l);
     this.go.disabled = false;
-    this.go.textContent = this.said === this.before.length - 1 ? this.cheer : this.said === this.before.length + this.after.length - 1 ? 'To the map' : 'Next';
+    this.go.textContent = this.said === this.before.length - 1 ? this.cheer : this.said === this.before.length + this.after.length - 1 ? 'To the map'  : (l.go ?? 'Next');
   }
 
   private next() {

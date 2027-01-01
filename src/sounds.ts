@@ -684,6 +684,14 @@ export const LOOPS = {
       d[i] = (Math.sin(t * 60) * 0.5 + Math.sin(t * 120) * 0.6 + Math.sin(t * 180) * 0.22 + Math.sin(t * 360) * 0.08) * (0.85 + 0.15 * Math.sin(t * 0.75));
     }
   }) },
+  // A small fan, two feet away: air, and a blade that ticks a little
+  fan: { vol: 0.12, make: () => loop(2, (d) => {
+    wash(d, 0.16, 0.5);
+    for (let i = 0; i < d.length; i++) {
+      const t = (i / RATE) * Math.PI * 2;
+      d[i] = d[i] * (0.8 + 0.2 * Math.sin(t * 11)) + Math.sin(t * 330) * 0.03 * (1 + Math.sin(t * 11));
+    }
+  }) },
   // A summer night, as if nothing had happened
   crickets: { vol: 0.1, make: () => loop(4, (d, n) => {
     for (const [f, every, off, v] of [[4180, 0.8, 0, 0.5], [4620, 1, 0.37, 0.3], [3890, 4 / 3, 0.7, 0.35]])

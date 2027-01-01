@@ -354,7 +354,9 @@ Bend's two upgrades: bat + scrap makes your hits quiet, and rod + part gives one
 - **The ice lady** has the last ice cube in the county, called Gerald. You may look, but not breathe on him.
 - **The ball of string** is giant, and sits on a porch with a sign: “Take some. Add some.” You get your first piece there. The real one, in the county's museum, was wound by a mother who had lost her son in the war, so nobody jokes about who made it.
 - **The free scavenging spot** is a haystack. You always find something, and never the needle.
-- **The road out** is blocked by the only shade for miles: a huge old billboard, with a crowd of zombies asleep in its shadow. For once you do nothing. You sit in the car with the fan on, all comfortable at last, until the sun moves, and they shuffle off after the shade. Without the panel, the battery couldn't have run the fan that long.
+- **The road out** is blocked by the only shade for miles: a huge old billboard, with a crowd of zombies asleep in its shadow. For once you do nothing. You sit in the car with the fan on, all comfortable at last, until the sun moves, and they shuffle off after the shade. Without the panel, the battery couldn't have run the fan that long. Built, on practice links, and approved on 2027-01-01. Matt agreed on 2027-01-01 that there's no choice in it. You tap “Do nothing” three times, and each time the shade slides and they scoot along, asleep.
+  - **At night** there's no shade, so they lie in a heap to keep warm. You sit with the heat on until the sun comes up, and they go and stand in it. Matt agreed to this, and to the words of both versions, on 2027-01-01. The last one sleeps on until the others make room for him.
+  - **Afterwards** the map shows Boise, “not open yet”, as it does for every town that's still to come. Agreed on 2027-01-01.
 
 **The quest in Burns.** Matt set its order on 2026-12-30: the SUV is only the way into the town, and solar power is the real quest. About 8 raids in all, like Portland.
 1. **The SUV takes very little.** Its owner went dancing and never came back, so the key is in the dance hall's coat check, with 2 parts. Wren builds it, not a mechanic, and takes the hatchback apart for the rest.
@@ -405,7 +407,7 @@ Burns' two upgrades: bag + string is a drawstring, and the first bite of each ra
 - **The sidecar's price:** the panel, 5 parts and 10 scrap. The solar farm has plenty of scrap, so it pays for its own quest. Built that way. “Find some power” is half done with the panel, and done once the sidecar is built and the car goes (Matt, 2027-01-01).
 - **Parts:** about 1 by day and 2 by night at each raid, plus the 2 in the coat check.
 - **The hatchback's shell** stays behind in the barn, after a short goodbye.
-- **The postcard** has all of you in the SUV, in the billboard's shade.
+- **The postcard** has all of you in the SUV, in the billboard's shade. Built, and Matt likes Moose's line.
 - **Gadgets** follow the bench's rules: one of each thing, 2 of each to keep, and using one takes a turn. The cans and the fire can are used where you stand. The bottle on a string is thrown like any bottle, and the solar tile needs a zombie to point at.
 - **Upgrades** cost more, as the first two do: about 3 string for the drawstring, and 2 for the blanket's leash.
 - **The foil blanket's limit:** it holds one zombie, and works once a raid, or twice with the leash. A nap that lasts until there's a noise could be too strong in quiet raids, on top of the quiet bat. The bots check that, and if it is, the nap ends after about 10 turns, with a countdown.

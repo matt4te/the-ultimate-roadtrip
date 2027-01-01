@@ -46,6 +46,8 @@ import { SITES, type Site } from '../src/rules/sites.ts';
 import { asleepOnBook, hasBook } from '../src/rules/book.ts';
 import { lying, turns } from '../src/rules/street.ts';
 import { hasQueued, newLoot, sawTips, TIPS, wantsTip } from '../src/rules/tips.ts';
+import { bed, DAWN, heap, HOURS, inShade, isShaded, onRoad, ROAD, SLEEPERS, sunny } from '../src/rules/billboard.ts';
+import { DAY as SHADE_DAY, NIGHT as SHADE_NIGHT } from '../src/talks/billboard.ts';
 import { allGone, atSign, GAP, goingRound, goOn, hasRoom, letGo, OUT } from '../src/rules/roundabout.ts';
 import { canRide, canRideBack, partsFetch, partsKept, RACK_HOLDS, ride, waitsForTown } from '../src/rules/travel.ts';
 import { campOf, chargesTonight, cleanName, comeBack, DEFAULT_NAME, GEAR, kitOf, makeCode, mateOf, matesOf, newTrip, openRaid, readCode, readTrip, MAX_HEADS, MAX_SETS, MAX_SPARE, setOut, sleep, SLEEP_FOOD, tierFor, winsAt, type RaidLog, type Trip } from '../src/rules/trip.ts';
@@ -2174,7 +2176,7 @@ if (canRideBack(there)) {
   for (const stops of [5, [], ['x', 'y'], [{ half: -1, raids: 0 }, { half: 1.5, raids: 1 }], [{ half: 999, raids: 1 }, { half: 5, raids: 999 }]]) assert.deepEqual(readTrip({ ...onward, stops })!.stops, [null, null]);
   assert.deepEqual(readTrip({ ...onward, stops: [{ half: 19, raids: 9 }, { half: 13, raids: 15 }, { half: 19, raids: 15 }] })!.stops, [{ half: 19, raids: 9 }, null], 'nor do they run backward, or outnumber the towns');
   for (const [i, t] of TOWNS.entries()) if (i < LAST_OPEN) assert(hasCard(t.name), `${t.name} has a postcard`);
-  for (const name of ['Portland', 'Bend']) assert(hasCard(name), 'and so does one whose road out is built');
+  for (const name of ['Portland', 'Bend', 'Burns']) assert(hasCard(name), 'and so does one whose road out is built');
   for (const [name, says] of Object.entries(POSTCARDS)) assert(says.length <= 75, `${name}'s line fits on its card`);
 }
 
@@ -2941,7 +2943,7 @@ for (const many of [4, 6, 7]) for (let wait = 0; wait < 60; wait++) for (const s
   const t = ride(bend, BURNS, true)!; // on a practice link
   assert.deepEqual([t.town, t.place, t.packed, t.opened], [BURNS, 'camp', false, false]);
   assert(signWaits(t) && nextCall(t) === goalsCall(BURNS), 'it starts with his call');
-  assert(!canFinish(t) && !roadOpen({ ...t, packed: true }) && !canRideBack(t));
+  assert(canFinish(t) && !roadOpen({ ...t, packed: true }) && !canRideBack(t));
   const code = readCode(makeCode(t))!;
   assert.deepEqual([code.town, code.reached, code.calls[goalsCall(BURNS)]], [LAST_OPEN, LAST_OPEN, undefined], 'a backup code from there is back in the last open town');
   // The barn: the car under its sheet near the middle, on two tiles side by side, the way out clear, and the fire beside it
@@ -2978,7 +2980,7 @@ for (const many of [4, 6, 7]) for (let wait = 0; wait < 60; wait++) for (const s
   assert(TOWNS[BURNS].street && hasStreet(BURNS) && hasStreet(0));
   assert.deepEqual([TOWNS[BURNS].raids, street.raid1.raid, street.raid2.raid], [['dance', 'farm'], 'dance', 'farm'], 'the dance hall, and the farm behind the gate');
   assert(street.raid1.shut && street.raid2.shut, 'both say that they are shut: on a real trip the gate waits for the car');
-  assert(!road.opened && !road.ready, 'nothing opens the road yet');
+  assert(road.opened && road.ready && road.clears, 'the shade moves, and that opens the road');
   assert('nobody' in mechanic, 'Wren does the car, at camp');
   const people = [2, 3].map((half) => loungers!({ ...t, name: M, half }).map((l) => l.person!));
   for (const now of people) assert.deepEqual(now.map((who) => who.name).slice(1), ['Town poet', 'Ice lady'], 'and the folks who are with them');
@@ -2999,6 +3001,38 @@ for (const many of [4, 6, 7]) for (let wait = 0; wait < 60; wait++) for (const s
   assert(!wantsTip(seen, 'hitchhiker') && readCode(makeCode(seen))!.tips.includes('hitchhiker'));
   assert(wantsTip(readTrip((({ tips: _, ...old }) => old)(t))!, 'hitchhiker'));
 }
+// ---- The road out of Burns: the shade moves off it, and everybody asleep in it goes along ----
+{
+  const all = Array.from({ length: SLEEPERS }, (_, i) => i);
+  for (const hour of HOURS) for (const i of all) assert(isShaded(hour, bed(i, hour)), `${i} is in the shade at ${hour}`);
+  const blocking = HOURS.map((hour) => all.filter((i) => onRoad(bed(i, hour))).length);
+  assert(blocking[0] >= 5 && blocking[3] === 0, `they block it at first, and nobody does in the end: ${blocking}`);
+  for (let n = 1; n < HOURS.length; n++) assert(HOURS[n] > HOURS[n - 1] && blocking[n] <= blocking[n - 1], 'each time you do nothing, it helps');
+  assert(onRoad(bed(SLEEPERS - 1, HOURS[2])) && !isShaded(1, bed(SLEEPERS - 1, HOURS[2])), 'the last one is left lying in the sun');
+  for (let v = 0; v <= 1; v += 0.1) { const end = inShade(1, 1, v); assert(end.x < ROAD.mid - ROAD.half(end.d), 'the shade is off the road too'); }
+  // At night: in a heap on the road, and then out in the first sun, where the billboard's shade isn't
+  assert(all.filter((i) => onRoad(heap(i))).length >= 6);
+  for (const i of all) {
+    const to = sunny(i);
+    assert(!onRoad(to) && !isShaded(DAWN, to) && to.x > 0.03, `${i} stands in the sun`);
+    for (const j of all.slice(0, i)) assert(Math.hypot(to.x - sunny(j).x, to.d - sunny(j).d) > 0.08, 'with room for everybody');
+  }
+  // The words fit, and say as much by day as by night, since the scene can't tell where you are otherwise
+  for (const { before, after, cheer, GOING, LAST } of [SHADE_DAY, SHADE_NIGHT]) {
+    for (const text of [...before, ...after].map((l) => l.text).concat(GOING, LAST)) assert(text.length <= 125, `fits in the strip: ${text}`);
+    for (const go of [cheer, ...before.flatMap((l) => l.go ?? [])]) assert(go.length <= 18, `fits on the button: ${go}`);
+    assert.deepEqual([before.length, after.length, before.slice(-3).map((l) => !!l.go)], [SHADE_DAY.before.length, SHADE_DAY.after.length, [true, true, false]]);
+    for (const who of ['Moose', 'Cumin', 'Wren']) assert([...before, ...after].some((l) => l.who === who), `${who} has something to say`);
+  }
+  const BURNS = TOWNS.findIndex((t) => t.name === 'Burns');
+  const { road, hello } = LOOKS[BURNS];
+  assert(road.opened && road.ready && road.clears?.scene === 'shade' && hello.open && hello.openNight);
+  for (const line of [road.ready, road.packed, road.blocked, hello.open, hello.openNight]) assert(line.length <= 125, `fits in the strip: ${line}`);
+  // It ends at the map, with the next town on it, where nobody can go yet
+  const t: Trip = { ...newTrip(0, 'A', 5), town: BURNS, reached: BURNS, packed: true, opened: true };
+  assert(placeAfter(BURNS)?.name === 'Boise' && waitsForTown(t, BURNS + 1) && !canRide(t, BURNS + 1) && !canRide(t, BURNS + 1, true));
+}
+
 // ---- The SUV: the key, building it, the click, and the gate ----
 {
   const BURNS = TOWNS.findIndex((t) => t.name === 'Burns');
@@ -3037,10 +3071,10 @@ for (const many of [4, 6, 7]) for (let wait = 0; wait < 60; wait++) for (const s
   const told = hearPitch(dead)!;
   assert(siteOpen(told, 'farm') && !pitchWaits(told) && hearPitch(told) === null && hearPitch(built) === null);
 
-  // The list: nothing about power until it's needed, and the road stays blocked the whole way
+  // The list: nothing about power until it's needed, and the road stays blocked until the car goes
   for (const x of [t, home, ready, built]) assert.deepEqual(ids(x), [['newcar', false], ['supplies', false]]);
   for (const x of [dead, told]) assert.deepEqual(ids(x), [['newcar', true], ['power', false], ['supplies', false]]);
-  for (const x of [t, home, ready, built, dead, told]) assert(!canFinish(x) && !allDone(x) && !roadOpen({ ...x, packed: true }) && !canRideBack(x));
+  for (const x of [t, home, ready, built, dead, told]) assert(canFinish(x) && !allDone(x) && !roadOpen({ ...x, packed: true }) && !canRideBack(x));
   // The radio is silent from then on, whatever was still to be said
   for (const x of [dead, told]) assert.deepEqual([nextCall({ ...x, calls: {} }), onRadio({ ...x, calls: {} })], [null, null]);
   assert(nextCall({ ...built, calls: {} }), 'and not before');
@@ -3071,12 +3105,12 @@ for (const many of [4, 6, 7]) for (let wait = 0; wait < 60; wait++) for (const s
     assert.deepEqual([{ parts: SOLAR_PARTS - 1, scrap: 99 }, { parts: 9, scrap: SOLAR_SCRAP - 1 }, { parts: SOLAR_PARTS, scrap: SOLAR_SCRAP }].map((s) => fittingState({ ...rich, stash: { food: 0, ...s } }, 'solar')), ['short', 'short', 'ready']);
     const runs = fit(rich, 'solar')!;
     assert.deepEqual([runs.stash, runs.panel, carGoes(runs), panelLeans(runs), partsToGo(runs), isQuiet(runs), fit(runs, 'solar')], [{ food: 20, scrap: 30 - SOLAR_SCRAP, parts: 9 - SOLAR_PARTS }, true, true, false, 0, false, null]);
-    // The goal: half done with the panel, done once the car goes. The road stays shut until somebody builds it
+    // The goal: half done with the panel, done once the car goes. And with the supplies, the road opens, but there's nowhere to go yet
     const power = (x: Trip) => { const m = milestones(x).find((o) => o.id === 'power')!; return [m.n, m.of, m.done]; };
     assert.deepEqual([told, got, runs].map(power), [[0, 2, false], [1, 2, false], [2, 2, true]]);
     const packed = pack(runs)!;
     assert(allDone(packed) && !allDone(pack(rich)!));
-    if (TOWNS[BURNS].noRoad) assert(!roadOpen(packed) && !canFinish(packed) && !canRide(packed, BURNS + 1));
+    assert(roadOpen(packed) && canFinish(packed) && !hasOpened(packed) && !roadOpen(runs) && !roadOpen(pack(rich)!) && !canRide(packed, BURNS + 1));
     // Batteries: one set, for sleeping through a day without any. It lasts one night raid, like a bought one
     const day = { ...got, half: 20, batteries: 0 };
     for (const x of [day, { ...day, fitted: runs.fitted }]) assert.deepEqual([chargesTonight(x), sleep(x)!.batteries], [true, 1]);

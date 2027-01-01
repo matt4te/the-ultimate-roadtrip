@@ -15,7 +15,7 @@ export const endOfTheRoad = (t: Trip) => t.town === LAST_OPEN;
 const LATER: readonly Goal[] = [];
 /** Not listed until it comes up: until then it would give away that the new car won't start. What it hides isn't done either, since 'newcar' only is once you've tried to start it. */
 const isSecret = (t: Trip, id: Goal) => id === 'power' && !t.dead;
-/** Or all its goals can be done, but its road out isn't built (`noRoad` in src/rules/journey.ts). Burns is like that for now. */
+/** Or all its goals can be done, but its road out isn't built (`noRoad` in src/rules/journey.ts). None is like that now. */
 export const canFinish = (t: Trip) => !TOWNS[t.town].noRoad && !TOWNS[t.town].goals.some((id) => LATER.includes(id));
 
 export const suppliesFor = (t: Trip) => TOWNS[t.town].supplies;

@@ -1,14 +1,16 @@
 // Burns: sagebrush, flat-topped hills, and a round barn with somebody else's car in it. How it's drawn is in burns-art.ts, and its street in burns-street-art.ts. Its rules are in src/rules/journey.ts.
 // It's still closed: only practice links get here. Matt approved the street's words on 2026-12-31. The camp's and the ride's are first drafts, except the hitchhiker's, which are his own (src/talks/hitchhiker.ts). Words in the strip have to fit at 375 wide.
 // That the new car won't start stays a surprise, so nothing here may hint at its battery. Only the shop may talk about the sun for a living, and nobody mentions the solar farm. It's behind the gate, which stays shut until the car won't start and she has told you about it (src/rules/suv.ts). Only what's under `dead`, `powered` and `going` comes after that.
+import { poly } from '../art.ts';
 import { inTurn, isNight } from '../rules/camp.ts';
 import { MINUS } from '../talks/hitchhiker.ts';
 import { paintCar } from './aberdeen-art.ts';
 import { barnPalette, paintAround, paintBarnDoor, paintBarnFloor, paintBarnThing, paintHayBed, paintLeft, paintPeek, STANDS, streetPalette } from './burns-art.ts';
-import { paintBillboard, paintBrightSide, paintDanceHall, paintFlatHills, paintHaystack, paintIceLady, paintNoFence, paintOldTown, paintPoet, paintPorch, paintRoundBarn, paintShadeFolk, paintVent, paintVentFolk, SALESWOMAN, VENT } from './burns-street-art.ts';
+import { paintBillboard, paintBrightSide, paintIceCream, paintDanceHall, paintFlatHills, paintHaystack, paintIceLady, paintNoFence, paintOldTown, paintPoet, paintPorch, paintRoundBarn, paintShadeFolk, paintVent, paintVentFolk, SALESWOMAN, VENT } from './burns-street-art.ts';
 import { carGoes } from '../rules/suv.ts';
 import type { Trip } from '../rules/trip.ts';
 import { paintSuv } from '../suv-art.ts';
+import { paintWaiting } from './burns-road-art.ts';
 import { AFTER, SUV_WORDS } from '../talks/suv.ts';
 import type { Lounger, TownLook } from './index.ts';
 
@@ -57,6 +59,8 @@ export const BURNS: TownLook = {
   hello: {
     day: 'Burns, Oregon. One wide street, and hardly any shade on it. Tap a place to go there.',
     night: 'Burns after dark. It gets cold fast, and the whole town is around one vent. Tap a place to go there.',
+    open: 'Burns, Oregon. The road out is open. Under the billboard they all sleep on, out of your way.',
+    openNight: 'Burns after dark. The road out is open, and the billboard has the night to itself.',
   },
   street: {
     road: { name: 'Road out', tall: 72, wide: 130, paint: paintBillboard },
@@ -364,6 +368,20 @@ export const BURNS: TownLook = {
   road: {
     blocked: "A crowd of zombies, asleep under the only billboard for miles. By day it's for the shade. By night it's for the company.",
     packed: 'Packed. Under the billboard, one of them rolls over, and then all of them do.',
+    ready: "That's everything! They're all in the car by the road out, and nobody has a plan. That IS the plan. Tap the road out.",
+    clears: { scene: 'shade', paint: paintWaiting },
+    opened: {
+      name: 'Nothing, done well',
+      about: "Twelve zombies out of the way, and nobody even got out of the car. Wren wants to know if it counts as work. Moose says it's the hardest kind.",
+      note: 'The road out of Burns is open',
+      paint(g, p) {
+        poly(g, p.road, 20, -14, 24, -14, 35, 20, 3, 40);
+        g.translate(-9, 10);
+        g.scale(0.46, 0.46);
+        poly(g, 'rgba(60,35,55,.42)', -50, -12, 46, -12, 26, 20, -58, 20);
+        paintIceCream(g, p, false);
+      },
+    },
   },
   pitch: 'East, where the trees give up, and then the towns do. They say you can see tomorrow from there.',
   ride: [

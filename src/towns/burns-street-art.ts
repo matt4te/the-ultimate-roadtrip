@@ -5,7 +5,7 @@ import { dice } from '../rules/dice.ts';
 import { paintStars, sage } from './bend-art.ts';
 import { paintRim } from './burns-art.ts';
 
-type Paint = (g: Ctx, p: Palette, night: boolean) => void;
+type Paint = (g: Ctx, p: Palette, night: boolean, open?: boolean) => void;
 const LIT = '#ffcf73';
 const INK = '#2f2635';
 function words(g: Ctx, text: string, x: number, y: number, size: number, color: string) {
@@ -349,10 +349,8 @@ export const paintHaystack: Paint = (g, p, night) => {
   });
 };
 
-/** The only shade for miles, and everybody who is asleep in it. By night it's no use as shade, so they lie closer. */
-export const paintBillboard: Paint = (g, p, night) => {
-  if (!night) poly(g, 'rgba(60,35,55,.42)', -50, -16, 46, -16, 64, 0, -66, 0);
-  else oval(g, p.shade, 0, -5, 54, 7);
+/** The billboard itself, 120 wide and 60 tall, with the ground at -10. */
+export const paintIceCream: Paint = (g, _, night) => {
   const wood = night ? '#463552' : '#7b5038';
   for (const x of [-42, -2, 38]) box(g, wood, x, -34, 4.5, 24);
   line(g, wood, 1.8, () => { g.moveTo(-40, -14); g.lineTo(0, -32); g.moveTo(2, -32); g.lineTo(40, -14); });
@@ -365,16 +363,33 @@ export const paintBillboard: Paint = (g, p, night) => {
   dot(g, night ? '#c4b7c8' : '#fffaf0', -37.5, -54, 6);
   words(g, 'ICE CREAM', 12, -55, 12.4, night ? '#7b3f58' : '#c9503c');
   words(g, '212 MILES', 12, -42, 10, night ? '#3b3b6a' : '#4b6a74');
+};
+/** The only shade for miles, and everybody who is asleep in it. By night it's no use as shade, so they lie closer. Once the road is open they've gone after the shade, or by night, the sun. */
+export const paintBillboard: Paint = (g, p, night, open) => {
+  if (open) {
+    if (!night) poly(g, 'rgba(60,35,55,.42)', -50, -16, 46, -16, 18, 0, -112, 0);
+    paintIceCream(g, p, night);
+    if (!night) for (const [x, y, way] of [[-62, -9, 1], [-86, -4, -1], [-64, -3, 1], [-42, -5, -1]]) put(g, x, y, 0, 1, () => { g.scale(way * 0.48, 0.48); paintLying(g, p); });
+    return;
+  }
+  if (!night) poly(g, 'rgba(60,35,55,.42)', -50, -16, 46, -16, 64, 0, -66, 0);
+  else oval(g, p.shade, 0, -5, 54, 7);
+  paintIceCream(g, p, night);
   const spots = night ? [[-34, -7, 1], [-22, -10, -1], [-13, -5, 1], [-2, -9, 1], [7, -4, -1], [17, -9, 1], [27, -5, -1], [35, -9, -1]] : [[-46, -5, 1], [-33, -11, -1], [-22, -4, 1], [-8, -10, 1], [6, -4, -1], [19, -11, 1], [32, -5, -1], [47, -7, 1]];
   for (const [x, y, way] of [...spots].sort((a, b) => a[1] - b[1])) {
     g.save();
     g.translate(x, y);
     g.scale(way * 0.48, 0.48);
-    g.rotate(-1.42);
-    paintZombie(g, { ...p, shade: 'rgba(0,0,0,0)' }, false, true);
+    paintLying(g, p);
     g.restore();
   }
 };
+
+/** One of them, flat on his back and fast asleep, around (0, 0). */
+export function paintLying(g: Ctx, p: Palette) {
+  g.rotate(-1.42);
+  paintZombie(g, { ...p, shade: 'rgba(0,0,0,0)' }, false, true);
+}
 
 // ---- Who's about. Each on (0, 0), up to 64 wide ----
 type Clothes = { skin: string; hair: string; top: string; legs: string };

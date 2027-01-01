@@ -178,7 +178,7 @@ function practiceTrip() {
   if (call === 'fuel' || !t.fueled) delete t.calls.fuel; // or he'd have nothing to say once it starts
   if (t.kettle || q.has('foam')) t.won.brewery ||= 1; // and Wren knows about foam. `&foam=0`: only that
   // The SUV: `&suv=key` for the key at home and her parts for it, `&suv` for built, with nobody in it yet, `&suv=click` once it wouldn't start, `&suv=gate` once you've been told about the farm, as on a raid there, `&suv=panel` for the panel at home and what Wren wants for the sidecar, and `&suv=solar` for that built. `&call=canoe` is `&suv=panel` with Dad still to be heard
-  const suv = ['key', 'built', 'click', 'gate', 'panel', 'solar'].indexOf(q.has('suv') ? q.get('suv') || 'built' : call === 'canoe' ? 'panel' : site === 'farm' && q.get('at') === 'raid' ? 'gate' : '');
+  const suv = ['key', 'built', 'click', 'gate', 'panel', 'solar'].indexOf(q.has('suv') ? q.get('suv') || 'built' : call === 'canoe' ? 'panel' : site === 'farm' && q.get('at') === 'raid' ? 'gate' : leaving && from > 4 ? 'solar' : '');
   Object.assign(t, { carkey: suv >= 0, suv: suv > 0, dead: suv > 1, gate: suv > 2, panel: suv > 3 });
   if (suv > 4) t.fitted = [...new Set<Fitting>([...t.fitted, 'sidecar', 'solar'])];
   if (suv === 4 && !q.has('parts')) t.stash.parts = SOLAR_PARTS;
