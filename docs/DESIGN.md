@@ -400,7 +400,7 @@ Burns' two upgrades: bag + string is a drawstring, and the first bite of each ra
 - **She LOVES potatoes,** and Boise is where that gets its moment. She and Dad both know it.
 - **The main quest is a potato launcher** (Matt's idea). Wren builds it, and you shoot something with it to open the road out. So the town carries on with crafting, and with your friendship with Wren.
 - **You aim the shot yourself.** It isn't a scene to tap through.
-- **It becomes your first weapon** once fighting is in the game (Matt). Until then it's bolted to the car's roof, too big to carry on a raid. It has to look good up there (Matt), so he sees a picture before it's built.
+- **It becomes your first weapon** once fighting is in the game (Matt). Until then it's bolted to the car's hood, too big to carry on a raid. Matt chose that from a picture on 2027-01-01: short and tilted up, with the potato showing (`docs/look/boise-launcher.png`). It mustn't block Wren's bike, and she rides up there.
 - **Wren's fourth level,** “Touch anything”, opens here. The fifth still waits for a town.
 - **The new idea: put something in its place.** Until now you only took things. Here somebody notices what's missing, so you leave a potato there instead.
 - **Two raids:** the State Capitol, where you put something in its place, and the blue football field, where everybody wants the ball.
@@ -433,7 +433,7 @@ Burns' two upgrades: bag + string is a drawstring, and the first bite of each ra
 - **Where the solar farm will be:** a gate, chained twice, with no fence on either side of it, and a sign hanging the wrong way round.
 - **The billboard** is for ice cream, 212 miles away.
 
-**Still open after Burns.** Where the minivan comes, and where the new companions join. Matt wants to decide that after he has played Burns. The SUV holds four friends, and the fifth, the nurse, joins in Durango (11), so on the current list a bigger car has to come before then. Claude suggests the minivan in Salt Lake City (9), and armor for it in Amarillo (13).
+**Still open after Burns.** Boise has no new companion (Matt, 2027-01-01), so the SUV's last seat stays free there. Still open: where the minivan comes, and where the new companions join. Matt wants to decide that after he has played Burns. The SUV holds four friends, and the fifth, the nurse, joins in Durango (11), so on the current list a bigger car has to come before then. Claude suggests the minivan in Salt Lake City (9), and armor for it in Amarillo (13).
 
 **Crafting, packing and Bend, the details** (Claude's, not agreed).
 - Every number and price, to check with the bots before Matt plays. With so little packed, raids get harder than before, so Bend's zombies may have to start gentler.
@@ -495,7 +495,7 @@ Burns' two upgrades: bag + string is a drawstring, and the first bite of each ra
 2. Wren needs the pipe, the T-shirt cannon, 4 parts and a jar of fuel from your still. The pipe and the cannon take no room in your bag, and if you lose the raid they're back in their places.
 3. You build it together. In her second-level story you held the flashlight, and this time she holds it, and you build. She has opinions. It brings her 9 points closer, as the heater did with Moose.
 4. Boise opens Wren's fourth level, “Touch anything”. Its story, where you put a tool back in the wrong place and she leaves it there, comes once you're close enough, so maybe not on the same day.
-5. It's bolted to the car's roof and far too big to carry, so it can't come along on raids. Once fighting is in the game, Wren makes it into one you can carry.
+5. It's bolted to the car's hood and far too big to carry, so it can't come along on raids. Once fighting is in the game, Wren makes it into one you can carry.
 
 *The road out*
 - Drag back, see the arc, let go. There's no timer, and you have as many tries as you like. Each miss hits something silly, and after three the arc shows all the way to the hook.

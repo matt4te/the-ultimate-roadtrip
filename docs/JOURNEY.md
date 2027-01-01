@@ -78,7 +78,7 @@ A wildcard town is a big, rare change of direction with an intro and mini games 
 **Still open** (Claude's notes, not decided):
 - Which towns are stopovers, and how many: about a third was the suggestion. Twin Falls (8) could be the first, since its milestone is already repairing a bridge. Macon (26) and Waycross (28) also fit, with no new companion or vehicle.
 - What it takes to leave a stopover. Little or nothing would be best, since there's hardly a way to earn supplies there.
-- A town about car battles, maybe one of the next ones (Matt's idea, 2027-01-01). The potato launcher is already on the car's roof by then. Claude suggests Moab (10), where fighting starts and the milestone is opening the canyon road. It has to work without quick fingers.
+- A town about car battles, maybe one of the next ones (Matt's idea, 2027-01-01). The potato launcher is already on the car's hood by then. Claude suggests Moab (10), where fighting starts and the milestone is opening the canyon road. It has to work without quick fingers.
 - Salt Lake City (9) needs a milestone. Ideas: the cult and the shop owner both want to dress you, and notice what you're wearing, so the mirror matters there. The milestone could be getting them to put on one fashion show together.
 - Where the minivan comes, and where the new companions join. Matt will decide after playing Burns. The SUV holds four friends, and the fifth joins in Durango (11), before the minivan in Amarillo (13).
 - Whether Branson's scammers and its con artist fit a wildcard town, or move.
