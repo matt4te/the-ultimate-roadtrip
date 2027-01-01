@@ -218,6 +218,16 @@ export const TALKS: readonly Talk[] = [
     ],
   },
   {
+    id: 'solar',
+    fitted: 'solar',
+    line: "“I sit in front of the panel, so I make a shadow on it. I'm costing us four percent. I did the math. I hate it.”",
+    replies: [
+      { say: 'Four percent is nothing.', back: "“It's FOUR PERCENT. My drill built a whole SEAT on four percent.”" },
+      { say: 'Then wear a panel yourself.', back: "“On my BACK? I'd be CHARGING. I'd be a CHARGER. Where's my pencil? Where's my OTHER pencil?”", liked: true },
+      { say: 'Sit somewhere else?', back: "“It's MY bike. The panel's the guest. ...I've started leaning left. That's three percent.”" },
+    ],
+  },
+  {
     id: 'helmet',
     fitted: 'helmet',
     line: "“The helmet has passed eleven tests. I only planned one. He keeps coming back and saying ‘AGAIN’.”",

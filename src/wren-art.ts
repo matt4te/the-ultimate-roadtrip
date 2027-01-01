@@ -1,5 +1,6 @@
 // How Wren looks, and her tall bike. The rules are in src/rules/wren.ts, and her words in src/wren.ts. Matt picked the red bandana.
 import { box, dot, line, oval, poly, shape, type Ctx, type Palette } from './art.ts';
+import { paintMounted } from './farm.ts';
 
 const TAU = Math.PI * 2;
 const INK = '#2f2635';
@@ -123,13 +124,14 @@ export function paintWrenRiding(g: Ctx, p: Palette, done: 0 | 1 | 2 = 2, down = 
   paintWren(g, false);
   g.restore();
 }
-/** Her bike as the sidecar, on the far side of the car, which paintCar() paints over it: only what's above the roof shows, and she rides higher than that (`riding`). About 90 tall, or 114 with her on it. */
-export function paintSidecar(g: Ctx, p: Palette, riding = false) {
+/** Her bike as the sidecar, on the far side of the car, which paintCar() paints over it: only what's above the roof shows, and she rides higher than that (`riding`). About 90 tall, or 114 with her on it. `solar`: with the panel from Burns behind the saddle, which is no taller. */
+export function paintSidecar(g: Ctx, p: Palette, riding = false, solar = false) {
   g.save();
   g.translate(8, -7);
   g.scale(0.94, 0.94);
   if (riding) paintWrenRiding(g, p, 2, false);
   else paintTallBike(g, p, 2, false);
+  if (solar) paintMounted(g, p, -14, -60, -38, -84); // over its flag
   g.restore();
 }
 /** At camp, on a tile of 50 around (0, 0): on her feet, with her toolbox beside her, and by night a lamp. */
@@ -172,7 +174,7 @@ export function paintToolbox(g: Ctx) {
 }
 
 // ---- For the cards, around (0, 0) ----
-export const WREN_CARDS: Record<'sidecar' | 'helmet' | 'flashlight' | 'wrench', (g: Ctx, p: Palette) => void> = {
+export const WREN_CARDS: Record<'sidecar' | 'solar' | 'helmet' | 'flashlight' | 'wrench', (g: Ctx, p: Palette) => void> = {
   sidecar(g, p) {
     // The bike, and just enough of the car to bolt it to
     g.save();
@@ -184,6 +186,24 @@ export const WREN_CARDS: Record<'sidecar' | 'helmet' | 'flashlight' | 'wrench', 
     paintSidecar(g, p);
     shape(g, '#d08a3e', () => { g.moveTo(-60, -12); g.lineTo(-60, -56); g.lineTo(4, -56); g.quadraticCurveTo(9, -56, 12, -52); g.lineTo(26, -34); g.lineTo(60, -28); g.lineTo(60, -12); });
     poly(g, p.cream, -13, -34, -13, -51, 5, -51, 19, -34);
+    g.restore();
+  },
+  solar(g, p) {
+    // The same on the new car, with the sun where it should be
+    g.save();
+    g.beginPath();
+    g.arc(0, 0, 40, 0, TAU);
+    g.clip();
+    dot(g, 'rgba(255,214,94,.45)', -25, -27, 15);
+    dot(g, '#ffc93c', -25, -27, 9);
+    g.translate(11, 50);
+    g.scale(0.82, 0.82);
+    g.translate(0, -5);
+    paintSidecar(g, p, false, true);
+    g.translate(0, 5);
+    shape(g, '#2b2636', () => { g.moveTo(-60, -35); g.lineTo(-48, -62); g.lineTo(10, -62); g.quadraticCurveTo(15, -62, 18, -58); g.lineTo(33, -35); });
+    shape(g, '#fbf8f1', () => { g.moveTo(-70, -12); g.lineTo(-70, -37); g.lineTo(60, -37); g.lineTo(60, -12); });
+    for (const [a, b, c, d] of [[-48, -45, -29, -32], [-21, -21, -4.5, -4.5], [-1.5, -1.5, 12, 25]]) poly(g, '#b7cfd0', a, -38, b, -57, c, -57, d, -38);
     g.restore();
   },
   helmet(g) {

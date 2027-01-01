@@ -7,6 +7,7 @@ import { YOURS } from '../rules/cumin.ts';
 import { RIDDEN } from '../rules/wren.ts';
 import { dice } from '../rules/dice.ts';
 import type { Trip } from '../rules/trip.ts';
+import { paintMounted } from '../farm.ts';
 import { paintSuvTail } from '../suv-art.ts';
 import { GREEN } from '../towns/astoria-art.ts';
 import { googly } from '../towns/bend-art.ts';
@@ -185,10 +186,11 @@ export function paintBikeBehind(g: Ctx, p: Palette, look: Look, night: boolean, 
   if (night) dot(g, 'rgba(255,90,60,.35)', 0, -31, 11);
 }
 
-/** Wren from behind, up on her tall bike, which is bolted to the driver's side. About 136 tall. */
-function wrenBeside(g: Ctx, p: Palette, night: boolean) {
+/** Wren from behind, up on her tall bike, which is bolted to the driver's side. About 136 tall. `solar`: the panel is beside her, over the roof. */
+function wrenBeside(g: Ctx, p: Palette, night: boolean, solar: boolean) {
   g.save();
   g.translate(-63, 0);
+  if (solar) paintMounted(g, p, 2, -88, 43, -122);
   oval(g, p.shade, 0, 0, 13, 5);
   line(g, p.metal, 4, () => { for (const y of [-22, -48]) { g.moveTo(0, y); g.lineTo(24, y + 3); } }); // the bolts, more or less
   line(g, '#8d97a5', 4, () => { g.moveTo(0, -18); g.lineTo(0, -56); });
@@ -219,7 +221,7 @@ function wrenBeside(g: Ctx, p: Palette, night: boolean) {
 export function paintBehind(g: Ctx, p: Palette, trip: Trip, night: boolean, looks: boolean) {
   const { look, fitted } = trip;
   const wren = trip.wren === RIDDEN && fitted.includes('sidecar');
-  if (wren) wrenBeside(g, p, night);
+  if (wren) wrenBeside(g, p, night, fitted.includes('solar'));
   if (trip.cumin >= YOURS) {
     g.save();
     g.translate(wren ? 49 : -49, -64); // her bike is in front of his window

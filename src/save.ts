@@ -15,7 +15,7 @@ import { isAct } from './rules/raid.ts';
 import { LOOPS, MAX_LOOPS } from './rules/pack.ts';
 import { SPECIAL } from './rules/shop.ts';
 import { MAX_JARS } from './rules/still.ts';
-import { SUV_PARTS } from './rules/suv.ts';
+import { SOLAR_PARTS, SOLAR_SCRAP, SUV_PARTS } from './rules/suv.ts';
 import { SITES, type Site } from './rules/sites.ts';
 import { TIPS } from './rules/tips.ts';
 import { ERRAND_LEVELS } from './rules/errands.ts';
@@ -75,7 +75,7 @@ function practiceTrip() {
   if (q.has('looked')) t.looked = [...SPECIAL]; // nothing in the shops is new to you
   t.rested = q.has('rested');
   t.bike = Math.min(n('bike'), REPAIRS.length);
-  t.fitted = (Object.keys(FITTINGS) as Fitting[]).filter((f) => q.get('fitted')?.split(',').includes(f));
+  t.fitted = (Object.keys(FITTINGS) as Fitting[]).filter((f) => f !== 'solar' && q.get('fitted')?.split(',').includes(f));
   if (t.fitted.some((f) => f === 'sidecar' || f === 'helmet')) Object.assign(t, { wren: RIDDEN, handed: false, grade: t.grade ?? 'A' }); // she built them
   t.crank = q.has('crank');
   t.packed = q.has('packed');
@@ -177,9 +177,13 @@ function practiceTrip() {
   t.brewing = still === 'brewing' ? t.half : still === 'ready' ? t.half - 1 : null;
   if (call === 'fuel' || !t.fueled) delete t.calls.fuel; // or he'd have nothing to say once it starts
   if (t.kettle || q.has('foam')) t.won.brewery ||= 1; // and Wren knows about foam. `&foam=0`: only that
-  // The SUV: `&suv=key` for the key at home and her parts for it, `&suv` for built, with nobody in it yet, `&suv=click` once it wouldn't start, and `&suv=gate` once you've been told about the farm, as on a raid there
-  const suv = ['key', 'built', 'click', 'gate'].indexOf(q.has('suv') ? q.get('suv') || 'built' : site === 'farm' && q.get('at') === 'raid' ? 'gate' : '');
-  Object.assign(t, { carkey: suv >= 0, suv: suv > 0, dead: suv > 1, gate: suv > 2 });
+  // The SUV: `&suv=key` for the key at home and her parts for it, `&suv` for built, with nobody in it yet, `&suv=click` once it wouldn't start, `&suv=gate` once you've been told about the farm, as on a raid there, `&suv=panel` for the panel at home and what Wren wants for the sidecar, and `&suv=solar` for that built. `&call=canoe` is `&suv=panel` with Dad still to be heard
+  const suv = ['key', 'built', 'click', 'gate', 'panel', 'solar'].indexOf(q.has('suv') ? q.get('suv') || 'built' : call === 'canoe' ? 'panel' : site === 'farm' && q.get('at') === 'raid' ? 'gate' : '');
+  Object.assign(t, { carkey: suv >= 0, suv: suv > 0, dead: suv > 1, gate: suv > 2, panel: suv > 3 });
+  if (suv > 4) t.fitted = [...new Set<Fitting>([...t.fitted, 'sidecar', 'solar'])];
+  if (suv === 4 && !q.has('parts')) t.stash.parts = SOLAR_PARTS;
+  if (suv === 4 && !q.has('scrap')) t.stash.scrap = SOLAR_SCRAP;
+  if (call === 'canoe' || !t.panel) delete t.calls.canoe; // or bringing the panel home from a link would skip it
   if (suv === 0 && !q.has('parts')) t.stash.parts = SUV_PARTS;
   if (askedFor === 'ride') return ride(t, t.town + 1, true) ?? t; // already there, as when it plays for real
   if (q.get('at') !== 'camp' && askedFor !== 'intro' && hasStreet(t.town)) t.place = 'town'; // even one that's closed, once it has a street. Raids start from town

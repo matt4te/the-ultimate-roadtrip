@@ -23,7 +23,7 @@ export function paintSpokes(g: Ctx, x: number, y: number, r = 6.6) {
 }
 const UP = 5; // how much higher its roof is than the hatchback's
 
-/** The same size on the road, wheels in the same places, on y = 0 and facing right, so what's hitched to one fits the other. `fitted`: everything that was on the hatchback. `inside` paints who's in it, behind the doors: its windows go from -57 to -37 up, the front one from -2 to 25 across. With the sidecar it's 95 tall, and 119 with Wren up there (`riding`). `lit`: its headlights are on. */
+/** The same size on the road, wheels in the same places, on y = 0 and facing right, so what's hitched to one fits the other. `fitted`: everything that was on the hatchback, and `solar` for the panel on the sidecar. `inside` paints who's in it, behind the doors: its windows go from -57 to -37 up, the front one from -2 to 25 across. With the sidecar it's 95 tall, and 119 with Wren up there (`riding`). `lit`: its headlights are on. */
 export function paintSuv(g: Ctx, p: Palette, fitted: readonly Fitting[] = [], inside?: () => void, riding = false, lit = true) {
   const has = (id: Fitting) => fitted.includes(id);
   const higher = (by: number, paint: () => void) => {
@@ -33,7 +33,7 @@ export function paintSuv(g: Ctx, p: Palette, fitted: readonly Fitting[] = [], in
     g.restore();
   };
   oval(g, p.shade, 0, 0, 54, 6);
-  if (has('sidecar')) higher(UP, () => paintSidecar(g, p, riding));
+  if (has('sidecar')) higher(UP, () => paintSidecar(g, p, riding, has('solar')));
   if (has('heater')) higher(UP, () => paintStovepipe(g, p));
   if (has('rack')) higher(UP + 1, () => paintLoad(g, p));
   // The roof and what's around the windows, dark, and the white body under it, with a long flat hood

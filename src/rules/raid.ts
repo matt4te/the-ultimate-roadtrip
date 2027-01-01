@@ -20,7 +20,7 @@ import { addTraps, armed, spring, trapAt, trapsFair, trapsTurn, treads, type Spr
 import { glows, inTheWay, moreRacks, press, tvAt, tvsFair, tvsPlay, tvsTurn, watch, watching, type Tv } from './tvs.ts';
 import { addWren, chat, hand, wrenTurn, type Chat, type Maker } from './wren.ts';
 
-export const RAID_RULES = 13;
+export const RAID_RULES = 14;
 export const COLS = 9;
 export const ROWS = 12;
 export const HEARTS = 4;
@@ -85,11 +85,12 @@ export type Kit = { bottles: number; hits: number; room: number; hearts: number;
  *  `crank`: the drawbridge's crank is still here to find, in the sawmill's office.
  *  `kettle`: the copper kettle is still here to find, in the brewery's back room.
  *  `carkey`: the SUV's key is still here to find, in the dance hall's coat check, and 2 parts with it.
+ *  `panel`: the solar panel is still here to find, in the farm's shed.
  *  `withMoose`: he's yours, and came along (src/rules/pal.ts).
  *  `withCumin`: he's yours, and came along (src/rules/hound.ts). Never both of them.
  *  `cumin`: how far you've got with him, at the docks (src/rules/cumin.ts). Without it he isn't there.
  *  `wren`: the same with her, at the workshop (src/rules/wren.ts). `parcel`: parts you're bringing her. `handed`: she has them already. */
-export type Setup = { seed: number; night: boolean; hungry: boolean; tier: number; site?: Site; kit?: Kit; moose?: number; crank?: boolean; kettle?: boolean; carkey?: boolean; withMoose?: boolean; withCumin?: boolean; cumin?: number; wren?: number; parcel?: number; handed?: boolean };
+export type Setup = { seed: number; night: boolean; hungry: boolean; tier: number; site?: Site; kit?: Kit; moose?: number; crank?: boolean; kettle?: boolean; carkey?: boolean; panel?: boolean; withMoose?: boolean; withCumin?: boolean; cumin?: number; wren?: number; parcel?: number; handed?: boolean };
 export type Raid = Setup & {
   tiles: Tile[]; finds: Record<number, Find[]>; bare: number[]; zombies: Zombie[]; nextId: number;
   at: Spot; hp: number; hearts: number; bag: Loot[]; /* in the order you found it: stacks() has the slots */ room: number; bottles: number; heads: number; casts: number; bat: number; fuse: boolean; key: boolean; power: boolean;
@@ -339,14 +340,14 @@ function breweryFinds(d: Dice, night: boolean, where: Where) {
   where('k').forEach((i) => (finds[i] = ['scrap']));
   return finds;
 }
-/** Scrap, more than anywhere else, and little to eat. A part in one of the racks' crates, and by night in two. The panel is in the shed. */
+/** Scrap, more than anywhere else, and little to eat. A part in one of the racks' crates, and by night in two. There's some in the shed too. */
 function farmFinds(d: Dice, night: boolean, where: Where) {
   const finds: Raid['finds'] = {};
   const common: Find[] = ['scrap', 'scrap', 'food', 'bottle', 'bandage'];
   const [inRacks, loose] = [where('s').filter((i) => spot(i).y < 10), where('s').filter((i) => spot(i).y >= 10)];
   d.shuffle(inRacks).forEach((i, k) => (finds[i] = k < (night ? 2 : 1) ? ['parts', 'scrap'] : k < 2 || night ? ['scrap', 'scrap'] : ['scrap']));
   d.shuffle(loose).forEach((i, k) => (finds[i] = [k < 1 ? 'food' : d.pick(common)]));
-  where('d').forEach((i) => (finds[i] = ['panel', 'scrap']));
+  where('d').forEach((i) => (finds[i] = ['scrap']));
   return finds;
 }
 /** Scrap for the jukebox on this side of the floor, and the better half on the other: a part by day and two by night. The coat check is bare, unless the SUV's key is still there. */
@@ -401,6 +402,8 @@ function build(setup: Setup, n: number): Raid {
   if (setup.kettle && name === 'brewery') finds[where('k')[0]].unshift('kettle');
   // And the SUV's, in the coat check, with two parts
   if (setup.carkey && name === 'dance') finds[where('q')[0]].unshift('carkey', 'parts', 'parts');
+  // And the solar panel, in the farm's shed
+  if (setup.panel && name === 'farm') finds[where('d')[0]].unshift('panel');
   const { kit } = setup;
   const hearts = HEARTS + (kit?.hearts ?? 0) + (kit?.coat ?? 0);
   const r: Raid = { ...setup, tiles, finds, bare: [], zombies: [], nextId: 1, at: start, hp: hearts - (setup.hungry ? 1 : 0), hearts, bag: [], room: BAG + (kit?.room ?? 0), bottles: FREE_BOTTLES + (kit?.bottles ?? 0), heads: kit?.heads ?? 0, casts: kit?.rod ?? 0, bat: kit?.poles ? 0 : BAT_HITS + (kit?.hits ?? 0), fuse: false, key: false, power: false, rest: 0, rested: [], turn: 0, over: null, loose: [], saw: 0, loads: SAW_LOADS, drops: [], gotCrank: false, gotKettle: false, gotPanel: false, gotCarKey: false, cat: null, lions: [], figures: [], pal: null, dog: null, hound: null, rollers: [], traps: [], held: 0, tvs: [], gadgets: { ...noGadgets(), ...Object.fromEntries(GADGETS.map((g) => [g, kit?.[g] ?? 0])) }, clocks: [], toys: [], marbles: [], foams: [], opened: [], racks: racks.racks, dance: null, maker: null, coming: null };

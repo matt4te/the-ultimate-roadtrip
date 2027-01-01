@@ -62,6 +62,29 @@ export function paintPanel(g: Ctx, p: Palette) {
   for (const y of [8, 11]) box(g, p.ink, -18.5, y, 12, 1.3);
   g.restore();
 }
+/** The same, out of its wrapper and leaning on something, with its foot on y = 0. About 25 wide and 22 tall. */
+export function paintLeaning(g: Ctx, p: Palette) {
+  oval(g, p.shade, 1, 0, 15, 3);
+  poly(g, p.ink, -13, 1, 11, 1, 15, -21, -9, -21);
+  poly(g, FRAME, -11.4, -0.4, 9.8, -0.4, 13.2, -19.6, -7.8, -19.6);
+  g.save();
+  g.transform(1, 0, -0.18, 1, 0, 0); // it leans
+  cells(g, -9.8, -18, 19, 16, 3, 2);
+  g.restore();
+  poly(g, 'rgba(255,255,255,.3)', -8, -5, -6.6, -12, 1, -18, 6, -18);
+}
+/** Mounted, and tipped up to the sun: its middle is at (`x`, `y`), on a bracket that starts at (`fromX`, `fromY`). About 46 wide and 32 tall. */
+export function paintMounted(g: Ctx, p: Palette, fromX: number, fromY: number, x: number, y: number) {
+  for (const [c, w] of [[p.ink, 5], ['#8d97a5', 2.4]] as const) line(g, c, w, () => { g.moveTo(fromX, fromY); g.lineTo(x, y + 2); });
+  g.save();
+  g.translate(x, y);
+  g.transform(1, -0.26, 0.3, 1, 0, 0);
+  box(g, p.ink, -21, -11.5, 42, 23, 2);
+  box(g, FRAME, -19.4, -9.9, 38.8, 19.8, 1);
+  cells(g, -17.6, -8.1, 35.2, 16.2, 4, 2);
+  poly(g, 'rgba(255,255,255,.3)', -17.6, 5, -17.6, -3, -6, -8.1, 3, -8.1);
+  g.restore();
+}
 function cells(g: Ctx, x: number, y: number, w: number, h: number, cols: number, rows: number) {
   box(g, CELL, x, y, w, h);
   for (let c = 0; c < cols; c++) for (let r = 0; r < rows; r++) if ((c + r) % 2) box(g, CELL2, x + (c * w) / cols, y + (r * h) / rows, w / cols, h / rows);

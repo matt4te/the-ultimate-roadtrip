@@ -6,6 +6,7 @@ import type { Fitting } from '../rules/bike.ts';
 import type { Camp, Thing } from '../rules/camp.ts';
 import type { Scrounged } from '../rules/scavenge.ts';
 import type { Ware } from '../rules/shop.ts';
+import { carGoes } from '../rules/suv.ts';
 import type { Site } from '../rules/sites.ts';
 import type { Gear, Trip } from '../rules/trip.ts';
 import { ABERDEEN } from './aberdeen.ts';
@@ -110,7 +111,7 @@ export type TownLook = {
     floor?: (g: Ctx, c: Camp, p: Palette, seed: number) => void;
     bike: (t: Trip) => string;
     /** The car you find here, on two tiles of its own: painted as `parked` is, by how many of its jobs are done. */
-    car?: { paint: (g: Ctx, p: Palette, done: number, fitted: readonly Fitting[], /** Wren is up on the sidecar. */ riding?: boolean, /** It's the SUV by now. */ suv?: boolean) => void; /** Moose in it, painted over that, where he stays dry if it rains here: on the first of its tiles. */ moose?: (g: Ctx, p: Palette, done: number) => void; about: (t: Trip) => string };
+    car?: { paint: (g: Ctx, p: Palette, done: number, fitted: readonly Fitting[], /** Wren is up on the sidecar. */ riding?: boolean, /** It's the SUV by now, with its lights on or off. */ suv?: 'lit' | 'dark') => void; /** Moose in it, painted over that, where he stays dry if it rains here: on the first of its tiles. */ moose?: (g: Ctx, p: Palette, done: number) => void; about: (t: Trip) => string };
     /** The scene of finding where to camp (src/settle.ts): two lines in the strip at most, so there's room to say how to go on. `hidden` and `found` are for a car you find. If you come in one, there are `look`, as you walk up to the view, and `seen`, for what's there up close: with `shouts` all over it, petals coming down in the colors of `petals`, or something floating by on the water (`adrift`, painted on (0, 0)). `dies`: the engine does, on the way in, and the car rolls the last stretch. */
     settle: { enter: string; hidden?: string; found?: string; look?: string; seen?: string; shouts?: string[]; petals?: number[]; adrift?: (g: Ctx) => void; dies?: true; /** Instead of the view, you walk up to the car under its sheet, and this is it with a corner lifted, painted around the middle of both its tiles. */ peek?: (g: Ctx, p: Palette, night: boolean) => void; camp: string };
     /** What's said about the car under a sheet, in a `barn`. */
@@ -127,9 +128,11 @@ export type TownLook = {
     wren?: { day: string[]; night: string[]; short: string[] };
     /** What they say here instead, once the car runs on what the still makes (`fueled` in the trip). */
     running?: Lately;
-    /** And once Wren has built the new car, and once that won't start (src/rules/suv.ts). */
+    /** And once Wren has built the new car, once that won't start, once the solar panel is home and the radio works, and once the car goes (src/rules/suv.ts). */
     built?: Lately;
     dead?: Lately;
+    powered?: Lately;
+    going?: Lately;
     /** What's left of the old one, in place of the car under its sheet: half of it on each of its tiles. */
     left?: (g: Ctx, half: 'coverL' | 'coverR', p: Palette, night: boolean) => void;
   };
@@ -172,6 +175,6 @@ export const LOOKS: readonly TownLook[] = [FORKS, ABERDEEN, ASTORIA, PORTLAND, B
 export const lookOf = (t: Trip) => LOOKS[t.town];
 /** What they say there by now, if the latest thing that happened changed it. */
 export const campNow = (t: Trip) => {
-  const { running, built, dead } = lookOf(t).camp;
-  return (t.dead ? dead : undefined) ?? (t.suv ? built : undefined) ?? (t.fueled ? running : undefined);
+  const { running, built, dead, powered, going } = lookOf(t).camp;
+  return (carGoes(t) ? going : undefined) ?? (t.panel ? powered : undefined) ?? (t.dead ? dead : undefined) ?? (t.suv ? built : undefined) ?? (t.fueled ? running : undefined);
 };

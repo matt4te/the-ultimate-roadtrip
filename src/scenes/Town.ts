@@ -509,7 +509,7 @@ export class Town extends Phaser.Scene {
         el('p', { text: paid ? `Going takes ${RAID_FOOD} food and half a day.` : "You have no food, so you'd go hungry: one heart less. It takes half a day." }),
         site === 'sawmill' && !trip.crank ? el('p', { text: "The drawbridge's crank is locked in the office." }) : null,
         site === 'brewery' && !trip.kettle ? el('p', { text: BREWERY_CARD.kettle }) : null,
-        site === 'farm' ? el('p', { text: FARM_CARD.panel }) : null,
+        site === 'farm' && !trip.panel ? el('p', { text: FARM_CARD.panel }) : null,
         site === 'dance' && !trip.carkey ? el('p', { text: DANCE_CARD.key }) : null,
         wrens ? el('p', { text: wrens }) : null,
         trip.rested ? el('p', { text: "You're rested: one extra heart." }) : null,

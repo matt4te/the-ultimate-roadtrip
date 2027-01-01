@@ -8,13 +8,13 @@ import { MOOSE } from './moose.ts';
 import type { Person } from './people.ts';
 import { pickMenu } from './pick-menu.ts';
 import { fit, FITTINGS, fittingsOf, fittingState, type Fitting } from './rules/bike.ts';
-import { HEARD } from './rules/calls.ts';
+import { HEARD, holds } from './rules/calls.ts';
 import { isNight } from './rules/camp.ts';
 import { isReady } from './rules/friends.ts';
 import type { Raid } from './rules/raid.ts';
 import { blame, KEEP_OFF, LIST, RIDDEN, WORK, type Grade } from './rules/wren.ts';
 import { canBuildStill } from './rules/still.ts';
-import { canBuildSuv } from './rules/suv.ts';
+import { canBuildSuv, SOLAR_PARTS, SOLAR_SCRAP } from './rules/suv.ts';
 import type { Trip } from './rules/trip.ts';
 import { change, saveTrip, theTrip } from './save.ts';
 import { FED, LEVELS, STORIES, TALKS } from './talks/wren.ts';
@@ -151,6 +151,15 @@ export const AT_CAMP = {
       note: 'Wren rides along from now on. That was the work the car needed for the road out',
       paint: WREN_CARDS.sidecar,
     },
+    solar: {
+      offer: "“Panel on my bike, bike on your car, sun on the panel. It's a very short drawing. I drew it anyway.”",
+      short: `But it takes ${SOLAR_PARTS} parts AND ${SOLAR_SCRAP} scrap. That farm is ALL scrap.”`,
+      already: "“It's on, and it's charging. You can look. Not from THERE, you're making shade.”",
+      said: "“It's at a hundred percent. I've never had a hundred percent of ANYTHING. Nobody touch it.”",
+      about: "Her sidecar, with the panel up behind the saddle. She says it's the only passenger who does any work. Everybody looked at Moose.",
+      note: 'It keeps the new car charged, for good. Wren already has the key in her hand',
+      paint: WREN_CARDS.solar,
+    },
     helmet: {
       offer: "“A bike helmet, for the dog. He runs at things with his HEAD. It has holes for the ears. I measured.”",
       already: "“He's wearing it. He asked if he can sleep in it. I said he HAS to.”",
@@ -167,7 +176,7 @@ export const AT_CAMP = {
       note: '3 parts ride along to the next town, instead of turning into scrap',
       paint: FITTING_CARDS.rack,
     },
-  } satisfies Partial<Record<Fitting, { offer: string; already: string; said: string; about: string; note: string; paint: Item['paint'] }>>,
+  } satisfies Partial<Record<Fitting, { offer: string; /** Instead of the town's usual line when you can't pay, if it takes more than parts. */ short?: string; already: string; said: string; about: string; note: string; paint: Item['paint'] }>>,
 };
 
 /** What's said about her on the school's card in town. */
@@ -239,10 +248,10 @@ type Buildable = keyof typeof AT_CAMP.FITS;
 /** What she can add to the car here, or has. */
 const herJobs = (t: Trip) => fittingsOf(t).filter((id): id is Buildable => id in AT_CAMP.FITS);
 const workLeft = (t: Trip) => herJobs(t).some((id) => !t.fitted.includes(id));
-/** You have the parts for the one thing the road needs. */
-const sidecarReady = (t: Trip) => fittingsOf(t).includes('sidecar') && fittingState(t, 'sidecar') === 'ready';
+/** You have what it takes for the one thing the road needs: the sidecar in Portland, and the panel on it in Burns. */
+const roadJob = (t: Trip) => fittingsOf(t).find((id) => (id === 'sidecar' || id === 'solar') && fittingState(t, id) === 'ready');
 /** She has something for you: her bike still has no grade, you have the parts for the sidecar, or she has a story to tell. Or for the kettle or the new car, which Camp.ts opens. */
-export const wantsYou = (t: Trip) => t.wren === RIDDEN && (!t.grade || sidecarReady(t) || canBuildStill(t) || canBuildSuv(t) || isReady(t, 'wren'));
+export const wantsYou = (t: Trip) => t.wren === RIDDEN && !holds(t, 'canoe') && (!t.grade || !!roadJob(t) || canBuildStill(t) || canBuildSuv(t) || isReady(t, 'wren'));
 
 /** Her everyday lines, in turn: by the day, and by how often you've been (`nth`). */
 export function everyday(t: Trip, nth: number) {
@@ -252,14 +261,14 @@ export function everyday(t: Trip, nth: number) {
   return lines[(Math.floor(t.half / 2) + nth) % lines.length];
 }
 
-let offered = -1; // the half-day she last brought up the sidecar by herself
+let offered = -1; // the half-day she last brought up the sidecar, or the panel for it, by herself
 
 /** Walking up to her at camp: you talk, with a button for work on the car while there's any. Before that comes her bike's grade, and then the sidecar, once each half-day.
  *  `nth`: how often you've been. `onFit` gets what she built and what she says about it, once its card is closed. `onTalk`: something changed between you. */
 export function openWren(nth: number, { onFit, onGrade, onTalk }: { onFit: (id: Fitting, said: string) => void; onGrade: () => void; onTalk: () => void }) {
   const t = theTrip()!;
   if (!t.grade) return gradeHer(isNight(t.half), onGrade, [], true);
-  if (sidecarReady(t) && offered !== t.half) {
+  if (roadJob(t) && offered !== t.half) {
     offered = t.half;
     return openWork(nth, onFit, () => {});
   }
@@ -274,15 +283,18 @@ function openWork(nth: number, onFit: (id: Fitting, said: string) => void, onLea
   const states = ids.map((id) => fittingState(t, id));
   const { short } = lookOf(t).camp.wren ?? { short: AT_CAMP.SHORT };
   const count = (n: number) => `${n} ${n === 1 ? 'part' : 'parts'}`;
-  pickMenu(WREN, `You have ${count(t.stash.parts)}`, ids.map((id, i) => {
-    const { offer, already, said, about, note, paint } = AT_CAMP.FITS[id];
+  const scrap = ids.some((id) => FITTINGS[id].scrap && !t.fitted.includes(id));
+  pickMenu(WREN, `You have ${count(t.stash.parts)}${scrap ? ` · ${t.stash.scrap} scrap` : ''}`, ids.map((id, i) => {
+    const { offer, already, said, about, note, paint, ...rest } = AT_CAMP.FITS[id];
+    const { parts, scrap } = FITTINGS[id];
+    const tooFew = 'short' in rest ? rest.short : short[nth % short.length];
     const state = states[i];
     return {
       name: FITTINGS[id].name,
-      price: state === 'done' ? 'Done' : count(FITTINGS[id].parts),
-      line: state === 'done' ? already : state === 'short' ? `${offer.slice(0, -1)} ${short[nth % short.length]}` : offer,
+      price: state === 'done' ? 'Done' : `${count(parts)}${scrap ? ` · ${scrap} scrap` : ''}`,
+      line: state === 'done' ? already : state === 'short' ? `${offer.slice(0, -1)} ${tooFew}` : offer,
       paint,
-      action: { done: 'Already done', short: 'Not enough parts', ready: id === 'helmet' ? 'Make it' : 'Build it' }[state],
+      action: { done: 'Already done', short: t.stash.parts < parts ? 'Not enough parts' : 'Not enough scrap', ready: id === 'helmet' ? 'Make it' : 'Build it' }[state],
       buy: state === 'ready' ? () => {
         const got = fit(theTrip()!, id);
         if (!got) return;

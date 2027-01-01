@@ -14,7 +14,7 @@ import { music, play } from './sound.ts';
 import { offer } from './still.ts';
 import { paintSuv } from './suv-art.ts';
 import { CANOE } from './talks/dad.ts';
-import { AFTER, PITCH, SUV_WORDS } from './talks/suv.ts';
+import { AFTER, PITCH, SOLAR_WORDS, SUV_WORDS } from './talks/suv.ts';
 import { button, el, panel } from './ui.ts';
 import { speak, WREN } from './wren.ts';
 
@@ -63,6 +63,11 @@ export function tryKey(onClose: () => void) {
     saveTrip(turnKey(theTrip()!) ?? theTrip()!);
   } };
   converse<InCar>(SUV_WORDS.title, { dad: DAD, radio: SILENT, wren: WREN, moose: MOOSE.person, cumin: CUMIN.person }, [...CANOE.map(his), click, ...AFTER.lines], isNight(half), () => openMilestones(undefined, { tip: AFTER.TIP, onClose }));
+}
+
+/** It goes, and everybody has something to say about it. Then the list of goals. */
+export function itRuns(onClose: () => void) {
+  converse<'wren' | 'moose' | 'cumin' | 'dad'>(SUV_WORDS.title, { wren: WREN, moose: MOOSE.person, cumin: CUMIN.person, dad: DAD }, SOLAR_WORDS.lines.map((l) => (l.who === 'dad' ? { ...l, does: () => play('crackle') } : l)), isNight(theTrip()!.half), () => openMilestones(undefined, { tip: SOLAR_WORDS.TIP, onClose }));
 }
 
 /** Her whole pitch, to her first yes. Then you know what's behind the gate. */

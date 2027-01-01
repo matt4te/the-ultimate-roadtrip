@@ -1,11 +1,11 @@
 // The list of what opens the road out: at the road itself, where you also pack, and in the menu. First drafts: Matt hasn't approved these lines yet.
 import { FITTINGS } from './rules/bike.ts';
-import { townWaits } from './rules/calls.ts';
+import { holds, townWaits } from './rules/calls.ts';
 import { YOURS } from './rules/cumin.ts';
 import { placeAfter, TOWNS } from './rules/journey.ts';
 import { allDone, canFinish, canPack, endOfTheRoad, hasOpened, isPacked, milestones, pack, roadOpen, suppliesFor, type Goal } from './rules/milestones.ts';
 import { FIRST_FOOD, STILL_PARTS, stillState } from './rules/still.ts';
-import { SUV_PARTS } from './rules/suv.ts';
+import { carGoes, SOLAR_PARTS, SOLAR_SCRAP, SUV_PARTS } from './rules/suv.ts';
 import { canRideBack } from './rules/travel.ts';
 import type { Trip } from './rules/trip.ts';
 import { saveTrip, theTrip } from './save.ts';
@@ -32,9 +32,10 @@ const HINTS: Record<Goal, (t: Trip) => string> = {
   fuel: (t) => t.fueled ? 'It runs. On dinner.' : stillState(t) === 'ready' ? 'Something at camp has stopped bubbling. Go and see.' : t.brewing !== null ? "It's bubbling at camp. Go on a raid, or sleep, and it's done."
     : t.still ? `The still at camp makes fuel out of food. It takes ${FIRST_FOOD}.` : t.kettle ? `Wren wants ${STILL_PARTS} parts for the kettle at camp. She still won't say why.` : 'The needle is on E, and nobody here sells fuel. Wren says it is under control.',
   // That it won't start stays a surprise, until it does. Only then is there a `power` on the list
-  newcar: (t) => t.dead ? 'White, boxy, and all yours. It does everything but go.' : t.suv ? "It's built! Everybody is standing around it at camp, waiting for you to get in."
+  newcar: (t) => carGoes(t) ? 'White, boxy, and all yours. And it GOES.' : t.dead ? 'White, boxy, and all yours. It does everything but go.' : t.suv ? "It's built! Everybody is standing around it at camp, waiting for you to get in."
     : t.carkey ? `You have the key. Wren needs ${SUV_PARTS} parts, and the rest comes out of your old one.` : "It's in the barn, under a sheet. Wren says some of it is missing, and so is the key.",
-  power: (t) => t.gate ? "There's a solar farm behind the gate in town. Walk around the gate." : 'The battery is dead, and the radio with it. Somebody in town must know about power. Ask in the shop.',
+  power: (t) => carGoes(t) ? 'The car runs on the sun now. Nobody has told the sun.' : t.panel ? (holds(t, 'canoe') ? "The panel is home, and the radio at camp is crackling. Go and listen!" : `The panel runs the radio. For the car, Wren needs ${SOLAR_PARTS} parts and ${SOLAR_SCRAP} scrap. See her at camp.`)
+    : t.gate ? "There's a solar farm behind the gate in town. Walk around the gate." : 'The battery is dead, and the radio with it. Somebody in town must know about power. Ask in the shop.',
   supplies: (t) => (isPacked(t) ? 'Packed, and mostly not eaten.' : `${need(t)}, for the road.`),
 };
 

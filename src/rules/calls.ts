@@ -10,21 +10,22 @@ import { RIDDEN } from './wren.ts';
 import type { Site } from './sites.ts';
 import type { Trip } from './trip.ts';
 
-/** `hello`: who he is, first of all. `moose`: once Moose is back. `dog`: once Cumin has joined. `wren`: once she has. `fuel`: once the car runs on what the still makes. And each town has one with its goals, by its place in TOWNS. */
-export type CallId = 'hello' | 'moose' | 'dog' | 'wren' | 'fuel' | `town${number}`;
+/** `hello`: who he is, first of all. `moose`: once Moose is back. `dog`: once Cumin has joined. `wren`: once she has. `fuel`: once the car runs on what the still makes. `canoe`: the end of the story that broke off when the new car died, once the radio is back. And each town has one with its goals, by its place in TOWNS. */
+export type CallId = 'hello' | 'moose' | 'dog' | 'wren' | 'fuel' | 'canoe' | `town${number}`;
 /** FREE: not heard yet, but nothing waits for it, for trips that were under way before the calls. A call that isn't here holds things back once it's due. */
 export type Calls = Partial<Record<CallId, 1 | 2>>;
 export const FREE = 1;
 export const HEARD = 2;
 
 export const goalsCall = (town: number): CallId => `town${town}`;
-export const ALL_CALLS: readonly CallId[] = ['hello', ...TOWNS.map((_, i) => goalsCall(i)), 'moose', 'dog', 'wren', 'fuel'];
+export const ALL_CALLS: readonly CallId[] = ['hello', 'canoe', ...TOWNS.map((_, i) => goalsCall(i)), 'moose', 'dog', 'wren', 'fuel'];
 
 function isDue(t: Trip, id: CallId) {
   if (id === 'moose') return t.moose >= WON_OVER;
   if (id === 'dog') return t.cumin >= YOURS;
   if (id === 'wren') return t.wren >= RIDDEN;
   if (id === 'fuel') return t.fueled;
+  if (id === 'canoe') return t.panel;
   if (movedOn(t)) return false;
   if (id === 'hello') return t.town === 0;
   // In the first town he gives the goals once you've been on a raid, so he knows you can hear him

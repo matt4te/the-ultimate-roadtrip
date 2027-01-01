@@ -3,6 +3,7 @@ import { JOBS } from './bike.ts';
 import { YOURS } from './cumin.ts';
 import { LAST_OPEN, TOWNS } from './journey.ts';
 import { WON_OVER } from './moose.ts';
+import { carGoes } from './suv.ts';
 import type { Trip } from './trip.ts';
 import { RIDDEN } from './wren.ts';
 
@@ -10,11 +11,11 @@ export type Goal = 'moose' | 'bike' | 'car' | 'crank' | 'dog' | 'room' | 'mechan
 
 /** The game ends here for now: the next town can't be reached. */
 export const endOfTheRoad = (t: Trip) => t.town === LAST_OPEN;
-/** For a town that opens before it can be finished: goals that nothing in the game can do yet. The road stays blocked in a town that asks for one. Burns' is here, while it's closed: whoever brings the solar panel home counts it below, and takes it out. */
-const LATER: readonly Goal[] = ['power'];
+/** For a town that opens before it can be finished: goals that nothing in the game can do yet. The road stays blocked in a town that asks for one. None is like that now. */
+const LATER: readonly Goal[] = [];
 /** Not listed until it comes up: until then it would give away that the new car won't start. What it hides isn't done either, since 'newcar' only is once you've tried to start it. */
 const isSecret = (t: Trip, id: Goal) => id === 'power' && !t.dead;
-/** Or all its goals can be done, but its road out isn't built (`noRoad` in src/rules/journey.ts). No town is like that now. */
+/** Or all its goals can be done, but its road out isn't built (`noRoad` in src/rules/journey.ts). Burns is like that for now. */
 export const canFinish = (t: Trip) => !TOWNS[t.town].noRoad && !TOWNS[t.town].goals.some((id) => LATER.includes(id));
 
 export const suppliesFor = (t: Trip) => TOWNS[t.town].supplies;
@@ -32,7 +33,7 @@ export function milestones(t: Trip): { id: Goal; n: number; of: number; done: bo
     kettle: [t.kettle ? 1 : 0, 1],
     fuel: [t.fueled ? 1 : 0, 1],
     newcar: [t.dead ? 1 : 0, 1], // built, and everybody has been in it
-    power: [0, 1], // nothing in the trip counts it yet
+    power: [Number(t.panel) + Number(carGoes(t)), 2], // the panel is home, and it's on the sidecar, so the car goes
     supplies: [isPacked(t) ? 1 : 0, 1],
   };
   return TOWNS[t.town].goals.filter((id) => !isSecret(t, id)).map((id) => {

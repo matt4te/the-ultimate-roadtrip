@@ -363,7 +363,7 @@ Bend's two upgrades: bat + scrap makes your hits quiet, and rod + part gives one
 4. **The solar sidecar** takes more parts and scrap than the SUV did. The panel goes on Wren's sidecar, which is its upgrade, and keeps the car charged for good. Then you pack 16 food and 12 scrap.
 
 **The SUV** is white and boxy, with 5 seats: you and four friends. It isn't old or beat up. It looks like a Rivian, from photos Matt sent (2027-01-01): a dark roof, a slanted white pillar, black around the wheels, upright headlights and one red light across the back. There's no badge. It gets replaced later only because there are more of you. It takes the place of the sedan and the station wagon (Matt, 2026-12-30).
-- **Built, on practice links:** the key is kept, Wren builds the SUV for it and 2 parts, and everything on the hatchback moves over. It won't start, the radio goes quiet, and the shopkeeper's pitch opens the gate to the solar farm.
+- **Built, on practice links:** the key is kept, Wren builds the SUV for it and 2 parts, and everything on the hatchback moves over. It won't start, the radio goes quiet, and the shopkeeper's pitch opens the gate to the solar farm. Once the panel is home Dad finishes his sentence, and Wren builds the solar sidecar. The car starts, and its lights work at camp.
 - First drafts (Claude's), until Matt has played it: all the words. The hatchback's shell gets the sheet and the sunny spot, with a note: “Gone driving. Back by nine.” The radio dies because it ran off the car.
 
 **Everything moves from car to car** (Matt, 2026-12-30): the still, the roof rack, the solar sidecar, Moose's heater, Cumin's bed, and whatever comes later.
@@ -400,9 +400,9 @@ Burns' two upgrades: bag + string is a drawstring, and the first bite of each ra
 - **The hitchhiker:** Wren, who is 16, is the only one who understands the sign, and she's the first to say no. While the sky melts, numbers float up and a rainbow bus drives by, and all of it is gone on the next line.
 - **The note on the sheet** says “Gone dancing. Back by nine.” Wren reads it to Dad, and he works out where the key is.
 - **The list of goals** says “Build the new car” at first, so the dead battery stays a surprise. Then it says “Find some power”.
-- **The solar farm** (built on practice links; the panel isn't kept yet) opens once the shopkeeper has told you about it, after the car won't start. Until then the dance hall is the only raid.
-- **Charged batteries:** once the panel is up, sleeping through a day charges one set, if you have none. It works like a bought set, for one night raid.
-- **The sidecar's price:** the panel, 5 parts and 10 scrap. The solar farm has plenty of scrap, so it pays for its own quest.
+- **The solar farm** (built on practice links) opens once the shopkeeper has told you about it, after the car won't start. Until then the dance hall is the only raid.
+- **Charged batteries:** once the panel is up, sleeping through a day charges one set, if you have none. It works like a bought set, for one night raid. Built that way.
+- **The sidecar's price:** the panel, 5 parts and 10 scrap. The solar farm has plenty of scrap, so it pays for its own quest. Built that way. “Find some power” is half done with the panel, and done once the sidecar is built and the car goes (Matt, 2027-01-01).
 - **Parts:** about 1 by day and 2 by night at each raid, plus the 2 in the coat check.
 - **The hatchback's shell** stays behind in the barn, after a short goodbye.
 - **The postcard** has all of you in the SUV, in the billboard's shade.

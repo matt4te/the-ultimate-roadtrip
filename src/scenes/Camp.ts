@@ -7,16 +7,17 @@ import { carRuns, openStill } from '../still.ts';
 import { paintStill } from '../still-art.ts';
 import { KETTLE_WORDS, STILL_WORDS } from '../talks/still.ts';
 import { canBrew, canBuildStill, stillState } from '../rules/still.ts';
-import { canBuildSuv, canGetIn, isQuiet, keyHome } from '../rules/suv.ts';
-import { askIn, openSuv, showSuv, tryKey } from '../suv.ts';
+import { canBuildSuv, canGetIn, carGoes, isQuiet, keyHome, panelLeans } from '../rules/suv.ts';
+import { askIn, itRuns, openSuv, showSuv, tryKey } from '../suv.ts';
 import { paintEverybody, paintSuv } from '../suv-art.ts';
-import { AFTER, SUV_WORDS } from '../talks/suv.ts';
+import { paintLeaning } from '../farm.ts';
+import { AFTER, SOLAR_WORDS, SUV_WORDS } from '../talks/suv.ts';
 import { openBench } from '../bench.ts';
 import { paintWorkbench } from '../bench-art.ts';
 import { lightFire, paintFirePit } from '../campfire.ts';
 import { CUMIN, DOG_BY_DAY, DOG_BY_NIGHT } from '../cumin.ts';
 import { paintCumin, paintCuminSide } from '../cumin-art.ts';
-import { helmetOn, jobsDone, nextRepair, type Fitting } from '../rules/bike.ts';
+import { fittingsOf, fittingState, helmetOn, jobsDone, nextRepair, type Fitting } from '../rules/bike.ts';
 import { openFriend, paintBubble } from '../friends.ts';
 import { tripHead } from '../hud.ts';
 import { BY_DAY, BY_NIGHT, IN_BASKET, MOOSE } from '../moose.ts';
@@ -38,7 +39,7 @@ import { restsAt, seat, WON_OVER, type Rest } from '../rules/moose.ts';
 import { newLoot, wantsTip } from '../rules/tips.ts';
 import { byWren, errandDue, ranErrand } from '../rules/errands.ts';
 import { nearness, sawScene, sceneDue, sitBy } from '../rules/together.ts';
-import { campOf, sleep, SLEEP_FOOD } from '../rules/trip.ts';
+import { campOf, chargesTonight, sleep, SLEEP_FOOD } from '../rules/trip.ts';
 import { benchAt, RIDDEN, workbenchAt } from '../rules/wren.ts';
 import { askedToSettle, change, practising, saveTrip, savingFails, theTrip } from '../save.ts';
 import { settle, type Settling } from '../settle.ts';
@@ -109,8 +110,8 @@ export class Camp extends Phaser.Scene {
     super('camp');
   }
 
-  /** `news`: what to say first, when you've just got here. `settle`: first show how you found the place. `built`: what Wren has just finished, to point it out. */
-  create({ news = '', settle: found = false, built }: { news?: string; settle?: boolean; built?: Fitting }) {
+  /** `news`: what to say first, when you've just got here. `settle`: first show how you found the place. `built`: what Wren has just finished, to point it out. `goes`: the panel is on the sidecar, and she's about to turn the key. */
+  create({ news = '', settle: found = false, built, goes = false }: { news?: string; settle?: boolean; built?: Fitting; goes?: boolean }) {
     this.scene.settings.data = {}; // said once: the scene starts again after a sleep
     const trip = theTrip();
     if (!trip) return void this.scene.start('title');
@@ -135,12 +136,14 @@ export class Camp extends Phaser.Scene {
     show(this.top.all);
     this.say(savingFails() ? "This browser isn't letting the game save. A private window can cause that." : news || (signWaits(trip) ? "The radio's crackling: tap it to listen."
       : nextCall(trip) === 'wren' ? AT_CAMP.HERE
+      : nextCall(trip) === 'canoe' ? SOLAR_WORDS.CRACKLES
       : nextCall(trip) ? "The radio's crackling. Dad has something to say."
       : giftWaits(trip) ? BENCH.WAITS
       : stillState(trip) === 'ready' ? (trip.fueled ? STILL_WORDS.READY_JARS : STILL_WORDS.READY)
       : canBuildStill(trip) ? KETTLE_WORDS.WAITS
       : canBuildSuv(trip) ? SUV_WORDS.WAITS
       : canGetIn(trip) ? SUV_WORDS.WAITING
+      : trip.wren === RIDDEN && fittingsOf(trip).includes('solar') && fittingState(trip, 'solar') === 'ready' ? SOLAR_WORDS.WAITS
       : waiting !== null ? 'Cumin has found a ball, and he keeps looking at Moose. Tap the ball to see what happens.'
       : errand !== null ? WAITS[errand] : 'Swipe to take a step, and hold to keep walking. Walk into things to use them, or tap the tent, radio or road sign.'));
 
@@ -215,8 +218,8 @@ export class Camp extends Phaser.Scene {
     this.carPic = null;
     const c = this.place.cells.indexOf('car');
     if (c >= 0 && look.camp.car) {
-      make('car', 140, 124, (g) => {
-        g.translate(68, 102);
+      const draw = (key: string, lit: boolean) => make(key, 140, 136, (g) => {
+        g.translate(68, 114);
         if (trip.wren === RIDDEN && !trip.fitted.includes('sidecar')) {
           // Her bike leans on the hood, for now
           g.save();
@@ -225,10 +228,25 @@ export class Camp extends Phaser.Scene {
           paintTallBike(g, p);
           g.restore();
         }
-        look.camp.car!.paint(g, p, jobsDone(trip), trip.fitted, false, trip.suv);
+        look.camp.car!.paint(g, p, jobsDone(trip), trip.fitted, false, trip.suv ? (lit ? 'lit' : 'dark') : undefined);
       });
+      draw('car', carGoes(trip) && !goes);
+      if (goes) draw('car-lit', true);
       const { x, y } = this.middle({ x: c % cols, y: Math.floor(c / cols) });
-      this.carPic = keep('car', this.add.image(x + t / 2, y, 'car').setOrigin(68 / 140, 84 / 124).setDepth(Math.floor(c / cols)));
+      this.carPic = keep('car', this.add.image(x + t / 2, y, 'car').setOrigin(68 / 140, 96 / 136).setDepth(Math.floor(c / cols)));
+      if (night && carGoes(trip) && !goes) this.shineOut(things);
+    }
+    if (panelLeans(trip)) {
+      // Against the tent, or against the car if that hides the tent
+      const i = this.place.cells.indexOf('tent');
+      const hidden = this.place.cells[i + cols] === 'car' && !!this.carPic;
+      const s = { x: i % cols, y: Math.floor(i / cols) };
+      const { x, y } = hidden ? this.carPic! : this.middle(s);
+      make('leaning', 40, 32, (g) => {
+        g.translate(19, 27);
+        paintLeaning(g, p);
+      });
+      keep('tent', this.add.image(x + t * (hidden ? -0.05 : 0.32), y + t * 0.46, 'leaning').setOrigin(19 / 40, 27 / 32).setDepth(s.y + (hidden ? 1.06 : 0.06)));
     }
     make('hero', 44, 56, (g) => {
       g.translate(22, 32);
@@ -295,7 +313,7 @@ export class Camp extends Phaser.Scene {
         }
         // A bubble when he wants to talk, and a "!" when he has something to tell you
         const ready = isReady(trip, 'moose');
-        if (!holds(trip, 'moose') && (ready || canTalk(trip, 'moose'))) {
+        if (!holds(trip, 'moose') && !holds(trip, 'canoe') && (ready || canTalk(trip, 'moose'))) {
           make('bubble', 40, 40, (g) => {
             g.translate(20, 18);
             paintBubble(g, ready);
@@ -327,7 +345,7 @@ export class Camp extends Phaser.Scene {
       const dog = keep('cumin', this.add.image(c.x, c.y, 'cumin').setOrigin(0.5, 48 / 76).setDepth(this.cumin.y + 0.1));
       const over: Phaser.GameObjects.Image[] = (things.get('moose') ?? []).slice(1) as Phaser.GameObjects.Image[];
       const ready = isReady(trip, 'cumin');
-      if (ready || canTalk(trip, 'cumin')) {
+      if (!holds(trip, 'canoe') && (ready || canTalk(trip, 'cumin'))) {
         make('cumin-bubble', 40, 40, (g) => {
           g.translate(20, 18);
           paintBubble(g, ready);
@@ -357,7 +375,7 @@ export class Camp extends Phaser.Scene {
       this.wrenBubble = () => {
         if (this.starting) return void bubble?.setVisible(false);
         const now = theTrip()!;
-        const wants = wantsYou(now) ? 'wren-wants' : canTalk(now, 'wren') ? 'wren-talk' : '';
+        const wants = wantsYou(now) ? 'wren-wants' : canTalk(now, 'wren') && !holds(now, 'canoe') ? 'wren-talk' : '';
         if (wants === shows || !wants) return; // once you've talked, the scene starts again
         shows = wants;
         make(wants, 40, 40, (g) => {
@@ -455,6 +473,7 @@ export class Camp extends Phaser.Scene {
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.swipes.destroy());
 
     this.settling = null;
+    if (goes) return this.itGoes(news);
     if (!this.arriving) return wantsTip(trip, 'camp') ? showTip('camp') : showLoot(newLoot(trip));
     const after = this.arriving.news;
     if (trip.moose >= WON_OVER)
@@ -475,7 +494,7 @@ export class Camp extends Phaser.Scene {
     if (this.wren && trip.fitted.includes('sidecar') && look.camp.car)
       make('car-riding', 140, 148, (g) => { // as the car's own picture, with room for her on top
         g.translate(68, 126);
-        look.camp.car!.paint(g, p, jobsDone(trip), trip.fitted, true, trip.suv);
+        look.camp.car!.paint(g, p, jobsDone(trip), trip.fitted, true, trip.suv ? 'lit' : undefined);
       });
     this.settling = settle({
       scene: this, place: this.place, tile: t, p, things, hero: this.hero, dark: this.dark, words: look.camp.settle,
@@ -818,6 +837,7 @@ export class Camp extends Phaser.Scene {
   }
 
   private cuminTalks() {
+    if (holds(theTrip()!, 'canoe')) return this.pointToRadio(SOLAR_WORDS.HUSH);
     const { camp } = lookOf(theTrip()!);
     const { day, night } = campNow(theTrip()!)?.cumin ?? camp.cumin ?? { day: DOG_BY_DAY, night: DOG_BY_NIGHT };
     const lines = isNight(theTrip()!.half) ? night : day;
@@ -918,6 +938,36 @@ export class Camp extends Phaser.Scene {
     this.time.delayedCall(5000, () => showSuv(() => this.scene.restart({ news: SUV_WORDS.TUCKED })));
   }
 
+  /** The headlights, over the dark of the night. */
+  private shineOut(things?: Map<Thing | 'moose' | 'cumin' | 'wren', (Phaser.GameObjects.Image | Phaser.GameObjects.Arc)[]>) {
+    const t = this.tile;
+    const { x, y } = this.carPic!;
+    const glow = this.add.circle(x + t * 1.02, y - t * 0.2, t * 0.34, 0xffe08a, 0.45).setDepth(101);
+    things?.set('car', [...(things.get('car') ?? []), glow]);
+  }
+
+  /** With the panel on her sidecar, Wren turns the key again. It's saved already, so closing the game now only means missing this. */
+  private itGoes(news: string) {
+    this.starting = true;
+    this.wrenBubble();
+    this.children.list.forEach((o) => { if ('depth' in o && o.depth === 102) (o as Phaser.GameObjects.Image).setVisible(false); }); // the bubbles
+    this.say(SOLAR_WORDS.TRIES);
+    const t = this.tile;
+    const car = this.carPic!;
+    this.time.delayedCall(1700, () => {
+      play('starts');
+      this.say(SOLAR_WORDS.GOES);
+      const { x, y } = car;
+      this.tweens.add({ targets: car, x: x + t * 0.03, duration: 60, yoyo: true, repeat: 9 });
+      this.tweens.add({ targets: car, y: y - t * 0.1, duration: 95, yoyo: true, repeat: 6, delay: 1450, ease: 'Sine.inOut' });
+      this.time.delayedCall(1450, () => {
+        car.setTexture('car-lit').setOrigin(68 / 140, 96 / 136);
+        if (isNight(theTrip()!.half)) this.shineOut();
+      });
+      this.time.delayedCall(4300, () => itRuns(() => this.scene.restart({ news })));
+    });
+  }
+
   /** Everybody climbs in, and Wren turns the key. */
   private getIn() {
     this.swipes.release();
@@ -960,6 +1010,7 @@ export class Camp extends Phaser.Scene {
 
   private wrenTalks(): void {
     const trip = theTrip()!;
+    if (holds(trip, 'canoe')) return this.pointToRadio(SOLAR_WORDS.HUSH);
     if (trip.grade && giftWaits(trip)) return this.toBench();
     if (trip.grade && canBuildStill(trip) && this.kettled !== trip.half) {
       this.kettled = trip.half;
@@ -971,7 +1022,7 @@ export class Camp extends Phaser.Scene {
     }
     this.swipes.release();
     openWren(this.asked++, {
-      onFit: (built, said) => this.scene.restart({ news: said, built }),
+      onFit: (built, said) => this.scene.restart(built === 'solar' ? { news: said, goes: true } : { news: said, built }),
       onGrade: () => this.scene.restart(),
       onTalk: () => this.scene.restart({ news: `Wren: ${everyday(theTrip()!, this.asked++)}` }),
     });
@@ -980,6 +1031,7 @@ export class Camp extends Phaser.Scene {
   private mooseTalks() {
     const trip = theTrip()!;
     if (holds(trip, 'moose')) return this.pointToRadio("Moose is staring at the radio. He won't look away until you answer it.");
+    if (holds(trip, 'canoe')) return this.pointToRadio(SOLAR_WORDS.HUSH);
     const { camp } = lookOf(trip);
     const { day, night, basket, car, tarp }: NonNullable<typeof camp.moose> = campNow(trip)?.moose ?? camp.moose ?? { day: BY_DAY, night: BY_NIGHT, basket: IN_BASKET };
     const doors = nextRepair(trip) ? 'open' : 'shut'; // the car's last job
@@ -1058,13 +1110,14 @@ export class Camp extends Phaser.Scene {
     if (!rested && !cards && !mirror) return this.say(hungry);
     const close = !rested ? panel('Your tent', el('p', { text: hungry }), cards, extra, mirror, button('Not now', () => close(), 'plain')) : panel('Your tent', el('p', { text: `${night ? 'Sleep until morning?' : 'Rest until dark?'} It takes ${SLEEP_FOOD} food. You have ${trip.stash.food}.` }),
       el('p', { text: trip.rested ? "You're already rested, so this only passes the time." : "You'll be rested: one extra heart on your next raid." }),
+      chargesTonight(trip) ? el('p', { text: SOLAR_WORDS.CHARGES }) : null,
       button(night ? 'Sleep until morning' : 'Rest until dark', () => {
         const left = leftTonight(trip);
         saveTrip(rested);
         close();
         this.busy = true;
         this.cameras.main.fadeOut(350, 21, 18, 40);
-        this.cameras.main.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => this.scene.restart({ news: morning(left, rested.half) }));
+        this.cameras.main.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => this.scene.restart({ news: morning(left, rested.half, chargesTonight(trip)) }));
       }), cards, extra, mirror, button('Not yet', () => close(), 'plain'));
   }
 }

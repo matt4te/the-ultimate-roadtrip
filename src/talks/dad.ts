@@ -130,7 +130,7 @@ export const FUELED: Call = {
   tip: 'The still comes along from here, behind the car',
 };
 
-/** In the new car, in Burns, until Wren turns the key. It breaks off in the middle of the last line, so this isn't in callFor(): src/suv.ts plays it. The end of it, “...and that's why I don't own a canoe.”, is for once the radio is back. He never notices he was gone. */
+/** In the new car, in Burns, until Wren turns the key. It breaks off in the middle of the last line, so this isn't in callFor(): src/suv.ts plays it. The end of it, “...and that's why I don't own a canoe.”, is CANOE_END, for once the radio is back. */
 export const CANOE: readonly (Said | Ask)[] = [
   {
     line: "“Everybody in? Seatbelts. I'll wait. ...I can hear that nobody is doing it. I'll wait.”",
@@ -144,6 +144,32 @@ export const CANOE: readonly (Said | Ask)[] = [
   'Wren sits up very straight, and puts the key in.',
   "“So we're out in the middle of the lake. Gary stops paddling. And he looks down, and he says, ‘Is it supposed to—’”",
 ];
+
+/** Once the solar panel is home, and the radio is back. He has been talking the whole time, and never notices that he was gone. Nobody ever finds out what happened in the middle. */
+export const CANOE_END: Call = {
+  lines: [
+    {
+      line: "“...and that's why I don't own a canoe.”",
+      replies: [
+        { say: "“Dad! You're BACK!”", back: ["“Back? I haven't gone anywhere. I've been sitting right here, telling you about the canoe.”"] },
+        { say: '“Is WHAT supposed to WHAT?”', back: ["“Ha! That's just what Gary said. Word for word. You tell it better than I do.”"] },
+        { say: '“What happened to the lake?”', back: ["“Oh, the lake's fine. They filled it back in.”"] },
+      ],
+    },
+    { moose: "“He skipped the MIDDLE. Go back. What was in the freaking MIDDLE?”" },
+    "“It's a long one, I know. I looked up and it was dark out. Then it was light again. You're all good listeners.”",
+    'Cumin howls at the radio for a whole minute. “See, the potato liked it,” says your dad.',
+    {
+      line: '“So! How does the new car drive?”',
+      replies: [
+        { say: '“It clicks.”', back: ["“A car's allowed one click. Ask your mechanic. She's sixteen, she'll know.”"] },
+        { say: "“Wren's working on it.”", back: ["“Then I'm not worried. Tell her to eat something first. THEN the car.”"] },
+        { say: "“It's a very good couch.”", back: ["“...I'm going to need somebody to draw me this car.”"] },
+      ],
+    },
+  ],
+  tip: 'The panel runs the radio. And when you have no batteries, it charges a set while you sleep through a day',
+};
 
 /** Each town's goals, in the order of TOWNS (src/rules/journey.ts). The list of them comes up after it, with the tip. */
 export const GOALS: readonly Call[] = [
@@ -294,4 +320,4 @@ export const GOALS: readonly Call[] = [
   },
 ];
 
-export const callFor = (id: CallId): Call => (id === 'hello' ? HELLO : id === 'moose' ? MOOSE_BACK : id === 'dog' ? DOG : id === 'wren' ? WREN_JOINED : id === 'fuel' ? FUELED : GOALS[Number(id.slice(4))]);
+export const callFor = (id: CallId): Call => (id === 'hello' ? HELLO : id === 'moose' ? MOOSE_BACK : id === 'dog' ? DOG : id === 'wren' ? WREN_JOINED : id === 'fuel' ? FUELED : id === 'canoe' ? CANOE_END : GOALS[Number(id.slice(4))]);

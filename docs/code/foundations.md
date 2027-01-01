@@ -76,7 +76,7 @@ What isn't data yet: a new vehicle needs its jobs in `src/rules/bike.ts`, its co
 Before even that, the next stop can be only a name and a place on the map: `AHEAD` in `src/rules/journey.ts`, now `null`. The map shows it as not open yet, and nobody can be there, not even with a practice link, so it needs no camp, street or goals. Once it has a camp, move it from `AHEAD` into `TOWNS`. `endOfTheRoad()` is true in the last open town, and the list of milestones says so there.
 
 ### A town that can't be finished yet
-When all its milestones can be done, but its road out isn't built, `noRoad: true` in `TOWNS` keeps it shut: `roadOpen()` and `canFinish()` are false, whatever is done, and the list says that the road is still blocked once `allDone()`. **Whoever builds the road out takes `noRoad` away.** Bend was one until Wren brought her toy car, and no town is now. To open a town before its last milestone exists, put that goal in `LATER` in `src/rules/milestones.ts`: it always counts as not done, so the road never opens, whatever else is packed or fitted. `canFinish()` is false there, and the list of milestones says that this is as far as it goes for now. Whoever builds it counts it in `milestones()` and takes it out of `LATER`. `PARTS` in `scripts/economy.ts` has the parts each town asks for.
+When all its milestones can be done, but its road out isn't built, `noRoad: true` in `TOWNS` keeps it shut: `roadOpen()` and `canFinish()` are false, whatever is done, and the list says that the road is still blocked once `allDone()`. **Whoever builds the road out takes `noRoad` away.** Bend was one until Wren brought her toy car. Burns is one now. To open a town before its last milestone exists, put that goal in `LATER` in `src/rules/milestones.ts`: it always counts as not done, so the road never opens, whatever else is packed or fitted. `canFinish()` is false there, and the list of milestones says that this is as far as it goes for now. Whoever builds it counts it in `milestones()` and takes it out of `LATER`, which is empty now. `PARTS` in `scripts/economy.ts` has the parts each town asks for.
 
 Portland's names and hints in `src/milestones.ts` keep the mechanic a surprise until you've met her, and so must every line on its street.
 
@@ -180,11 +180,12 @@ A town whose `vehicle` isn't the bike has that car in its camp: `parkCar()` in `
 `barn: true` in `TOWNS`, as in Burns, is a camp indoors. `coverCar()` puts a second car under a sheet near the middle, on two tiles (`coverL` and `coverR`), always within reach. Tapping it or walking into it says `camp.covered`. And `byDoor()` puts the campfire by the door (`door` in the camp) instead of by the tent. A layout where either doesn't fit is thrown away for the next. Its walls, floor and hay are in `src/towns/burns-art.ts`, and its trees are posts, hay, stalls and barrels.
 
 ## The SUV
-Burns' new car. The rules are in `src/rules/suv.ts`, the panels in `src/suv.ts`, the words in `src/talks/suv.ts` and the art in `src/suv-art.ts`. Four steps in the trip, each needing the one before, and all kept for good:
+Burns' new car. The rules are in `src/rules/suv.ts`, the panels in `src/suv.ts`, the words in `src/talks/suv.ts` and the art in `src/suv-art.ts`. Five steps in the trip, each needing the one before, and all kept for good:
 1. `carkey`: home from the dance hall's coat check.
 2. `suv`: Wren has built it, for the key and `SUV_PARTS`. Tapping the sheet, or Wren once each half-day, makes the offer. `unveil()` in `Camp.ts` plays it. Nothing on the old car changes in the trip: `fitted`, `car` and the still are as they were.
-3. `dead`: everybody got in (`getIn()`), Dad began his story (`CANOE` in `src/talks/dad.ts`) and it clicked. It's saved at the click. `isQuiet()` is true from here on: no calls and no crackle.
+3. `dead`: everybody got in (`getIn()`), Dad began his story (`CANOE` in `src/talks/dad.ts`) and it clicked. It's saved at the click. `isQuiet()` is true until the panel is home: no calls and no crackle.
 4. `gate`: the shopkeeper's pitch is heard, so the solar farm is open.
+5. `panel`: home from the solar farm. See below.
 
 - **Where it's drawn:** `paintYourCar()` draws whichever car the trip has, for the map, the rides from the side and the title screen. `paintBehind()` has it from behind. At camp the town's `car.paint` gets `suv`. Anything new that shows the trip's own car should use these. Postcards and earlier towns keep the hatchback.
 - **In the barn** it takes the hatchback's tiles, and what's left of the hatchback stands on `coverL` and `coverR` (`camp.left`), so no layout changes.
@@ -192,13 +193,17 @@ Burns' new car. The rules are in `src/rules/suv.ts`, the panels in `src/suv.ts`,
 - **The surprise:** nothing before `dead` may hint that it won't start. `GIVEAWAY` in `check.ts` has the words it looks for, in `SUV_WORDS`, `CANOE`, `camp.built` and the rest. `AFTER`, `PITCH` and `camp.dead` come later. The goal `power` isn't even listed before it (`isSecret()`), and `newcar` is only done at the click.
 - **Practice links:** `&suv=key` (the key and her parts), `&suv` (built, nobody in it yet), `&suv=click` (it won't start) and `&suv=gate` (the farm is open). Add `&gifted`, or her present at the workbench comes first.
 
-**For whoever brings the solar panel home:**
-- keep it in the trip from `r.gotPanel`, as `comeBack()` does the key, and only put it in the farm's shed while you lack it. A raid with nothing but the panel should count as won. Raise `RAID_RULES`.
-- count it for the goal `power`, and take that out of `LATER` in `src/rules/milestones.ts`. The road stays blocked until you do.
-- end `isQuiet()` with it, which brings back the calls and the crackle. Then Dad finishes his sentence: “...and that's why I don't own a canoe.”
-- `camp.dead` is about the silence, so add a set of lines after it in `campNow()`. `AFTER.CAR` and the hints for `newcar` and `power` need an ending too.
-- the SUV's lights are off at camp (`lit` in `paintSuv()`, passed in `burns.ts`), until there's power.
-- Burns has no road out yet, and `scripts/economy.ts` skips it.
+**The panel and the solar sidecar:**
+- `panel` in the trip is the fifth step: home from the solar farm, and kept for good. `comeBack()` keeps it, and a raid with nothing else counts as won. It's in the farm's shed only while you lack it (`setOut()`).
+- From then on `isQuiet()` is false. Dad's call `canoe` (`CANOE_END` in `src/talks/dad.ts`) is due, and holds everything else at camp: tapping Moose, Cumin or Wren points to the radio (`SOLAR_WORDS.HUSH`), so he comes before the sidecar.
+- `panelLeans()`: it leans against the tent, or against the car in the layouts where the car would hide it.
+- **The solar sidecar** is the fitting `solar` in `trip.fitted`, for `SOLAR_PARTS` and `SOLAR_SCRAP`, in Wren's menu (`src/rules/bike.ts`). It needs her sidecar and the panel. `carGoes()` is true once it's built. `itGoes()` in `Camp.ts` plays the car starting, and `itRuns()` in `src/suv.ts` is what they say, then the goals. At night its headlights glow (`shineOut()`).
+- The goal `power` counts two steps: the panel, and the sidecar. It's done once the car goes.
+- **Drawing it:** have `'solar'` with `'sidecar'` in the list of fittings that `paintSuv()` gets. `paintYourCar()` and `paintBehind()` take it from the trip. The panel itself is `paintLeaning()` and `paintMounted()` in `src/farm.ts`.
+- **Batteries:** with the panel home, sleeping through a day without any batteries charges one set (`chargesTonight()`, asked before `sleep()`). It's the same as a bought one.
+- **What they say at camp** is `camp.powered` with the panel home, then `camp.going`.
+- **Practice links:** `&call=canoe` (the panel is home, and Dad is waiting), `&suv=panel` (he's heard, and you have the 5 parts and 10 scrap) and `&suv=solar` (built). After a raid from a link that brings the panel home, he calls too.
+- Burns has no road out yet (`noRoad`), and `scripts/economy.ts` skips it.
 
 ## The campfire
 Only to look at, by the tent where `fire` is true in `TOWNS`: lit at night, and cold stones by day. Aberdeen has none, since it always rains.

@@ -35,7 +35,7 @@ export const TOWNS: readonly Town[] = [
   { name: 'Astoria', lat: 46.188, lon: -123.831, goals: ['dog', 'room', 'supplies'], supplies: { food: 14, scrap: 10 }, vehicle: 'car', raids: ['docks', 'museum'], shore: true, fire: true },
   { name: 'Portland', lat: 45.52, lon: -122.68, goals: ['mechanic', 'sidecar', 'supplies'], supplies: { food: 16, scrap: 12 }, vehicle: 'car', raids: ['bookstore', 'workshop'], shore: false, fire: true },
   { name: 'Bend', lat: 44.058, lon: -121.315, goals: ['kettle', 'fuel', 'supplies'], supplies: { food: 16, scrap: 12 }, vehicle: 'car', raids: ['video', 'brewery'], shore: true, fire: true, trailer: true },
-  { name: 'Burns', lat: 43.586, lon: -119.054, goals: ['newcar', 'power', 'supplies'], supplies: { food: 16, scrap: 12 }, vehicle: 'car', raids: ['dance', 'farm'], street: true, shore: true, fire: true, trailer: true, barn: true, closed: true },
+  { name: 'Burns', lat: 43.586, lon: -119.054, goals: ['newcar', 'power', 'supplies'], supplies: { food: 16, scrap: 12 }, vehicle: 'car', raids: ['dance', 'farm'], street: true, shore: true, fire: true, trailer: true, barn: true, noRoad: true, closed: true },
 ];
 /** There's a street to walk into: a town with raids always has one. */
 export const hasStreet = (town: number) => !!TOWNS[town].street || TOWNS[town].raids.length > 0;
