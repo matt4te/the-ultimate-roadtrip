@@ -1,5 +1,5 @@
 // Bend: high desert, a slow river, and a car with nothing left in it. How it's drawn is in bend-art.ts, and its rules are in src/rules/journey.ts.
-// It's still closed: only practice links get here. First drafts: Matt hasn't approved these lines yet. Words in the strip have to fit at 375 wide.
+// Open since 2027-01-01, and real trips end here for now. First drafts: Matt hasn't approved these lines yet. Words in the strip have to fit at 375 wide.
 // What the kettle is for stays a surprise. Nothing here may say more than that Wren wants it, except what's only said once the car runs (`fueled`, and `running`).
 import { HEARD } from '../rules/calls.ts';
 import { inTurn, isNight } from '../rules/camp.ts';
