@@ -1,9 +1,9 @@
 // The cupboards that teach a new item: how they and whoever is in front look, and what's said about them. The rules are in src/rules/lessons.ts.
 // All the words are first drafts. What the strip says has to fit in three lines on a small phone, so keep a line under about 100 characters.
-import { box, dot, line, oval, paintLoot, paintZombie, poly, type Ctx, type Palette } from './art.ts';
+import { box, dot, GOODS, line, oval, paintLoot, paintZombie, poly, type Ctx, type Palette } from './art.ts';
 import { GADGET_ART } from './bench-art.ts';
 import type { Item } from './item-card.ts';
-import type { Lesson } from './rules/lessons.ts';
+import { STAYS_PUT, type Lesson } from './rules/lessons.ts';
 import type { Loot } from './rules/raid.ts';
 
 type Words = {
@@ -13,6 +13,8 @@ type Words = {
   GUARD: string;
   /** The pouch is open: whether it would work from here. */
   HERE: { yes: string; no: string };
+  /** The same, once it's out and can be used again. */
+  OUT?: string;
   /** Pointing it somewhere: whether he'd come. */
   POINT?: { yes: string; no: string };
   /** It worked. `UP` is also what he shouts. */
@@ -89,7 +91,82 @@ export const LESSON_WORDS: Record<Lesson, Words> = {
     UP: '“Mine!” He waited so long, and it was so worth it.',
     GONE: "He's off after the car, and his cupboard is yours.",
   },
+  fire: {
+    card: {
+      name: "A fire can, on loan",
+      about: "“There's one with a marshmallow on a STICK. He's had it four years. All he needs is a fire. Not ON him. NEAR him.”",
+      note: "From Wren, for this raid. It takes no room, and she wants it back if you don't use it",
+      paint: (g, p) => GADGET_ART.fire(g, p),
+    },
+    GUARD: "He has a marshmallow on a stick, and no fire. He's staying right here until there's one.",
+    HERE: { yes: "Light it here, and he'd see it. He comes to the fire, so not right in front of his cupboard.", no: "He wouldn't see it from here. Light it closer to him." },
+    SHOUT: "S'MORES!",
+    UP: "“S'mores!” He only has the marshmallow. It's enough.",
+    GONE: "He's off to the fire, and his cupboard is yours.",
+  },
+  cans: {
+    card: {
+      name: "Cans on a string, on loan",
+      about: "“There's a best man in there, waiting for the wedding car. You know, with the CANS on the back? So: cans. Rattle them.”",
+      note: "From Wren, for this raid. It takes no room, and she wants it back if you don't use it",
+      paint: (g, p) => GADGET_ART.cans(g, p),
+    },
+    GUARD: "He's the best man. He's not going anywhere until he hears the wedding car, with the cans on the back.",
+    OUT: 'The cans are down. Walk off a little, and rattle them when you like.',
+    HERE: { yes: "He'd hear the cans from here. Put them down, walk off, and rattle them when you like.", no: "He wouldn't hear the cans from here. Put them down closer to him." },
+    POINT: { yes: "He'd hear that, and come running. Rattle the cans?", no: "He's too far away to hear them. Rattle the cans anyway?" },
+    SHOUT: "THE CAR!",
+    UP: "“The car! They're HERE!” He straightens his tie. It falls off.",
+    GONE: "He runs out to meet it, and his cupboard is yours.",
+  },
+  yoyo: {
+    card: {
+      name: "A bottle on a string, on loan",
+      about: "“The doorman in there only moves for the secret knock. It's three knocks. It's not a very good secret. CLONK, CLONK, CLONK.”",
+      note: "From Wren, for this raid. It takes no room, and she wants it back if you don't use it",
+      paint: (g, p) => GADGET_ART.yoyo(g, p),
+    },
+    GUARD: "A doorman. He only opens for the secret knock. You try one with your hand. “Somebody's at the WALL,” he says.",
+    OUT: "He's counting. Throw it again, somewhere he can hear it land.",
+    HERE: { yes: "Throw it three times, where he can hear it land. Not too close to his cupboard.", no: "He needs to hear it land three times. Get a bit closer to him first." },
+    SHOUT: "COME IN!",
+    UP: "“That's the knock!” Nobody has done it in four years.",
+    GONE: "He goes to let you in, over there. His cupboard is yours.",
+  },
+  foil: {
+    card: {
+      name: "Your foil blanket, no loop needed",
+      about: "“There's a gentleman in there who hasn't lain down in four years. Nothing was good enough. Show him the blanket! Let him TOUCH it.”",
+      note: "The blanket is yours already, since you bought it. For this raid it takes no loop",
+      paint: (g, p) => GOODS.foil(g, p),
+    },
+    GUARD: "He's dead on his feet, and he won't lie down just anywhere. He has looked at the floor. He has notes.",
+    HERE: { yes: "Spread it here, and he'd come and lie on it. So not right in front of his cupboard.", no: "He wouldn't see it from here. Spread it closer to him." },
+    SHOUT: "OOOH!",
+    UP: "“Is that... QUILTED?” It isn't. He's too tired to check.",
+    GONE: "He's off to lie down on it, and his cupboard is yours.",
+  },
+  flash: {
+    card: {
+      name: "A sample tile, on loan",
+      about: "“Somebody in there is all dressed up for a PHOTO, and nobody has come to take it! One flash, and he sees spots. Be quick, and be NEAR.”",
+      note: "From the shop, since you bought one. It's for this raid, takes no room, and goes back if you don't use it",
+      paint: (g, p) => GADGET_ART.flash(g, p),
+    },
+    GUARD: "It's picture day. He has combed his hair. Both of them. He isn't moving until there's a flash.",
+    HERE: { yes: "You're close enough. Flash the tile at him, then walk into the cupboard while he sees spots.", no: "Get closer first. He only sees spots for 3 turns, and by then you have to be at the cupboard." },
+    POINT: { yes: "Flash him? He'll see spots for 3 turns. Walk into the cupboard before he's done.", no: "That's somebody else. The one who wants his picture taken is at the cupboard." },
+    SHOUT: "CHEESE!",
+    UP: "“Cheese!” He sees nothing but spots, and holds the smile. You have 3 turns to reach past him.",
+    GONE: "",
+  },
 };
+/** Aiming the tile, with somebody else about as well. */
+export const AIM_FLASH = 'Tap the one at the cupboard. He wants his picture taken.';
+/** One knock, and two. At the third he's off. */
+export const KNOCKS = ['', '“One,” says the doorman. He leans a little closer.', '“Two.” He has his hand on a door that isn\'t there.'];
+/** What's said when you've reached past somebody who's still there. */
+export const PAST: Partial<Record<Lesson, string>> = { foam: LESSON_WORDS.foam.UP, flash: "He's still smiling at where the camera was. You reach right past him, and his cupboard is open." };
 
 /** The cupboard in its wall. `p.wall` is the wall around it. */
 function niche(g: Ctx, p: Palette) {
@@ -102,7 +179,7 @@ function niche(g: Ctx, p: Palette) {
 /** `bare`: searched. */
 export function paintOpen(g: Ctx, p: Palette, item: Lesson, bare: boolean, prize: Loot | null) {
   niche(g, p);
-  if (item === 'foam') return stock(g, p, bare ? null : prize), GUARDS.foam(g, p); // he's still there, sure that nothing happened
+  if (STAYS_PUT.includes(item)) return stock(g, p, bare ? null : prize), GUARDS[item](g, p); // he's still there, sure that nothing happened
   if (bare || !prize) return box(g, p.cream, -12, 13, 9, 3, 1);
   for (const [x, y] of [[-8, -13], [8, 9]]) g.save(), g.translate(x, y), g.scale(0.62, 0.62), paintLoot(g, prize, p), g.restore();
 }
@@ -143,6 +220,11 @@ const GUARDS: Record<Lesson, (g: Ctx, p: Palette) => void> = {
   bell: (g, p) => standing(g, p, 'bell'),
   rocket: (g, p) => standing(g, p, 'rocket'),
   toy: (g, p) => standing(g, p, 'toy'),
+  fire: (g, p) => standing(g, p, 'fire'),
+  cans: (g, p) => standing(g, p, 'cans'),
+  yoyo: (g, p) => standing(g, p, 'yoyo'),
+  foil: (g, p) => standing(g, p, 'foil'),
+  flash: (g, p) => standing(g, p, 'flash'),
 };
 function nightcap(g: Ctx, p: Palette, x: number, y: number) {
   poly(g, p.teal, x - 8.5, y, x + 8.5, y, x + 15, y - 3, x + 1, y - 13);
@@ -193,6 +275,47 @@ const DRESSED: Record<Lesson, (g: Ctx, p: Palette) => void> = {
     g.restore();
     box(g, p.cream, 12, -10, 9, 13, 1);
     for (const y of [-7, -4, -1]) box(g, p.red, 13.6, y, 5.8, 1.2);
+  },  /** A scout's scarf, and a marshmallow on a stick. */
+  fire(g, p) {
+    poly(g, p.red, -8, -8, 8, -8, 0, 1);
+    oval(g, '#7a5a36', 0, -19.5, 13, 3.2);
+    poly(g, '#8f6b42', -7, -20, -4, -28, 4, -28, 7, -20);
+    line(g, p.trunk, 1.8, () => { g.moveTo(14, 2); g.lineTo(21, -18); });
+    box(g, '#2f2635', 16.4, -27, 10, 10.5, 3.5);
+    box(g, '#fff6dc', 17.6, -25.8, 7.6, 8, 2.6);
+  },
+  /** A top hat, a bow tie, and a flower. */
+  cans(g, p) {
+    box(g, '#2f2635', -8, -35, 16, 16, 1.5);
+    box(g, '#2f2635', -13, -20.5, 26, 3.4, 1.5);
+    box(g, p.cream, -8, -24, 16, 3);
+    poly(g, p.cream, -5, -7, 5, -7, 0, 6);
+    poly(g, p.red, -7, -9.5, 0, -6.5, 7, -9.5, 7, -3, 0, -6, -7, -3);
+    dot(g, p.gold, -7.5, 1, 2.6);
+  },
+  /** A round hat with a strap, and two rows of buttons. */
+  yoyo(g, p) {
+    box(g, p.red, -9, -28, 18, 9, 2);
+    box(g, p.gold, -9, -21.5, 18, 2.4);
+    dot(g, p.gold, 0, -29, 2);
+    box(g, p.red, -7, -6, 14, 12, 2);
+    for (const x of [-3.5, 3.5]) for (const y of [-3, 1, 5]) dot(g, p.gold, x, y, 1.4);
+  },
+  /** A sleeping mask, pushed up, and a pillow under his arm. */
+  foil(g, p) {
+    box(g, p.teal, -11, -22.5, 22, 6, 3);
+    for (const x of [-5, 5]) line(g, p.cream, 1.3, () => { g.moveTo(x - 2.6, -20); g.quadraticCurveTo(x, -17.4, x + 2.6, -20); });
+    for (const x of [-2.5, 6]) box(g, p.zombie, x - 4.5, -18, 9, 4.6); // heavy eyelids
+    box(g, '#2f2635', 7.4, -7.6, 17, 13, 4);
+    box(g, p.cream, 8.6, -6.4, 14.6, 10.6, 3.4);
+  },
+  /** A bow tie, both his hairs combed, and a smile he has been holding. */
+  flash(g, p) {
+    for (const k of [0, 3]) line(g, '#2f2635', 1.5, () => { g.moveTo(-9, -19 - k * 0.4); g.quadraticCurveTo(-1, -27 - k, 9, -19.5 - k * 0.5); });
+    poly(g, p.red, -9, -7, 0, -3, 9, -7, 9, 2, 0, -2, -9, 2);
+    dot(g, p.gold, 0, -2.5, 2);
+    box(g, '#2f2635', -3.4, -10.6, 9.5, 4.2, 2);
+    box(g, '#fff6dc', -2.4, -9.8, 7.5, 2.4, 1);
   },
 };
 export const paintLate = (g: Ctx, p: Palette, item: Lesson) => DRESSED[item](g, p);

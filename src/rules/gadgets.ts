@@ -52,7 +52,7 @@ export function cantUse(r: Raid, id: Gadget): 'none' | 'well' | 'here' | 'nobody
   if (id === 'rocket') return hiding(r) ? 'here' : null;
   if (id === 'toy') return hiding(r) || !DIRS.some((d) => canDrive(r, d)) ? 'here' : null;
   if (id === 'bell') return hiding(r) ? 'here' : DIRS.some((d) => clipOn(r, d)) ? null : 'nobody';
-  if (id === 'flash') return hiding(r) ? 'here' : r.night && r.kit?.dark ? 'dark' : r.zombies.some((z) => canFlash(r, z.at)) ? null : 'nobody';
+  if (id === 'flash') return hiding(r) ? 'here' : r.night && r.kit?.dark ? 'dark' : r.zombies.some((z) => canFlash(r, z.at)) || (r.cupboard && canFlash(r, r.cupboard.at)) ? null : 'nobody';
   if (id === 'soup') return r.hp >= r.hearts ? 'well' : null;
   if (id === 'foam') return hiding(r) || foamy(r, r.at) ? 'here' : null;
   return hiding(r) || !open(tileAt(r, r.at)) || clockAt(r, r.at) || r.marbles.includes(idx(r.at)) || stands(r, r.at) ? 'here' : null;
@@ -161,11 +161,14 @@ export function letGo(r: Raid, d: Dir, ev: Event[]) {
 
 // ---- The sample tile ----
 /** At anybody awake that you can see from where you are. By night it's your own light that bounces off it. */
-export const canFlash = (r: Raid, s: Spot) => !!r.gadgets.flash && !r.over && !hiding(r) && !(r.night && r.kit?.dark) && lit(r, s) && Math.hypot(s.x - r.at.x, s.y - r.at.y) <= FLASH_RANGE && clearLine(r, r.at, s) && r.zombies.some((z) => same(z.at, s) && z.mood !== 'asleep' && !z.blind);
+export const canFlash = (r: Raid, s: Spot) => !!r.gadgets.flash && !r.over && !hiding(r) && !(r.night && r.kit?.dark) && lit(r, s) && Math.hypot(s.x - r.at.x, s.y - r.at.y) <= FLASH_RANGE && clearLine(r, r.at, s) && (r.zombies.some((z) => same(z.at, s) && z.mood !== 'asleep' && !z.blind) || poses(r, s));
+/** Whoever is waiting to have his picture taken, in front of a lesson's cupboard. */
+export const poses = (r: Raid, s: Spot) => r.cupboard?.item === 'flash' && !r.cupboard.past && !r.cupboard.dazed && same(r.cupboard.at, s);
 /** It can't see a thing, and doesn't know why. One that was after you has lost you. */
 export function flash(r: Raid, s: Spot, ev: Event[]) {
   if (!canFlash(r, s)) return false;
   r.gadgets.flash--;
+  if (poses(r, s)) return ev.push({ t: 'dazzled', at: s }), true;
   const z = r.zombies.find((z) => same(z.at, s))!;
   z.blind = BLIND + 1; // this turn counts too
   z.knows = false;

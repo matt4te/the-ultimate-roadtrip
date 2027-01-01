@@ -79,7 +79,7 @@ function practiceTrip() {
   }
   t.crates = n('crates');
   if (q.has('looked')) t.looked = [...SPECIAL]; // nothing in the shops is new to you
-  // `&learn=alarm`, `foam`, `bell`, `rocket` or `toy`: you've just got it, so the next raid teaches it. With several, the last of those goes first. Without it, nothing is left to learn, and raids are as they always were
+  // `&learn=alarm`, `foam`, `bell`, `rocket`, `toy`, `fire`, `cans`, `yoyo`, `foil` or `flash`: you've just got it, so the next raid teaches it. With several, the last of those goes first. Without it, nothing is left to learn, and raids are as they always were
   const learn = (q.get('learn')?.split(',') ?? []).flatMap((s) => LESSONS.filter((id) => id === s));
   t.learned = LESSONS.filter((id) => !learn.includes(id));
   t.unlocked = [...learn];

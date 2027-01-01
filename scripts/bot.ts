@@ -100,14 +100,14 @@ function choose(r: Raid, careful: boolean): Act {
   const after = r.zombies.filter((z) => z.mood === 'chase' && !z.stun).map((z) => apart(z.at, r.at));
   if (r.hp <= Math.max(1, r.hearts - 2) && !after.some((n) => n < 4) && !cantUse(r, 'soup')) return USE.soup;
   // The sample tile, at whoever is after them and close
-  const glare = r.zombies.filter((z) => z.mood === 'chase' && !z.stun && apart(z.at, r.at) < 5 && canFlash(r, z.at)).sort((a, b) => apart(a.at, r.at) - apart(b.at, r.at))[0];
+  const glare = (lent === 'flash' ? [] : r.zombies).filter((z) => z.mood === 'chase' && !z.stun && apart(z.at, r.at) < 5 && canFlash(r, z.at)).sort((a, b) => apart(a.at, r.at) - apart(b.at, r.at))[0];
   if (glare) return `l${idx(glare.at)}`;
   if (after.some((n) => n === 2 || n === 3) && !cantUse(r, 'marbles')) return USE.marbles;
   if (after.some((n) => n > 1 && n < 5) && lent !== 'foam' && !cantUse(r, 'foam')) return USE.foam;
   // The cans on a string, once they're a way off, and the bottle on a string, to a spot like the rocket's. Nobody is drawn off twice
-  const rattles = (least: number) => !!r.cans && apart(r.cans.at, r.at) >= 4 && !r.zombies.some((z) => z.lured) && wouldCome(r, r.cans.at, HEAR_RATTLE).length >= least;
+  const rattles = (least: number) => lent !== 'cans' && !!r.cans && apart(r.cans.at, r.at) >= 4 && !r.zombies.some((z) => z.lured) && wouldCome(r, r.cans.at, HEAR_RATTLE).length >= least;
   const sling = (least: number, off: number[]): Act | null => {
-    if (cantUse(r, 'yoyo') || r.zombies.some((z) => z.lured)) return null;
+    if (lent === 'yoyo' || cantUse(r, 'yoyo') || r.zombies.some((z) => z.lured)) return null;
     const [best] = r.tiles.flatMap((_, i) => (canSling(r, spot(i)) && apart(spot(i), r.at) >= 3 && off.every((o) => apart(spot(i), spot(o)) >= 4) ? [{ i, n: wouldCome(r, spot(i), HEAR_BOTTLE).length }] : [])).filter((o) => o.n >= least).sort((a, b) => b.n - a.n);
     return best ? `y${best.i}` : null;
   };
@@ -135,15 +135,27 @@ function choose(r: Raid, careful: boolean): Act {
   const done = r.turn > 160 || (grab && r.pal!.sent && !r.pal!.has) || (!LOOT.some((l) => fits(r, l)) && !(r.racks.length && r.panel && !r.gotPanel) && !(r.dance && r.carkey && !r.gotCarKey)) || (careful && r.hp === 1);
   const goals = new Set<number>();
   // A lesson's cupboard: the clock goes down where the sleeper hears it, a few steps off. Once he's gone it's a shelf like any other
-  const waits = !done && !grab && r.cupboard && !r.cupboard.up && !r.cupboard.past && !cantUse(r, r.cupboard.item) ? r.cupboard : null;
+  const waits = !done && !grab ? waiting(r) : null;
   if (waits && !after.length) {
     const { item, at } = waits;
     const near = (s: Spot) => inEarshot(waits, s);
     if (item === 'alarm') {
-      if (near(r.at) && apart(at, r.at) >= 4) return USE.alarm;
+      if (near(r.at) && apart(at, r.at) >= 4 && !cantUse(r, 'alarm')) return USE.alarm;
+    } else if (item === 'fire') {
+      if (near(r.at) && apart(at, r.at) >= 3 && !cantUse(r, 'fire')) return USE.fire;
+    } else if (item === 'foil') {
+      if (near(r.at) && apart(at, r.at) >= 3 && !cantSpread(r)) return 'gb';
+    } else if (item === 'cans') {
+      if (r.cans ? near(r.cans.at) && apart(r.cans.at, r.at) >= 2 : false) return 'gr';
+      if (near(r.at) && apart(at, r.at) >= 4 && !cantUse(r, 'cans')) return USE.cans;
+    } else if (item === 'yoyo') {
+      const to = r.tiles.findIndex((_, i) => canSling(r, spot(i)) && near(spot(i)) && apart(spot(i), at) >= 4 && apart(spot(i), r.at) >= 3);
+      if (to >= 0) return `y${to}`;
+    } else if (item === 'flash') {
+      if (apart(inFront(waits), r.at) <= 1 && canFlash(r, at)) return `l${idx(at)}`;
     } else if (item === 'foam') {
       if (foamy(r, r.at) && same(r.at, inFront(waits))) return 'N';
-      if (same(r.at, inFront(waits))) return USE.foam;
+      if (same(r.at, inFront(waits)) && !cantUse(r, 'foam')) return USE.foam;
     } else if (item === 'rocket') {
       const far = r.tiles.flatMap((_, i) => (canLaunch(r, spot(i)) && near(spot(i)) && apart(spot(i), at) >= 5 && apart(spot(i), r.at) >= 4 ? [i] : []));
       if (far.length) return `b${far[0]}`;
@@ -156,8 +168,9 @@ function choose(r: Raid, careful: boolean): Act {
     }
     if (item !== 'bell') goals.add(idx(inFront(waits)));
   }
-  // In the foam, and nose to nose with the guard
+  // Nose to nose with one who can't see you, and on the way there while he sees spots
   if (canReachPast(r)) return 'N';
+  if (r.cupboard?.dazed && !r.cupboard.past) goals.add(idx(inFront(r.cupboard)));
   if (!done && r.pal && !r.pal.sent) r.tiles.forEach((t, i) => (t === 'D' || t === 'K' || ((t === 'B' || t === 'A') && r.finds[i]?.length)) && goals.add(i));
   if (!done && !grab) r.tiles.forEach((t, i) => (searchable(t) && r.finds[i]?.length && !(LOOT.includes(r.finds[i][0] as Loot) && !fits(r, r.finds[i][0] as Loot)) && !(r.finds[i][0] === 'bandage' && r.hp >= HEARTS) && !(r.finds[i][0] === 'bottle' && r.bottles >= 3) || (t === 'G' && r.fuse && !r.power) || (t === 'K' && r.key) || (t === 'B' && fits(r, 'parts'))) && goals.add(i));
   // What a bite knocked loose, and the vending machine for as long as they have a heart to spare after it: careful ones keep two
@@ -219,10 +232,10 @@ function choose(r: Raid, careful: boolean): Act {
   const empty = r.foil && inviting(r, r.foil.at) ? r.foil.at : null;
   if (careful && empty && apart(empty, r.at) >= 3 && canThrow(r, empty) && !r.zombies.some((z) => z.lured) && wouldCome(r, empty, HEAR_BOTTLE).length) return `t${idx(empty)}`;
   const desert = !!SITES[r.site ?? 'gas'].desert;
-  if (careful && !done && !grab && goals.size && !cantSpread(r) && !after.length && (desert || r.bottles) && r.zombies.some((z) => z.mood === 'calm' && apart(z.at, r.at) <= 6 && apart(z.at, r.at) > 1) && !safe()) return 'gb';
+  if (careful && !done && !grab && goals.size && lent !== 'foil' && !cantSpread(r) && !after.length && (desert || r.bottles) && r.zombies.some((z) => z.mood === 'calm' && apart(z.at, r.at) <= 6 && apart(z.at, r.at) > 1) && !safe()) return 'gb';
   // By night a fire can, where somebody is near enough to see it, and the cans as soon as there's room for them
-  if (careful && !done && !grab && !cantUse(r, 'fire') && !r.fires.some((f) => apart(f, r.at) < 6) && r.zombies.some((z) => z.mood === 'calm' && apart(z.at, r.at) <= 6)) return USE.fire;
-  if (careful && !done && !grab && !cantUse(r, 'cans') && r.turn > 3 && r.zombies.some((z) => z.mood === 'calm' && apart(z.at, r.at) <= 6)) return USE.cans;
+  if (careful && !done && !grab && lent !== 'fire' && !cantUse(r, 'fire') && !r.fires.some((f) => apart(f, r.at) < 6) && r.zombies.some((z) => z.mood === 'calm' && apart(z.at, r.at) <= 6)) return USE.fire;
+  if (careful && !done && !grab && lent !== 'cans' && !cantUse(r, 'cans') && r.turn > 3 && r.zombies.some((z) => z.mood === 'calm' && apart(z.at, r.at) <= 6)) return USE.cans;
   // With zombies in the way of everything, the nearest tap they can get to, unless there's foam out
   if (careful && !done && !grab && goals.size && r.tiles.includes('X') && process.env.TAPS !== 'none' && !r.foams.length && !safe()) {
     const near = r.tiles.flatMap((t, i) => (t === 'X' && !tapUsed(r, spot(i)) && wayTo(r, r.at, spot(i), (s) => bad.has(idx(s)) || zAt.has(idx(s))) ? [i] : [])).sort((a, b) => apart(spot(a), r.at) - apart(spot(b), r.at));

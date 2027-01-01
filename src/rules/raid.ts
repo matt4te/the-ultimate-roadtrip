@@ -198,7 +198,7 @@ export type Event =
   | { t: 'tapped' | 'foaming' | 'drained' | 'squirted' | 'sunk'; at: Spot } // a tap is opened, is still at it, or has nothing left. Foam out of a bottle, and foam that's gone
   | { t: 'tilted' | 'boxon' | 'boxoff'; at: Spot; id: number; moved: number[] } // a rack at the solar farm, or its power box, and who has to move for it
   | { t: 'allcold' | 'cold'; at: Spot } // no box is on any more. And a box you walk into
-  | { t: 'guarded' | 'overslept' | 'reachedpast'; at: Spot } | { t: 'offtowork'; id: number; at: Spot } // somebody is in front of the cupboard, or has what he was waiting for, or sees only foam. And he's off
+  | { t: 'guarded' | 'overslept' | 'reachedpast' | 'dazzled'; at: Spot } | { t: 'counted'; at: Spot; n: number } | { t: 'offtowork'; id: number; at: Spot } // somebody is in front of the cupboard, or has what he was waiting for, or sees only foam. And he's off
   | { t: 'song' | 'nocoin' | 'stamped'; at: Spot } // the jukebox gets a scrap, or you have none. And a step that something was in the way of
   | { t: 'slipped'; id: number; at: Spot } // a zombie, on the marbles
   | { t: 'drowned'; at: Spot; from: Noise } // a noise nobody heard, for the rain

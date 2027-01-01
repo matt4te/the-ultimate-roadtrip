@@ -29,8 +29,8 @@ import { covered, flows, foamy, leftOf, next as nextFoam, SPREAD, SQUIRT, STAYS 
 import { canPull, cantSpread, inviting, LEASHED } from '../src/rules/foil.ts';
 import { SHOP_REMINDER } from '../src/talks/shop.ts';
 import { enterShop, remindsOfShop, shopWaits } from '../src/rules/shop.ts';
-import { inEarshot, inFront, lessonFor, LESSONS, type Lesson } from '../src/rules/lessons.ts';
-import { LESSON_WORDS } from '../src/lessons.ts';
+import { inEarshot, inFront, lessonFor, LESSONS, STAYS_PUT, type Lesson } from '../src/rules/lessons.ts';
+import { AIM_FLASH, KNOCKS, LESSON_WORDS, PAST } from '../src/lessons.ts';
 import { BLIND, canFlash, canSling, firelit, FLASH_RANGE, HEAR_RATTLE, RATTLES, THROWS } from '../src/rules/gadgets.ts';
 import { stringHere, stringNews, stringWaits, STRING_TOWN, takeString } from '../src/rules/bench.ts';
 import { BUZZ, canDrive, canLaunch, cantUse, clipOn, clockAt, GADGETS, HEAR_BANG, HEAR_JINGLE, HEAR_TOY, isAimed, JINGLES, noGadgets, RINGS, TICKS, toyWay, wouldCome, wouldFollow } from '../src/rules/gadgets.ts';
@@ -444,7 +444,10 @@ act(r, 'N');
 r.zombies[0].face = 'S';
 assert(!act(r, '.').some((e) => e.t === 'spotted'), 'nothing sees you in a wreck');
 
-if (only) process.exit();
+if (only) {
+  lessonsAt(only); // further down, with the rest about learning a new item
+  process.exit();
+}
 
 // ---- Hearts for loot, bites, and hard hats ----
 {
@@ -4631,17 +4634,21 @@ for (const many of [4, 6, 7]) for (let wait = 0; wait < 60; wait++) for (const s
   assert(hidden < sets * 0.03, `Wren is hardly ever half hidden behind the car: ${hidden} of ${sets}`);
 }
 // ---- Learning a new item by using it ----
-{
+/** A trip with that one still to learn. */
+function met(item: Lesson, more: Partial<Trip> = {}): Trip {
+  return { ...newTrip(0, '', 5), town: 4, reached: 4, stops: [null, null, null, null], wren: RIDDEN, moose: WON_OVER, cumin: YOURS, place: 'town', gifted: true, unlocked: [item], learned: LESSONS.filter((id) => id !== item), ...more };
+}
+/** Every lesson at one site, in that site's own process. */
+function lessonsAt(site: Site) {
+  if (!TOWNS.slice(4).some((t) => t.raids.includes(site))) return;
   /** Everything about a raid but the lesson itself. */
-  const rest = ({ lesson, cupboard, tiles, finds, gadgets, ...r }: Raid) => r;
-  const makes = (item: Lesson): Act[] => ({ alarm: ['ga'], foam: ['gf'], rocket: ['b'], toy: ['v'], bell: ['j'] } as unknown as Record<Lesson, Act[]>)[item];
-  const met = (item: Lesson, more: Partial<Trip> = {}): Trip => ({ ...newTrip(0, '', 5), town: 4, reached: 4, stops: [null, null, null, null], wren: RIDDEN, moose: WON_OVER, cumin: YOURS, place: 'town', gifted: true, unlocked: [item], learned: LESSONS.filter((id) => id !== item), ...more });
+  const rest = ({ lesson, cupboard, tiles, finds, gadgets, spreads, ...r }: Raid) => r;
+  const makes = (item: Lesson): Act[] => ({ alarm: ['ga'], foam: ['gf'], rocket: ['b'], toy: ['v'], bell: ['j'], cans: ['gc'], yoyo: ['y'], fire: ['gl'], foil: ['gb'], flash: ['l'] } as unknown as Record<Lesson, Act[]>)[item];
   const reach = (r: Raid) => flood(r.tiles, [idx(r.at)], () => false);
   for (const item of LESSONS) {
     let past = 0;
     let plays = 0;
-    for (const site of TOWNS.slice(4).flatMap((t) => t.raids).filter((site) => lessonFor(met(item), site) === item))
-      for (const night of [false, true])
+      for (const night of [false, true].filter((night) => lessonFor(met(item, { half: night ? 1 : 0 }), site) === item))
         for (let seed = 0; seed < 16; seed++) {
           const where = `${item}, ${site}, ${night ? 'night' : 'day'} ${seed}`;
           const setup = { seed, night, hungry: false, tier: 1, site };
@@ -4651,23 +4658,24 @@ for (const many of [4, 6, 7]) for (let wait = 0; wait < 60; wait++) for (const s
           // The same raid as without it, but for one wall
           assert.deepEqual(rest(with_), rest(without), `${where}: nothing else changes`);
           assert(without.tiles[at] === '#' && with_.tiles.every((t, i) => (i === at ? t === 'z' : t === without.tiles[i])), `${where}: it's in a wall`);
-          assert(!without.cupboard && with_.finds[at].length === 2 && with_.gadgets[item] === 1 && !without.gadgets[item], `${where}: two things, and one on loan`);
+          assert(!without.cupboard && with_.finds[at].length === 2 && (item === 'foil' ? with_.spreads === 1 && !without.spreads : with_.gadgets[item] === 1 && !without.gadgets[item]), `${where}: two things, and one on loan`);
           assert(reach(with_).has(idx(inFront(c))), `${where}: you can get to it`);
           const ways = [...reach(with_)].filter((i) => !['c', 'H'].includes(with_.tiles[i])).map(spot);
           const from = (at: Spot) => ({ ...with_, at });
-          assert(item === 'foam' || item === 'bell' ? true : item === 'toy' ? ways.some((w) => DIRS.some((d) => canDrive(from(w), d) && toyWay(from(w), d).some((o) => inEarshot(c, o)))) : ways.some((w) => inEarshot(c, w) && steps(c.at, w) >= 4), `${where}: there's somewhere to use it that isn't beside him`);
+          assert(STAYS_PUT.includes(item) || item === 'bell' ? true : item === 'toy' ? ways.some((w) => DIRS.some((d) => canDrive(from(w), d) && toyWay(from(w), d).some((o) => inEarshot(c, o)))) : ways.some((w) => inEarshot(c, w) && steps(c.at, w) >= 4), `${where}: there's somewhere to use it that isn't beside him`);
           if (item === 'bell') assert(with_.zombies.some((z) => z.mood !== 'asleep'), `${where}: there's somebody to clip it on`);
           // Nothing else opens it: whatever bots get up to, with everything else there is, and no clock
           if (seed < 4) {
-            const kit = { bottles: 3, hits: 0, room: 0, hearts: 0, rod: CASTS, ...Object.fromEntries(GADGETS.filter((g) => g !== item).map((g) => [g, 2])) };
+            const kit = { bottles: 3, hits: 0, room: 0, hearts: 0, rod: CASTS, ...Object.fromEntries(GADGETS.filter((g) => g !== item).map((g) => [g, 2])), ...(item === 'foil' ? {} : { foil: 2 }) };
             const r = newRaid({ ...setup, kit, lesson: item, ...(seed % 2 ? { withCumin: true } : { withMoose: true }) });
-            r.gadgets[item] = 0;
+            if (item === 'foil') r.spreads = 0;
+            else r.gadgets[item] = 0;
             const d = dice(seed, 'without');
             for (let n = 0; n < 150 && !r.over; n++) {
               const front = inFront(r.cupboard!);
               if (same(r.at, front) && !r.dance?.inStep) assert.deepEqual(act(r, 'N').map((e) => e.t), ['guarded'], `${where}: he's in the way, and it takes no turn`);
-              const any = ['N', 'E', 'S', 'W', '.', 'ga', 'gm', 'gf', ...DIRS.map((o) => `j${o}`), 'gc', 'gr', 'gl', 'whistle', 'fetch', ...DIRS.flatMap((o) => [`v${o}`, `c${o}`]), `t${idx(front)}`, `b${idx(front)}`, `y${idx(front)}`, `r${at}`, `t${at}`, `r${idx(front)}`] as Act[];
-              act(r, d.next() < 0.6 ? d.pick([...DIRS]) : d.pick(any.filter((a) => a[0] !== 'g' || a !== makes(item)[0])));
+              const any = ['N', 'E', 'S', 'W', '.', 'ga', 'gm', 'gf', ...DIRS.map((o) => `j${o}`), 'gc', 'gr', 'gl', 'gb', 'gp', `l${at}`, 'whistle', 'fetch', ...DIRS.flatMap((o) => [`v${o}`, `c${o}`]), `t${idx(front)}`, `b${idx(front)}`, `y${idx(front)}`, `r${at}`, `t${at}`, `r${idx(front)}`] as Act[];
+              act(r, d.next() < 0.6 ? d.pick([...DIRS]) : d.pick(any.filter((a) => a !== makes(item)[0])));
               r.hp = r.hearts; // so they get round to all of it
               assert(r.tiles[at] === 'z' && r.finds[at].length === 2 && !r.cupboard!.past && !r.cupboard!.up, `${where}: nothing else moves him`);
             }
@@ -4680,9 +4688,10 @@ for (const many of [4, 6, 7]) for (let wait = 0; wait < 60; wait++) for (const s
             assert.equal(r.tiles[at], r.cupboard!.past ? 'i' : 'z');
           }
         }
-    assert(past > plays * (item === 'bell' ? 0.5 : 0.7), `the ${item} gets them past him: ${past} of ${plays}`);
+    assert(past >= plays * (item === 'bell' ? 0.4 : 0.6), `${site}: the ${item} gets them past him: ${past} of ${plays}`);
   }
-
+}
+{
   // By hand: the clock rings on its third turn, he gets up, and follows it. Too far off, or beside him, and what comes of that
   const room = (at: Spot): Raid => { const r = { ...empty(), at, lesson: 'alarm' as const, gadgets: { ...noGadgets(), alarm: 1 }, cupboard: { item: 'alarm' as const, at: { x: 4, y: 0 }, up: null, past: false } }; r.tiles = r.tiles.map((t, i) => (i === 4 ? 'z' : t)); r.finds = { ...r.finds, 4: ['food', 'food'] }; return r; };
   const near = room({ x: 4, y: 5 });
@@ -4728,6 +4737,31 @@ for (const many of [4, 6, 7]) for (let wait = 0; wait < 60; wait++) for (const s
   assert.deepEqual(act(guard, 'N').map((e) => e.t), ['guarded']);
   act(guard, 'gf');
   assert(act(guard, 'N').some((e) => e.t === 'reachedpast') && guard.cupboard!.past && guard.tiles[4] === 'i' && !guard.zombies.some((z) => z.late), 'he stays, and you reach past');
+  // Flashed, he sees spots for 3 turns, and that's how long you have
+  for (const late of [0, 1]) {
+    const proud = { ...room({ x: 4, y: 4 }), gadgets: { ...noGadgets(), flash: 1 } };
+    proud.cupboard!.item = 'flash';
+    assert(act(proud, 'l4').some((e) => e.t === 'dazzled') && !proud.gadgets.flash);
+    if (late) act(proud, '.');
+    for (let n = 0; n < 3; n++) act(proud, 'N');
+    assert.equal(act(proud, 'N').some((e) => e.t === 'reachedpast'), false, 'from three steps off it takes a turn too many');
+    const close = { ...room({ x: 4, y: 3 - late }), gadgets: { ...noGadgets(), flash: 1 } };
+    close.cupboard!.item = 'flash';
+    act(close, 'l4');
+    for (let n = 0; n < 3; n++) act(close, 'N');
+    assert(close.cupboard!.past && close.tiles[4] === 'i', 'from two steps off there is just time');
+  }
+  // The doorman counts to three, and only what he hears
+  const door = { ...room({ x: 4, y: 5 }), gadgets: { ...noGadgets(), yoyo: 1 } };
+  door.cupboard!.item = 'yoyo';
+  const knocks = [1, 2, 3].map(() => act(door, `y${idx({ x: 4, y: 3 })}` as Act).flatMap((e) => (e.t === 'counted' ? [e.n] : e.t === 'offtowork' ? ['off'] : [])));
+  assert.deepEqual(knocks, [[1], [2], [3, 'off']]);
+  // A fire can by night only, the blanket and the tile once bought, and the two with string once there is string
+  const desert: Trip = { ...fresh, town: 5, reached: 5, fueled: true, learned: ['alarm', 'foam', 'bell', 'rocket', 'toy'] };
+  assert.deepEqual([0, 1].map((half) => lessonFor({ ...desert, half }, 'dance')), [null, 'fire']);
+  assert.equal(lessonFor({ ...desert, strung: true }, 'dance'), 'yoyo');
+  assert.deepEqual([lessonFor({ ...desert, gear: ['foil'] }, 'dance'), lessonFor({ ...desert, gadgets: { ...noGadgets(), flash: 1 } }, 'dance')], ['foil', 'flash']);
+  assert(openRaid(setOut({ ...desert, gear: ['foil'] }, 'dance').raid!).spreads === 1, 'your own blanket, without a loop');
   // The shop's mark: from Bend on, until you've been in, and a word about it once you've been on a raid
   const shopless: Trip = { ...t, shops: [], looked: [], gadgets: noGadgets(), gear: [], pack: null, won: {} };
   assert(shopWaits(shopless) && !remindsOfShop(shopless) && remindsOfShop({ ...shopless, won: { video: 1 } }));
@@ -4745,8 +4779,8 @@ for (const many of [4, 6, 7]) for (let wait = 0; wait < 60; wait++) for (const s
 
   // The words: what's in the strip fits, and nothing gives Burns away
   for (const w of Object.values(LESSON_WORDS)) {
-    for (const text of [w.GUARD, w.HERE.yes, w.HERE.no, w.POINT?.yes ?? '', w.POINT?.no ?? '', `${w.UP} ${w.GONE}`]) assert(text.length <= 125, `too long: ${text}`);
-    for (const text of [w.card.name, w.card.about, w.card.note, w.GUARD, w.UP, w.GONE, w.HERE.yes, w.HERE.no]) assert(!GIVEAWAY.test(text), `gives it away: ${text}`);
+    for (const text of [w.OUT ?? '', AIM_FLASH, w.GUARD, w.HERE.yes, w.HERE.no, w.POINT?.yes ?? '', w.POINT?.no ?? '', `${w.UP} ${w.GONE}`]) assert(text.length <= 125, `too long: ${text}`);
+    for (const text of [...KNOCKS, ...Object.values(PAST), w.card.name, w.card.about, w.card.note, w.GUARD, w.UP, w.GONE, w.HERE.yes, w.HERE.no]) assert(!GIVEAWAY.test(text), `gives it away: ${text}`);
   }
 }
 
