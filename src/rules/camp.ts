@@ -108,8 +108,8 @@ export function roomFor(c: Camp, who: readonly Spot[]) {
   return fair(full, can) && [...who.filter((s) => them.includes(at(s))), ...(c.back ? [c.back] : [])].every((s) => DIRS.some((d) => can.has(at({ x: s.x + STEP[d].x, y: s.y + STEP[d].y }))));
 }
 
-/** Right behind the car, or the potato, only a head shows. Nobody stands there if there's another place nearly as good. */
-export const behindCar = (c: Camp, s: Spot) => ['car', 'spud'].includes(thingAt(c, { x: s.x, y: s.y + 1 }) ?? '');
+/** Right behind the car, the potato or what the car pulls, only a head shows. Nobody stands there if there's another place nearly as good. */
+export const behindCar = (c: Camp, s: Spot) => ['car', 'spud'].includes(thingAt(c, { x: s.x, y: s.y + 1 }) ?? '') || (!!c.back && s.x === c.back.x && s.y + 1 === c.back.y);
 
 export function makeCamp(seed: number, town = 0): Camp {
   for (let n = 0; ; n++) {

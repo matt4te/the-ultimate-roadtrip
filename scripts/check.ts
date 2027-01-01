@@ -4597,6 +4597,7 @@ for (const many of [4, 6, 7]) for (let wait = 0; wait < 60; wait++) for (const s
     return who;
   };
   let hidden = 0;
+  let behind = 0; // the still, where only a head shows too
   let sets = 0;
   for (const [town, { name }] of TOWNS.entries())
     for (let seed = 0; seed < 30; seed++) {
@@ -4622,9 +4623,22 @@ for (const many of [4, 6, 7]) for (let wait = 0; wait < 60; wait++) for (const s
           assert(full.cells.every((t, i) => (t ? !isUsable(t) || near1({ x: i % c.w, y: Math.floor(i / c.w) }) : can.has(i))), `${where}: and everything else is in reach`);
           sets++;
           if (who.wren && thingAt(c, { x: who.wren.x, y: who.wren.y + 1 }) === 'car') hidden++;
+          if (c.back && [who.moose, who.cumin, who.wren].some((s) => s && s.x === c.back!.x && s.y + 1 === c.back!.y)) behind++;
         }
     }
   assert(hidden < sets * 0.03, `Wren is hardly ever half hidden behind the car: ${hidden} of ${sets}`);
+
+  // ---- Found in the rehearsal for the whole playtest ----
+  assert(behind < sets * 0.02, `and hardly anybody is half hidden behind the still: ${behind} of ${sets}`);
+  // Dad's star lady can only have seen you once you've been out at night
+  const nights = (t: Trip) => [0, 1, 2, 3, 4, 5, 6, 7].map((n) => LOOKS[4].camp.radio({ ...t, half: n * 2 + 1 }));
+  const inBend: Trip = { ...newTrip(4, 'Riley', 5), town: 4, reached: 4 };
+  assert(!nights(inBend).some((s) => /star lady saw you/.test(s)) && nights({ ...inBend, won: { video: 1 } }).some((s) => /star lady saw you/.test(s)));
+  // Nobody says what stopped being true: that Dad can't hear you, that there's no car yet, or that there are trees around the barn
+  for (const [id, last] of [['radio', 1], ['driver', 1], ['squirrel', 4]] as const) {
+    const only = TALKS.filter((k) => k.id === id);
+    for (let town = 0; town < 7; town++) assert.equal(!!nextTalk({ ...newTrip(4, 'Riley', 5), town, reached: town, moose: 3, half: 2 }, 'moose', only), town <= last, `${id} in town ${town}`);
+  }
 }
 await others;
 console.log('Rules: all good');

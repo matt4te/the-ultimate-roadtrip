@@ -21,7 +21,7 @@ Words and moves: `SCENES` in `src/talks/together.ts`. When: `src/rules/together.
 ## How near they sit
 **No line in the game may mention it.** `nearness()` goes from 0 to 3: one for every other scene, from the next half-day on, and one for Cumin's story.
 - At 0 Moose sits where he always does. From 1 he gives up the bike's basket, and `sitBy()` puts him 3, 2, then 1 step away, in the same row if there's room. At 3 he leans in a little.
-- `dogSeat()` picks a tile for Cumin that has room beside it, so there's always a place for Moose.
+- `dogSeat()` picks a tile for Cumin that has room beside it, so there's always a place for Moose. He keeps out from behind the car and the still (`behindCar()` in `src/rules/camp.ts`), where you'd only see his head.
 - Not in a town where it rains: there Moose stays under cover.
 
 ## In Bend

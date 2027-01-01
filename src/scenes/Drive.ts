@@ -527,7 +527,7 @@ export class Drive extends Phaser.Scene {
         else letThrough(d);
       }
       hint.textContent = hints();
-      hint.classList.toggle('held', held && d.stop !== 'there');
+      hint.classList.toggle('held', d.over || (held && d.stop !== 'there')); // once you're there, it has nothing more to say
     });
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.thumb.destroy());
     this.cameras.main.fadeIn(350, 21, 18, 40);

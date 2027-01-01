@@ -446,7 +446,7 @@ Burns' two upgrades: bag + string is a drawstring, and the first bite of each ra
 - The list of goals says “Get the car running”, so the still stays a surprise.
 
 **Bend's street** (built). Matt chose to keep both people at night, on 2026-12-30. All the words are first drafts, and so is the rest:
-- **At night** (agreed): the lady from Dad's radio, who names the stars after her cats, in a lawn chair with her radio. She knows who you are, because Dad talks about you, and she named a star after you. And somebody on a ladder who is putting up the googly eyes, and denies it. They sell nothing.
+- **At night** (agreed): the lady from Dad's radio, who names the stars after her cats, in a lawn chair with her radio. She knows who you are, because Dad talks about you, and she named a star after you. Once you've been on a raid in Bend, Dad says on the radio that she saw you go by (first draft). And somebody on a ladder who is putting up the googly eyes, and denies it. They sell nothing.
 - **By day:** somebody in an inner tube in the middle of the road, waiting for the river.
 - **The sculptures:** a deer, a ball called Doug, a salmon and a knot. Tap one and its eyes roll.
 - **The shop** is called “Leave No Trace”. It sells the trekking poles and the bear bell.

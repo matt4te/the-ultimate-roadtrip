@@ -70,9 +70,15 @@ export function watchKeyboard() {
   visualViewport?.addEventListener('resize', back);
 }
 
-/** Replaces what's over the game with this scene's own. */
+let laidOut = '';
+const measure = () => Object.values(screenSize()).join('x');
+/** Whether the screen has another size than the one the scene was laid out for. */
+export const outgrown = () => measure() !== laidOut;
+
+/** Replaces what's over the game with this scene's own. Every scene calls it as it starts, so this is the size it was laid out for. */
 export function show(...kids: (Node | null)[]) {
   stopTyping(root);
+  laidOut = measure();
   root.replaceChildren(...kids.filter((k) => k !== null));
 }
 

@@ -15,7 +15,7 @@
 
 ## Art and layout
 - `src/art.ts` draws everything on canvases, in `DAY` or `NIGHT` colors, with a tile 50 units wide. Scenes turn those into textures as they start.
-- The game is at least 1080x1920 and grows with the screen's shape (`Scale.EXPAND`). A new screen size restarts the scene (`src/main.ts`), so a scene must be able to start again from the save at any moment.
+- The game is at least 1080x1920 and grows with the screen's shape (`Scale.EXPAND`). A screen size other than the one it was laid out for (`outgrown()` in `src/ui.ts`) restarts the scene (`src/main.ts`), so a scene must be able to start again from the save at any moment.
 - Text and buttons are page elements (`src/ui.ts`, `src/style.css`). The camp and the raids fit their board below what `readouts()` puts at the top.
 
 ## The town
@@ -259,7 +259,7 @@ Only to look at, by the tent where `fire` is true in `TOWNS`: lit at night, and 
 
 Nothing on the page can be selected except in fields (`src/style.css`). Handle keys with `addEventListener`: an `onkeydown` that returns false cancels the key, which once made the name field refuse every letter.
 
-**The phone's keyboard** can shrink `innerHeight`, and pushes the page up to show the field, where it may stay if the field is taken away. So lay scenes out by `screenSize()` or `space()`, never `innerHeight`. `show()` and closing a panel end the typing first, and `watchKeyboard()` puts the page back once the keyboard is gone (all in `src/ui.ts`). To test it on a computer, focus the field, make `innerHeight` return 476, give the page extra height, and scroll it down.
+**The phone's keyboard** can shrink `innerHeight`, and pushes the page up to show the field, where it may stay if the field is taken away. So lay scenes out by `screenSize()` or `space()`, never `innerHeight`. `show()` and closing a panel end the typing first, and `watchKeyboard()` puts the page back once the keyboard is gone (all in `src/ui.ts`). On phones where it makes the whole page shorter, the intro can start while it's still on its way out, so `show()` remembers the size it was laid out for, and `relayout()` compares with that. To test it on a computer, focus the field, make `innerHeight` return 476, give the page extra height, and scroll it down.
 
 ## Testing in the preview pane
 A hidden pane runs at 2 to 12 frames a second, so wait a few seconds between scripted steps. Port 5174 may be another session's copy of the game: if so, run your own on another port. If steps still get lost, run `window.requestAnimationFrame = (cb) => setTimeout(() => cb(performance.now()), 16)` in the page, then take a screenshot to set it going.

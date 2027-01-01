@@ -68,6 +68,11 @@ button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px
 /* On a raid */
 .hearts { display: flex; gap: 3px; margin-top: 3px; align-items: center; }
 .hearts b { margin-left: 8px; font-size: 15px; line-height: 1; }
+/* It can be long, so it runs on below the menu button, which makes room at the top */
+.head:has(.hearts) { position: relative; align-items: start; }
+.head:has(.hearts) > :first-child { flex: 1; }
+.head:has(.hearts) > :first-child > :not(.hearts) { margin-right: 92px; }
+.head:has(.hearts) .menu { position: absolute; top: var(--top); right: 14px; }
 .hearts i { width: 17px; height: 16px; background: var(--red); clip-path: path('M8.5 15 C-4 7 1.5 -2 8.5 3 C15.5 -2 21 7 8.5 15Z'); }
 .hearts i.coat { background: var(--gold); } /* from the storm coat: the last to go */
 .hearts i.gone { background: var(--cream); opacity: .25; }

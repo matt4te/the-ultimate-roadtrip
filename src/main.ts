@@ -17,7 +17,7 @@ import { Shade } from './scenes/Shade.ts';
 import { Title } from './scenes/Title.ts';
 import { Town } from './scenes/Town.ts';
 import { initSound } from './sound.ts';
-import { screenSize, watchKeyboard } from './ui.ts';
+import { outgrown, watchKeyboard } from './ui.ts';
 
 initSound();
 loadTrip();
@@ -38,16 +38,13 @@ const game = new Phaser.Game({
 });
 
 // A new screen size lays the scene out again. The phone's keyboard also changes the size, so not while typing or in a panel.
+// It goes by the size the scene was laid out for: the intro can start while the keyboard is still on its way out.
 let timer = 0;
-const measure = () => Object.values(screenSize()).join('x');
-let size = measure();
 const relayout = () => {
   clearTimeout(timer);
   timer = window.setTimeout(() => {
     if (document.querySelector('.panel')) return relayout();
-    const now = measure();
-    if (now === size) return;
-    size = now;
+    if (!outgrown()) return;
     game.scale.refresh();
     for (const s of game.scene.getScenes(true)) s.scene.restart();
   }, 250);
