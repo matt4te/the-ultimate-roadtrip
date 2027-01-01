@@ -130,6 +130,9 @@ What waits for Matt to play it, gathered from the sections above and below.
 - [ ] The solar sidecar, in Burns: how Dad comes back, whether 5 parts and 10 scrap is a fair price, and whether charged batteries make nights too easy
 - [ ] Burns from start to finish, now on a real trip: does food feel tight? A raid brings about 1.7, against 3.1 in Bend. Bots take 8 raids with the shop's help, and 18 for the food alone without it. Also the new lines about the solar sidecar
 - [ ] Burns' road out, by day and by night: whether doing nothing is funny, and how the fan sounds, which nobody has judged yet
+- [ ] The string gadgets, in Burns: are the cans, the bottle on a string and the fire can worth their loop, and how do they sound? Nobody has judged the sounds yet. Bots that throw the bottle carelessly at the solar farm get home in 68% of raids, against 87% without it
+- [ ] The foil blanket, in Burns: does it earn its loop? Bots get home a little less often with it, because they only spread it when cornered. If it feels weak, zombies notice it from farther away first. Also the solar tile, and the words of both
+- [ ] The drive to Boise and its camp, on practice links: how steering out of the shadows feels, and the words
 - [ ] Then decide whether "Rethink how raids play" should come sooner. Not before
 
 ## Small additions
@@ -154,6 +157,7 @@ Any time, beside bigger work. The first three came from comparing the game with 
 - [x] On Portland's map, Portland's own name runs slightly past the frame on 375 px wide phones
 - [ ] On a raid, the line at the top wraps to two when it's long, such as “Bat 15 · Moose hiding”
 - [ ] Dad mentions on the radio that the lady who names the stars has met you, on Bend's street at night
+- [ ] Cumin can sit half hidden behind the still, at any camp that has one
 - [x] In Burns, the solar saleswoman reacts once her first customer has a panel
 - [x] Moose and Cumin each get a conversation about the solar sidecar
 
@@ -192,10 +196,11 @@ Bend, where crafting starts: bring your own trick. Designed with Matt on 2026-12
 - [x] The road out, where Wren's toy car leads the zombies off the roundabout, and Bend's postcard
 - [x] Open Bend for real trips
 - [x] Wren's friendship at level 3: the big rig story, the gadgets she leaves you, and talks about Bend and the workbench. Then her second scene, where Moose sits on the tool she needs
+- [ ] A reminder to visit the gear shop, because Bend is a short stop (Matt, 2027-01-01). Claude suggests a marker on the shop until you've been in, and a line from whoever is with you before the second raid. Together with learning new items, under “The shape of the journey”
 - [ ] After the video store: an overdue tape at camp, with a late fee that keeps growing
 
 ## Sixth town
-Burns: everyone wants to be comfortable. By day the zombies look for shade, and by night for warmth. Designed with Matt on 2026-12-30 (details in `docs/DESIGN.md`). Real trips can go there and finish it since 2027-01-01. String is still to come.
+Burns: everyone wants to be comfortable. By day the zombies look for shade, and by night for warmth. Designed with Matt on 2026-12-30 (details in `docs/DESIGN.md`). All of it is built, and real trips can go there and finish it since 2027-01-01.
 - [x] Design it with Matt
 - [x] The ride there, with the hitchhiker nobody lets in and the card that introduces hitchhikers, its camp in the round barn, and Dad's first call
 - [x] Its street by day and night: the solar saleswoman's shop, the town poet, the lady with the last ice cube, the ball of string, and the haystack to search. The shop also needs words for the trekking poles, which it sells to anyone who skipped them
@@ -203,16 +208,16 @@ Burns: everyone wants to be comfortable. By day the zombies look for shade, and 
 - [x] The dance hall: do the zombies' line dance, and they take you for one of them. Practice links only
 - [x] The SUV, first half: the dance hall's key stays yours, and Wren builds the car from it, 2 parts and the hatchback. Then the dead battery, Dad's radio going quiet, and the shopkeeper's pitch, which opens the solar farm's gate. Practice links only
 - [x] The SUV, second half: the solar panel comes home and is kept, Dad finishes his sentence, and Wren builds the solar sidecar for the panel, 5 parts and 10 scrap. The car starts, and sleeping through a day charges batteries. Practice links only
-- [ ] String, its material: its gadgets and two upgrades. And the shop's foil blanket and solar tile. The bots check whether the blanket is too strong
+- [x] String, its material: its gadgets and two upgrades. And the shop's foil blanket and solar tile. The bots say the blanket isn't too strong
 - [x] The ride to Burns, driven yourself. Its trick: once the sky melts, only what has a shadow is real. You have to stop for the hitchhiker
 - [x] The road out, where you do nothing until the billboard's shade moves, and at night until the sun comes up. And Burns' postcard. Practice links only
 - [x] Open Burns for real trips, after the bots' check of the whole town. They take about 8 raids
 - [x] Decide where the minivan comes: it stays in Amarillo (13). Wren rides her bike and never takes a seat, so the SUV has two open back seats
 
 ## Seventh town
-Boise, the potato town: put something in its place. Designed with Matt on 2027-01-01 (details in `docs/DESIGN.md`). In build order, one session each. Nothing is built yet.
+Boise, the potato town: put something in its place. Designed with Matt on 2027-01-01 (details in `docs/DESIGN.md`). In build order, one session each. Its ride and camp are in, on practice links only.
 - [x] Design it with Matt
-- [ ] The ride there, where boxes of beavers land on their shadows, its camp in a giant potato, Dad's first call, and the potato hat for the mirror
+- [x] The ride there, where boxes of beavers land on their shadows, its camp in a giant potato, Dad's first call, and the potato hat for the mirror
 - [ ] Its street by day and night: the auctioneer's shop with ordinary goods, the shepherd, the party host, the potato truck, and the giant potato hanging over the road out
 - [ ] The first raid: the State Capitol, where guards notice what's missing, so you leave a potato in its place. The launcher's pipe and the road map are in there
 - [ ] The second raid: the blue football field, where everybody wants the ball. The T-shirt cannon is in the mascot's locker
@@ -230,13 +235,14 @@ From Matt on 2026-12-29, and settled with him on 2026-12-30. Details in `docs/JO
 - [x] Supplies for the road stop going up after Portland, at 16 food and 12 scrap. A town can ask for more as its own gimmick, if it also gives you a way to earn it
 - [ ] Stopover towns, among the 30: short stops with one small challenge for the team you already have, such as a strange landmark or car trouble. No raid and no new character needed. Decide which towns, what it takes to leave one (Claude suggests little or nothing), and how they differ from wildcard towns. Claude suggests Twin Falls (8) first, then Macon (26) and Waycross (28)
   - [ ] Later on, one can be a hard fight, once fighting is in the game, or a hitchhiker who rides along for a while
-- [x] Something to play on the rides: you drive there yourself. Hold to drive, slide to steer, lift to stop. In for Aberdeen (puddles), Astoria (wind on the bridge), Portland (hedges), Bend (tumbleweeds) and Burns (mirages)
+- [x] Something to play on the rides: you drive there yourself. Hold to drive, slide to steer, lift to stop. In for Aberdeen (puddles), Astoria (wind on the bridge), Portland (hedges), Bend (tumbleweeds), Burns (mirages) and Boise (falling boxes)
 - [ ] Every later ride is one you drive, with a trick of its own
 - [ ] Every new town from Boise on adds one thing to wear at the mirror (`PIECES` in `src/rules/look.ts`)
 - [x] Design crafting (towns 5 to 10)
   - [x] Packing for a raid, from Bend on: one hand and 3 loops
+  - [ ] Learn a new item by using it (Matt's idea, 2027-01-01): the first raid after one is unlocked has one spot that only it gets you past. In Bend, Burns and every town after. Next in line, before Boise's raids. Details under crafting in `docs/DESIGN.md`. Run Burns' economy again with it, because that wasn't finished for the blanket
   - [ ] In each of towns 6 to 10: one new material, and at least two new upgrades
-  - [ ] From Burns on: the snack tin, the fire can and chili
+  - [ ] From Boise on: the snack tin, and chili later. The fire can is in, since Burns
   - [ ] Things for camp, made at the bench. Decide in which town they start
   - [ ] A 4th loop when packing, as a reward in a later town
 - [ ] Salt Lake City (9): design it with Matt. It's the fashion and design town, with the cult of beige and their feud with the fashion shop owner. It still needs a milestone
