@@ -118,7 +118,7 @@ export function readTrip(raw: unknown): Trip | null {
   trip.half = whole(t.half);
   trip.town = whole(t.town, TOWNS.length); // missing from saves before you could leave Forks
   trip.reached = Math.max(trip.town, whole(t.reached, TOWNS.length));
-  // A backup code from a practice link can be from a town that isn't open yet: you're put back where the road there starts
+  // A backup code from a practice link can be from a town that isn't open yet: you're put back where the road there starts. Only what comes from closed towns is reset
   const early = trip.reached > LAST_OPEN;
   if (early) trip.town = trip.reached = LAST_OPEN;
   trip.at = campOf(trip).start;
@@ -136,8 +136,8 @@ export function readTrip(raw: unknown): Trip | null {
   // Missing from saves before Wren's workbench, like the next two
   if (Array.isArray(t.better)) trip.better = BETTER.filter((b) => t.better!.includes(b) && (b !== 'rod' || trip.gear.includes('rod')));
   for (const g of GADGETS) trip.gadgets[g] = whole(t.gadgets?.[g], MAX_GADGETS + 1);
-  trip.gifted = t.gifted === true && !early; // from a practice link, she still has it for you once you're really there
-  trip.pack = early ? null : readPacks(t.pack); // missing from saves before packing. After a practice link, she still has to make the belt
+  trip.gifted = t.gifted === true;
+  trip.pack = readPacks(t.pack); // missing from saves before packing
   trip.crates = whole(t.crates); // missing from saves before Aberdeen sold them
   if (Array.isArray(t.looked)) trip.looked = SPECIAL.filter((id) => t.looked!.includes(id)); // missing from saves before goods were marked as new: they're pointed out once
   trip.rested = t.rested === true; // missing from saves before sleep gave a heart
@@ -147,8 +147,8 @@ export function readTrip(raw: unknown): Trip | null {
   for (const s of ELSEWHERE) if (whole(t.won?.[s])) trip.won[s] = whole(t.won![s]); // missing from saves before the grocery
   // Missing from saves before the sawmill. If Aberdeen's road was open by then, it stays open
   trip.crank = t.crank === undefined ? trip.reached === 1 && t.opened === true : t.crank === true;
-  trip.kettle = t.kettle === true && !early; // missing from saves before the brewery. After a practice link, it's still there for you
-  // Missing from saves before the still, and left behind with the kettle after a practice link
+  trip.kettle = t.kettle === true; // missing from saves before the brewery
+  // Missing from saves before the still, which takes the kettle
   trip.still = t.still === true && trip.kettle;
   trip.brewing = trip.still && Number.isInteger(t.brewing) && t.brewing! >= 0 && t.brewing! <= trip.half ? t.brewing! : null;
   trip.fueled = t.fueled === true && trip.still;
@@ -171,7 +171,6 @@ export function readTrip(raw: unknown): Trip | null {
   if (early) {
     trip.packed = trip.opened = true;
     for (let i = LAST_OPEN + 1; i < TOWNS.length; i++) delete trip.calls[goalsCall(i)]; // still to be heard, once you're really there
-    delete trip.calls.fuel;
   }
   trip.tuned = whole(t.tuned, trip.half + 2);
   trip.foundFood = t.foundFood === true;
