@@ -1,52 +1,52 @@
 # Handoff for the next round
 
-Written at the end of the thirteenth round, on 2026-12-31. `ROADMAP.md` is the plan; this is what it doesn't say.
+Written at the end of the fourteenth round, on 2026-12-31. `ROADMAP.md` is the plan; this is what it doesn't say.
 
 ## Shipped
-Both on practice links only. Nothing is unfinished on a branch.
-- **The fuel gadgets and the bear bell:** the bottle rocket, the toy car, and the bell in Bend's shop. Each shows who would come before you use it.
-- **The drive to Burns:** you have to stop for the hitchhiker, and once the sky melts, only what has a shadow is real.
+Nothing is unfinished on a branch. All of it only shows on practice links for now.
+- **The still behind the car:** on the drive to Burns, the map and the title screen. With only the kettle, nothing shows away from camp. Bend's map fits both towns again.
+- **Bend's road out and its postcard:** Wren's toy car leads the zombies off the roundabout.
+- **Burns' dance hall:** in step nobody notices you, and on a clap you can move any way.
 
 ## What Matt decided
-- **The rocket** goes anywhere, over walls too. **The toy car** drives one tile a turn. **The bell** rings for 12 turns and costs 2 scrap.
-- **You have to stop for the hitchhiker,** not only notice him and lift your thumb.
-- **The mirages** last until the end of the road, with food among them that never leads into a bump. All 14 lines stay.
-- **The film museum's cousin:** the shadow trick is close to "don't trust your eyes". He said yes to it knowing that.
+- **Wren brings a toy car of her own.** The road out never takes one of yours. It's a scene without a choice, on purpose.
+- **Bend stays on practice links until he has played it.**
+- **The dance hall:** some steps are a clap, the music drowns out anything farther than 3 steps, and the jukebox has three songs of 6 steps. He agreed that nothing shows at camp until the SUV is built.
 
-He approved both features without notes on the words, the sounds or how they play, so all of that is still open.
+He approved all three without notes on the words, the sounds or how they play, so that's still open.
 
 ## The next round
-Three picks that can run together:
-1. **The still behind the car** on the rides, the map and the title screen. Small, and it has to land before Bend opens, or the still vanishes whenever you leave camp.
-2. **Bend's road out:** Wren's toy car leads the zombies off the roundabout. Then the postcard, taking `noRoad` off Bend in `src/rules/journey.ts`, opening the road from Portland, and `npm run economy` for the whole town. It opens Bend for real trips, so Matt should play all of Bend first. `paintToyCar()` in `src/bench-art.ts` draws the car outside a raid.
-3. **Burns' dance hall:** do the zombies' line dance, and they take you for one of them. Practice links only.
+If Matt has played by then, what he found comes first. Otherwise, these two can run together:
+1. **The SUV in Burns,** the biggest job so far. Both raids it needs are there. Claude suggests two sessions, one after the other: first the key, building it, the dead battery and the quiet radio, then the panel and the solar sidecar. Ask Matt. `docs/code/raids.md` says what to hook up for the key. It changes what is saved.
+2. **Wren's friendship at level 3:** the big rig story, the gadgets she leaves you, and her second scene with Moose. Its words are in `docs/DESIGN.md`, and `docs/code/wren-camp.md` says how to open a level. It shouldn't need to change what is saved.
 
-**Who owns what:** the still has `src/rides/`, `src/scenes/Drive.ts`, the map and the title screen. The road out has Bend's town file and art, `src/rules/journey.ts`, the milestones and the postcards. The dance hall has `src/scenes/Raid.ts`, `src/rules/raid.ts`, `src/rules/sites.ts` and Burns' town file. Only the dance hall or the road out may change what is saved, not both. All three add to `scripts/check.ts`: keep both sides. If Bend's postcard shows the still, the road out takes the picture from the first pick.
+**Opening Bend** is a small third one, as soon as Matt has played it. The steps are in `docs/code/foundations.md`, under "To open Bend". It changes the tests for where the game ends, so ship it before the SUV.
 
-If Matt has played by then, what he found comes first.
+**Who owns what:** the SUV has `src/rules/trip.ts`, `src/save.ts`, `src/rules/bike.ts`, `src/rules/milestones.ts`, the car's art, Burns' town file and Dad's calls. The friendship has Wren's talks and scenes. Both touch `src/scenes/Camp.ts` and `src/wren.ts`: the SUV only where she builds and where the car stands, and its words go in a file of their own.
+
+**Not beside the SUV:** string, which also adds something to the save, and Portland's favors, which also rework the trip and the street.
 
 ## Still waiting for his playtest
 The list is under "Next playtest" in `ROADMAP.md`. Also:
 - **Losing the steering in the puddles** is the riskiest of the driving tricks, and the easiest to soften.
 - **Packing:** the belt scene's words.
 - **Burns:** the barn on his phone.
-- **New sounds nobody has judged yet:** the gadgets, the still, the tumbleweeds, the engine dying on the ride to Bend, the TVs and the rewinding, the kettle, the rolling shelves, the music, the traps, the hum at the solar farm, and driving's gusts and hedges.
-- **Words:** the gadgets', the still's, the brewery's, and Bend's ride, camp and street.
+- **New sounds nobody has judged yet:** the dance hall's songs, stomps and claps, the gadgets, the still, the tumbleweeds, the engine dying on the ride to Bend, the TVs and the rewinding, the kettle, the rolling shelves, the music, the traps, the hum at the solar farm, and driving's gusts and hedges.
+- **Words:** the dance hall's, the road out of Bend, the gadgets', the still's, the brewery's, and Bend's ride, camp and street.
 - **Hearts and vending machines, Aberdeen's grind, and the rod, lamp and fish heads:** worth it?
 
 ## Watch out for
 - **Who sits where at camp** goes by `roomFor()` in `src/rules/camp.ts`. The test "Nobody at camp is ever boxed in" repeats the seating order of `src/scenes/Camp.ts`, so someone new at camp has to be added to both.
-- **Styles for one screen belong under that screen's class.**
+- **The dead battery is a surprise.** `check.ts` looks for words that would give it away.
+- **The dance hall's rules are live:** any change to them has to raise `RAID_RULES`, as for every raid.
 - **`npm run economy` doesn't count what you find while driving.** A perfect ride is 2 food and 3 scrap, about one raid less in the next town.
-- **Bend takes the bots about 5 raids**, the still included. Check again once the road out is in.
 - **Burns' foil blanket** may be too strong together with the quiet bat.
 - **The toy car is `toy` in the code and on practice links:** `car` is the real one.
 
 ## Coordinating
-- **Matt may answer a session's questions to the coordinator.** That's fine for design answers: pass on his exact words. The session's question card stays open until he answers or dismisses it there, and it can't read messages until then. A yes to ship still has to come from him in the session.
 - **Start every session before the round check.** While Matt works from his phone, the app refuses to start a session as long as a scheduled check is running, or when his message arrives in the middle of a turn. To add one mid-round, delete the check, end the turn, and let him ask again in a new message.
-- **Checking a branch before Matt's yes, and reserving its turn, works well.** Both sessions can have a reservation for the same `main`: whoever gets his yes first ships, and the other takes that in and tests again.
-- **While one ship deploys, the next session can already take in `main` and test.** It only waits for the deploy before it ships.
+- **A yes to ship has to come from Matt in the session.** Design answers he gives the coordinator can be passed on, in his exact words.
+- **Checking a branch before Matt's yes, and reserving its turn, works well,** also with two waiting for the same `main`. When the first one ships, tell the other at once what to take in, and again when the deploy has passed.
 - **`npm run ship` stops at any uncommitted change,** also in `.claude/launch.json`. Sessions have to put that file back first.
-- Older sessions' previews keep their ports: 5174 to 5176, 5178 and 5180 were taken, and this round used 5181 and 5182. Look for free ones before writing the briefs.
-- Files synced by iCloud can make a dev server reload in the middle of a test. A build served from outside the folder doesn't.
+- **Ports:** 5174 to 5176, 5178 and 5180 were taken by older sessions, and this round used 5181 to 5183. Look for free ones before writing the briefs.
+- **iCloud:** it can make a dev server reload in the middle of a test, and it left copies of two new files in a worktree. Look for those before committing.

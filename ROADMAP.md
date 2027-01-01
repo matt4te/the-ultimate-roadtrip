@@ -123,6 +123,8 @@ What waits for Matt to play it, gathered from the sections above and below.
 - [ ] The bottle rocket and the toy car, in Bend: do raids stay tense? At the video store, reckless bots get home in 92% of raids with the car and 83% without. With all three new gadgets and the bat, 97 to 100%
 - [ ] The new gadgets' sounds (the bang, the car, the jingle), which nobody has judged yet, and everyone's lines about them, which are first drafts
 - [ ] The mirages on the way to Burns: can you spot the shadows at full speed, above all at night? And is it right that you drive past the hitchhiker the second time?
+- [ ] Bend from start to finish, before it opens: is food a grind? Bots have everything after 5 raids if they use the shop, and after 9 without it, because the fuel takes 6 food on top of the road's 16. And the words of its road out and its postcard, which are first drafts
+- [ ] The dance hall, in Burns: does getting across on the claps feel clever or slow, and is it too easy? With the bat, careful bots get home in 97 to 100% of raids, and reckless ones in 27 to 70%. Also its words, its three songs, and the stomps and claps
 - [ ] Then decide whether "Rethink how raids play" should come sooner. Not before
 
 ## Small additions
@@ -142,7 +144,8 @@ Any time, beside bigger work. The first three came from comparing the game with 
 - [x] Making your hero is a screen of its own: she stands big at the top, with six tabs below, a face, and many more things to choose
 - [x] A mirror in your tent, from Aberdeen on: change anything about her for free. Each town adds something to wear, so far up to Burns
 - [x] Nobody at camp is ever boxed in: you can always walk up to everyone, the workbench, the book and the still. A test checks it on every build
-- [ ] The still shows behind the car on the rides, the map and the title screen. Best before Bend opens
+- [x] The still shows behind the car on the rides, the map and the title screen
+- [ ] On Portland's map, the label “Bend · not open yet” runs slightly past the frame. Opening Bend should shorten it
 - [ ] Dad mentions on the radio that the lady who names the stars has met you, on Bend's street at night
 
 ## Fourth town
@@ -165,7 +168,7 @@ Portland, where Wren the teen mechanic is. Designed with Matt on 2026-12-30 (det
 - [ ] Her first scene, now that level 2 is in: she asks Cumin for a wrench
 
 ## Fifth town
-Bend, where crafting starts: bring your own trick. Designed with Matt on 2026-12-30 (details in `docs/DESIGN.md`). On practice links only, until its road out is done.
+Bend, where crafting starts: bring your own trick. Designed with Matt on 2026-12-30 (details in `docs/DESIGN.md`). All of it is built, on practice links only until Matt has played it.
 - [x] Design it with Matt, with crafting and packing
 - [x] The ride there, its camp by the river, where the car rolls to a stop, and Dad's first call
 - [x] Its street by day and night: the hiker's shop, the flip-flop lost and found, two people at night, and the video store with its card
@@ -177,7 +180,8 @@ Bend, where crafting starts: bring your own trick. Designed with Matt on 2026-12
 - [x] The still, on its bike trailer: brew the fuel, the main milestone. Dad's second call, and fuel as a material. The still takes the kettle's place at camp, in every town
 - [x] The ride to Bend, driven yourself like the three before it. Its trick: tumbleweeds bounce across the road, so you steer for where one just was
 - [x] The fuel gadgets, the bottle rocket and the toy car, and the shop's bear bell
-- [ ] The road out, where a toy car leads the zombies off the roundabout. Bend's postcard, and opening the road from Portland, which includes taking `noRoad` off Bend in `src/rules/journey.ts`. Then check the whole town with `npm run economy`
+- [x] The road out, where Wren's toy car leads the zombies off the roundabout, and Bend's postcard. Practice links only
+- [ ] Open Bend for real trips, once Matt has played it. It's one small change, and then tests and words: see “To open Bend” in `docs/code/foundations.md`
 - [ ] Wren's friendship at level 3: the big rig story, the gadgets she leaves you, and talks about Bend and the workbench. Then her second scene, where Moose sits on the tool she needs
 - [ ] After the video store: an overdue tape at camp, with a late fee that keeps growing
 
@@ -187,8 +191,8 @@ Burns: everyone wants to be comfortable. By day the zombies look for shade, and 
 - [x] The ride there, with the hitchhiker nobody lets in and the card that introduces hitchhikers, its camp in the round barn, and Dad's first call
 - [x] Its street by day and night: the solar saleswoman's shop, the town poet, the lady with the last ice cube, the ball of string, and the haystack to search. The shop also needs words for the trekking poles, which it sells to anyone who skipped them
 - [x] Shade and warmth, and the solar farm: tilt the panels, and the zombies move with the shade. Practice links only, and the trip doesn't remember the panel yet
-- [ ] The dance hall: do the zombies' line dance, and they take you for one of them
-- [ ] The SUV, which Wren builds from the hatchback, its dead battery, Dad's radio going quiet, and the solar sidecar that fixes both. All your equipment moves over. The trip starts to remember the panel here, a raid that brings home nothing but the panel has to count as won (`comeBack` in `src/rules/trip.ts`), and on a real trip the farm's gate stays shut until the car won't start
+- [x] The dance hall: do the zombies' line dance, and they take you for one of them. Practice links only, and the trip doesn't remember the car key yet
+- [ ] The SUV, which Wren builds from the hatchback, its dead battery, Dad's radio going quiet, and the solar sidecar that fixes both. All your equipment moves over. The trip starts to remember the panel here, a raid that brings home nothing but the panel has to count as won (`comeBack` in `src/rules/trip.ts`), and on a real trip the farm's gate stays shut until the car won't start. It remembers the dance hall's car key too (see “For whoever builds the SUV” in `docs/code/raids.md`). Once the new car can be built, Burns needs `noRoad` until its road out is done
 - [ ] String, its material: its gadgets and two upgrades. And the shop's foil blanket and solar tile. The bots check whether the blanket is too strong
 - [x] The ride to Burns, driven yourself. Its trick: once the sky melts, only what has a shadow is real. You have to stop for the hitchhiker
 - [ ] The road out, where you wait for the billboard's shade to move. Burns' postcard, the bots' check of the whole town, and opening the road from Bend
