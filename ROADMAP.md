@@ -127,6 +127,8 @@ What waits for Matt to play it, gathered from the sections above and below.
 - [ ] The dance hall, in Burns: does getting across on the claps feel clever or slow, and is it too easy? With the bat, careful bots get home in 97 to 100% of raids, and reckless ones in 27 to 70%. Also its words, its three songs, and the stomps and claps
 - [ ] Wren at level 3, in Bend: whether the alarm clock or marbles she leaves now and then make raids too easy, and the words of her two scenes with Cumin and Moose
 - [ ] The SUV, in Burns: the new car on his phone, the words, and whether the click comes as a surprise
+- [ ] The solar sidecar, in Burns: how Dad comes back, whether 5 parts and 10 scrap is a fair price, and whether charged batteries make nights too easy
+- [ ] Burns' road out, by day and by night: whether doing nothing is funny, and how the fan sounds, which nobody has judged yet
 - [ ] Then decide whether "Rethink how raids play" should come sooner. Not before
 
 ## Small additions
@@ -151,6 +153,8 @@ Any time, beside bigger work. The first three came from comparing the game with 
 - [ ] On Portland's map, Portland's own name runs slightly past the frame on 375 px wide phones
 - [ ] On a raid, the line at the top wraps to two when it's long, such as “Bat 15 · Moose hiding”
 - [ ] Dad mentions on the radio that the lady who names the stars has met you, on Bend's street at night
+- [ ] In Burns, the solar saleswoman reacts once her first customer has a panel
+- [ ] Moose and Cumin each get a conversation about the solar sidecar
 
 ## Fourth town
 Portland, where Wren the teen mechanic is. Designed with Matt on 2026-12-30 (details in `docs/DESIGN.md`). Real trips can go there and finish it since 2026-12-30. Favors and Wren on raids are still to come.
@@ -194,13 +198,14 @@ Burns: everyone wants to be comfortable. By day the zombies look for shade, and 
 - [x] Design it with Matt
 - [x] The ride there, with the hitchhiker nobody lets in and the card that introduces hitchhikers, its camp in the round barn, and Dad's first call
 - [x] Its street by day and night: the solar saleswoman's shop, the town poet, the lady with the last ice cube, the ball of string, and the haystack to search. The shop also needs words for the trekking poles, which it sells to anyone who skipped them
-- [x] Shade and warmth, and the solar farm: tilt the panels, and the zombies move with the shade. Practice links only, and the trip doesn't remember the panel yet
+- [x] Shade and warmth, and the solar farm: tilt the panels, and the zombies move with the shade. Practice links only, and since the SUV's second half the panel is kept
 - [x] The dance hall: do the zombies' line dance, and they take you for one of them. Practice links only
 - [x] The SUV, first half: the dance hall's key stays yours, and Wren builds the car from it, 2 parts and the hatchback. Then the dead battery, Dad's radio going quiet, and the shopkeeper's pitch, which opens the solar farm's gate. Practice links only
-- [ ] The SUV, second half: the trip remembers the solar panel, and a raid that brings home nothing else counts as won. Wren builds the solar sidecar from it, 5 parts and 10 scrap. The car starts, Dad is back and finishes his sentence, and sleeping through a day charges batteries. What to hook up is under “The SUV” in `docs/code/foundations.md`. The goal `power` keeps the road blocked until then, and after that Burns needs `noRoad` until its road out is done
+- [x] The SUV, second half: the solar panel comes home and is kept, Dad finishes his sentence, and Wren builds the solar sidecar for the panel, 5 parts and 10 scrap. The car starts, and sleeping through a day charges batteries. Practice links only
 - [ ] String, its material: its gadgets and two upgrades. And the shop's foil blanket and solar tile. The bots check whether the blanket is too strong
 - [x] The ride to Burns, driven yourself. Its trick: once the sky melts, only what has a shadow is real. You have to stop for the hitchhiker
-- [ ] The road out, where you wait for the billboard's shade to move. Burns' postcard, the bots' check of the whole town, and opening the road from Bend
+- [x] The road out, where you do nothing until the billboard's shade moves, and at night until the sun comes up. And Burns' postcard. Practice links only
+- [ ] Open Burns for real trips, after the bots' check of the whole town: how many raids the SUV, the solar sidecar and the road's supplies take
 - [ ] Once Matt has played it: decide with him where the minivan comes, and where new companions join. The SUV holds four friends, and the fifth joins in Durango (11), before the minivan in Amarillo (13)
 
 ## The shape of the journey
