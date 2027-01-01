@@ -119,6 +119,10 @@ What waits for Matt to play it, gathered from the sections above and below.
 - [ ] Wren's friendship: nine of her 13 conversations, her lines for food and scrap, and the names of her levels are first drafts
 - [ ] The still, in Bend: its new sounds (the glug, the bubbling, the engine starting), and everyone's lines about it, which are first drafts
 - [ ] The tumbleweeds on the way to Bend, on a real trip once Bend opens
+- [ ] The bear bell, in Bend: is it worth one of the 3 loops? It does almost nothing for the bots. If it isn't, it rings longer or is heard farther first
+- [ ] The bottle rocket and the toy car, in Bend: do raids stay tense? At the video store, reckless bots get home in 92% of raids with the car and 83% without. With all three new gadgets and the bat, 97 to 100%
+- [ ] The new gadgets' sounds (the bang, the car, the jingle), which nobody has judged yet, and everyone's lines about them, which are first drafts
+- [ ] The mirages on the way to Burns: can you spot the shadows at full speed, above all at night? And is it right that you drive past the hitchhiker the second time?
 - [ ] Then decide whether "Rethink how raids play" should come sooner. Not before
 
 ## Small additions
@@ -172,7 +176,7 @@ Bend, where crafting starts: bring your own trick. Designed with Matt on 2026-12
 - [x] The second raid: the brewery, with foam to hide in, and the kettle in the back room. Then the foam bottle at the bench
 - [x] The still, on its bike trailer: brew the fuel, the main milestone. Dad's second call, and fuel as a material. The still takes the kettle's place at camp, in every town
 - [x] The ride to Bend, driven yourself like the three before it. Its trick: tumbleweeds bounce across the road, so you steer for where one just was
-- [ ] The fuel gadgets, the bottle rocket and the toy car, and the shop's bear bell
+- [x] The fuel gadgets, the bottle rocket and the toy car, and the shop's bear bell
 - [ ] The road out, where a toy car leads the zombies off the roundabout. Bend's postcard, and opening the road from Portland, which includes taking `noRoad` off Bend in `src/rules/journey.ts`. Then check the whole town with `npm run economy`
 - [ ] Wren's friendship at level 3: the big rig story, the gadgets she leaves you, and talks about Bend and the workbench. Then her second scene, where Moose sits on the tool she needs
 - [ ] After the video store: an overdue tape at camp, with a late fee that keeps growing
@@ -186,7 +190,7 @@ Burns: everyone wants to be comfortable. By day the zombies look for shade, and 
 - [ ] The dance hall: do the zombies' line dance, and they take you for one of them
 - [ ] The SUV, which Wren builds from the hatchback, its dead battery, Dad's radio going quiet, and the solar sidecar that fixes both. All your equipment moves over. The trip starts to remember the panel here, a raid that brings home nothing but the panel has to count as won (`comeBack` in `src/rules/trip.ts`), and on a real trip the farm's gate stays shut until the car won't start
 - [ ] String, its material: its gadgets and two upgrades. And the shop's foil blanket and solar tile. The bots check whether the blanket is too strong
-- [ ] The ride to Burns, driven yourself, with a trick of its own. The hitchhiker stays in it
+- [x] The ride to Burns, driven yourself. Its trick: once the sky melts, only what has a shadow is real. You have to stop for the hitchhiker
 - [ ] The road out, where you wait for the billboard's shade to move. Burns' postcard, the bots' check of the whole town, and opening the road from Bend
 - [ ] Once Matt has played it: decide with him where the minivan comes, and where new companions join. The SUV holds four friends, and the fifth joins in Durango (11), before the minivan in Amarillo (13)
 
@@ -196,7 +200,7 @@ From Matt on 2026-12-29, and settled with him on 2026-12-30. Details in `docs/JO
 - [x] Supplies for the road stop going up after Portland, at 16 food and 12 scrap. A town can ask for more as its own gimmick, if it also gives you a way to earn it
 - [ ] Stopover towns, among the 30: short stops with one small challenge for the team you already have, such as a strange landmark or car trouble. No raid and no new character needed. Decide which towns, what it takes to leave one (Claude suggests little or nothing), and how they differ from wildcard towns. Claude suggests Twin Falls (8) first, then Macon (26) and Waycross (28)
   - [ ] Later on, one can be a hard fight, once fighting is in the game, or a hitchhiker who rides along for a while
-- [x] Something to play on the rides: you drive there yourself. Hold to drive, slide to steer, lift to stop. In for Aberdeen (puddles), Astoria (wind on the bridge) and Portland (hedges)
+- [x] Something to play on the rides: you drive there yourself. Hold to drive, slide to steer, lift to stop. In for Aberdeen (puddles), Astoria (wind on the bridge) and Portland (hedges), and on practice links for Bend (tumbleweeds) and Burns (mirages)
 - [ ] Every later ride is one you drive, with a trick of its own
 - [ ] Every new town from Boise on adds one thing to wear at the mirror (`PIECES` in `src/rules/look.ts`)
 - [x] Design crafting (towns 5 to 10)
