@@ -6,9 +6,9 @@ const [INK, SKIN, JEANS] = ['#2f2635', '#d99a6c', '#4d7192'];
 /** The colors of everything about him. */
 export const DYE = ['#d9573f', '#efb83f', '#fff1c9', '#3f8a86', '#7d5a86', '#e58f8a'];
 
-/** About 82 tall with his arms up, standing on (0, 0), or sitting in his folding chair with his cooler beside him. He's very happy. */
-export function paintHitchhiker(g: Ctx, sits: boolean) {
-  oval(g, 'rgba(40,25,50,.28)', sits ? 7 : 0, 0, sits ? 38 : 16, 4.5);
+/** About 82 tall with his arms up, standing on (0, 0), or sitting in his folding chair with his cooler beside him. He's very happy. Without `there`, he has no shadow, because he isn't. */
+export function paintHitchhiker(g: Ctx, sits: boolean, there = true) {
+  if (there) oval(g, 'rgba(40,25,50,.28)', sits ? 7 : 0, 0, sits ? 38 : 16, 4.5);
   if (sits) {
     // The cooler
     box(g, '#3f8a86', 20, -17, 24, 17, 2);

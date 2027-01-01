@@ -97,6 +97,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px
 
 /* On the ride to a new town */
 .ride .strip { height: 98px; font-size: 17px; }
+.ride .strip.long { font-size: 15px; }
 .strip strong { display: block; color: #a8402c; font-weight: 800; font-size: 15px; }
 /* Driving: where your thumb goes, until it's there */
 .thumb { justify-self: center; margin-bottom: 34px; padding: 10px 22px; border-radius: 24px; background: var(--deep); opacity: .92; transition: opacity .2s; }

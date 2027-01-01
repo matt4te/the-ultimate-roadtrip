@@ -1,4 +1,4 @@
-// Out of Bend to Burns: sagebrush, flat-topped hills, and a road with nobody on it but one man with a sign. A few miles on he's ahead of you again, and the sky has opinions about that.
+// Out of Bend to Burns, as a scene to tap through. You drive it yourself now (`basin` in routes.ts), and `&tap` on a practice link shows this one: sagebrush, flat-topped hills, and a road with nobody on it but one man with a sign. A few miles on he's ahead of you again, and the sky has opinions about that.
 import Phaser from 'phaser';
 import { box, dot, grain, line, sheet, type Ctx } from '../art.ts';
 import { DYE, paintBus, paintHitchhiker, paintSign, paintSwirl } from '../hitchhiker-art.ts';

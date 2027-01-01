@@ -285,6 +285,13 @@ export function paintHole(g: Ctx, p: Palette, through: boolean) {
   }
 }
 
+/** A cone that someone has put by a hole, 40 tall. Flat holes cast no shadow, and this does. */
+export function paintCone(g: Ctx) {
+  poly(g, '#b8432f', -15, 2, 15, 2, 12, -4, -12, -4);
+  poly(g, '#e8542f', -10, -3, 10, -3, 3, -40, -3, -40);
+  poly(g, '#fff3d2', -7.6, -12, 7.6, -12, 5.4, -23, -5.4, -23);
+}
+
 /** What's worth stopping for stands out: a sunny disc behind it. About 40 across, around (0, 0). */
 export function paintFind(g: Ctx, p: Palette, loot: () => void) {
   dot(g, 'rgba(255,214,120,.35)', 0, 0, 25);

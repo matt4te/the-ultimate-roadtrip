@@ -102,13 +102,13 @@ const WORDS: Record<Exclude<CardId, Loot>, Tip> = {
 };
 
 /** Puts a card up. It counts as seen once it's closed. Never on top of another one: it waits for its next chance. */
-export const showTip = (id: Exclude<CardId, Loot>) => deal(WORDS[id], [id]);
+export const showTip = (id: Exclude<CardId, Loot>, then?: () => void) => deal(WORDS[id], [id], then);
 /** Everything you've brought to camp for the first time, on one card. */
 export const showLoot = (kinds: readonly Loot[]) => {
   if (kinds.length) deal({ name: 'New at camp', lines: kinds.map((l) => [loot(l), LOOT[l]] as const) }, kinds);
 };
 
-function deal({ name, paint, lines, note }: Tip, ids: readonly CardId[]) {
+function deal({ name, paint, lines, note }: Tip, ids: readonly CardId[], then?: () => void) {
   if (panelOpen()) return;
   const rows = lines.map((l) => {
     if (typeof l === 'string') return el('p', { text: l });
@@ -119,7 +119,10 @@ function deal({ name, paint, lines, note }: Tip, ids: readonly CardId[]) {
     art.setAttribute('aria-hidden', 'true');
     return el('div', { class: 'tip' }, art, el('p', { text: l[1] }));
   });
-  dealCard(name, 'Got it', () => change({ tips: sawTips(theTrip()!, ids) }),
+  dealCard(name, 'Got it', () => {
+    change({ tips: sawTips(theTrip()!, ids) });
+    then?.();
+  },
     ...(paint ? [poster(paint, isNight(theTrip()!.half)), ...rows] : [el('div', { class: 'tips' }, ...rows)]),
     ...(note ? [el('p', { class: 'note', text: note })] : []));
 }

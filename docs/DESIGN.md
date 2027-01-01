@@ -115,7 +115,7 @@ By day he sleeps in the stock room, so you have to open it. By night he prowls t
 - Failing is cheap: a bump costs some of what you picked up on this ride, and never the car, a friend or your supplies.
 - Each ride has its own trick, such as rain on the coast to Aberdeen, where you pedal the bike with Moose in the basket, or the long bridge to Astoria.
 - The talking stays: Dad and the others chat while you drive, and you can still skip the ride.
-- The ride to Astoria came first, on a practice link. Once he liked it, the rides to Aberdeen and Portland followed, and he had all three turned on for real trips on 2026-12-31. Bend's followed on practice links, and Burns' waits.
+- The ride to Astoria came first, on a practice link. Once he liked it, the rides to Aberdeen and Portland followed, and he had all three turned on for real trips on 2026-12-31. Bend's and Burns' followed on practice links.
 
 **Finding where to camp.** Every new town starts with a short scene of you finding your camp there. In Aberdeen that's where you find the car, and it stands right by your tent from then on.
 
@@ -506,6 +506,13 @@ Burns' two upgrades: bag + string is a drawstring, and the first bite of each ra
 - There are more of them with each line, from 2 to 4, and later some have a hole beside them. What you can pick up lies where it's safe.
 - Hitting one costs what any bump does. It sticks to the roof until you get there, and Moose has a word about it. One of them has googly eyes.
 - The fuel gauge hangs in the sky and sinks the whole way. On the last line its light comes on and the engine coughs, but it only dies in the scene of finding camp. Nothing you do saves fuel: lifting your thumb means “stop”, and the car runs dry whatever you do.
+
+**Driving to Burns** (built, on practice links, for Matt to try). On 2026-12-31 he agreed to the trick, the length, mirages until the end of the road and food among them, and said that you have to stop for the hitchhiker. The rest is Claude's proposal. Same rules and speed as the others, and about 70 seconds with the stop.
+- **The hitchhiker:** he stands in the middle of the road with his sign, and you can't get past him. Lift your thumb to stop. If you don't, the car rolls up to him and stops anyway, and waits until you lift it. Each tap is the next “no” from the back seat, and then he steps aside and you drive on. A few miles on he sits by the road in his chair, and you drive past while he talks. His card waits until you've arrived.
+- **The trick:** only what has a shadow is real. From the moment the sky melts to the end, some of the holes, wrecks and zombies are mirages. The sun or the moon is low and right ahead, so everything real throws a long shadow toward you, from the start of the ride on. Holes are flat, so each has a cone beside it. You drive straight through a mirage, and it's gone.
+- Some rows are blocked all the way across, and the one without a shadow is the way through: one in the first stretch, three in the last. The last two stretches are under a normal sky.
+- Three snacks are mirages. There's never anything real in the way of one, so the worst is that you miss a real one beside it. If you went for one, Moose has a word about it at the end.
+- After you've passed him, more of him sit along the road, without a shadow.
 
 **Astoria's words so far** (built, for Matt to try). The ride, the scene of finding camp and Dad's call follow the lines Matt approved. The other replies, Dad's everyday lines, Moose's lines there and the note that the game stops here for now are first drafts. The road out takes 14 food and 10 scrap for now.
 

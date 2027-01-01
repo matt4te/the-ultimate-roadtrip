@@ -1,18 +1,21 @@
 // What each ride you drive looks like (src/scenes/Drive.ts): the sky, the ground, what stands along the road, and what you're in. The rules don't know about any of it.
 import type Phaser from 'phaser';
 import { dot, grain, palette, pine, poly, sheet, type Ctx, type Palette } from '../art.ts';
+import { paintHitchhiker, paintSign as paintBoard } from '../hitchhiker-art.ts';
 import { dice } from '../rules/dice.ts';
-import { gapAt, lineAt, trickAt, windAt, type Road } from '../rules/drive.ts';
+import { gapAt, lineAt, stretches, trickAt, windAt, type Road } from '../rules/drive.ts';
 import type { Trip } from '../rules/trip.ts';
 import type { Loop } from '../sounds.ts';
 import { wetPalette } from '../towns/aberdeen-art.ts';
 import { GREEN, hillPalette } from '../towns/astoria-art.ts';
 import { desertPalette, paintStars, peak, ponderosa, sage } from '../towns/bend-art.ts';
 import { greenPalette, parked, rose, tree } from '../towns/portland-art.ts';
+import { paintRim } from '../towns/burns-art.ts';
 import { gauge, needleAt } from './gauge.ts';
+import { melt } from './melt.ts';
 import { paintBehind, paintBikeBehind, paintFrame, paintGate, paintHedge, paintHouse, paintSign, paintSock, paintStack } from './road-art.ts';
 
-export type Prop = { pic: Phaser.GameObjects.Image; at: number; x: number; size: number; under?: boolean; n?: number; way?: number };
+export type Prop = { pic: Phaser.GameObjects.Image; at: number; x: number; size: number; under?: boolean; n?: number; way?: number; /** Its shadow on the road, where the sun or moon is ahead: `half` of its width, in halves of the road, and `long` meters. */ cast?: { half: number; long: number } };
 export type Kit = {
   scene: Phaser.Scene; road: Road; trip: Trip; night: boolean;
   /** Half of the road at your wheels, and the scale of anything drawn for a road 497 wide on each side. */
@@ -42,6 +45,8 @@ export type Route = {
   tick?: (at: number, aside: number, clock: number) => void;
   /** Where the engine has its doubts. */
   coughs?: number[];
+  /** The light is low and ahead of you, so everything real throws a long shadow toward you, this dark. */
+  shade?: { color: number; alpha: number };
 };
 
 const smooth = (from: number, to: number, v: number) => {
@@ -92,7 +97,9 @@ function woods({ road, trip, add, PX }: Kit, from: number, to: number, sides: nu
   }
 }
 function sign({ paint, add, PX, night }: Kit, z: number, x: number, p: Palette, top: string, below: string, long: number, color?: string) {
-  add(paint(`drive-sign-${Math.round(z)}`, sheet(long + 8, 116, 2.4, (g) => (g.translate(long / 2 + 4, 114), paintSign(g, p, night, top, below, long, color)))), z, x, PX * 1.15).pic.setOrigin(0.5, 114 / 116);
+  const post = add(paint(`drive-sign-${Math.round(z)}`, sheet(long + 8, 116, 2.4, (g) => (g.translate(long / 2 + 4, 114), paintSign(g, p, night, top, below, long, color)))), z, x, PX * 1.15);
+  post.pic.setOrigin(0.5, 114 / 116);
+  return post;
 }
 /** The long green bridge's frames, from one point to another. */
 function frames({ paint, add, PX, night }: Kit, from: number, to: number) {
@@ -297,5 +304,82 @@ const desert = (kit: Kit): Route => {
   };
 };
 
+// ---- To Burns: sagebrush, flat-topped hills, and a man in the road with a sign. Then the sky melts, and only what has a shadow is real ----
+const basin = (kit: Kit): Route => {
+  const { scene, night, paint, add, PX, R, cue, road, trip, horizon, wide } = kit;
+  const p = desertPalette(night);
+  const middle = scene.scale.width / 2;
+  const [again, melts, sober] = [cue('again'), cue('melt'), cue('sober')];
+
+  const r = dice(trip.seed, 'sagebrush');
+  const brush = [0, 1, 2].map((k) => paint(`drive-sage-${k}`, sheet(300, 170, 1, (g) => (sage(g, p, 150, 166, 7.4 + k * 0.6), k && sage(g, p, k > 1 ? 70 : 225, 166, 4.4)))));
+  for (let z = 8; z < road.long + 200; z += 9) for (const s of [-1, 1]) for (const row of [0, 1, 2]) {
+    if (r.next() < 0.3) continue;
+    add(brush[r.below(3)], z + r.next() * 8, s * (1.6 + row * 1.5 + r.next() * 1.4), (0.5 + r.next() * 0.6) * PX).pic.setOrigin(0.5, 0.98);
+  }
+  // One wire's worth of poles, going the same way as you
+  const pole = paint('drive-pole', sheet(160, 760, 1, (g) => (poly(g, p.near, 74, 760, 76, 10, 84, 10, 86, 760), poly(g, p.near, 20, 50, 140, 50, 140, 64, 20, 64))));
+  for (let z = 30; z < road.long + 200; z += 46) add(pole, z, -2.3, PX, { cast: { half: 0.02, long: 26 } }).pic.setOrigin(0.5, 1);
+  const post = (z: number, x: number, top: string, below: string, long: number, color?: string) => void (sign(kit, z, x, p, top, below, long, color).cast = { half: long * 0.0011, long: 9 });
+  post(66, -1.6, 'BURNS', 'BRING SHADE', 170);
+  post(melts - 26, -1.6, 'MIRAGES', 'NO SHADOW, NO WORRY', 236, p.gold);
+  post(road.long - 40, 1.65, 'BURNS', 'PROBABLY', 150);
+
+  const K = 4; // pixels to a unit of him
+  const picture = (sits: boolean, there: boolean) => paint(`drive-man-${sits}-${there}`, sheet(150, 176, K, (g) => {
+    g.translate(75, 170);
+    paintHitchhiker(g, sits, there);
+    g.translate(0, sits ? -112 : -116);
+    g.scale(1.42, 1.42);
+    paintBoard(g);
+  }));
+  const him = { stands: picture(false, true), sits: picture(true, true), gone: picture(true, false) }; // each only once: painting it again takes it away from whoever has it
+  const stand = (key: keyof typeof him, z: number, x: number) => {
+    const man = add(him[key], z, x, (PX * 4.1) / K, key === 'gone' ? {} : { cast: { half: 0.13, long: 15 } });
+    man.pic.setOrigin(0.5, 170 / 176);
+    return man;
+  };
+  // In the middle of the road, until the vote is over. Then he's ahead of you again, in his chair, and you pass him while he talks
+  const first = stand('stands', road.halt! + 12, 0);
+  stand('sits', melts + 48, 1.62);
+  // After that there's more of him. None of them are there
+  for (const [z, x] of [[melts + 118, -1.62], [melts + 196, 1.62], [melts + 262, -1.62], [road.long - 74, -1.62]]) stand('gone', z, x);
+
+  const back = scene.add.image(middle, 0, paint('drive-basin', sheet(wide, horizon + 4, 1, (g) => {
+    p.sky.forEach((c, i) => {
+      g.fillStyle = c;
+      g.fillRect(0, (horizon * i) / 5, wide, horizon);
+    });
+    if (night) paintStars(g, wide, horizon, 2.4);
+    dot(g, p.halo, wide * 0.5, horizon - R * 0.3, R * 0.44);
+    dot(g, p.orb, wide * 0.5, horizon - R * 0.3, R * 0.32);
+    grain(g, wide, horizon);
+  }))).setOrigin(0.5, 0);
+  const sky = melt(kit, p, melts, sober);
+  const rims = scene.add.image(middle, 0, paint('drive-rims', sheet(wide, horizon + 4, 1, (g) => paintRim(g, p, wide, horizon + 2, R / 210)))).setOrigin(0.5, 0);
+
+  const last = lineAt(stretches(road) - 1);
+  // Bleached by the sun, so shadows are easy to see on it
+  const [tar, paintwork] = night ? ['#6a6c94', '#a9a4b8'] : ['#b9a08f', '#f6e6c0'];
+  return {
+    skies: [back, rims].map((pic) => ({ pic, alpha: () => 1 })),
+    stripe: (_, odd) => {
+      const land = odd ? p.floor : p.floor2;
+      return { land: [land, land], water: [false, false], glint: p.orb, edge: night ? p.rock : '#c4a878', edgeAt: 1.1, road: tar, line: paintwork, rails: [false, false], steel: p.metal };
+    },
+    rain: () => 0,
+    loops: (at, moving) => [...(moving ? ['engine' as const] : []), ...(night && at < again ? ['crickets' as const] : [])],
+    colors: () => p,
+    you: car(kit, p),
+    through: () => false,
+    shade: night ? { color: 0x0b0d2a, alpha: 0.72 } : { color: 0x2c1830, alpha: 0.66 },
+    tick(at, aside) {
+      first.x = 1.75 * smooth(road.halt! + 0.5, road.halt! + 9, at);
+      sky(at, aside);
+    },
+    coughs: [last + 10, last + 72, last + 132],
+  };
+};
+
 /** By the town they go to, like COURSES. */
-export const ROUTES: Partial<Record<number, (kit: Kit) => Route>> = { 1: coast, 2: river, 3: city, 4: desert };
+export const ROUTES: Partial<Record<number, (kit: Kit) => Route>> = { 1: coast, 2: river, 3: city, 4: desert, 5: basin };

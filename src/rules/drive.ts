@@ -5,8 +5,8 @@ import type { Trip } from './trip.ts';
 
 export type Found = 'food' | 'scrap';
 export type Kind = 'hole' | 'wreck' | 'zombie' | 'weed' | Found;
-/** `at`: how far down the road, in meters. `x`: from -1, the left edge, to 1. `drift`: how far it goes sideways for each meter you drive: a zombie shuffles, and a tumbleweed crosses the whole road. It's at `x` just as you get there. */
-export type Thing = { kind: Kind; at: number; x: number; drift: number };
+/** `mirage`: it isn't there. It has no shadow, and you drive straight through it. `at`: how far down the road, in meters. `x`: from -1, the left edge, to 1. `drift`: how far it goes sideways for each meter you drive: a zombie shuffles, and a tumbleweed crosses the whole road. It's at `x` just as you get there. */
+export type Thing = { kind: Kind; at: number; x: number; drift: number; mirage?: true };
 /** Wind from the side, between two points on the bridge. `push` is where it ends up holding you, off from where you steer. */
 export type Gust = { from: number; to: number; push: number };
 /** Water all the way across. On two wheels you go straight on through it, whatever you do, so line up first. */
@@ -14,10 +14,12 @@ export type Puddle = { from: number; to: number };
 /** Hedges that have grown over the road from both sides. `bends`: where the middle of the gap is, at even distances from one end to the other. */
 export type Hedge = { from: number; to: number; bends: number[] };
 /** What each ride has that no other does. */
-export type Trick = 'wind' | 'puddles' | 'hedges' | 'weeds';
-/** Each line of the talk gets a stretch of road of its own: `talks` of them, with the trick from line `from` on. */
-export type Course = { talks: number; trick: Trick; from: number; food: number; scrap: number };
-export type Road = Course & { long: number; things: Thing[]; gusts: Gust[]; puddles: Puddle[]; hedges: Hedge[] };
+export type Trick = 'wind' | 'puddles' | 'hedges' | 'weeds' | 'mirages';
+/** Each line of the talk gets a stretch of road of its own: `talks` of them, with the trick from line `from` on.
+ *  `stop`: on the stretch of line `line` somebody stands in the road, and you have to stop. The `says` lines after it are said there, so they have no road of their own. */
+export type Course = { talks: number; trick: Trick; from: number; food: number; scrap: number; stop?: { line: number; says: number } };
+/** `halt`: as far as you get before you've stopped for whoever stands in the road. */
+export type Road = Course & { halt: number | null; long: number; things: Thing[]; gusts: Gust[]; puddles: Puddle[]; hedges: Hedge[] };
 
 /** The rides you can drive, by the town they go to, as its place in TOWNS. */
 export const COURSES: Partial<Record<number, Course>> = {
@@ -25,6 +27,7 @@ export const COURSES: Partial<Record<number, Course>> = {
   2: { talks: 8, trick: 'wind', from: 5, food: 2, scrap: 3 },
   3: { talks: 8, trick: 'hedges', from: 5, food: 2, scrap: 3 },
   4: { talks: 9, trick: 'weeds', from: 6, food: 2, scrap: 3 },
+  5: { talks: 14, trick: 'mirages', from: 10, food: 2, scrap: 3, stop: { line: 4, says: 3 } },
 };
 
 export const SPEED = 30; // meters a second, at full speed
@@ -54,15 +57,29 @@ export const GAP = 0.27;
 export const ROLLS = 0.034;
 /** Which rows of a stretch have one: more of them as you go on. */
 const WEEDS = [[1, 3], [0, 1, 3], [0, 1, 2, 3]];
+/** Which rows of a stretch are blocked all the way across, except that one of the three is a mirage: more of them as you go on. */
+const WALLS = [[2], [1, 3], [0, 2], [0, 1, 3]];
+/** How many of those stretches have food that isn't there. */
+const BAITS = 3;
+/** Where you halt, in its stretch, and how close to that counts as having stopped. */
+const HALT = 112;
+export const CLOSE = 16;
 const TAPER = 22; // the meters over which the hedges close in, and open up again
 
 export const isLoot = (k: Kind): k is Found => k === 'food' || k === 'scrap';
-/** Where a line starts. */
+/** Where a stretch starts. */
 export const lineAt = (n: number) => START + n * STRETCH;
-/** The line you're on, or -1 before the first. */
-export const talkAt = (road: Road, at: number) => Math.min(road.talks - 1, Math.floor((at - START) / STRETCH));
+/** How many stretches of road there are: one for each line, but for those said while you stand still. */
+export const stretches = ({ talks, stop }: Course) => talks - (stop?.says ?? 0);
+/** The stretch a line is said on, and the line a stretch starts with. */
+export const stretchOf = ({ stop }: Course, line: number) => (!stop || line <= stop.line ? line : Math.max(stop.line, line - stop.says));
+export const lineOn = ({ stop }: Course, n: number) => (!stop || n <= stop.line ? n : n + stop.says);
+/** The stretch you're on, or -1 before the first. */
+export const talkAt = (road: Course, at: number) => Math.min(stretches(road) - 1, Math.floor((at - START) / STRETCH));
 /** Where the ride's trick starts. */
-export const trickAt = (road: Course) => lineAt(road.from);
+export const trickAt = (road: Course) => lineAt(stretchOf(road, road.from));
+/** Whether the sun or the moon throws its shadow on the road. That's how you tell what's real. */
+export const casts = (t: Thing) => !t.mirage;
 
 /** The same seed always gives the same road. There's always a way through, never more than a lane over from one row to the next. */
 export function layRoad(seed: number, course: Course): Road {
@@ -72,13 +89,16 @@ export function layRoad(seed: number, course: Course): Road {
   // Spread out: no stretch gets a second one before each has one
   const finds: Found[] = d.shuffle([...Array<Found>(course.food).fill('food'), ...Array<Found>(course.scrap).fill('scrap')]);
   const all = [...finds];
-  const turns = d.shuffle([...Array(course.talks).keys()]);
-  const findsIn = (n: number) => all.filter((_, i) => turns[i % course.talks] === n).length;
+  const count = stretches(course);
+  const first = stretchOf(course, course.from); // with the trick
+  const turns = d.shuffle([...Array(count).keys()].filter((n) => n !== course.stop?.line));
+  const findsIn = (n: number) => all.filter((_, i) => turns[i % turns.length] === n).length;
   let way = 1; // the lane that's free
   const rolled: number[] = []; // which way each tumbleweed went, so far
-  for (let n = 0; n < course.talks; n++) {
+  for (let n = 0; n < count; n++) {
     const start = lineAt(n);
-    const trick = n >= course.from ? course.trick : null;
+    if (n === course.stop?.line) continue; // nothing in the way but him
+    const trick = n >= first ? course.trick : null;
     if (trick === 'wind') gusts.push({ from: start + 52, to: start + 138, push: d.next() < 0.5 ? -PUSH : PUSH });
     if (trick === 'puddles') for (const row of [1, 3]) puddles.push({ from: start + ROWS[row] - 14, to: start + ROWS[row] + 8 });
     if (trick === 'hedges') {
@@ -86,13 +106,16 @@ export function layRoad(seed: number, course: Course): Road {
       for (let i = 0; i < 4; i++) bends.push(bend(bends[i], d.next(), d.next()));
       hedges.push({ from: start + 50, to: start + 142, bends });
     }
-    const loot = d.shuffle([...ROWS.keys()]).slice(0, findsIn(n));
+    const walls = trick === 'mirages' ? WALLS[Math.min(n - first, WALLS.length - 1)] : [];
+    const open = [...ROWS.keys()].filter((row) => !walls.includes(row)); // what you can pick up, or think you can, is never in a row that's blocked
+    const loot = d.shuffle(open).slice(0, findsIn(n));
     const calm = d.below(ROWS.length - 1) + 1; // one row with no trouble
+    const bait = trick === 'mirages' && n - first < BAITS ? open[d.below(open.length)] : -1;
     ROWS.forEach((off, row) => {
       if (trick === 'weeds') {
         const at = start + off + d.next() * 4 - 2;
-        if (WEEDS[Math.min(n - course.from, WEEDS.length - 1)].includes(row)) {
-          const weed = rollIn(d, way, rolled, n > course.from);
+        if (WEEDS[Math.min(n - first, WEEDS.length - 1)].includes(row)) {
+          const weed = rollIn(d, way, rolled, n > first);
           rolled.push(weed.goes);
           way = weed.way;
           things.push({ kind: 'weed', at, x: weed.x, drift: weed.goes * (ROLLS + d.next() * 0.006) });
@@ -109,6 +132,29 @@ export function layRoad(seed: number, course: Course): Road {
       const at = start + off + d.next() * 4 - 2;
       const put = (kind: Kind, lane: number, drift = 0) => things.push({ kind, at, x: LANES[lane] + (d.next() - 0.5) * 0.08, drift });
       const others = d.shuffle([0, 1, 2].filter((l) => l !== way));
+      if (trick === 'mirages') {
+        const block = (lane: number, mirage: boolean) => {
+          const roll = d.next();
+          const kind = roll < 0.35 ? 'hole' : roll < 0.65 ? 'wreck' : 'zombie';
+          put(kind, lane, kind === 'zombie' ? -(Math.sign(lane - way) || (d.next() < 0.5 ? -1 : 1)) * (0.003 + d.next() * 0.004) : 0);
+          if (mirage) things[things.length - 1].mirage = true;
+        };
+        const find = loot.includes(row);
+        if (row === bait) {
+          // Food that isn't there never has trouble in its lane. Next to a real find, you can pick the wrong one
+          const [lane, other] = find ? (Math.abs(others[0] - way) === 1 ? others : [others[1], others[0]]) : [way, others[0]];
+          things.push({ kind: 'food', at, x: LANES[lane], drift: 0, mirage: true });
+          block(other, d.next() < 0.3);
+        } else if (walls.includes(row)) {
+          block(way, true);
+          for (const lane of others) block(lane, false);
+        } else {
+          block(others[0], false);
+          block(others[1], true);
+        }
+        if (find) put(finds.pop()!, way);
+        return;
+      }
       if (trick === 'hedges') {
         if (loot.includes(row)) things.push({ kind: finds.pop()!, at, x: gapAt({ hedges }, at)!.x, drift: 0 });
         return; // they're trouble enough
@@ -128,7 +174,7 @@ export function layRoad(seed: number, course: Course): Road {
       if (loot.includes(row)) put(finds.pop()!, trouble < 2 && d.next() < 0.4 ? others[1] : way);
     });
   }
-  return { ...course, long: lineAt(course.talks) + ROLL, things, gusts, puddles, hedges };
+  return { ...course, halt: course.stop ? lineAt(course.stop.line) + HALT : null, long: lineAt(count) + ROLL, things, gusts, puddles, hedges };
 }
 
 /** A tumbleweed, for whoever comes from lane `way`. It's past the middle of the road when you get there, so where it came from is free. Some have a hole beside them, never in the lane that's left. */
@@ -171,12 +217,12 @@ export function windAt(road: Road, at: number) {
   return 0;
 }
 
-/** `aim`: where you steer. `speed`: a part of full speed. `met`: how many of the road's things are behind you. */
-export type Drive = { at: number; x: number; aim: number; speed: number; met: number; safe: number; bumps: number; haul: Record<Found, number>; over: boolean };
-export const setOff = (): Drive => ({ at: 0, x: 0, aim: 0, speed: 0, met: 0, safe: 0, bumps: 0, haul: { food: 0, scrap: 0 }, over: false });
+/** `aim`: where you steer. `speed`: a part of full speed. `met`: how many of the road's things are behind you. `fooled`: how much food wasn't there. `stop`: whether you've stopped for whoever stands in the road: not yet, you're standing there, or you've been let through. */
+export type Drive = { at: number; x: number; aim: number; speed: number; met: number; safe: number; bumps: number; fooled: number; stop: 'ahead' | 'there' | 'done'; haul: Record<Found, number>; over: boolean };
+export const setOff = (): Drive => ({ at: 0, x: 0, aim: 0, speed: 0, met: 0, safe: 0, bumps: 0, fooled: 0, stop: 'ahead', haul: { food: 0, scrap: 0 }, over: false });
 
-/** `lost`: what fell out, if you had anything. `n` is null for a hedge. `gentle`: you were going too slowly for it to count. */
-export type DriveEvent = { t: 'got'; n: number; what: Found } | { t: 'bump'; n: number | null; lost: Found | null } | { t: 'gentle'; n: number } | { t: 'over' };
+/** `lost`: what fell out, if you had anything. `n` is null for a hedge. `gentle`: you were going too slowly for it to count. `through`: there was nothing there. `halt`: you've stopped for whoever stands in the road, and only `letThrough()` lets you drive on. */
+export type DriveEvent = { t: 'got'; n: number; what: Found } | { t: 'bump'; n: number | null; lost: Found | null } | { t: 'gentle'; n: number } | { t: 'through'; n: number } | { t: 'halt' } | { t: 'over' };
 
 const TICK = 1 / 60;
 function bump(d: Drive, n: number | null): DriveEvent {
@@ -187,15 +233,29 @@ function bump(d: Drive, n: number | null): DriveEvent {
   d.speed = GENTLE;
   return { t: 'bump', n, lost };
 }
+/** He has stepped aside. */
+export const letThrough = (d: Drive) => void (d.stop = 'done');
+/** Whether he's still in the way: you can get up to him, and no further. */
+const blocked = (d: Drive, road: Road) => road.halt !== null && d.stop !== 'done' && d.at <= road.halt;
 /** Drives on for `ms`. `hold`: a thumb is down. `slide`: how far it went to the side since the last time, in halves of the road. */
 export function drive(d: Drive, road: Road, ms: number, hold: boolean, slide = 0): DriveEvent[] {
   const ev: DriveEvent[] = [];
+  if (d.stop === 'there') return ev;
   if (hold) d.aim += slide;
   for (let left = Math.min(ms, 250) / 1000; left > 1e-6 && !d.over; left -= TICK) {
     const s = Math.min(TICK, left);
     d.speed = hold ? Math.min(1, d.speed + s * 1.3) : Math.max(0, d.speed - s * 2.2);
-    if (!d.speed) break;
+    const halt = blocked(d, road) ? road.halt! : null;
+    // Nobody runs him over: with your thumb still down, it rolls right up to him and stops there
+    if (halt !== null) d.speed = Math.min(d.speed, Math.max(0.1, (halt - d.at) / 20));
     d.at += d.speed * SPEED * s;
+    if (halt !== null && d.at >= halt) [d.at, d.speed] = [halt, 0];
+    if (halt !== null && !d.speed && d.at >= halt - CLOSE) {
+      d.stop = 'there';
+      ev.push({ t: 'halt' });
+      break;
+    }
+    if (!d.speed) break;
     const wind = windAt(road, d.at);
     d.aim = Math.max(-EDGE - wind, Math.min(EDGE - wind, d.aim)); // so sliding back always counts right away
     const wet = inPuddle(road, d.at);
@@ -214,6 +274,11 @@ export function drive(d: Drive, road: Road, ms: number, hold: boolean, slide = 0
     for (; d.met < road.things.length && road.things[d.met].at <= d.at; d.met++) {
       const t = road.things[d.met];
       if (Math.abs(where(t, d.at) - d.x) > REACH[t.kind]) continue;
+      if (t.mirage) {
+        if (t.kind === 'food') d.fooled++;
+        ev.push({ t: 'through', n: d.met });
+        continue;
+      }
       if (isLoot(t.kind)) {
         d.haul[t.kind]++;
         ev.push({ t: 'got', n: d.met, what: t.kind });

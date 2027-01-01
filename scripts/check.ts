@@ -9,7 +9,7 @@ import { ALL_CALLS, FREE, goalsCall, hear, HEARD, holds, knowsGoals, nextCall, o
 import { CAR_JOBS, fit, fitterIn, FITTINGS, fittingsOf, fittingState, helmetOn, jobsOf, mechanicIn, nextRepair, partsToGo, repair, REPAIRS, repairState } from '../src/rules/bike.ts';
 import { dice } from '../src/rules/dice.ts';
 import { builtYou, canFeed, canGrow, canTalk, closer, feed, headStart, HEATER_PUSH, HELMET_PUSH, isReady, leftFor, levelUp, LIKED, needed, newFriend, nextTalk, readFriend, talked, TOP, type Friend } from '../src/rules/friends.ts';
-import { CLEAR, COURSES, drive, EDGE, gapAt, inPuddle, isLoot, layRoad, lineAt, REACH, rideMood, setOff, SPEED, talkAt, trickAt, unload, where, windAt } from '../src/rules/drive.ts';
+import { casts, CLEAR, CLOSE, COURSES, drive, EDGE, gapAt, inPuddle, isLoot, layRoad, letThrough, lineAt, lineOn, REACH, rideMood, setOff, SPEED, stretches, stretchOf, talkAt, trickAt, unload, where, windAt } from '../src/rules/drive.ts';
 import { postcard, postcards } from '../src/rules/postcards.ts';
 import { hasStreet, HOME, LAST_OPEN, miles, placeAfter, TOWNS } from '../src/rules/journey.ts';
 import { CHOICES, CLOTH, HAIR, HEROES, offered, PANTS_COLORS, PARTS, PIECES, readLook, shuffled } from '../src/rules/look.ts';
@@ -3506,17 +3506,21 @@ for (const [mood, { day, night }] of Object.entries(TUNES))
     // The talk and the road go together
     const lines = LOOKS[Number(to)].ride!;
     assert.equal(course!.talks, lines.length, `the road to ${TOWNS[Number(to)].name} has a stretch for each line`);
-    assert.equal(course!.from, lines.findIndex((l) => l.cue === { wind: 'bridge', puddles: 'rain', hedges: 'city', weeds: 'desert' }[course!.trick]), 'the trick starts with its line');
+    assert.equal(course!.from, lines.findIndex((l) => l.cue === { wind: 'bridge', puddles: 'rain', hedges: 'city', weeds: 'desert', mirages: 'melt' }[course!.trick]), 'the trick starts with its line');
+    // Every line is said once, in order, whether on its own stretch or while you stand still
+    const told = [...Array(stretches(course!)).keys()].flatMap((n) => [...Array(n === course!.stop?.line ? 1 + course!.stop.says : 1).keys()].map((i) => lineOn(course!, n) + i));
+    assert.deepEqual(told, [...lines.keys()]);
+    for (const n of Array(stretches(course!)).keys()) assert.equal(stretchOf(course!, lineOn(course!, n)), n);
     for (let seed = 0; seed < 300; seed++) {
       const road = layRoad(seed, course!);
       assert.deepEqual(layRoad(seed, course!), road, 'the same seed, the same road');
       assert(road.things.every((t, i) => !i || t.at >= road.things[i - 1].at), 'in order');
-      assert.equal(road.things.filter((t) => t.kind === 'food').length, course!.food);
+      assert.equal(road.things.filter((t) => t.kind === 'food' && !t.mirage).length, course!.food);
       assert.equal(road.things.filter((t) => t.kind === 'scrap').length, course!.scrap);
       for (const t of road.things) assert(t.at - lineAt(talkAt(road, t.at)) >= CLEAR, 'time to read each line first');
       for (const g of road.gusts) assert(g.from > trickAt(road) && !road.things.some((t) => !isLoot(t.kind) && t.at > g.from && t.at < g.from + 14), 'the wind only blows on the bridge, and you have a moment to feel it');
 
-      assert.deepEqual([road.gusts, road.puddles, road.hedges, road.things.filter((t) => t.kind === 'weed')].map((l) => l.length > 0), ['wind', 'puddles', 'hedges', 'weeds'].map((t) => t === course!.trick), 'each ride has its own trick');
+      assert.deepEqual([road.gusts, road.puddles, road.hedges, road.things.filter((t) => t.kind === 'weed'), road.things.filter((t) => t.mirage)].map((l) => l.length > 0), ['wind', 'puddles', 'hedges', 'weeds', 'mirages'].map((t) => t === course!.trick), 'each ride has its own trick');
       for (const p of road.puddles) assert(p.from - lineAt(talkAt(road, p.from)) >= CLEAR && !road.things.some((t) => !isLoot(t.kind) && t.at > p.from - 25 && t.at < p.from), 'time to line up');
       for (const h of road.hedges) {
         assert(h.from - lineAt(talkAt(road, h.from)) >= CLEAR);
@@ -3526,13 +3530,14 @@ for (const [mood, { day, night }] of Object.entries(TUNES))
       // There's a way through without a bump, for somebody who looks two seconds ahead and is no faster than a thumb
       const d = setOff();
       while (!d.over) {
-        const next = road.things.slice(d.met).filter((t) => !isLoot(t.kind) && t.at < d.at + 2 * SPEED);
+        const next = road.things.slice(d.met).filter((t) => !isLoot(t.kind) && !t.mirage && t.at < d.at + 2 * SPEED);
         const row = next.filter((t) => t.at - next[0].at < 5);
         const free = [...Array(33).keys()].map((i) => (i - 16) * 0.05).filter((x) => row.every((t) => Math.abs(t.x - x) > REACH[t.kind] + 0.06));
         let goal = free.sort((a, b) => Math.abs(a - d.x) - Math.abs(b - d.x))[0] ?? d.x;
         const gap = gapAt(road, d.at + 7);
         if (gap) goal = gap.x;
         drive(d, road, 50, true, Math.max(-0.1, Math.min(0.1, goal - windAt(road, d.at) - d.aim)));
+        if (d.stop === 'there') letThrough(d);
         assert(Math.abs(d.x) <= EDGE + 1e-9, 'it stays on the road');
       }
       assert.equal(d.bumps, 0, `a way through, with seed ${seed}`);
@@ -3546,6 +3551,7 @@ for (const [mood, { day, night }] of Object.entries(TUNES))
           if (e.t === 'got') had++;
           if (e.t === 'bump') assert.equal(e.lost === null, had === 0), (had -= e.lost ? 1 : 0);
         }
+        if (asleep.stop === 'there') letThrough(asleep);
         assert.equal(asleep.haul.food + asleep.haul.scrap, had, 'a bump costs one thing at most');
         assert(asleep.haul.food >= 0 && asleep.haul.scrap >= 0);
       }
@@ -3582,6 +3588,68 @@ for (const [mood, { day, night }] of Object.entries(TUNES))
     assert.equal(behind, 0, 'where it just was is always free');
     assert(ahead > weeds * 0.5, `getting out of its way the wrong way mostly fails: ${ahead} of ${weeds}`);
     assert(still > weeds * 0.25, `staying in the middle isn't enough: ${still} of ${weeds}`);
+  }
+
+  // Mirages, on the way to Burns: only what has a shadow is real
+  {
+    const course = COURSES[5]!;
+    let walls = 0;
+    for (let seed = 0; seed < 300; seed++) {
+      const road = layRoad(seed, course);
+      assert(road.things.every((t) => casts(t) === !t.mirage), 'real things cast a shadow, and mirages never do');
+      const fake = road.things.filter((t) => t.mirage);
+      assert(fake.every((t) => t.at > trickAt(road) && t.kind !== 'scrap'));
+      for (const kind of ['hole', 'wreck', 'zombie'] as const) assert(road.things.some((t) => t.kind === kind && casts(t)), `${kind}: a real one on the way`);
+      const snacks = fake.filter((t) => t.kind === 'food').length;
+      assert(snacks === 3);
+      // Row by row: whatever is real leaves a lane free, and some rows have no way around
+      const rows = Map.groupBy(road.things.filter((t) => t.at > trickAt(road)), (t) => t.at);
+      assert.equal(rows.size, 4 * (stretches(road) - stretchOf(road, road.from)));
+      for (const row of rows.values()) {
+        const lanes = row.filter((t) => !isLoot(t.kind));
+        assert(lanes.filter(casts).length < 3);
+        if (lanes.length < 3) continue;
+        walls++;
+        assert.equal(lanes.filter(casts).length, 2, 'straight through the one without a shadow');
+      }
+      for (let n = stretchOf(road, road.from); n < stretches(road); n++) assert([...rows].some(([at, row]) => talkAt(road, at) === n && row.filter((t) => !isLoot(t.kind)).length === 3), 'each stretch has one of those');
+
+      // Going for every find, real or not, never costs a bump, and a mirage changes nothing
+      const d = setOff();
+      let through = 0;
+      while (!d.over) {
+        const next = road.things.slice(d.met).filter((t) => t.at < d.at + 2 * SPEED);
+        const row = next.filter((t) => t.at - next[0].at < 5);
+        const real = row.filter((t) => !isLoot(t.kind) && casts(t));
+        const free = [...Array(33).keys()].map((i) => (i - 16) * 0.05).filter((x) => real.every((t) => Math.abs(t.x - x) > REACH[t.kind] + 0.06));
+        const snack = row.find((t) => t.mirage && isLoot(t.kind)) ?? row.find((t) => isLoot(t.kind));
+        const goal = snack ? snack.x : free.sort((a, b) => Math.abs(a - d.x) - Math.abs(b - d.x))[0] ?? d.x;
+        const before = { ...d.haul };
+        const ev = drive(d, road, 50, true, Math.max(-0.1, Math.min(0.1, goal - d.aim)));
+        if (ev.length && ev.every((e) => e.t === 'through')) assert.deepEqual(d.haul, before);
+        through += ev.filter((e) => e.t === 'through').length;
+        if (d.stop === 'there') letThrough(d);
+      }
+      assert.deepEqual([d.bumps, d.fooled], [0, 3], `seed ${seed}: harmless`);
+      assert(through >= 3);
+    }
+    assert(walls >= 300 * 4);
+
+    // You have to stop for him. With your thumb down it rolls up to him and no further, and lifting it a little early counts too
+    const road = layRoad(3, course);
+    const halt = road.halt!;
+    assert(!road.things.some((t) => talkAt(road, t.at) === course.stop!.line), 'nothing else in the way there');
+    const pushy = { ...setOff(), at: halt - 100, speed: 1, met: road.things.length };
+    const ev = [...Array(600)].flatMap(() => drive(pushy, road, 16, true));
+    assert.deepEqual([ev, pushy.at, pushy.speed, pushy.stop], [[{ t: 'halt' }], halt, 0, 'there']);
+    const early = { ...setOff(), at: halt - 60, speed: 1, met: road.things.length };
+    for (let i = 0; i < 100; i++) drive(early, road, 16, false);
+    assert(early.stop === 'ahead' && early.at < halt - CLOSE, 'too far off: you can drive on up to him');
+    for (let i = 0; i < 400 && early.stop === 'ahead'; i++) drive(early, road, 16, early.at < halt - CLOSE);
+    assert(early.stop === 'there' && early.at < halt && !early.speed);
+    letThrough(pushy);
+    for (let i = 0; i < 100; i++) drive(pushy, road, 16, true);
+    assert(pushy.at > halt + 20 && pushy.stop === 'done', 'and then the road is yours');
   }
 
   // Lift your thumb, and it all stands still: the car, the zombies and the wind
