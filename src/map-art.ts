@@ -25,9 +25,10 @@ const ROADS: Pts[] = [
   [[45.52, -122.68], [45.42, -122.3], [45.37, -122.05], [45.28, -121.72], [45.08, -121.52], [44.8, -121.22], [44.55, -121.15], [44.27, -121.17], [44.058, -121.315]],
   [[44.058, -121.315], [43.97, -121.0], [43.82, -120.6], [43.73, -120.2], [43.6, -119.75], [43.56, -119.35], [43.586, -119.054]],
   [[43.586, -119.054], [43.72, -118.6], [43.78, -118.1], [43.75, -117.65], [43.98, -117.24], [44.02, -116.95], [43.8, -116.62], [43.66, -116.4], [43.615, -116.202]],
+  [[43.615, -116.202], [43.45, -116.0], [43.14, -115.69], [43.0, -115.2], [42.95, -114.95], [42.78, -114.7], [42.563, -114.461]],
 ];
 /** Where the road past the next town fades out, by the town you're in. */
-const FADES: Pts = [[46.45, -123.815], [46.1, -122.95], [45.28, -121.9], [43.8, -120.55], [43.77, -118.2]];
+const FADES: Pts = [[46.45, -123.815], [46.1, -122.95], [45.28, -121.9], [43.8, -120.55], [43.77, -118.2], [43.1, -115.5]];
 /** The Columbia, further up than the coast shows. */
 const COLUMBIA: Pts = [[46.205, -123.44], [46.15, -123.25], [46.14, -123.05], [46.05, -122.88], [45.85, -122.79], [45.65, -122.76], [45.6, -122.5], [45.56, -122.2], [45.7, -121.8], [45.7, -121.2], [45.65, -120.7], [45.8, -120], [45.93, -119.2], [46, -118.5]];
 const PEAKS: [number, number, number][] = [[47.98, -123.62, 0.8], [47.93, -123.3, 0.75], [47.68, -123.32, 0.85], [47.8, -123.72, 1.25], [47.72, -123.52, 1],
@@ -50,7 +51,7 @@ export function projection(x: number, y: number, w: number, h: number, town: num
   // What's in the middle
   const next = placeAfter(town) ?? TOWNS[town];
   const apart = (next.lon - TOWNS[town].lon) * NARROW;
-  if (apart > 1.2) { // a long way east: you on the left, and it on the right, with room for its name
+  if (apart > 1.1) { // a long way east: you on the left, and it on the right, with room for its name
     const [left, right] = [0.14, 0.7];
     const k = Math.min(h / 1.6, (w * (right - left)) / apart);
     return { k, at: (lat, lon) => [x + w * left + (lon - TOWNS[town].lon) * NARROW * k, y + h * 0.5 - (lat - (TOWNS[town].lat + next.lat) / 2) * k] };
@@ -126,7 +127,7 @@ export function paintMap(g: Ctx, x: number, y: number, w: number, h: number, u: 
     line(g, p.road, 7 * u, () => curve(g, road.map((s) => at(...s))));
     dashed(road, p.line, 2.5 * u);
   }
-  const beyond = ROADS[town + 1];
+  const beyond = TOWNS[town + 1]?.closed ? undefined : ROADS[town + 1]; // nobody knows yet what's past a town that isn't open
   if (!beyond) return g.restore();
   const [from, to] = [at(...beyond[0]), at(...FADES[town])];
   const fade = document.createElement('canvas').getContext('2d')!.createLinearGradient(...from, ...to);

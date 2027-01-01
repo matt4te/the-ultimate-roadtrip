@@ -24,6 +24,8 @@ export type Town = Place & {
   trailer?: true;
   /** The camp is inside a barn: a car under a sheet stands in the middle, and the way out is along the top, with the campfire beside it (`door` in src/rules/camp.ts). */
   barn?: true;
+  /** Instead of a tent there's a potato the size of a bus: three tiles wide, with its door in the middle one (`spud` in src/rules/camp.ts). */
+  potato?: true;
   /** Its road out isn't built, so it stays blocked with every goal done. Take this away once it is. */
   noRoad?: true;
   /** Not finished: nobody can ride there, except on a practice link. Take this away to open it. */
@@ -36,11 +38,12 @@ export const TOWNS: readonly Town[] = [
   { name: 'Portland', lat: 45.52, lon: -122.68, goals: ['mechanic', 'sidecar', 'supplies'], supplies: { food: 16, scrap: 12 }, vehicle: 'car', raids: ['bookstore', 'workshop'], shore: false, fire: true },
   { name: 'Bend', lat: 44.058, lon: -121.315, goals: ['kettle', 'fuel', 'supplies'], supplies: { food: 16, scrap: 12 }, vehicle: 'car', raids: ['video', 'brewery'], shore: true, fire: true, trailer: true },
   { name: 'Burns', lat: 43.586, lon: -119.054, goals: ['newcar', 'power', 'supplies'], supplies: { food: 16, scrap: 12 }, vehicle: 'car', raids: ['dance', 'farm'], street: true, shore: true, fire: true, trailer: true, barn: true },
+  { name: 'Boise', lat: 43.615, lon: -116.202, goals: ['launcher', 'supplies'], supplies: { food: 16, scrap: 12 }, vehicle: 'car', raids: [], shore: true, fire: true, trailer: true, potato: true, closed: true },
 ];
 /** There's a street to walk into: a town with raids always has one. */
 export const hasStreet = (town: number) => !!TOWNS[town].street || TOWNS[town].raids.length > 0;
 /** The stop after the last town, while it's only a place on the map. Once it has a camp, it moves into TOWNS, and this is null or the one after it. */
-export const AHEAD: Place | null = { name: 'Boise', lat: 43.615, lon: -116.202 };
+export const AHEAD: Place | null = { name: 'Twin Falls', lat: 42.563, lon: -114.461 };
 /** What comes after a town, by its place in TOWNS. */
 export const placeAfter = (town: number): Place | null => TOWNS[town + 1] ?? (town === TOWNS.length - 1 ? AHEAD : null);
 /** The furthest town there's a way to. Closed ones always come last. */

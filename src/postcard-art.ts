@@ -175,16 +175,16 @@ export function paintStamp(g: Ctx, name: CardTown) {
   g.restore();
 }
 
-/** Pegged to a string across the front of the tent, one for each town up to five. `low`: Aberdeen's shelter, which is wider. */
-export function paintPegged(g: Ctx, cards: number, low = false) {
+/** Pegged to a string across the front of the tent, one for each town up to five. `low`: Aberdeen's shelter, which is wider. `wide`: where the string is on something bigger, which has room for eight: how far it reaches to each side, how high it is, and how far it sags. */
+export function paintPegged(g: Ctx, cards: number, low = false, wide?: readonly [number, number, number]) {
   if (!cards) return;
-  const n = Math.min(cards, 5);
-  const [x, y, sag] = low ? [25, -4, 7] : [21, -3, 7];
+  const n = Math.min(cards, wide ? 8 : 5);
+  const [x, y, sag] = wide ?? (low ? [25, -4, 7] : [21, -3, 7]);
   const string = (k: number) => y + sag * (1 - k * k); // `k`: -1 to 1
   line(g, '#fff6dc', 1.2, () => { g.moveTo(-x, y); g.quadraticCurveTo(0, y + sag * 2, x, y); });
   const inks = [...Object.values(INKS)];
   for (let i = 0; i < n; i++) {
-    const k = n === 1 ? 0 : ((i / (n - 1)) * 2 - 1) * Math.min(0.75, 0.2 * n);
+    const k = n === 1 ? 0 : ((i / (n - 1)) * 2 - 1) * Math.min(0.75, (wide ? 0.12 : 0.2) * n);
     at(g, k * x, string(k), 1, () => {
       g.rotate(-k * 0.25 + (i % 2 ? 0.08 : -0.08));
       box(g, '#fff6dc', -5.2, 0, 10.4, 8, 0.8);

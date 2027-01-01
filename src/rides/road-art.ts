@@ -108,6 +108,11 @@ function yourBack(g: Ctx, look: Look, x: number, y: number) {
     poly(g, '#5f8a5a', x + 7, y - 7, x + 14.5, y - 8, x + 11, y - 3);
     dot(g, c, x + 7.5, y - 7, 4);
     line(g, 'rgba(40,20,40,.4)', 0.9, () => g.arc(x + 7.5, y - 7, 2.1, 0.4, 4.4));
+  } else if (hat === 'Potato hat') {
+    shape(g, '#a8713f', () => { g.moveTo(x - 10.8, y); g.bezierCurveTo(x - 14, y - 10, x - 9, y - 19, x - 2, y - 18.5); g.bezierCurveTo(x + 6, y - 21, x + 13, y - 15, x + 11.5, y - 8); g.quadraticCurveTo(x + 12.5, y - 3, x + 10.8, y); });
+    shape(g, '#d8a25c', () => { g.moveTo(x - 10, y); g.bezierCurveTo(x - 13, y - 10, x - 8.6, y - 18, x - 2, y - 17.4); g.bezierCurveTo(x + 4, y - 19.4, x + 10, y - 15, x + 9, y - 8); g.quadraticCurveTo(x + 10, y - 3, x + 8.4, y); });
+    for (const [a, b] of [[-5, -11], [3, -13], [5.6, -7], [-2, -7]]) oval(g, '#8a5a30', x + a, y + b, 1.8, 1.1);
+    box(g, c, x - 11, y - 3, 22, 5, 2.5);
   } else if (hat === 'Sun hat') {
     dome('#ecd09a');
     oval(g, '#e2bf80', x, y - 1, 17.5, 3.6);

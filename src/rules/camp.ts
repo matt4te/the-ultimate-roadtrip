@@ -4,7 +4,7 @@ import { TOWNS } from './journey.ts';
 
 export type Dir = 'N' | 'E' | 'S' | 'W';
 export type Spot = { x: number; y: number };
-export type Thing = 'tree' | 'rock' | 'stump' | 'water' | 'tent' | 'bike' | 'radio' | 'sign' | 'car' | 'fire' | 'coverL' | 'coverR'; // the last two are the halves of a car under a sheet, in a `barn`. A car takes two tiles, side by side. The fire is only lit at night
+export type Thing = 'tree' | 'rock' | 'stump' | 'water' | 'tent' | 'bike' | 'radio' | 'sign' | 'car' | 'fire' | 'coverL' | 'coverR' | 'spud'; // the covers are the halves of a car under a sheet, in a `barn`. `spud`: either end of the potato you live in, with the 'tent', which is its door, between them. A car takes two tiles, side by side. The fire is only lit at night
 /** What you use by walking into it. */
 export type Usable = 'tent' | 'bike' | 'radio' | 'sign' | 'car' | 'coverL' | 'coverR';
 export type Camp = { w: number; h: number; cells: (Thing | null)[]; start: Spot; /** Behind the car, where a town has a `trailer`: you can walk there, but nothing and nobody else may take it, and it can be filled without cutting anything off. */ back?: Spot; /** In a barn: the way out, in the middle of the top. Nothing stands in it, and the campfire is beside it. */ door?: Spot };
@@ -80,8 +80,18 @@ function attempt(seed: number, n: number, town: number): Camp {
     const y = 1 + d.below(H - 2);
     if (!c.cells[y * W + x] && Math.abs(x - c.start.x) + Math.abs(y - c.start.y) > 1) put(x, y, d.pick(['tree', 'rock', 'stump'] as const));
   }
+  if (TOWNS[town].potato) growSpud(c);
   return c;
 }
+/** The potato, around where the tent would be. A tree behind it, so that its door is always at the front. If there's no room, the camp isn't fair, and the next one is tried. */
+function growSpud(c: Camp) {
+  const tent = c.cells.indexOf('tent');
+  const all = [tent - 1, tent + 1, tent - W];
+  if (all.some((i) => isUsable(c.cells[i])) || all.some((i) => c.cells[i - W] === 'radio') || c.cells[tent + W]) return void (c.cells[c.start.y * W + c.start.x] = 'tree');
+  for (const i of all) c.cells[i] = i === tent - W ? 'tree' : 'spud';
+}
+/** Part of the potato, or the tree behind it: nothing else may take its place. */
+const isSpud = (c: Camp, i: number) => c.cells.includes('spud') && (c.cells[i] === 'spud' || c.cells[i + W] === 'tent');
 
 /** Every open cell can be reached, and so can everything there is to use. */
 export function fair(c: Camp, can = reachable(c)) {
@@ -98,8 +108,8 @@ export function roomFor(c: Camp, who: readonly Spot[]) {
   return fair(full, can) && [...who.filter((s) => them.includes(at(s))), ...(c.back ? [c.back] : [])].every((s) => DIRS.some((d) => can.has(at({ x: s.x + STEP[d].x, y: s.y + STEP[d].y }))));
 }
 
-/** Right behind the car, only a head shows. Nobody stands there if there's another place nearly as good. */
-export const behindCar = (c: Camp, s: Spot) => thingAt(c, { x: s.x, y: s.y + 1 }) === 'car';
+/** Right behind the car, or the potato, only a head shows. Nobody stands there if there's another place nearly as good. */
+export const behindCar = (c: Camp, s: Spot) => ['car', 'spud'].includes(thingAt(c, { x: s.x, y: s.y + 1 }) ?? '');
 
 export function makeCamp(seed: number, town = 0): Camp {
   for (let n = 0; ; n++) {
@@ -118,6 +128,7 @@ export function makeCamp(seed: number, town = 0): Camp {
       if (parkCar(c, true) > 2.3) continue; // with the trailer it takes three tiles, and this one had no room for those near the tent
     } else if (TOWNS[town].vehicle !== 'bike') parkCar(c);
     if (town) parkBike(c); // Forks' camps stay as they are: see seedForTrip()
+    if (TOWNS[town].potato && !(!c.cells[c.cells.indexOf('tent') + W] && bikeOff(c) < 2.3 && byTheDoor(c))) continue;
     if (c.door && !(byDoor(c) && besideThing(c, 'coverL').length > 1)) continue; // you walk up to it as you get here
     return c;
   }
@@ -132,7 +143,7 @@ function byTent(c: Camp, thing: Thing, wide: number, trailer = false) {
   for (let y = 1; y < H - 1; y++)
     for (let x = trailer ? 2 : 1; x < W - wide; x++) {
       const i = y * W + x;
-      const free = [...tiles(i), ...(trailer ? [i - 1] : [])].every((k) => !isUsable(c.cells[k]) && k !== c.start.y * W + c.start.x && !(c.door && k > W && k < 2 * W && Math.abs((k % W) - c.door.x) < 2)) && !(c.back && tiles(i).includes(c.back.y * W + c.back.x));
+      const free = [...tiles(i), ...(trailer ? [i - 1] : [])].every((k) => !isUsable(c.cells[k]) && !isSpud(c, k) && !(wide === 1 && c.cells[k + W] === 'spud') && k !== c.start.y * W + c.start.x && !(c.door && k > W && k < 2 * W && Math.abs((k % W) - c.door.x) < 2)) && !(c.back && tiles(i).includes(c.back.y * W + c.back.x));
       if (free) spots.push({ i, off: Math.min(...tiles(x).map((k) => Math.hypot(k - tx, y - ty))) + (y === ty ? 0 : 0.2) }); // rather in line with it
     }
   for (const { i, off } of spots.sort((a, b) => a.off - b.off)) {
@@ -186,7 +197,7 @@ export function withFire(c: Camp): Camp {
   const [tx, ty] = [tent % c.w, Math.floor(tent / c.w)];
   const spots = c.cells.flatMap((t, i) => {
     const [x, y] = [i % c.w, Math.floor(i / c.w)];
-    if (t || (x === c.back?.x && y === c.back.y) || (x === c.start.x && y === c.start.y)) return [];
+    if (t || c.cells[i + c.w] === 'spud' || (x === c.back?.x && y === c.back.y) || (x === c.start.x && y === c.start.y)) return [];
     const far = Math.hypot(x - tx, y - ty);
     if (c.door) return [{ i, off: Math.hypot(x - c.door.x - 1.2, y - c.door.y) }];
     // At a corner of the tent is best: right beside it is where you walk up to it
@@ -203,6 +214,11 @@ export function withFire(c: Camp): Camp {
 function byDoor(c: Camp) {
   const i = withFire(c).cells.indexOf('fire');
   return i >= 0 && Math.hypot((i % W) - c.door!.x, Math.floor(i / W) - c.door!.y) < 1.6;
+}
+/** Whether a potato's camp has its fire nearby, and its door still opens. */
+function byTheDoor(c: Camp) {
+  const [fire, tent] = [withFire(c).cells.indexOf('fire'), c.cells.indexOf('tent')];
+  return fire >= 0 && fire !== tent + W && Math.hypot((fire % W) - (tent % W), Math.floor(fire / W) - Math.floor(tent / W)) <= 2.3;
 }
 /** How far the bike is from the tent, in a straight line. */
 export function bikeOff(c: Camp) {

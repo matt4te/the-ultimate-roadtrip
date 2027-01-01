@@ -14,4 +14,4 @@ import { river } from './river.ts';
 export type Way = (scene: Phaser.Scene, trip: Trip, night: boolean, road: number, top: number) => { loops: readonly Loop[]; cue: (what: Cue) => void; last?: () => void; line?: (along: number) => void; update: (ms: number) => void };
 
 /** By where you're going, in the order of TOWNS. Nobody rides to the first. */
-export const WAYS: readonly Way[] = [coast, coast, river, city, desert, basin];
+export const WAYS: readonly Way[] = [coast, coast, river, city, desert, basin, desert]; // the last one only on a practice link: you always drive to Boise

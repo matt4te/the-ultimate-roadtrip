@@ -300,6 +300,14 @@ export function paintHero(g: Ctx, l: Look) {
       poly(g, '#5f8a5a', -7, -21, -5, -28, -2.5, -22);
       dot(g, c, -7.5, -21, 4.2);
       line(g, 'rgba(40,20,40,.4)', 0.9, () => { g.arc(-7.5, -21, 2.4, 0.4, 4.2); g.moveTo(-6.5, -21); g.arc(-7.5, -21, 1, 0, 3.6); });
+    } else if (hat === 'Potato hat') {
+      // Knitted, lumpy, with eyes of its own. The rim is the color you pick
+      shape(g, '#a8713f', () => { g.moveTo(-11, -15.5); g.bezierCurveTo(-14, -25, -10, -34, -2, -33.5); g.bezierCurveTo(4, -36, 13, -32, 11.5, -24); g.quadraticCurveTo(13, -19, 11, -15.5); });
+      shape(g, '#d8a25c', () => { g.moveTo(-10.4, -16); g.bezierCurveTo(-13, -25, -9.5, -33, -2, -32.5); g.bezierCurveTo(3.5, -34.6, 10, -31, 8.8, -24); g.quadraticCurveTo(10, -19, 8.6, -16); });
+      line(g, '#bd8648', 1, () => { for (const x of [-6, -1, 4]) for (const y of [-29, -25, -21]) { g.moveTo(x - 1.6, y - 1.2); g.lineTo(x, y + 0.6); g.lineTo(x + 1.6, y - 1.2); } });
+      for (const [x, y] of [[-7.4, -25.6], [1.6, -27.6], [6.4, -22.4]]) { oval(g, '#8a5a30', x, y, 1.9, 1.1); line(g, '#f2d29a', 0.8, () => { g.moveTo(x - 1.8, y - 1.5); g.quadraticCurveTo(x, y - 2.5, x + 1.8, y - 1.5); }); }
+      box(g, c, -11.4, -18.8, 22.8, 5, 2.5);
+      line(g, 'rgba(40,20,40,.22)', 1, () => { for (let x = -8; x < 10; x += 3.2) { g.moveTo(x, -18); g.lineTo(x, -14.6); } });
     } else if (hat === 'Bandana') {
       poly(g, c, -9, -17, -17, -20, -15.5, -14.5);
       poly(g, c, -9, -16, -15, -11, -11, -9.5);

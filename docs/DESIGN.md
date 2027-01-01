@@ -395,7 +395,7 @@ Wren is still working on string + part and string + fuel, for later towns. The s
 
 Burns' two upgrades: bag + string is a drawstring, and the first bite of each raid no longer knocks loot out of your bag. Foil blanket + string is a leash, to pull the blanket back and use it again on the same raid. Whoever was napping on it sleeps on (Matt, 2027-01-01). The drawstring is built. The leash comes with the blanket.
 
-**Boise, the seventh town: the potato town.** Designed with Matt on 2027-01-01. Nothing is built. The rest of it is under “Boise, the details”, further down.
+**Boise, the seventh town: the potato town.** Designed with Matt on 2027-01-01. Its ride, its camp, Dad's first call and the potato hat are built, on practice links only. The rest of it is under “Boise, the details”, further down.
 - **No new companion here.** Matt isn't ready for another one yet. The raccoon comes in a later town, which isn't picked.
 - **She LOVES potatoes,** and Boise is where that gets its moment. She and Dad both know it.
 - **The main quest is a potato launcher** (Matt's idea). Wren builds it, and you shoot something with it to open the road out. So the town carries on with crafting, and with your friendship with Wren.

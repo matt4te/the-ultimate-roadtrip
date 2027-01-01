@@ -4,7 +4,7 @@ export type Part = 'hair' | 'hairColor' | 'hat' | 'hatColor' | 'glasses' | 'skin
 export type Look = Record<Part, number>;
 
 export const HAIR = ['Short', 'Buzz cut', 'Curly', 'Spiky', 'Mohawk', 'Bangs', 'Long', 'Bob', 'Ponytail', 'Puffs', 'Bun', 'Braids', 'Afro', 'Waves', 'Pigtails', 'Half up', 'Long with bangs', 'Side braid', 'Space buns', 'High ponytail', 'Curly bob', 'Side sweep'] as const;
-export const HATS = ['No hat', 'Cap', 'Beanie', 'Bucket hat', 'Sun hat', 'Cowboy hat', 'Cat beanie', 'Bandana', 'Headphones', 'Flower crown', 'Rain hat', 'Rose'] as const;
+export const HATS = ['No hat', 'Cap', 'Beanie', 'Bucket hat', 'Sun hat', 'Cowboy hat', 'Cat beanie', 'Bandana', 'Headphones', 'Flower crown', 'Rain hat', 'Rose', 'Potato hat'] as const;
 export const GLASSES = ['No glasses', 'Glasses', 'Sunglasses', 'Red frames', 'Cat-eyes', 'Heart shades', '3D glasses', 'Goggles', 'Star shades'] as const;
 /** Trips from before faces had only dots for eyes and no mouth, and keep them. With a mouth come a nose and eyebrows. */
 export const EYES = ['Dots', 'Lashes', 'Round', 'Sleepy', 'Happy', 'Winged'] as const;
@@ -46,6 +46,7 @@ export const PIECES: { town: number; part: Part; at: number; words: string }[] =
   { town: 3, part: 'hat', at: HATS.indexOf('Rose'), words: 'a rose for your hair' },
   { town: 4, part: 'pattern', at: PATTERNS.indexOf('Mountains'), words: 'a shirt with mountains on it' },
   { town: 5, part: 'glasses', at: GLASSES.indexOf('Star shades'), words: 'star shades' },
+  { town: 6, part: 'hat', at: HATS.indexOf('Potato hat'), words: 'a knitted potato, for your head' },
 ];
 /** What the screen where you make her offers, by place in the list, once you've `reached` a town. The latest town's piece comes second, after going without. The hero is a girl with a face: what's left out is for old saves and strangers. */
 export const offered = (part: Part, reached = 0): number[] => {

@@ -12,6 +12,7 @@ import type { Gear, Trip } from '../rules/trip.ts';
 import { ABERDEEN } from './aberdeen.ts';
 import { ASTORIA } from './astoria.ts';
 import { BEND } from './bend.ts';
+import { BOISE } from './boise.ts';
 import { BURNS } from './burns.ts';
 import { FORKS } from './forks.ts';
 import { PORTLAND } from './portland.ts';
@@ -38,8 +39,8 @@ export type Lounger = {
   paint: (g: Ctx, up?: boolean) => void;
 };
 
-/** What changes on a ride: it starts raining, it stops, you come to the long bridge, into the city, or to the tall hedges, a big mountain goes by, or the trees run out. Then the hitchhiker: you stop for him (`hitcher`), drive on (`onward`), see him ahead again (`again`), everything melts (`melt`), and it's over (`sober`). */
-export type Cue = 'rain' | 'dry' | 'bridge' | 'city' | 'hedges' | 'mountain' | 'desert' | 'hitcher' | 'onward' | 'again' | 'melt' | 'sober';
+/** What changes on a ride: it starts raining, it stops, you come to the long bridge, into the city, or to the tall hedges, a big mountain goes by, or the trees run out. Then the hitchhiker: you stop for him (`hitcher`), drive on (`onward`), see him ahead again (`again`), everything melts (`melt`), and it's over (`sober`). And on the way to Boise: the fields begin (`idaho`), boxes come down (`boxes`), and the last one is for you (`roof`). */
+export type Cue = 'rain' | 'dry' | 'bridge' | 'city' | 'hedges' | 'mountain' | 'desert' | 'hitcher' | 'onward' | 'again' | 'melt' | 'sober' | 'idaho' | 'boxes' | 'roof';
 
 type Garage = {
   who: Person;
@@ -104,6 +105,8 @@ export type TownLook = {
     thing: (g: Ctx, thing: Thing, p: Palette, night: boolean, bike: number, kind: number) => void;
     /** How many different trees there are, if more than one. */
     trees?: number;
+    /** Where you sleep isn't a tent, and takes more than a tile: what it's called, how big its picture is, and where in that the middle of its door's tile is. `cards`: where the postcards hang on it (paintPegged() in src/postcard-art.ts). */
+    home?: { name: string; w: number; h: number; x: number; y: number; cards: readonly [number, number, number] };
     /** What's all around the board, over the whole screen, in tiles of 50. The header covers it down to `clear`. Without it that's one plain color. */
     beyond?: (g: Ctx, w: number, h: number, p: Palette, clear: number, board: { x: number; y: number; w: number; h: number }) => void;
     /** What you look out over from the top of the board, which goes up behind the header. Painted from (0, 0) down to where the ground starts at `h`, in tiles of 50. The header covers it down to `clear`. Only for a camp with a `shore`. */
@@ -114,13 +117,16 @@ export type TownLook = {
     /** The car you find here, on two tiles of its own: painted as `parked` is, by how many of its jobs are done. */
     car?: { paint: (g: Ctx, p: Palette, done: number, fitted: readonly Fitting[], /** Wren is up on the sidecar. */ riding?: boolean, /** It's the SUV by now, with its lights on or off. */ suv?: 'lit' | 'dark') => void; /** Moose in it, painted over that, where he stays dry if it rains here: on the first of its tiles. */ moose?: (g: Ctx, p: Palette, done: number) => void; about: (t: Trip) => string };
     /** The scene of finding where to camp (src/settle.ts): two lines in the strip at most, so there's room to say how to go on. `hidden` and `found` are for a car you find. If you come in one, there are `look`, as you walk up to the view, and `seen`, for what's there up close: with `shouts` all over it, petals coming down in the colors of `petals`, or something floating by on the water (`adrift`, painted on (0, 0)). `dies`: the engine does, on the way in, and the car rolls the last stretch. */
-    settle: { enter: string; hidden?: string; found?: string; look?: string; seen?: string; shouts?: string[]; petals?: number[]; adrift?: (g: Ctx) => void; dies?: true; /** Instead of the view, you walk up to the car under its sheet, and this is it with a corner lifted, painted around the middle of both its tiles. */ peek?: (g: Ctx, p: Palette, night: boolean) => void; camp: string };
+    settle: { enter: string; hidden?: string; found?: string; look?: string; seen?: string; shouts?: string[]; petals?: number[]; adrift?: (g: Ctx) => void; dies?: true; /** Instead of the view, you walk up to the car under its sheet, and this is it with a corner lifted, painted around the middle of both its tiles. */ peek?: (g: Ctx, p: Palette, night: boolean) => void; /** Instead of the view, it's where you'll sleep that you look at, from where you got out, and with `seen` you run there. It's standing there already. */ runs?: true; /** Somebody who came along on the roof, and walks off once you've stopped: walking right, 70 by 64, standing on (36, 58). */ rider?: (g: Ctx, step: 0 | 1) => void; camp: string };
     /** What's said about the car under a sheet, in a `barn`. */
     covered?: (t: Trip) => string;
     /** Dad, when there's no call you have to hear (those are in src/talks/dad.ts). He can't hear you, so he never answers you. */
     radio: (t: Trip) => string;
     /** What Moose says here, instead of his usual lines (src/moose.ts). */
     moose?: { day: string[]; night: string[]; basket: string[]; /** Also said by day in the car, before and after it has doors. */ car?: { open: string[]; shut: string[] }; /** Also said under the tarp, at night. */ tarp?: string[] };
+    /** What he says until your first morning here, and then that morning, with what you see as you wake up (`firstNight()` in src/rules/travel.ts). */
+    fresh?: { day: string[]; night: string[]; basket: string[] };
+    dawn?: { wake: string; moose: string[] };
     /** The same for Cumin (src/cumin.ts). */
     cumin?: { day: string[]; night: string[] };
     /** What he lies in, on his tile, painted under him, and then again over him with `front`. By day he naps in it. */
@@ -173,7 +179,7 @@ type Lately = { moose: { day: string[]; night: string[]; basket: string[] }; cum
 
 /** All a town needs at first, while it's `closed` (src/rules/journey.ts): the way there and its camp. Cast it in LOOKS (`as TownLook`) until it has a street. */
 export type CampLook = Pick<TownLook, 'state' | 'palette' | 'rain' | 'camp' | 'pitch' | 'ride' | 'arrive'>;
-export const LOOKS: readonly TownLook[] = [FORKS, ABERDEEN, ASTORIA, PORTLAND, BEND, BURNS];
+export const LOOKS: readonly TownLook[] = [FORKS, ABERDEEN, ASTORIA, PORTLAND, BEND, BURNS, BOISE as TownLook];
 /** The town you're in. */
 export const lookOf = (t: Trip) => LOOKS[t.town];
 /** What they say there by now, if the latest thing that happened changed it. */
