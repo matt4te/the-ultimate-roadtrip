@@ -328,6 +328,10 @@ export const BURNS: TownLook = {
         '“I never knock after dark. You would be surprised what says ‘Come in’ these days.”',
       ],
     },
+    fresh: {
+      day: "“New in! A foil blanket and a sample tile! I like a product that looks back at you.”",
+      night: '“A foil blanket and a sample tile! They were shinier by day. Everything I sell was.”',
+    },
     // Once her first customer has a panel. Matt approved these on 2027-01-01
     glad: {
       day: [
@@ -349,12 +353,15 @@ export const BURNS: TownLook = {
       rod: { name: 'Fishing rod', line: '“Hooks things from three steps away, three times a raid. It also reaches doorbells.”' },
       lamp: { name: 'Lighthouse lamp', line: "“You see two steps farther at night. A flashlight does one. It's a very small sun.”", dark: "“You see two steps farther at night. By day it's up against the real one. I won't do that to it.”" },
       poles: { name: 'Trekking poles', line: "“In your hand, not a bat. One poke, and it lies down, without a sound. I never got to poke.”" },
+      foil: { name: 'Foil blanket', line: "“Spread it out, and the first one on it takes a nap. My pitch does that too, but this is quicker.”" },
+      flash: { name: 'Sample tile', line: "“Flash it at one of them, and it can't see for 3 turns. Not a sound. I call it ‘the demo’.”", full: "“You've had two samples! Nobody has ever had two samples. I don't have a slide for this.”" },
       swap: { name: 'Swap a part', line: '“Two scrap for it. No interest, no paperwork. I do have paperwork, if you\'d like some.”' },
     },
     swapNeeded: "“Two scrap for it. But you still need that one. See, I'm honest. It's why I never sold any.”",
     sold: {
       food: '“That was a YES! ...I had nine more slides. Can I do the slides? I\'m doing the slides.”',
       bottle: "“Yes? YES! Sign here. It isn't a contract. I'd just like to have it in writing.”",
+      flash: "“A yes! To a SAMPLE! It's a small yes. I'm writing it down in big letters.”",
       swap: '“Done! So that\'s how it goes. You ask, and then the other person says yes. ...Huh.”',
     },
     notNow: {
@@ -367,6 +374,7 @@ export const BURNS: TownLook = {
       coat: { about: 'She wore it for a whole winter of knocking. One house gave her soup. She still talks about that house.', note: 'In a loop on your belt: one extra heart, the yellow one' },
       rod: { about: 'For ringing the bell from the gate, at the house with the goose.', note: 'In a loop on your belt: 3 casts, up to 3 steps away. High shelves and vending machines too, for no heart' },
       lamp: { about: 'She left it on in the window every night, in case somebody wanted to come in and ask about it. Somebody did.', note: 'In a loop on your belt: you see 2 steps farther at night' },
+      foil: { about: 'She carried it for thirty years, in case of an emergency. This is the first one she has had time for.', note: 'In a loop on your belt: once a raid, spread it out, and the first zombie on it naps until there is a noise nearby' },
       poles: { about: 'They went up every driveway in the county with her. That includes the one with the goose.', note: 'In your hand instead of the bat: a shove sends a zombie 2 steps back and flat for 4 turns, silently' },
     },
   },

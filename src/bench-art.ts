@@ -7,6 +7,9 @@ const TAU = Math.PI * 2;
 const [INK, STEEL, CREAM, RED, TEAL, GOLD] = ['#2f2635', '#aeb6c2', '#fff6dc', '#d9573f', '#3f8a86', '#efb765'];
 const TWINE = '#e2bd80';
 
+/** The shine on crumpled foil: a color and three corners each. */
+const FOLDS = [['#eef4f7', -26, -18, -8, -4, -24, 4], ['#a5b4c2', -8, -4, 4, -20, 14, -6], ['#f8fbfc', 14, -6, 27, -17, 25, 6], ['#b4c1cd', -24, 6, -6, 2, -12, 18], ['#eef4f7', -4, 4, 14, -2, 8, 18], ['#9fb0bf', 14, 2, 26, 9, 12, 18]] as const;
+
 const scaled = (g: Ctx, k: number, paint: () => void) => {
   g.save();
   g.scale(k, k);
@@ -227,6 +230,7 @@ export const GADGET_ART: Record<Gadget, (g: Ctx, p: Palette) => void> = {
     g.restore();
   },
   fire: (g) => paintFireCan(g, true),
+  flash: (g, p) => GOODS.flash(g, p),
 };
 
 export const BETTER_ART: Record<Better, (g: Ctx, p: Palette) => void> = {
@@ -265,7 +269,29 @@ export const BETTER_ART: Record<Better, (g: Ctx, p: Palette) => void> = {
     dot(g, INK, 0, -16, 4.4);
     dot(g, '#f6dfab', 0, -16, 2.6);
   },
+  /** With string through one corner, and a loop at the end to pull it by. */
+  foil(g, p) {
+    g.save();
+    g.translate(-4, 3);
+    g.scale(0.92, 0.92);
+    GOODS.foil(g, p);
+    g.restore();
+    const leash = () => { g.moveTo(14, -14); g.bezierCurveTo(30, -26, 6, -36, 20, -38); g.bezierCurveTo(34, -38, 34, -24, 22, -27); };
+    line(g, INK, 6.4, leash);
+    line(g, TWINE, 3.4, leash);
+    dot(g, INK, 14, -14, 4.6);
+    dot(g, GOLD, 14, -14, 2.6);
+  },
 };
+
+/** The foil blanket on the floor of a raid, seen from above, around (0, 0) and about 46 across. */
+export function paintSpread(g: Ctx) {
+  const edge = () => { g.moveTo(-22, -15); g.lineTo(-12, -18); g.lineTo(0, -16); g.lineTo(13, -18.5); g.lineTo(22, -15); g.lineTo(20.5, -4); g.lineTo(23, 7); g.lineTo(21, 17); g.lineTo(9, 15.5); g.lineTo(-4, 18); g.lineTo(-15, 15.5); g.lineTo(-23, 16.5); g.lineTo(-21, 4); g.closePath(); };
+  line(g, INK, 4, edge);
+  shape(g, '#cfd8e0', edge);
+  for (const [c, ...at] of FOLDS) poly(g, c as string, ...(at as number[]).map((n) => n * 0.78));
+  line(g, 'rgba(255,255,255,.9)', 1.5, () => { g.moveTo(-17, -11); g.lineTo(-7, -4); g.moveTo(6, -12); g.lineTo(13, -3); g.moveTo(-12, 10); g.lineTo(-2, 6); });
+}
 
 export function paintSandwich(g: Ctx) {
   g.save();
@@ -328,6 +354,7 @@ export function paintWorkbench(g: Ctx, p: Palette, night: boolean, have: Record<
   if (have.cans) put(13, 8, 0.32, () => paintCans(g));
   if (have.yoyo) put(-12, 7, 0.32, () => GADGET_ART.yoyo(g, p));
   if (have.fire) put(1, -19, 0.3, () => paintFireCan(g, false));
+  if (have.flash) put(19, 7, 0.28, () => GADGET_ART.flash(g, p));
   if (!GADGETS.some((id) => have[id])) {
     gear(g, -14, -14, 5, p.gold);
     line(g, p.metal, 2.4, () => { g.moveTo(-3, -12); g.lineTo(9, -14); });

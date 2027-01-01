@@ -13,7 +13,7 @@ import { BENCH, BETTER_WORDS, GADGET_WORDS, NECKLACE, NOT_YET, SANDWICH } from '
 import { button, el, panel } from './ui.ts';
 import { speak, WREN } from './wren.ts';
 
-const NAMES: Record<Stuff, string> = { food: 'Food', scrap: 'Scrap', parts: 'Parts', bottle: 'Bottles', fuel: 'Fuel', string: 'String', bat: 'Bat', rod: 'Rod', bag: 'Bag' };
+const NAMES: Record<Stuff, string> = { food: 'Food', scrap: 'Scrap', parts: 'Parts', bottle: 'Bottles', fuel: 'Fuel', string: 'String', bat: 'Bat', rod: 'Rod', bag: 'Bag', foil: 'Foil' };
 type Paint = (g: Ctx, p: Palette) => void;
 const pictureOf = (t: Trip, id: Stuff): Paint => (isBetter(id) ? (t.better.includes(id) ? BETTER_ART[id] : GOODS[id]) : id === 'fuel' ? paintFuel : id === 'string' ? paintSkein : (g, p) => { g.scale(2, 2); paintLoot(g, id, p); });
 const art = (paint: Paint) => {

@@ -58,19 +58,19 @@ function practiceTrip() {
   t.heads = Math.min(n('heads'), MAX_HEADS);
   t.batteries = Math.min(n('batteries'), MAX_SETS);
   t.gear = GEAR.filter((g) => q.get('gear')?.split(',').includes(g));
-  // From Wren's workbench: `&alarm=2&marbles=1&soup=1&foam=2&rocket=2&toy=2` (`&car` is the hatchback), `&cans=2&yoyo=2&fire=2` (the cans and the bottle on a string, and the fire can), `&bell=2` from the shop, `&better=bat,rod,bag`, and `&gifted` once she has given you what the first alarm clock takes
+  // From Wren's workbench: `&alarm=2&marbles=1&soup=1&foam=2&rocket=2&toy=2` (`&car` is the hatchback), `&cans=2&yoyo=2&fire=2` (the cans and the bottle on a string, and the fire can), `&bell=2` and `&flash=2` (the sample tile) from the shops, `&better=bat,rod,bag,foil` (`foil` is the blanket's leash), and `&gifted` once she has given you what the first alarm clock takes
   for (const g of GADGETS) t.gadgets[g] = Math.min(n(g), MAX_GADGETS);
   t.better = BETTER.filter((b) => q.get('better')?.split(',').includes(b));
   t.gear = GEAR.filter((g) => t.gear.includes(g) || (g !== 'bat' && (t.better as string[]).includes(g)));
   // `&string=4`: so many pieces. Without it the first is still on its porch, and there's none on raids, unless something you have is made of it
-  t.strung = q.has('string') || t.better.includes('bag') || ['cans', 'yoyo'].some((g) => n(g));
+  t.strung = q.has('string') || t.better.includes('bag') || t.better.includes('foil') || ['cans', 'yoyo'].some((g) => n(g));
   t.string = n('string');
   t.gifted = q.has('gifted');
   // `&pack=poles,light,rod`: the belt is made, and that's your last pick, by day and by night. You own what you name. `&pack` alone: the belt, and nothing picked yet
   if (q.has('pack')) {
     const named = q.get('pack')!.split(',');
     const loops = LOOPS.filter((id) => named.includes(id)).slice(0, MAX_LOOPS);
-    t.gear = GEAR.filter((g) => t.gear.includes(g) || (['coat', 'rod', 'poles'].includes(g) && named.includes(g)));
+    t.gear = GEAR.filter((g) => t.gear.includes(g) || (['coat', 'rod', 'foil', 'poles'].includes(g) && named.includes(g)));
     if (loops.includes('bottles')) t.bottles ||= 1;
     for (const g of GADGETS) if (loops.includes(g)) t.gadgets[g] ||= 1;
     const pick = named[0] ? { hand: named.includes('poles') ? ('poles' as const) : ('bat' as const), loops } : null;
@@ -200,7 +200,7 @@ function practiceTrip() {
   const out = setOut(t, site);
   if (q.has('seed')) out.raid!.seed = n('seed'); // the very raid asked for
   if (q.has('tier')) out.raid!.tier = Math.min(n('tier'), 2);
-  out.raid!.acts = (q.get('did')?.match(/[ftrby]\d+|[cpvj][NESW]|g[amsfclr]|./g) ?? []).map((a) => (a === 'w' ? 'whistle' : a === 'h' ? 'hand' : a)).filter(isAct); // steps already taken, such as `NNE.`, with `w` for a whistle, `h` for giving Wren her parts, `f15` for food tossed to tile 15, `r15` for the rod cast there `cN` for sending Cumin up, and `pS` for backing down with the shelf above you, and `ga`, `gm`, `gs` and `gf` for the alarm clock, the marbles, the soup and the foam bottle, `b15` for a bottle rocket to tile 15, `vN` for letting the toy car go up, `jN` for the bear bell on the zombie above you, `gc` for the cans and `gr` for a rattle, `gl` for the fire can, and `y15` for the bottle on a string
+  out.raid!.acts = (q.get('did')?.match(/[ftrbyl]\d+|[cpvj][NESW]|g[amsfclrbp]|./g) ?? []).map((a) => (a === 'w' ? 'whistle' : a === 'h' ? 'hand' : a)).filter(isAct); // steps already taken, such as `NNE.`, with `w` for a whistle, `h` for giving Wren her parts, `f15` for food tossed to tile 15, `r15` for the rod cast there `cN` for sending Cumin up, and `pS` for backing down with the shelf above you, and `ga`, `gm`, `gs` and `gf` for the alarm clock, the marbles, the soup and the foam bottle, `b15` for a bottle rocket to tile 15, `vN` for letting the toy car go up, `jN` for the bear bell on the zombie above you, `gc` for the cans and `gr` for a rattle, `gl` for the fire can, `gb` to spread the foil blanket and `gp` to pull it back, `l15` to flash the sample tile at the zombie on tile 15, and `y15` for the bottle on a string
   return out;
 }
 

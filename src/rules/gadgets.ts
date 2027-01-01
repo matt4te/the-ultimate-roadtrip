@@ -1,19 +1,19 @@
-// What gadgets do on a raid. Each takes a turn, and is gone. Six are used right where you stand, and the cans on a string are then rattled from anywhere. The bottle on a string is thrown three times. The bottle rocket goes to a tile, the toy car drives off one way, and the bear bell goes on a zombie.
-// How Wren makes them is in src/rules/bench.ts, and the bell is from Bend's shop. Rules only, no visuals.
+// What gadgets do on a raid. Each takes a turn, and is gone. Six are used right where you stand, and the cans on a string are then rattled from anywhere. The bottle on a string is thrown three times. The bottle rocket goes to a tile, the toy car drives off one way, and the bear bell goes on a zombie. The sample tile is flashed at one across the room.
+// How Wren makes them is in src/rules/bench.ts, the bell is from Bend's shop, and the tile from Burns'. Rules only, no visuals.
 import { DIRS, STEP, type Dir, type Spot } from './camp.ts';
 import { dazeFigure, standing } from './figures.ts';
 import { foamy, squirt } from './foam.ts';
 import { gather } from './farm.ts';
 import { FLAT } from './hound.ts';
-import { clearLine, flatten, heading, hideout, hiding, idx, noise, open, pouring, same, tileAt, throwable, HEAR_BOTTLE, type Event, type Raid, type Zombie } from './raid.ts';
+import { clearLine, flatten, heading, hideout, hiding, idx, lit, noise, open, pouring, same, tileAt, throwable, HEAR_BOTTLE, type Event, type Raid, type Zombie } from './raid.ts';
 
 /** Used where you stand. */
 export type Placed = 'alarm' | 'marbles' | 'soup' | 'foam' | 'cans' | 'fire';
-/** You say where first. `toy` is the toy car: `car` is the real one, in the save and on practice links. `yoyo` is the bottle on a string. */
-export type Aimed = 'rocket' | 'toy' | 'bell' | 'yoyo';
+/** You say where first. `toy` is the toy car: `car` is the real one, in the save and on practice links. `yoyo` is the bottle on a string, and `flash` the sample tile. */
+export type Aimed = 'rocket' | 'toy' | 'bell' | 'yoyo' | 'flash';
 export type Gadget = Placed | Aimed;
-export const GADGETS: readonly Gadget[] = ['alarm', 'marbles', 'soup', 'foam', 'rocket', 'toy', 'bell', 'cans', 'yoyo', 'fire'];
-/** How using one is written down in a raid's list of acts. The others are `b75`, a rocket to tile 75, `vN`, the toy car going up, `jN`, the bell on the zombie above you, `y75`, the bottle on a string thrown at tile 75, and `gr`, a rattle of the cans. */
+export const GADGETS: readonly Gadget[] = ['alarm', 'marbles', 'soup', 'foam', 'rocket', 'toy', 'bell', 'cans', 'yoyo', 'fire', 'flash'];
+/** How using one is written down in a raid's list of acts. The others are `b75`, a rocket to tile 75, `vN`, the toy car going up, `jN`, the bell on the zombie above you, `y75`, the bottle on a string thrown at tile 75, `l75`, a flash at the zombie on tile 75, and `gr`, a rattle of the cans. */
 export const USE = { alarm: 'ga', marbles: 'gm', soup: 'gs', foam: 'gf', cans: 'gc', fire: 'gl' } as const satisfies Record<Placed, string>;
 export const isAimed = (id: Gadget): id is Aimed => !(id in USE);
 
@@ -29,6 +29,8 @@ export const JINGLES = 12; // turns it rings for
 export const RATTLES = 3; // before the string breaks
 export const HEAR_RATTLE = 7; // steps, from the cans
 export const THROWS = 3; // of one bottle on a string
+export const FLASH_RANGE = 6; // steps, in a straight line, with nothing tall in between
+export const BLIND = 3; // turns it can't see for, after this one
 export const FIRE_LIGHT = 3.6; // steps the fire can lights up, as far as nothing tall is in the way
 
 /** The cans on a string. `left`: how often you can still rattle them. */
@@ -38,11 +40,11 @@ export type Clock = { at: Spot; left: number; rings: number };
 /** The toy car. `left`: turns it still buzzes for, once it can't go on. */
 export type Toy = { at: Spot; way: Dir; left: number };
 
-export const noGadgets = (): Record<Gadget, number> => ({ alarm: 0, marbles: 0, soup: 0, foam: 0, rocket: 0, toy: 0, bell: 0, cans: 0, yoyo: 0, fire: 0 });
+export const noGadgets = (): Record<Gadget, number> => ({ alarm: 0, marbles: 0, soup: 0, foam: 0, rocket: 0, toy: 0, bell: 0, cans: 0, yoyo: 0, fire: 0, flash: 0 });
 export const clockAt = (r: Pick<Raid, 'clocks'>, s: Spot) => r.clocks.find((c) => same(c.at, s));
 
-/** Why you can't use one right now: none left, not hurt, no place for it here, nobody to clip it on, it's day, or the other cans are still out. Null if you can. */
-export function cantUse(r: Raid, id: Gadget): 'none' | 'well' | 'here' | 'nobody' | 'day' | 'out' | null {
+/** Why you can't use one right now: none left, not hurt, no place for it here, nobody to clip it on or to flash it at, it's day, there's no light to bounce, or the other cans are still out. Null if you can. */
+export function cantUse(r: Raid, id: Gadget): 'none' | 'well' | 'here' | 'nobody' | 'day' | 'dark' | 'out' | null {
   if (id === 'yoyo') return r.over || (!r.gadgets.yoyo && !r.yoyo) ? 'none' : null; // one that's started has throws left
   if (r.over || !r.gadgets[id]) return 'none';
   if (id === 'cans' && r.cans) return 'out';
@@ -50,12 +52,13 @@ export function cantUse(r: Raid, id: Gadget): 'none' | 'well' | 'here' | 'nobody
   if (id === 'rocket') return hiding(r) ? 'here' : null;
   if (id === 'toy') return hiding(r) || !DIRS.some((d) => canDrive(r, d)) ? 'here' : null;
   if (id === 'bell') return hiding(r) ? 'here' : DIRS.some((d) => clipOn(r, d)) ? null : 'nobody';
+  if (id === 'flash') return hiding(r) ? 'here' : r.night && r.kit?.dark ? 'dark' : r.zombies.some((z) => canFlash(r, z.at)) ? null : 'nobody';
   if (id === 'soup') return r.hp >= r.hearts ? 'well' : null;
   if (id === 'foam') return hiding(r) || foamy(r, r.at) ? 'here' : null;
   return hiding(r) || !open(tileAt(r, r.at)) || clockAt(r, r.at) || r.marbles.includes(idx(r.at)) || stands(r, r.at) ? 'here' : null;
 }
-/** The cans or a fire can stand there. */
-export const stands = (r: Pick<Raid, 'cans' | 'fires'>, s: Spot) => (!!r.cans && same(r.cans.at, s)) || r.fires.some((f) => same(f, s));
+/** The cans or a fire can stand there, or the foil blanket lies there. */
+export const stands = (r: Pick<Raid, 'cans' | 'fires' | 'foil'>, s: Spot) => (!!r.foil && same(r.foil.at, s)) || (!!r.cans && same(r.cans.at, s)) || r.fires.some((f) => same(f, s));
 /** Uses it, and says whether that took a turn. */
 export function use(r: Raid, id: Placed, ev: Event[]) {
   if (cantUse(r, id)) return false;
@@ -154,6 +157,26 @@ export function letGo(r: Raid, d: Dir, ev: Event[]) {
   r.toys.push({ at: r.at, way: d, left: BUZZ });
   ev.push({ t: 'letgo', at: r.at });
   return true;
+}
+
+// ---- The sample tile ----
+/** At anybody awake that you can see from where you are. By night it's your own light that bounces off it. */
+export const canFlash = (r: Raid, s: Spot) => !!r.gadgets.flash && !r.over && !hiding(r) && !(r.night && r.kit?.dark) && lit(r, s) && Math.hypot(s.x - r.at.x, s.y - r.at.y) <= FLASH_RANGE && clearLine(r, r.at, s) && r.zombies.some((z) => same(z.at, s) && z.mood !== 'asleep' && !z.blind);
+/** It can't see a thing, and doesn't know why. One that was after you has lost you. */
+export function flash(r: Raid, s: Spot, ev: Event[]) {
+  if (!canFlash(r, s)) return false;
+  r.gadgets.flash--;
+  const z = r.zombies.find((z) => same(z.at, s))!;
+  z.blind = BLIND + 1; // this turn counts too
+  z.knows = false;
+  const lost = z.mood === 'chase';
+  if (lost) Object.assign(z, { mood: 'search', timer: BLIND, goal: null, lured: false });
+  ev.push({ t: 'flashed', id: z.id, at: s, ...(lost ? { lost } : {}) });
+  return true;
+}
+/** Last thing in a turn. */
+export function blindTurn(r: Raid) {
+  for (const z of r.zombies) if (z.blind && !--z.blind) delete z.blind;
 }
 
 // ---- The bear bell ----

@@ -25,6 +25,8 @@ const EVENTS: Partial<Record<Event['t'], [Sound, number]>> = {
   wound: ['reel', 0.5], spilled: ['marbles', 0.45], slipped: ['marbles', 0.7], slurped: ['slurp', 0.45], letgo: ['reel', 0.5], bumped: ['bump', 0.6], clipped: ['snap', 0.35],
   // And those with string
   strung: ['rattle', 0.3], frayed: ['snap', 0.5], lit: ['fwump', 0.8], tied: ['creak', 0.35],
+  // The foil blanket, and the sample tile
+  spread: ['crinkle', 0.8], leashed: ['crinkle', 0.6], napped: ['crinkle', 0.5], trampled: ['crinkle', 0.9], flashed: ['gleam', 0.7],
   // Cumin. He only barks when zombies can hear it, so spotting Moose is all breath
   charge: ['woof', 1], flattened: ['hit', 0.8], tipped: ['bump', 0.8], nervous: ['whine', 0.8],
   launched: ['spin', 0.8], bowled: ['hit', 0.8], tangled: ['snap', 0.3], woof: ['woof', 1], chase: ['pant', 0.9], follows: ['pant', 0.7], bored: ['pant', 0.7], soothed: ['pant', 0.6], joined: ['pant', 1],

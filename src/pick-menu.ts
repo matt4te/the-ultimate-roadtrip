@@ -40,7 +40,7 @@ export function pickMenu(who: Person, purse: string, choices: Choice[], first: n
   const tabs = [...new Set(choices.map((c) => c.tab))];
   const lists = tabs.map((tab) => {
     const here = rows.filter((_, i) => choices[i].tab === tab);
-    return el('div', { class: `picks ${tab !== undefined || here.length > 3 ? 'many' : ''}` }, ...here);
+    return el('div', { class: `picks ${tab !== undefined || here.length > 3 ? 'many' : ''} ${here.length > 6 ? 'most' : ''}` }, ...here);
   });
   const heads = tabs.map((tab) => el('button', { text: tab, click: () => tab !== picked.tab && tap(choices.find((c) => c.tab === tab)!) }));
   const fresh = new Set(choices.filter((c) => c.fresh));

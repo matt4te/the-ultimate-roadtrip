@@ -461,6 +461,18 @@ function clonk(o: Out) {
   }
   puff(o, { f: 900, to: 2000, q: 2, at: 0.32, len: 0.3, vol: 0.35, attack: 0.06 });
 }
+/** A foil blanket, shaken out. */
+function crinkle(o: Out) {
+  for (let i = 0; i < 26; i++) {
+    const at = i * 0.024 + rnd(0, 0.02);
+    puff(o, { f: rnd(3200, 7600), q: 2.2, at, len: rnd(0.008, 0.026), vol: rnd(0.15, 0.8) * (1 - i / 34), attack: 0.001 });
+  }
+  puff(o, { f: 5200, to: 3000, q: 0.7, len: 0.5, vol: 0.18, attack: 0.08 });
+}
+/** Light off a shiny tile. In life it makes no sound, so it's only a small, clear one, and zombies don't hear it. */
+function gleam(o: Out) {
+  for (const [f, at] of [[1568, 0], [2349, 0.06], [3136, 0.12]]) tone(o, { f, at, len: 0.5, vol: 0.14, attack: 0.004 });
+}
 /** A can of fuel, lit from arm's length. */
 function fwump(o: Out) {
   puff(o, { f: 3600, q: 2, len: 0.05, vol: 0.5, attack: 0.001 });
@@ -574,7 +586,7 @@ export const SOUNDS = {
     }
   },
   cans, creak, power, whistle, topple, crackle, woof, whine, pant,
-  gulls, shutter, parks, sputter, glug, starts, door, shopbell, beep, chomp, hiss: catHiss, yowl, horn, truck, log, crush, clank, trundle, bikeBell, snap, spin, tvOn, tvOff, rewind, alarm, marbles, slurp, whee, bang, toyCar, jingle, rattle, clonk, fwump, fizz, pop, bong, cough,
+  gulls, shutter, parks, sputter, glug, starts, door, shopbell, beep, chomp, hiss: catHiss, yowl, horn, truck, log, crush, clank, trundle, bikeBell, snap, spin, tvOn, tvOff, rewind, alarm, marbles, slurp, whee, bang, toyCar, jingle, rattle, clonk, fwump, crinkle, gleam, fizz, pop, bong, cough,
 };
 export type Sound = keyof typeof SOUNDS;
 

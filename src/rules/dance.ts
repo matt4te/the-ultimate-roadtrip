@@ -69,7 +69,7 @@ function nextSpot(r: Raid, z: Zombie): Spot {
 }
 /** Every tile where one of them would notice you after your next move, unless that move is in step. None on a clap. */
 export function minds(r: Raid, z: Zombie): number[] {
-  if (beatAt(r) === '*') return [];
+  if (beatAt(r) === '*' || z.blind) return [];
   const s = nextSpot(r, z);
   return [s, ...DIRS.map((d) => go(s, d))].filter((n) => open(tileAt(r, n)) && !['c', 'H'].includes(tileAt(r, n))).map(idx);
 }
@@ -144,7 +144,7 @@ export function danceTurn(r: Raid, was: Spot, ev: Event[]): Set<Zombie> {
     missed = !dance.inStep;
   }
   dance.beat = (dance.beat + 1) % SONGS[dance.song].length;
-  if (missed && !hiding(r)) for (const z of line) if (steps(z.at, r.at) === 1) alert(r, z, ev);
+  if (missed && !hiding(r)) for (const z of line) if (!z.blind && steps(z.at, r.at) === 1) alert(r, z, ev);
   for (const z of line) {
     if (z.mood === 'calm' && !dancing(r, z)) fallIn(r, z); // it stamped, so it's a step behind the others
     treads(r, z, ev);

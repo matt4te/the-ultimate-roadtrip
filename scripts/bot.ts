@@ -4,7 +4,7 @@ import { availableParallelism } from 'node:os';
 import { promisify } from 'node:util';
 import { DIRS, STEP, type Dir, type Spot } from '../src/rules/camp.ts';
 import { dice } from '../src/rules/dice.ts';
-import { act, behindGlass, COLS, HEAR_BOTTLE, comer, fits, fitsAll, flood, HEARTS, idx, newRaid, pouring, rain, SAW_TURNS, same, searchable, spot, tileAt, watched, wayTo, type Act, type Loot, type Raid, type Setup } from '../src/rules/raid.ts';
+import { act, behindGlass, canThrow, COLS, HEAR_BOTTLE, comer, fits, fitsAll, flood, HEARTS, idx, newRaid, pouring, rain, SAW_TURNS, same, searchable, spot, tileAt, watched, wayTo, type Act, type Loot, type Raid, type Setup } from '../src/rules/raid.ts';
 import { baits, canToss, lionAt, touchy } from '../src/rules/lions.ts';
 import { figureAt, grabs, WHISTLE_TESTS } from '../src/rules/figures.ts';
 import { dancing } from '../src/rules/dance.ts';
@@ -12,7 +12,8 @@ import { afterwards } from '../src/rules/farm.ts';
 import { beside, quietWay } from '../src/rules/line.ts';
 import { tapUsed } from '../src/rules/foam.ts';
 import { EXTRA_CASTS, MAX_GADGETS } from '../src/rules/bench.ts';
-import { canDrive, canLaunch, canSling, cantUse, clipOn, GADGETS, HEAR_ALARM, HEAR_BANG, HEAR_JINGLE, HEAR_RATTLE, toyWay, USE, wouldCome, wouldFollow } from '../src/rules/gadgets.ts';
+import { canPull, cantSpread, inviting, LEASHED } from '../src/rules/foil.ts';
+import { canDrive, canFlash, canLaunch, canSling, cantUse, clipOn, GADGETS, HEAR_ALARM, HEAR_BANG, HEAR_JINGLE, HEAR_RATTLE, toyWay, USE, wouldCome, wouldFollow } from '../src/rules/gadgets.ts';
 import { canCharge, canRun, lane } from '../src/rules/hound.ts';
 import { canFetch } from '../src/rules/pal.ts';
 import { canCast, CASTS } from '../src/rules/rod.ts';
@@ -31,10 +32,10 @@ const CUMIN = process.env.CUMIN;
 const WREN = process.env.WREN;
 
 // GEAR=rod,heads,lamp: what they bring. They cast at the boat adrift, at high shelves, at the vending machine even on their last heart, and at what they can't safely walk up to (reckless ones at whatever they see).
-// And what Wren makes: quiet (the wrapped bat), rod4 (one more cast), and two each of alarm, marbles, soup, foam, rocket, toy, cans, yoyo and fire, and of the shop's bell. tied: the drawstring. As packed from Bend on: poles (in place of the bat), coat, bottles. HAND=none: bare hands, to compare with. They eat when hurt with nobody near, drop marbles for whoever is after them, set a clock when every safe way is shut, and open the foam then too, or with someone after them. Rockets go far from them and from what they want, at whoever is after them or when every safe way is shut, and the toy car too. The bell goes on anyone they're about to hit from behind, if others would follow. At the brewery careful ones open a tap for the same reasons (TAPS=none: they never do). At the solar farm they work the control that opens the way to the most (TILT=none: they never do).
+// And what Wren makes: quiet (the wrapped bat), rod4 (one more cast), and two each of alarm, marbles, soup, foam, rocket, toy, cans, yoyo and fire, and of the shops' bell and flash (the sample tile). foil: the foil blanket, and foil2 with its leash. tied: the drawstring. As packed from Bend on: poles (in place of the bat), coat, bottles. HAND=none: bare hands, to compare with. They eat when hurt with nobody near, drop marbles for whoever is after them, set a clock when every safe way is shut, and open the foam then too, or with someone after them. Rockets go far from them and from what they want, at whoever is after them or when every safe way is shut, and the toy car too. The bell goes on anyone they're about to hit from behind, if others would follow. At the brewery careful ones open a tap for the same reasons (TAPS=none: they never do). At the solar farm they work the control that opens the way to the most (TILT=none: they never do).
 const GEAR = (process.env.GEAR ?? '').split(',');
 const BATLESS = GEAR.includes('poles') || process.env.HAND === 'none';
-const kit = { bottles: GEAR.includes('bottles') ? 3 : 0, hits: process.env.HAND === 'none' ? -10 : 0, room: 0, hearts: 0, ...(GEAR.includes('lamp') ? { light: 2 } : GEAR.includes('light') ? { light: 1 } : {}), ...(GEAR.includes('rod4') ? { rod: CASTS + EXTRA_CASTS } : GEAR.includes('rod') ? { rod: CASTS } : {}), ...(GEAR.includes('heads') ? { heads: MAX_HEADS } : {}), ...(GEAR.includes('quiet') ? { quiet: 1 } : {}), ...(GEAR.includes('poles') ? { poles: 1 } : {}), ...(GEAR.includes('coat') ? { coat: 1 } : {}), ...(GEAR.includes('tied') ? { tied: 1 } : {}), ...Object.fromEntries(GADGETS.filter((g) => GEAR.includes(g)).map((g) => [g, MAX_GADGETS])) };
+const kit = { bottles: GEAR.includes('bottles') ? 3 : 0, hits: process.env.HAND === 'none' ? -10 : 0, room: 0, hearts: 0, ...(GEAR.includes('lamp') ? { light: 2 } : GEAR.includes('light') ? { light: 1 } : {}), ...(GEAR.includes('rod4') ? { rod: CASTS + EXTRA_CASTS } : GEAR.includes('rod') ? { rod: CASTS } : {}), ...(GEAR.includes('heads') ? { heads: MAX_HEADS } : {}), ...(GEAR.includes('quiet') ? { quiet: 1 } : {}), ...(GEAR.includes('poles') ? { poles: 1 } : {}), ...(GEAR.includes('coat') ? { coat: 1 } : {}), ...(GEAR.includes('tied') ? { tied: 1 } : {}), ...(GEAR.includes('foil2') ? { foil: LEASHED } : GEAR.includes('foil') ? { foil: 1 } : {}), ...Object.fromEntries(GADGETS.filter((g) => GEAR.includes(g)).map((g) => [g, MAX_GADGETS])) };
 
 const setupOf = (seed: number, night: boolean, tier: number, site: Site): Setup => ({ seed, night, hungry: false, tier, site, ...(process.env.GEAR ? { kit } : {}), ...(MOOSE ? { withMoose: true } : {}), ...(CUMIN === 'along' ? { withCumin: true } : CUMIN && site === 'docks' ? { cumin: Number(CUMIN) } : {}), ...(site === 'brewery' ? { kettle: true } : {}), ...(site === 'dance' && process.env.KEY !== 'none' ? { carkey: true } : {}), ...(site === 'farm' && process.env.PANEL !== 'none' ? { panel: true } : {}), ...(WREN && site === 'workshop' ? withWren(Number(WREN), night) : {}) });
 export const withWren = (wren: number, night: boolean) => ({ wren, ...(isDue(wren, night) ? { parcel: LIST } : {}) });
@@ -92,6 +93,9 @@ function choose(r: Raid, careful: boolean): Act {
   if (foe && BATLESS && foe[1]!.mood === 'chase' && !foe[1]!.stun && !foe[1]!.held && r.turn >= foe[1]!.braced) return foe[0];
   const after = r.zombies.filter((z) => z.mood === 'chase' && !z.stun).map((z) => apart(z.at, r.at));
   if (r.hp <= Math.max(1, r.hearts - 2) && !after.some((n) => n < 4) && !cantUse(r, 'soup')) return USE.soup;
+  // The sample tile, at whoever is after them and close
+  const glare = r.zombies.filter((z) => z.mood === 'chase' && !z.stun && apart(z.at, r.at) < 5 && canFlash(r, z.at)).sort((a, b) => apart(a.at, r.at) - apart(b.at, r.at))[0];
+  if (glare) return `l${idx(glare.at)}`;
   if (after.some((n) => n === 2 || n === 3) && !cantUse(r, 'marbles')) return USE.marbles;
   if (after.some((n) => n > 1 && n < 5) && !cantUse(r, 'foam')) return USE.foam;
   // The cans on a string, once they're a way off, and the bottle on a string, to a spot like the rocket's. Nobody is drawn off twice
@@ -174,6 +178,12 @@ function choose(r: Raid, careful: boolean): Act {
     const thrown = sling(1, [...goals].sort((a, b) => apart(spot(a), r.at) - apart(spot(b), r.at)).slice(0, 1));
     if (thrown) return thrown;
   }
+  // The foil blanket, with somebody about and every safe way shut. In Burns they come by themselves, and elsewhere a bottle on top of it brings one, from a few steps off. With the leash it's pulled back as soon as somebody naps
+  if (careful && !done && !grab && canPull(r) && r.foil!.by !== undefined) return 'gp';
+  const empty = r.foil && inviting(r, r.foil.at) ? r.foil.at : null;
+  if (careful && empty && apart(empty, r.at) >= 3 && canThrow(r, empty) && !r.zombies.some((z) => z.lured) && wouldCome(r, empty, HEAR_BOTTLE).length) return `t${idx(empty)}`;
+  const desert = !!SITES[r.site ?? 'gas'].desert;
+  if (careful && !done && !grab && goals.size && !cantSpread(r) && !after.length && (desert || r.bottles) && r.zombies.some((z) => z.mood === 'calm' && apart(z.at, r.at) <= 6 && apart(z.at, r.at) > 1) && !safe()) return 'gb';
   // By night a fire can, where somebody is near enough to see it, and the cans as soon as there's room for them
   if (careful && !done && !grab && !cantUse(r, 'fire') && !r.fires.some((f) => apart(f, r.at) < 6) && r.zombies.some((z) => z.mood === 'calm' && apart(z.at, r.at) <= 6)) return USE.fire;
   if (careful && !done && !grab && !cantUse(r, 'cans') && r.turn > 3 && r.zombies.some((z) => z.mood === 'calm' && apart(z.at, r.at) <= 6)) return USE.cans;

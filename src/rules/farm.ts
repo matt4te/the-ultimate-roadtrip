@@ -43,7 +43,7 @@ export function gather(r: Raid) {
 }
 
 /** By night: the nearest warm tile it can walk to that nobody else has. */
-function findBed(r: Raid, z: Zombie) {
+export function findBed(r: Raid, z: Zombie) {
   const taken = (i: number) => r.zombies.some((o) => o !== z && (idx(o.at) === i || (o.bed && idx(o.bed) === i)));
   const free = new Map(r.racks.flatMap((k) => (k.on ? warmOf(r, k).filter((i) => !taken(i)).map((i) => [i, k.id] as const) : [])));
   for (const f of r.fires) for (const i of aroundFire(r, f)) if (!taken(i) && !free.has(i)) free.set(i, -1);
@@ -105,9 +105,9 @@ export function settle(r: Raid, z: Zombie, walk: (to: Spot) => boolean, free: (s
   if (same(z.at, z.bed!)) return;
   // Somebody else has lain down there
   if (r.night && r.zombies.some((o) => o !== z && inBed(o) && same(o.at, z.bed!))) return findBed(r, z);
-  const k = r.racks[z.rack!];
-  const across = !r.night && k.panels.find((i) => same(beside(k, i, k.side), z.bed!));
-  if (typeof across === 'number' && (idx(z.at) === across || same(z.at, beside(k, across, k.side ? 0 : 1)))) {
+  const k = z.rack === undefined ? null : r.racks[z.rack]; // none for a fire can, or the foil blanket
+  const across = !r.night && k?.panels.find((i) => same(beside(k, i, k.side), z.bed!));
+  if (k && typeof across === 'number' && (idx(z.at) === across || same(z.at, beside(k, across, k.side ? 0 : 1)))) {
     const to = idx(z.at) === across ? z.bed! : spot(across);
     z.face = DIRS.find((d) => same(go(z.at, d), to))!;
     const clear = idx(to) === across ? !r.zombies.some((o) => same(o.at, to)) : free(to);

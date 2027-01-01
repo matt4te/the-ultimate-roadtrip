@@ -999,6 +999,26 @@ export const GOODS: Record<Ware, (g: Ctx, p: Palette) => void> = {
     dot(g, p.ink, 7, 17, 3);
     dot(g, '#fff6dc', -7, 1, 3.6);
   },
+  /** Folded over once, and as shiny as a baked potato. */
+  foil(g, p) {
+    poly(g, p.ink, -30, -18, 21, -25, 30, 17, -22, 27);
+    poly(g, '#cfd8e0', -26.5, -15.5, 18.5, -21.6, 26.5, 14.6, -19.6, 23.4);
+    for (const [c, ...at] of [['#f8fbfc', -26, -15, -6, -3, -22, 8], ['#a5b4c2', -6, -3, 4, -19, 14, -5], ['#eef4f7', 14, -5, 18, -21, 24, 4], ['#b4c1cd', -20, 10, -4, 4, -18, 23], ['#f8fbfc', -4, 4, 12, 0, 6, 19], ['#9fb0bf', 12, 2, 26, 14, 8, 18]] as const) poly(g, c, ...at);
+    poly(g, p.ink, 2, 3, 29, -3, 32, 18, 6, 25); // the corner that's turned over
+    poly(g, '#efb765', 5, 5.4, 26.6, 0.4, 28.8, 15.6, 8.4, 21.4);
+    line(g, '#fff6dc', 2, () => { g.moveTo(9, 9); g.lineTo(22, 6); });
+  },
+  /** One tile of what's on everybody's roof but hers, with a handle, and the light it throws. */
+  flash(g, p) {
+    poly(g, 'rgba(255,231,166,.75)', 10, -16, 36, -34, 36, -8, 16, -4);
+    line(g, p.ink, 9, () => { g.moveTo(-8, 16); g.lineTo(-20, 30); });
+    line(g, p.red, 5, () => { g.moveTo(-8, 16); g.lineTo(-20, 30); });
+    poly(g, p.ink, -25, -14, 9, -25, 22, 9, -12, 21);
+    poly(g, '#3d6a9c', -21, -12, 7, -21, 18, 7, -10, 17);
+    poly(g, '#6fa0cf', -21, -12, -7, -16.5, 4, 12, -10, 17);
+    line(g, '#dfe9f2', 1.6, () => { g.moveTo(-7, -16.5); g.lineTo(4, 12); g.moveTo(-17.3, -2.5); g.lineTo(10.7, -11.7); g.moveTo(-13.7, 7.2); g.lineTo(14.4, -2.2); });
+    for (const [x, y, r] of [[11, -14, 7], [25, -24, 4]]) poly(g, '#ffffff', x, y - r, x + r * 0.28, y - r * 0.28, x + r, y, x + r * 0.28, y + r * 0.28, x, y + r, x - r * 0.28, y + r * 0.28, x - r, y, x - r * 0.28, y - r * 0.28);
+  },
   lamp(g, p) {
     for (const s of [-1, 1]) poly(g, 'rgba(255,207,115,.6)', 8 * s, -9, 33 * s, -20, 33 * s, 16, 8 * s, 5); // its beams
     line(g, p.ink, 3.5, () => { g.moveTo(-10, -24); g.bezierCurveTo(-10, -37, 10, -37, 10, -24); });

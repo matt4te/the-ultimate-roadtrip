@@ -5,15 +5,15 @@ import { GADGETS, type Gadget } from './gadgets.ts';
 import type { Trip } from './trip.ts';
 
 export type Hand = 'bat' | 'poles';
-export type LoopId = 'light' | 'coat' | 'rod' | 'bottles' | Gadget;
-export const LOOPS: readonly LoopId[] = ['light', 'coat', 'rod', 'bottles', ...GADGETS];
+export type LoopId = 'light' | 'coat' | 'rod' | 'foil' | 'bottles' | Gadget;
+export const LOOPS: readonly LoopId[] = ['light', 'coat', 'rod', 'foil', 'bottles', ...GADGETS];
 export const MAX_LOOPS = 3;
 export type Pick = { hand: Hand; loops: LoopId[] };
 /** Your last pick by day and by night. Null: you haven't packed for that yet. */
 export type Packs = { day: Pick | null; night: Pick | null };
 
 /** Whether you have any to bring. Everybody has a light, bought or not, as with the bat. */
-export const hasLoop = (t: Trip, id: LoopId) => (id === 'light' ? true : id === 'coat' || id === 'rod' ? t.gear.includes(id) : id === 'bottles' ? t.bottles > 0 : t.gadgets[id] > 0);
+export const hasLoop = (t: Trip, id: LoopId) => (id === 'light' ? true : id === 'coat' || id === 'rod' || id === 'foil' ? t.gear.includes(id) : id === 'bottles' ? t.bottles > 0 : t.gadgets[id] > 0);
 export const handsOf = (t: Trip): Hand[] => (t.gear.includes('poles') ? ['bat', 'poles'] : ['bat']);
 export const loopsOf = (t: Trip) => LOOPS.filter((id) => hasLoop(t, id));
 

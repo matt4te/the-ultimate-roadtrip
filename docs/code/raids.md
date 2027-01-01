@@ -35,6 +35,13 @@ Every raid starts with 3 free bottles, a fresh 10-hit bat and a bag for 5. `kit`
   - The fire can (`gl`) only by night. It lights up `FIRE_LIGHT` (3.6) steps, as far as nothing tall is in the way. At a site with `desert`, whoever is up with nowhere to lie, within `FIRE_CALLS` (6) steps, comes and dozes around it, like at the farm's warm boxes (`gather()` in `farm.ts`). Dancers stay in their line.
   - The drawstring: `tied` in the kit, used up by the first bite that would have cost you something.
   - Practice links, all with `?at=raid&town=burns&site=farm&look=4`: `&seed=7&string=0&did=NN`, then up, finds string. `&seed=5&cans=2&yoyo=2&pack=bat,cans,yoyo&did=EEENgcWW` has the cans down. `&time=night&seed=6&tier=2&fire=2&pack=bat,fire&did=NNglWWW` has two on their way to the fire.
+- **The foil blanket** (`foil.ts`, from Burns' shop). `foil` in the kit is how many times it can be spread: 1, or `LEASHED` (2). It came without raising `RAID_RULES` too, and changing it from here on raises it.
+  - `gb` spreads it where you stand (`cantSpread()`). The first zombie to step on it falls asleep, like any sleeper: a noise nearby wakes him. `foil.by` is who it was, and it doesn't work twice from one place. One that's after you runs over it (`trampled`), and then it still works.
+  - At a site with `desert`, the nearest calm one within `FIRE_CALLS` (6) steps comes by himself, one at a time, even out of his own shade or warm spot (`foilTurn()`). Only one with a clear way comes: sleepers don't make room. `foil.from` is the place he left, so he can have it back if you pull the blanket away first. Dancers, belled ones and ones on their backs don't come. Anywhere else you break a bottle right on it.
+  - `gp` pulls it back from anywhere, only with the leash and a spread left (`canPull()`). Whoever lay on it sleeps on, which is Matt's pick.
+  - Anything that moves a zombie goes through `treads()`, which calls `lieDown()`.
+- **The sample tile** (`l75`, at the zombie on tile 75, id `flash`, aimed like the rocket): one you can see within `FLASH_RANGE` (6) steps with nothing tall between, awake, and not from a hiding place (`canFlash()`). It sees nothing for `BLIND` (3) turns more (`z.blind`), with the number over its head, and one that was after you loses you. No sound. At night you need a light of your own, or `cantUse()` says `'dark'`.
+  - Practice links, with `?at=raid&town=burns&look=4`: `&site=farm&seed=9&better=foil&pack=foil,flash&did=N`, then spread it and step right twice: one comes over. `&site=dance&seed=3&gear=foil&flash=2&pack=foil,flash&did=N` has a dancer in reach of the tile.
 - **Her upgrades**: `quiet` in the kit (no hit with the bat makes a noise, but a shove still does) and one more in `rod`.
 - **The trekking poles**: `poles` in the kit, instead of the bat, so `r.bat` is 0. Their numbers are `POLES` in `raid.ts`. Walking into a zombie shoves it `back` (2) steps, without a sound, and leaves it flat for `flat` (4) turns, with its goal forgotten (`flatten()`, and the event is `tipped`). It stops early at a wall, at an armed trap or at marbles. Like any shove it works once per zombie in 8 turns (`braced`). After that there's only the `shoved` event, and it stays put. **Changing their rules now raises `RAID_RULES`.**
 - **No light**: `dark` in the kit means it stayed home, and `lit()` reaches just the tiles beside you, corners too. By day it changes nothing.
@@ -282,6 +289,19 @@ String's gadgets, on 2027-01-01: 60 clumsy raids a case, hardest setting, day an
 | 2 rockets, to compare | 100% (day) | 97, 87% | 73, 70% | 83, 80% |
 
 With 60 raids, 10 points either way can be luck. In Burns a noise gets sleepers and dancers up, and bots don't mind that, so there they do worse with it. Burns still takes them 8 raids, and brings 1.2 string a raid.
+
+The foil blanket and the tile, on 2027-01-01, the same way (40 raids a case at the brewery and the grocery):
+
+| What they bring | Grocery | Brewery | Dance hall | Solar farm |
+|---|---|---|---|---|
+| Nothing | 100, 88% | 95, 83% | 92, 80% | 87, 88% |
+| The blanket | 95, 93% | 98, 85% | 83, 72% | 77, 83% |
+| The blanket on a leash | 98, 93% | 95, 80% | 83, 70% | 77, 85% |
+| The quiet bat | | | 92, 85% | 97, 98% |
+| The quiet bat and the leash | | | 87, 83% | 93, 90% |
+| 2 sample tiles | 93, 88% | 95, 98% | 80, 80% | 95, 88% |
+
+So a nap that lasts isn't too strong, not even with the quiet bat, and there's no countdown. In Burns bots get home a little less often with the blanket: they only spread it when they're cornered, which brings a zombie to them. They never use it for what it's best at, getting one out of a doorway.
 
 A few points either way mean nothing. Bots only use the rod on some things and never plan ahead with a clock, so people should get more out of both. Without any of it, every site plays exactly as before.
 

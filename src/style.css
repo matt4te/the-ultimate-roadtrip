@@ -268,13 +268,22 @@ button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px
 .many .pick canvas { width: 40px; height: 40px; grid-row: span 2; }
 .many .pick strong { align-self: end; font-size: 16px; line-height: 1.15; }
 .many .pick span { align-self: start; font-size: 14px; line-height: 1.2; }
-/* In tabs: they lie over each other, so the menu is as tall as the longest. Each holds six on a small phone */
+/* In tabs: they lie over each other, so the menu is as tall as the longest. Each holds six on a small phone, or nine with three to a row */
 .stacked { display: grid; align-items: start; }
 .stacked > * { grid-area: 1 / 1; min-width: 0; }
 .picks.away { visibility: hidden; }
 .shelves button { flex: 1 1 0; min-height: 44px; font-size: 17px; font-weight: 800; }
 .shelves + .stacked .pick strong { font-size: 15px; letter-spacing: -.01em; }
 @media (max-height: 639px) { .shelves button { min-height: 40px; } .shelves + .stacked .pick { min-height: 44px; padding-block: 1px; } .shelves + .stacked .pick canvas { width: 34px; height: 34px; justify-self: center; } }
+.picks.most { grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.shelves + .stacked .most .pick { grid-template-columns: 1fr; gap: 0; padding: 4px 3px; align-content: center; justify-items: center; text-align: center; }
+.most .pick:last-child:nth-child(odd) { grid-column: auto; }
+.shelves + .stacked .most .pick canvas { width: 36px; height: 36px; grid-row: auto; justify-self: center; }
+.shelves + .stacked .most .pick strong { align-self: center; font-size: 14px; line-height: 1.08; }
+.most .pick span { align-self: center; font-size: 13px; line-height: 1.15; }
+@media (max-height: 719px) { .shelves + .stacked .most .pick { min-height: 56px; padding: 2px 3px; } .shelves + .stacked .most .pick canvas { width: 30px; height: 30px; } .shelves + .stacked .most .pick strong { line-height: 1; } }
+.most .pick .new { left: auto; right: 2px; bottom: auto; top: 2px; }
+@media (max-height: 639px) { .shelves + .stacked .most .pick { padding: 1px 2px; } .shelves + .stacked .most .pick canvas { width: 26px; height: 26px; } .shelves + .stacked .most .pick strong { font-size: 13px; } .most .pick span { font-size: 12px; } }
 .btn:disabled { background: var(--deep); color: var(--cream); opacity: .75; transform: none; }
 .tabs { display: flex; gap: 3px; }
 .tabs button { flex: 1 1 auto; min-height: 40px; padding: 0 3px; border-radius: 10px; background: var(--deep); color: var(--cream); font-size: 14px; }

@@ -378,7 +378,7 @@ Bend's two upgrades: bat + scrap makes your hits quiet, and rod + part gives one
 - **The music is loud:** dancers only hear what's within 3 steps. One who loses you goes back to dancing.
 - **Three songs of 6 steps:** side to side, up and back, and round in a square. You see the next song's steps before you pay.
 
-**Burns' shop.**
+**Burns' shop** (built).
 - **A foil blanket,** gear that lasts: spread it out, and the first zombie to reach it lies down for a nap until something makes a noise. In Burns they come to it by themselves, for shade or for warmth. In later towns you lead one onto it.
 - **A sample solar tile,** the ready-made gadget: flash it at a zombie from across the room, and it can't see for 3 turns. No sound, and it works once. By night you bounce your own light off it.
 
@@ -393,7 +393,7 @@ Bend's two upgrades: bat + scrap makes your hits quiet, and rod + part gives one
 
 Wren is still working on string + part and string + fuel, for later towns. The snack tin waits for Boise, and chili for later.
 
-Burns' two upgrades: bag + string is a drawstring, and the first bite of each raid no longer knocks loot out of your bag. Foil blanket + string is a leash, to pull the blanket back and use it again on the same raid. Whoever was napping on it sleeps on (Matt, 2027-01-01). The drawstring is built. The leash comes with the blanket.
+Burns' two upgrades: bag + string is a drawstring, and the first bite of each raid no longer knocks loot out of your bag. Foil blanket + string is a leash, to pull the blanket back and use it again on the same raid. Whoever was napping on it sleeps on (Matt, 2027-01-01). Both are built.
 
 **Boise, the seventh town: the potato town.** Designed with Matt on 2027-01-01. Its ride, its camp, Dad's first call and the potato hat are built, on practice links only. The rest of it is under “Boise, the details”, further down.
 - **No new companion here.** Matt isn't ready for another one yet. The raccoon comes in a later town, which isn't picked.
@@ -422,7 +422,7 @@ Burns' two upgrades: bag + string is a drawstring, and the first bite of each ra
 - **The postcard** has all of you in the SUV, in the billboard's shade. Built, and Matt likes Moose's line.
 - **Gadgets** follow the bench's rules: one of each thing, 2 of each to keep, and using one takes a turn. The cans and the fire can are used where you stand. The bottle on a string is thrown like any bottle, and the solar tile needs a zombie to point at.
 - **Upgrades** cost more, as the first two do: about 3 string for the drawstring, and 2 for the blanket's leash.
-- **The foil blanket's limit:** it holds one zombie, and works once a raid, or twice with the leash. A nap that lasts until there's a noise could be too strong in quiet raids, on top of the quiet bat. The bots check that, and if it is, the nap ends after about 10 turns, with a countdown.
+- **The foil blanket's limit:** it holds one zombie, and works once a raid, or twice with the leash. The worry was that a nap that lasts until there's a noise is too strong in quiet raids, on top of the quiet bat. The bots say it isn't: they don't get home more often with it, so there's no countdown (numbers in `docs/code/raids.md`). One that's after you runs right over it.
 - Every number, price and word. The bots check the numbers before Matt plays.
 
 **Burns' street** (built). Matt approved it with its words on 2026-12-31, and that nothing on it changes after you've been there until string, the raids and the farm are in:

@@ -5,6 +5,7 @@ import { goalsCall, readCalls, type Calls } from './calls.ts';
 import { makeCamp, thingAt, withFire, type Camp, type Spot } from './camp.ts';
 import { YOURS } from './cumin.ts';
 import { closer, COMPANIONS, isTested, joined, leftTonight, newFriend, readFriend, type Companion, type Friend } from './friends.ts';
+import { LEASHED } from './foil.ts';
 import { GADGETS, noGadgets, type Gadget } from './gadgets.ts';
 import { LAST_OPEN, TOWNS } from './journey.ts';
 import { readLook, type Look } from './look.ts';
@@ -83,14 +84,14 @@ export type Trip = {
 };
 export type Mate = 'moose' | 'cumin' | 'nobody';
 export type Place = 'camp' | 'town';
-export type Gear = 'bat' | 'bag' | 'light' | 'coat' | 'rod' | 'lamp' | 'poles';
+export type Gear = 'bat' | 'bag' | 'light' | 'coat' | 'rod' | 'lamp' | 'poles' | 'foil';
 export type Stash = Record<Loot, number>;
 /** A raid as it's saved: how it began and everything you did (src/rules/raid.ts). `paid` is the food it cost. */
 export type RaidLog = { rules: number; seed: number; night: boolean; hungry: boolean; tier: number; site: Site; paid: number; kit?: Kit; moose?: number; crank?: boolean; kettle?: boolean; carkey?: boolean; panel?: boolean; string?: number; withMoose?: boolean; withCumin?: boolean; cumin?: number; wren?: number; parcel?: number; handed?: boolean; /** A set of batteries went in, and it's in the kit's `light` too. */ batteries?: boolean; acts: Act[] };
 
 export const MATES: Mate[] = ['moose', 'cumin', 'nobody'];
 export const LOOT: Loot[] = ['food', 'scrap', 'parts'];
-export const GEAR: Gear[] = ['bat', 'bag', 'light', 'coat', 'rod', 'lamp', 'poles'];
+export const GEAR: Gear[] = ['bat', 'bag', 'light', 'coat', 'rod', 'lamp', 'poles', 'foil'];
 export const MAX_SPARE = 3; // how many bought bottles you can keep
 export const MAX_HEADS = 4; // the same for fish heads
 export const MAX_SETS = 3; // and for sets of batteries
@@ -202,7 +203,7 @@ export function readTrip(raw: unknown): Trip | null {
       if (log.kit) {
         trip.raid.kit = { bottles: whole(log.kit.bottles), hits: whole(log.kit.hits), room: whole(log.kit.room), hearts: whole(log.kit.hearts) };
         // Only in raids you took them on
-        for (const k of ['light', 'coat', 'rod', 'heads', 'quiet', 'poles', 'dark', 'tied', ...GADGETS] as const) if (whole(log.kit[k])) trip.raid.kit[k] = whole(log.kit[k]);
+        for (const k of ['light', 'coat', 'rod', 'heads', 'quiet', 'poles', 'dark', 'tied', 'foil', ...GADGETS] as const) if (whole(log.kit[k])) trip.raid.kit[k] = whole(log.kit[k]);
       }
       // Missing from raids begun before Moose: he isn't in those, so they play out as they did
       if (log.moose !== undefined) trip.raid.moose = whole(log.moose, WON_OVER + 1);
@@ -260,6 +261,7 @@ export function kitOf(t: Trip): Kit {
     ...(t.gear.includes('rod') && brings(t, 'rod') ? { rod: CASTS + (t.better.includes('rod') ? EXTRA_CASTS : 0) } : {}),
     ...(t.heads ? { heads: t.heads } : {}),
     ...(t.better.includes('bat') && !poles ? { quiet: 1 } : {}),
+    ...(t.gear.includes('foil') && brings(t, 'foil') ? { foil: t.better.includes('foil') ? LEASHED : 1 } : {}),
     ...(t.better.includes('bag') ? { tied: 1 } : {}),
     ...(poles ? { poles: 1 } : {}),
     ...(t.half % 2 && !brings(t, 'light') ? { dark: 1 } : {}),
