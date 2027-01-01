@@ -99,8 +99,9 @@ function practiceTrip() {
     t.half += stop(from).half + 1;
     t.raids = stop(from).raids;
   }
-  if (askedFor && askedFor !== 'intro') Object.assign(t, { bike: REPAIRS.length, moose: WON_OVER, packed: true, opened: true, ...(from > 0 ? { car: CAR_JOBS.length, crank: true } : {}), ...(from > 1 ? { cumin: YOURS, fitted: [...new Set<Fitting>([...t.fitted, 'seat'])] } : {}) });
-  if (from > 3 || (from > 2 && (askedFor || q.get('at') === 'road'))) Object.assign(t, { wren: RIDDEN, handed: false, grade: t.grade ?? 'A', fitted: [...new Set<Fitting>([...t.fitted, 'sidecar'])] }); // the road out of Portland takes it
+  const leaving = q.get('at') === 'road'; // `?at=road&town=bend`: in the street with everything done, and someone waiting at the road out to clear it
+  if ((askedFor && askedFor !== 'intro') || leaving) Object.assign(t, { bike: REPAIRS.length, moose: WON_OVER, packed: true, opened: !leaving, ...(from > 0 ? { car: CAR_JOBS.length, crank: true } : {}), ...(from > 1 ? { cumin: YOURS, fitted: [...new Set<Fitting>([...t.fitted, 'seat'])] } : {}) });
+  if (from > 3 || (from > 2 && (askedFor || leaving))) Object.assign(t, { wren: RIDDEN, handed: false, grade: t.grade ?? 'A', fitted: [...new Set<Fitting>([...t.fitted, 'sidecar'])] }); // the road out of Portland takes it
   if (q.has('friend')) {
     t.moose = WON_OVER;
     const level = Math.min(Math.max(n('friend'), 1), TOP);
@@ -148,12 +149,12 @@ function practiceTrip() {
     Object.assign(t, { wren: RIDDEN, handed: false, grade: t.grade ?? 'A' });
     delete t.calls.wren;
   }
-  if (askedFor) delete t.calls[goalsCall(t.town + 1)];
+  if (askedFor || leaving) delete t.calls[goalsCall(t.town + 1)];
   t.wins = n('wins');
   if (site !== 'gas') t.won = { [site]: n('wins') };
   if (q.has('book')) t.won.bookstore = n('book') || 1; // the book is at camp. `&book=2`, and Moose isn't always on it
   // `&kettle`: it's at camp. `&still`: Wren has built it, with nothing in it yet. `&still=brewing`, `ready`, or `done` for the car running, and `&jars=2` for fuel in jars. From Bend's road on it's done
-  const past = from > 4 || (from === 4 && !!askedFor);
+  const past = from > 4 || (from === 4 && (!!askedFor || leaving));
   const still = q.get('still') ?? (q.has('jars') || q.get('call') === 'fuel' || (past && !q.has('kettle')) ? 'done' : null);
   t.kettle = q.has('kettle') || still !== null;
   t.still = still !== null;

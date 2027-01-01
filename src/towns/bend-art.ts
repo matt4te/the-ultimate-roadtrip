@@ -2,6 +2,7 @@
 import { box, DAY, dot, line, NIGHT, oval, paintThing, poly, shape, type Ctx, type Palette } from '../art.ts';
 import type { Camp, Thing } from '../rules/camp.ts';
 import { dice } from '../rules/dice.ts';
+import { GONE, OUT } from '../rules/roundabout.ts';
 
 const DESERT_DAY: Palette = {
   ...DAY, sky: ['#5f9fb0', '#8abdbb', '#b8d4c0', '#e6ddb4', '#f7e2b0'], orb: '#f0a04f', halo: 'rgba(250,215,140,.45)', far: '#7f9fae', mid: '#a9a57c', near: '#7d8a66', road: '#54495a',
@@ -567,6 +568,73 @@ export const paintRoundRoad = (g: Ctx, p: Palette, night: boolean) => {
   box(g, night ? '#3a7484' : '#3f7462', 50, -44, 36, 16, 2);
   words(g, 'EXIT →', 68, -35.6, 8.6, '#fff6dc');
 };
+
+/** The same one from up close, for the scene where a toy car shows them the way out (src/scenes/Round.ts). `at()`: where somebody `s` along is (src/rules/roundabout.ts), `lane` 1 in the middle of the road, and more toward the outside. */
+export function roundFrom(w: number, horizon: number, foot: number) {
+  const tall = foot - horizon;
+  const [x, y, rx, ry] = [w * 0.43, horizon + tall * 0.36, w * 0.3, tall * 0.19];
+  const at = (s: number, lane = 1): [number, number] => {
+    if (s <= OUT) return [x + Math.sin(s) * rx * lane, y + Math.cos(s) * ry * lane];
+    // Up the side road, and over the hill
+    const u = Math.min(1, (s - OUT) / (GONE - OUT));
+    const [a, b, c] = [(1 - u) ** 2, 2 * u * (1 - u), u * u];
+    return [a * (x + rx * lane) + b * (x + rx * 1.25) + c * w * 1.02, a * y + b * (y - ry * 1.15) + c * (horizon + tall * 0.07)];
+  };
+  return { x, y, rx, ry, at };
+}
+export function paintLastRound(g: Ctx, w: number, h: number, horizon: number, foot: number, p: Palette, night: boolean) {
+  paintPeaks(g, w, h, horizon, p, night);
+  const { x, y, rx, ry, at } = roundFrom(w, horizon, foot);
+  for (let i = 0; i < 6; i++) box(g, i % 2 ? p.floor2 : p.floor, 0, horizon + ((h - horizon) * i) / 6, w, (h - horizon) / 6 + 1);
+  const walk = night ? '#7f7da2' : '#f0dfb4';
+  const ring = (c: string, k: number) => oval(g, c, x, y, rx * k, ry * k);
+  // The way in, the way on to Burns, and the way out that nobody has found
+  const ways = (c: string, more: number) => {
+    poly(g, c, x - rx * (0.3 + more), y + ry, x + rx * (0.3 + more), y + ry, x + rx * (0.95 + more * 1.6), h, x - rx * (0.95 + more * 1.6), h);
+    poly(g, c, x - rx * (0.17 + more * 0.6), y - ry, x + rx * (0.17 + more * 0.6), y - ry, w * 0.5 + rx * (0.05 + more * 0.3), horizon, w * 0.5 - rx * (0.05 + more * 0.3), horizon);
+    for (let i = 0; i <= 40; i++) {
+      const [ex, ey] = at(OUT + ((GONE - OUT) * i) / 40);
+      const near = 1 - i / 40;
+      oval(g, c, ex, ey, rx * (0.13 + near * 0.13 + more), ry * (0.1 + near * 0.18 + more));
+    }
+  };
+  ways(walk, 0.06);
+  ring(walk, 1.34);
+  ways(p.road, 0);
+  ring(p.road, 1.27);
+  // Months of the same way round
+  g.save();
+  g.globalAlpha = night ? 0.3 : 0.24;
+  line(g, p.floor, ry * 0.2, () => g.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2));
+  g.restore();
+  for (let d = 0.03; d < 1; d += 0.3) box(g, p.line, x - 4 - d * 4, y + ry * 1.45 + (h - y - ry * 1.45) * d, 8 + d * 8, 24 + d * 30, 2);
+  ring(walk, 0.74);
+  ring(night ? '#456a70' : '#93a57f', 0.69);
+  const u = w / 400;
+  const d = dice(12, 'the last roundabout');
+  for (let i = 0; i < 120; i++) {
+    const [gx, part] = [d.next() * w, d.next()];
+    const gy = horizon + (h - horizon) * part;
+    const clear = ((gx - x) / (rx * 1.5)) ** 2 + ((gy - y) / (ry * 1.6)) ** 2 > 1 && Math.abs(gx - x) > rx * (0.4 + part) && !(gx > x + rx * 0.8 && gy < y + ry * 0.6);
+    const tall = (2 + part * 9) * u;
+    if (clear) line(g, i % 3 ? p.leaf2 : night ? '#8a86a4' : '#b99a5a', (0.8 + part * 1.2) * u, () => { g.moveTo(gx - tall * 0.5, gy - tall); g.lineTo(gx, gy); g.lineTo(gx + tall * 0.5, gy - tall * 1.1); });
+  }
+  for (const [sx, part, s] of [[0.06, 0.1, 0.55], [0.2, 0.05, 0.4], [0.68, 0.045, 0.35], [0.04, 0.55, 1.1], [0.95, 0.47, 1]]) sage(g, p, sx * w, horizon + (foot - horizon) * part, s * u * 1.5);
+  ponderosa(g, p, w * 0.02, horizon + (foot - horizon) * 0.2, 92 * u);
+  // On the road straight on
+  const [bx, by] = [x - rx * 0.62, y - ry * 1.5];
+  for (const s of [-1, 1]) line(g, p.metal, 1.6 * u, () => { g.moveTo(bx + s * 16 * u, by); g.lineTo(bx + s * 16 * u, by - 20 * u); });
+  box(g, night ? '#3a7484' : '#3f7462', bx - 25 * u, by - 33 * u, 50 * u, 16 * u, 2 * u);
+  words(g, 'BURNS 130', bx, by - 24.6 * u, 8.6 * u, '#fff6dc');
+}
+/** The sign they've all gone past since spring. On (0, 0), about 64 wide and 70 tall. */
+export function paintExit(g: Ctx, p: Palette, night: boolean) {
+  oval(g, p.shade, 2, 0, 11, 3);
+  for (const s of [-1, 1]) box(g, p.metal, s * 18 - 1.6, -46, 3.2, 46);
+  box(g, '#fff6dc', -32, -70, 64, 28, 4);
+  box(g, night ? '#3a7484' : '#3f7462', -30, -68, 60, 24, 3);
+  words(g, 'EXIT →', 0, -55.4, 15, '#fff6dc');
+}
 
 // ---- Who's about ----
 /** Somebody standing on (0, 0), about 24 wide and 44 tall. */

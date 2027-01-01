@@ -147,7 +147,7 @@ export type TownLook = {
   };
   wreck: { title: string; about: string; finds: Record<Scrounged, string[]> };
   /** `ready`: once all is done, where someone still has to clear the road. `clears` is who waits there, painted on (0, 0) in the street's units, and the scene that tapping it plays. `opened` comes up after that, not by itself. */
-  road: { blocked: string; packed: string; ready?: string; clears?: { scene: 'clear' | 'heap'; paint: (g: Ctx, p: Palette, night: boolean, t: Trip) => void }; /** Missing while nothing can open it. */ opened?: Item;
+  road: { blocked: string; packed: string; ready?: string; clears?: { scene: 'clear' | 'heap' | 'round'; paint: (g: Ctx, p: Palette, night: boolean, t: Trip) => void }; /** Missing while nothing can open it. */ opened?: Item;
     /** A roundabout with this many zombies going around it, until the road is open. It's `up` from the foot of the place, and `middle` stands in the middle of it, on (0, 0). */ rounds?: { many: number; up: number; middle: (g: Ctx, p: Palette, night: boolean) => void } };
   /** On the map, before you've been. */
   pitch?: string;

@@ -3,6 +3,9 @@
 // What the kettle is for stays a surprise. Nothing here may say more than that Wren wants it, except what's only said once the car runs (`fueled`, and `running`).
 import { HEARD } from '../rules/calls.ts';
 import { inTurn, isNight } from '../rules/camp.ts';
+import { oval, shape } from '../art.ts';
+import { paintToyCar } from '../bench-art.ts';
+import { paintWren } from '../wren-art.ts';
 import { paintCar } from './aberdeen-art.ts';
 import { HIKER } from '../people.ts';
 import type { Trip } from '../rules/trip.ts';
@@ -76,6 +79,8 @@ export const BEND: TownLook = {
   hello: {
     day: 'Bend, Oregon. Wide and bright, with googly eyes on every sculpture. Tap a place to go there.',
     night: "Bend after dark. More stars than street, and the sculptures' eyes are shining. Tap a place to go there.",
+    open: 'Bend, Oregon. The last roundabout is empty, for the first time in months. Tap a place to go there.',
+    openNight: 'Bend after dark. Nobody is going around the last roundabout. Even the stars look relieved. Tap a place to go there.',
   },
   street: {
     road: { name: 'Road out', tall: 58, wide: 130, paint: paintRoundRoad },
@@ -285,6 +290,29 @@ export const BEND: TownLook = {
     blocked: 'The last roundabout. Zombies have been going around it for months, and none of them can find the exit.',
     packed: 'Packed. At the roundabout, the same zombie goes by for the third time. You nod at each other.',
     rounds: { many: 6, up: ROUND, middle: paintRoundabout },
+    ready: "That's everything! Wren is at the road out, and she has brought somebody very small. Tap the road out.",
+    clears: { scene: 'round', paint: (g) => {
+      g.translate(0, -19);
+      paintWren(g);
+      g.translate(-15, 12);
+      g.scale(0.42, 0.42);
+      paintToyCar(g);
+    } },
+    opened: {
+      name: 'Everybody out',
+      about: 'They left by the exit, in one long line, behind one very small car. Wren says the third one even used his arm to signal.',
+      note: 'The road out of Bend is open',
+      paint(g, p) {
+        shape(g, p.road, () => { g.moveTo(16, 0); g.quadraticCurveTo(27, -8, 30, -27); g.lineTo(39, -27); g.quadraticCurveTo(38, -2, 29, 14); });
+        oval(g, p.road, 0, 8, 32, 17.6);
+        oval(g, p.leaf2, 0, 8, 15, 7.4);
+        g.scale(0.34, 0.34);
+        paintSteelBall(g, p.sky[0] === desertPalette(true).sky[0]);
+        g.translate(-46, 58);
+        g.scale(1.3, 1.3);
+        paintToyCar(g);
+      },
+    },
   },
   pitch: "Up over the mountains, past the snow, and out the other side, where they say it's all sky.",
   ride: [

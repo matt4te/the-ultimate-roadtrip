@@ -6,8 +6,8 @@ import { campOf, type Trip } from './trip.ts';
 
 /** Always forward is the rule. But a town without raids yet has no parts to find, so you can go back to the one before until it has some. */
 export const canRideBack = (t: Trip) => t.town > 0 && !TOWNS[t.town].raids.length;
-/** It's next, but it isn't finished, or isn't more than a place on the map yet. */
-export const waitsForTown = (t: Trip, to: number) => to === t.town + 1 && !!placeAfter(t.town) && (!TOWNS[to] || !!TOWNS[to].closed);
+/** It's next, but it isn't finished, or isn't more than a place on the map yet. Whoever is in a closed town already is on a practice link, and can go on to the next closed one. */
+export const waitsForTown = (t: Trip, to: number) => to === t.town + 1 && !!placeAfter(t.town) && (!TOWNS[to] || (!!TOWNS[to].closed && !TOWNS[t.town].closed));
 /** `early`: even to a town that's closed, and out of one that can't be finished yet, for practice links. */
 export const canRide = (t: Trip, to: number, early = false) => !t.raid && !!TOWNS[to] && (early || !waitsForTown(t, to)) && ((to === t.town + 1 && (early || roadOpen(t))) || (to === t.town - 1 && canRideBack(t)));
 

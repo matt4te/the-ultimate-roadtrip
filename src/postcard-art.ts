@@ -6,6 +6,8 @@ import type { Look } from './rules/look.ts';
 import type { CardTown } from './talks/postcards.ts';
 import { paintCannery, paintCar, paintHarbor, wetPalette } from './towns/aberdeen-art.ts';
 import { hillPalette, paintRiverfront, paintSleeper } from './towns/astoria-art.ts';
+import { desertPalette, paintPeaks, paintSteelDeer, sage } from './towns/bend-art.ts';
+import { paintTowed } from './still-art.ts';
 import { paintSite } from './town-art.ts';
 import { greenPalette, paintGreenCity, parked, rose } from './towns/portland-art.ts';
 
@@ -86,6 +88,22 @@ const SCENES: Record<CardTown, (g: Ctx, look: Look, helmet: boolean) => void> = 
     at(g, 106, 160, 1.05, () => paintMoose(g));
     for (const [x, y, r, c] of [[4, 183, 7, 0], [17, 186, 5.5, 1], [296, 184, 7, 3], [284, 187, 5, 0]]) rose(g, false, x, y, r, c);
   },
+  Bend(g, look, helmet) {
+    const p = desertPalette(false);
+    const road = 118;
+    at(g, 0, 0, VIEW, () => paintPeaks(g, 1080, H / VIEW, road / VIEW, p, false));
+    box(g, p.floor, 0, road - 1, W, H);
+    poly(g, p.road, 148, road - 1, 168, road - 1, 300, H, 96, H);
+    for (const [x, y, s] of [[8, 126, 0.5], [92, 123, 0.4], [206, 122, 0.4], [288, 128, 0.6]]) sage(g, p, x, y, s);
+    at(g, 36, 146, 1, () => paintSteelDeer(g, false));
+    at(g, 246, 172, 1, () => {
+      paintTowed(g, p, { fire: true, full: 1 });
+      paintCar(g, p, CAR_JOBS.length, ['seat', 'sidecar'], undefined, true);
+    });
+    at(g, 90, 150, 1.2, () => paintHero(g, look));
+    at(g, 54, 163, 1, () => paintMoose(g));
+    at(g, 120, 167, 0.9, () => paintCumin(g, 'happy', helmet));
+  },
 };
 
 /** Letters with a shadow to one side, as on an old poster. */
@@ -114,7 +132,7 @@ export function paintPicture(g: Ctx, name: CardTown, look: Look, helmet: boolean
   g.restore();
 }
 
-const INKS: Record<CardTown, string> = { Forks: '#4f7a63', Aberdeen: '#5f7f8c', Astoria: '#d99a3f', Portland: '#b9556a' };
+const INKS: Record<CardTown, string> = { Forks: '#4f7a63', Aberdeen: '#5f7f8c', Astoria: '#d99a3f', Portland: '#b9556a', Bend: '#b5653f' };
 /** A stamp with a paw on it, in the town's own color, and the postmark over its corner. */
 export function paintStamp(g: Ctx, name: CardTown) {
   const [x, y, w, h] = [20, 3, 38, 46];

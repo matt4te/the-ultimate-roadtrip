@@ -323,7 +323,7 @@ Bend's two upgrades: bat + scrap makes your hits quiet, and rod + part gives one
 - **How it's introduced:** a short scene before that first raid. With everything on, you clank at every step, and Moose has had enough. Wren makes you a belt with 3 loops, and from then on you wear it, at camp, in the street and on raids. If Cumin comes along, or nobody, Moose complains from camp. The words, in `src/talks/pack.ts`, are first drafts.
 - A 4th loop can be a reward in a later town.
 
-**Bend, the fifth town: bring your own trick.** Designed with Matt on 2026-12-30. Its ride, its camp, Dad's first call, its street and both raids are built, on practice links only. The rest isn't. Until now each place had a trick of its own. Here you start bringing yours.
+**Bend, the fifth town: bring your own trick.** Designed with Matt on 2026-12-30. All of it is built, from the ride there to the road out, on practice links only. Real trips still end in Portland until Matt has played it. Until now each place had a trick of its own. Here you start bringing yours.
 - **The ride:** past the snowy mountain, and then the forest stops all at once and it's sagebrush and big sky. The needle drops the whole way. Moose has noticed, and nobody wants to say it. You drive it yourself: see “Driving to Bend”.
 - **The camp** is by the river, because that's where the car stopped: it dies, and rolls the last stretch. Inner tubes lie on the bank, and Cumin sleeps in one. Wren's workbench goes up here. It's running before your first raid in Bend, so that when packing starts, the 3 loops are already a choice between good things. Wren gives you the scrap and the part for your first alarm clock, so everyone can make something, even if they arrive with nothing.
 - **The street** is wide and bright, with snowy peaks behind. Someone has stuck googly eyes on every sculpture, as really happened there in 2024. At night it's all stars, and the eyes shine.
@@ -333,7 +333,8 @@ Bend's two upgrades: bat + scrap makes your hits quiet, and rod + part gives one
 - **The free scavenging spot** is the river's lost and found: hundreds of flip-flops, no pairs.
 - **The milestones:** find the kettle, brew your own fuel, which is the main one, and pack 16 food and 12 scrap.
 - **Dad's calls:** the first, “Your dot stopped. It's in a river. Are you in a river?” The second, once the still is running: “You put WHAT in the car?”
-- **The road out:** Bend is full of roundabouts. In the last one, zombies have been going round for months, because none of them can find the exit. Wren sends a toy car round once and out the side, and they all follow it.
+- **The road out:** Bend is full of roundabouts. In the last one, zombies have been going round for months, because none of them can find the exit. Wren sends a toy car round once and out the side, and they all follow it. Built, on practice links, for Matt to try. He agreed on 2026-12-31 that she brings a toy car of her own, so it never takes one of yours, and that it's a scene to tap through with no choice in it, as in Portland. First drafts: all the words, that she has bent its axle so it goes round once, that she has to wait for a gap, that one of them wears a tie, and that the last one stops to read the sign and nods at you.
+- **The postcard** has all of you under the mountains, with the still behind the car and the steel deer. Built. Moose's line, about a staring contest with the deer, is a first draft.
 
 **Brewing the fuel.** The copper kettle is in the brewery's back room. It takes no room in your bag, and if you lose the raid it's back there. Wren builds a still at camp from the kettle and 3 parts. It takes 6 food, and bubbles until the next half-day, which fills the car. The 6 food is Bend's own extra, and the brewery's sacks of grain are the way to earn it. After that, 2 food makes 2 jars of fuel for gadgets, at every camp. The still rides along on a little bike trailer behind the car, puffing away, and moves to every later vehicle. The road never asks for fuel again, unless a town makes that its gimmick.
 
@@ -433,7 +434,7 @@ Burns' two upgrades: bag + string is a drawstring, and the first bite of each ra
 - **The sculptures:** a deer, a ball called Doug, a salmon and a knot. Tap one and its eyes roll.
 - **The shop** is called “Leave No Trace”. It sells the trekking poles and the bear bell.
 - **Where the garage usually is:** gas pumps, dry, with a sign to wait for the attendant.
-- **The road out:** the zombies are already going around the last roundabout.
+- **The road out:** the zombies are already going around the last roundabout. Once the road is open it's empty, and the first line in the street says so.
 
 **Still open in Bend.** All the words. Which town brings things for camp, the 4th loop, and each new material after fuel.
 

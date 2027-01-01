@@ -24,7 +24,7 @@ import { turns } from '../rules/street.ts';
 import { hasPick, needsBelt, packs, pickOf } from '../rules/pack.ts';
 import type { Site } from '../rules/sites.ts';
 import { mateOf, RAID_FOOD, setOut, usesBatteries, type Trip } from '../rules/trip.ts';
-import { askedForBelt, atRoadOut } from '../practice.ts';
+import { askedForBelt } from '../practice.ts';
 import { change, saveTrip, savingFails, theTrip } from '../save.ts';
 import { openStall, stallNow, type Stall } from '../stall.ts';
 import { showTip } from '../tips.ts';
@@ -51,7 +51,7 @@ const WAITS = {
 };
 
 /** All is done here. Also once you've seen the road clear, whatever a practice link left undone, and on the link that starts right there. */
-const roadOpen = (t: Trip) => goalsMet(t) || hasOpened(t) || atRoadOut;
+const roadOpen = (t: Trip) => goalsMet(t) || hasOpened(t);
 
 const fitWords = (m: Fitter, id: Fitting, t: Trip) => {
   const words = m.fits[id]!;

@@ -12,7 +12,7 @@ export type Goal = 'moose' | 'bike' | 'car' | 'crank' | 'dog' | 'room' | 'mechan
 export const endOfTheRoad = (t: Trip) => t.town === LAST_OPEN;
 /** For a town that opens before it can be finished: goals that nothing in the game can do yet. The road stays blocked in a town that asks for one. Burns' is here, while it's closed. */
 const LATER: readonly Goal[] = ['newcar'];
-/** Or all its goals can be done, but its road out isn't built (`noRoad` in src/rules/journey.ts), as in Bend. */
+/** Or all its goals can be done, but its road out isn't built (`noRoad` in src/rules/journey.ts). No town is like that now. */
 export const canFinish = (t: Trip) => !TOWNS[t.town].noRoad && !TOWNS[t.town].goals.some((id) => LATER.includes(id));
 
 export const suppliesFor = (t: Trip) => TOWNS[t.town].supplies;

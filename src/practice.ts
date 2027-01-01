@@ -4,9 +4,6 @@ import { practising, saveTrip, theTrip } from './save.ts';
 
 const q = new URLSearchParams(location.search);
 
-/** `?at=road&town=portland`: in the street with everything done, and someone waiting at the road out to clear it. */
-export const atRoadOut = practising && q.get('at') === 'road';
-
 /** `?at=town&town=bend&belt`: you clank down the street, and Wren makes the belt. */
 export const askedForBelt = practising && q.has('belt');
 

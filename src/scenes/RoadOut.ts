@@ -1,4 +1,4 @@
-// Someone clears the road out of a town, once everything is done: Cumin in Astoria (Clear.ts), Wren in Portland (Heap.ts). This is what those scenes share.
+// Someone clears the road out of a town, once everything is done: Cumin in Astoria (Clear.ts), Wren in Portland (Heap.ts) and in Bend (Round.ts). This is what those scenes share.
 // You tap through what's said, set them off, and end up at the map. `trip.opened` is only set at the end, so closing the game halfway means seeing it again.
 import Phaser from 'phaser';
 import { grain, sheet, type Ctx, type Palette } from '../art.ts';
