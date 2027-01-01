@@ -17,7 +17,7 @@ Every town has a new idea of its own, so the raids don't blur together. Moving o
 | 5 | Bend, OR | Crafting: put any two things together. Packing: one hand and 3 loops on a raid | Brew your own fuel |
 | 6 | Burns, OR | Comfort: zombies want shade by day and warmth by night | Build the SUV and get it running on solar power |
 | | **White SUV** (4) | | |
-| 7 | Boise, ID | Companion: **the raccoon**. Companion raids | Catch the raccoon |
+| 7 | Boise, ID | Put something in its place: a potato. Friends go out on their own. The road map | Build the potato launcher |
 | 8 | Twin Falls, ID | Bridges and drops: shove enemies off | Repair the bridge |
 | 9 | Salt Lake City, UT | Fashion and design, and the cult of beige | Open |
 | 10 | Moab, UT | Canyon mazes, echoes that carry noise | Open the canyon road |
@@ -56,7 +56,7 @@ From Matt on 2026-12-29, and settled with him on 2026-12-30. Crafting is designe
 |---|---|
 | 1 to 4 | Raiding and looting |
 | 5 to 10 | Crafting: each town adds a material, new gadgets and upgrades |
-| 10 to 15 | Fighting (to be designed) |
+| 10 to 15 | Fighting (to be designed). The first weapon is Boise's potato launcher |
 | 15 to 20 | Farming (to be designed) |
 | After 20 | Open |
 
@@ -64,6 +64,7 @@ Where a town or a companion doesn't fit its stretch, it can move or change.
 - **Portland (4)** stays a raiding town. Wren, the teen mechanic you rescue there, leads into crafting.
 - **Bend (5)** starts crafting: you brew your own fuel, instead of taking it back from raiders. The still comes along from then on, on a trailer behind whatever you drive. Packing for a raid starts here too.
 - **Burns (6)** is where you build the SUV and find its battery dead. Wren puts a solar panel on the sidecar, which keeps the car charged from then on and is also the sidecar's upgrade (Matt, 2026-12-30). The still already covers the fuel. Its material is string. Designed: see `docs/DESIGN.md`.
+- **Boise (7)** is the potato town, because she loves them (Matt, 2027-01-01). Wren builds a potato launcher with you, which opens the road out and becomes your first weapon once there's fighting. Its material is potatoes. There's no new companion. Designed: see `docs/DESIGN.md`.
 - **Salt Lake City (9)** is the fashion and design town, with an invented cult of beige (Matt, 2026-12-31). They're very polite, come to your door in pairs, and are sure the zombies only attack people who clash. They'd love to help you find your one true outfit. The town's designers can't stand them, and there's tension between them and the owner of the local fashion shop. The rest is to be designed.
 - **Raiders and the weapon store** come at town 10 or later, where fighting starts. Which towns isn't decided.
 - **The farm** is planter boxes on the Sprinter's roof, from Tulsa (15), so it travels with you.
@@ -77,6 +78,7 @@ A wildcard town is a big, rare change of direction with an intro and mini games 
 **Still open** (Claude's notes, not decided):
 - Which towns are stopovers, and how many: about a third was the suggestion. Twin Falls (8) could be the first, since its milestone is already repairing a bridge. Macon (26) and Waycross (28) also fit, with no new companion or vehicle.
 - What it takes to leave a stopover. Little or nothing would be best, since there's hardly a way to earn supplies there.
+- A town about car battles, maybe one of the next ones (Matt's idea, 2027-01-01). The potato launcher is already on the car's roof by then. Claude suggests Moab (10), where fighting starts and the milestone is opening the canyon road. It has to work without quick fingers.
 - Salt Lake City (9) needs a milestone. Ideas: the cult and the shop owner both want to dress you, and notice what you're wearing, so the mirror matters there. The milestone could be getting them to put on one fashion show together.
 - Where the minivan comes, and where the new companions join. Matt will decide after playing Burns. The SUV holds four friends, and the fifth joins in Durango (11), before the minivan in Amarillo (13).
 - Whether Branson's scammers and its con artist fit a wildcard town, or move.
@@ -84,7 +86,7 @@ A wildcard town is a big, rare change of direction with an intro and mini games 
 - Other first stops in a new vehicle, where a later wildcard could go: Vicksburg (19), with its riverboat, looks best, then Birmingham (22) and Macon (26).
 
 ## Companions
-11 in all: five animals (Moose, Cumin, the raccoon, the parrot, Gibbz) and six people.
+11 in all: five animals (Moose, Cumin, the raccoon, the parrot, Gibbz) and six people. The raccoon was to join in Boise, but Matt isn't ready for another companion there (2027-01-01), so the raccoon's town is open.
 
 Abilities for the three Matt has named. Cumin's is agreed, and Gibbz's is a proposal:
 - **Moose the cat:** sees in the dark, slips through gaps too small for you, and is at their best at night. The first companion, riding in the bike's basket.

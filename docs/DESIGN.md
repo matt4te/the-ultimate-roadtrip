@@ -101,7 +101,7 @@ By day he sleeps in the stock room, so you have to open it. By night he prowls t
 
 **Companions.** Friends and pets you find and unlock, each good at finding certain things. There's lots of dialogue and relationship building as the clan grows.
 - One comes with you on your raid and brings an ability.
-- Others can raid without you, alone or grouped together. How many you can send is limited, and the more who go together, the better their chance of success.
+- Others can go out on their own while you raid, alone or together. How many you can send is limited, and the more who go together, the more they bring. They never fail (Matt, 2027-01-01). It starts in Boise.
 - Moose the cat (early) and Gibbz the turtle (late) are among them. The rest will be refined later.
 - They return when your own raid ends. No real-world timers.
 
@@ -306,7 +306,7 @@ Built. Matt decided the details on 2026-12-30:
 | Bottle + part | Foam bottle | A small patch of foam to hide in | Your first win at the brewery |
 | Fuel + bottle | Bottle rocket | A loud bang anywhere you point | Once you've brewed |
 | Fuel + part | Toy car | Drives off in a line, and zombies follow it | Once you've brewed |
-| Food + scrap | Snack tin | Your companion can use their trick once more | Boise |
+| Food + scrap | Snack tin | Whoever came along can use their trick once more on that raid | Boise |
 | Fuel + scrap | Fire can | Lights up a room at night | Burns |
 | Fuel + food | Chili | Two steps a turn, for 4 turns | After Burns |
 
@@ -395,6 +395,18 @@ Wren is still working on string + part and string + fuel, for later towns. The s
 
 Burns' two upgrades: bag + string is a drawstring, and the first bite of each raid no longer knocks loot out of your bag. Foil blanket + string is a leash, to pull the blanket back and use it again on the same raid.
 
+**Boise, the seventh town: the potato town.** Designed with Matt on 2027-01-01. Nothing is built. The rest of it is under “Boise, the details”, further down.
+- **No new companion here.** Matt isn't ready for another one yet. The raccoon comes in a later town, which isn't picked.
+- **She LOVES potatoes,** and Boise is where that gets its moment. She and Dad both know it.
+- **The main quest is a potato launcher** (Matt's idea). Wren builds it, and you shoot something with it to open the road out. So the town carries on with crafting, and with your friendship with Wren.
+- **You aim the shot yourself.** It isn't a scene to tap through.
+- **It becomes your first weapon** once fighting is in the game (Matt). Until then it's bolted to the car's roof, too big to carry on a raid. It has to look good up there (Matt), so he sees a picture before it's built.
+- **Wren's fourth level,** “Touch anything”, opens here. The fifth still waits for a town.
+- **The new idea: put something in its place.** Until now you only took things. Here somebody notices what's missing, so you leave a potato there instead.
+- **Two raids:** the State Capitol, where you put something in its place, and the blue football field, where everybody wants the ball.
+- **A road map** (Matt's idea), found at the Capitol's visitor desk. You can open it from then on, and see the towns behind you and the road ahead, with only the next town on it.
+- **Friends go out on their own** while you're on a raid. They never fail, and only bring more or less. What they bring mustn't be too strong (Matt). This is all that “companion raids” means for now. Two along on one raid, and Wren on raids, come later.
+
 ## Proposed, not yet agreed
 
 **Burns, the details** (Claude's. Matt approved them with the design on 2026-12-30, except the hitchhiker's second time, which he replaced with his own (see “The ride”). The numbers and words are still to be tried).
@@ -446,6 +458,84 @@ Burns' two upgrades: bag + string is a drawstring, and the first bite of each ra
 
 **The brewery's numbers and words** (built, for Matt to try). Agreed: 3 taps a raid, each spreads for 4 turns, and then the foam stays for 8. Proposed: a tap works once, and opening it makes no noise. A foam bottle covers your tile and the 8 around it for 6 turns. Until the still is built, the kettle stands behind the car at camp, and goes BONG if you walk into it. Three layouts, with the back room across the top, in a corner or in the middle. All the words, in `src/brewery.ts` and `src/talks/bench.ts`, are first drafts.
 
+**Boise, the details** (Claude's. Matt approved them with the design on 2027-01-01, except what friends bring home, which was lowered afterwards because he asked that it not be too strong). Every number, price and word is still a first draft, and the bots check the numbers before Matt plays.
+
+*Getting there*
+- **The ride's trick: watch for shadows.** In 1948 Idaho's Fish and Game really dropped beavers into the backcountry by parachute, in wooden boxes. Here nobody ever cancelled the order. A shadow on the road grows where the next box lands, so you steer out of it. In Burns only what had a shadow was real, and here it's the shadow that comes first. The box opens, and a beaver walks off with great dignity. Some boxes hold food instead. The last one lands on your roof and rides along without a word.
+- **The camp** is a potato the size of a bus, in a field outside town, with a door and a bed in it. There's a real one south of Boise, 28 feet long. She sees it from the road and goes very quiet, and then she runs. It takes the tent's place, with the postcards strung across its front. Moose won't sleep in a vegetable. By the next morning he has.
+- **Dad's first call:** “Are you there? Did you see one? Tell me EVERYTHING.” He has waited the whole trip for this town. He drew Cumin as a potato on his map, and now he says why: “What did you think I practice on?”
+
+*The street*
+- **By day** it's a wide avenue up to the Capitol's dome, with dry golden hills behind it. **By night** steam rises from the grates, because the town really is heated by hot water from underground, and the giant potato glows above the far end.
+- **The shopkeeper** is an auctioneer. You're the only bidder, and he still gets carried away. “Do I hear two? I hear two! From the young lady in the hat!” The price never changes.
+- **By day, a shepherd** who lost his sheep and minds zombies now. He counts them every evening, and has never got past nine without falling asleep.
+- **By night, the host** of the New Year's party, with her microphone. She has been stuck at “three” ever since, because nobody says the next number until the potato drops.
+- **The free scavenging spot** is a tipped-over potato truck. “It's all potatoes, until it isn't.”
+- **Where the garage usually is:** the empty trailer your camp came on.
+
+*The State Capitol: put something in its place*
+- Zombie guards still walk their rounds, and the next steps of each are shown. They don't care about you as much as about the exhibits.
+- The loot stands on pedestals, and taking it leaves an empty spot. A guard who sees one comes over and searches around it for 6 turns. If there's a potato on it, he nods and walks on.
+- Potatoes lie around in baskets. You can carry 3, and they take no room in the bag. She says goodbye to each one.
+- So the choice is which things to take, in what order, and where your potatoes go. A guard you lured to an empty spot is also a guard who isn't somewhere else.
+- The pipe is in the boiler room, and what's left hisses until you plug it with a potato. The visitor desk is by the entrance, and has the map on your first visit, which comes home even if you lose the raid.
+- At night there are more guards, with lanterns, so you see them coming, and they see farther than the others.
+
+*The blue football field: everybody wants the ball*
+- The field really is blue. Two teams of zombies are still playing, and go for whoever holds the ball, from 8 steps away.
+- Pick it up and they come for you. Throw it, up to 4 steps, and they run after it. One of them picks it up, and for 6 turns the others chase him.
+- Carry it into the end zone, and the scoreboard lights up and the mascot's locker opens. The T-shirt cannon is in there, and the parts. With the ball you have no hand free for the bat or the poles.
+- The rest of the loot is in the stands, and the ball is how you keep them busy while you get it.
+- The referee is a zombie too. He takes no side, and when you get bitten he calls it: “Holding.”
+- By day Cumin can carry the ball up the field for you, which uses a charge. It's the greatest day of his life. At night the floodlights show half the field at a time.
+- It's close to Bend's bear bell, where the others follow one zombie. What's different is that here you need the ball yourself.
+
+*The launcher*
+1. The road out shows the problem from the start: the giant New Year's potato hangs over the road on a crane, and a crowd of zombies stands under it, waiting for midnight. The list of goals says “Reach the potato”.
+2. Wren needs the pipe, the T-shirt cannon, 4 parts and a jar of fuel from your still. The pipe and the cannon take no room in your bag, and if you lose the raid they're back in their places.
+3. You build it together. In her second-level story you held the flashlight, and this time she holds it, and you build. She has opinions. It brings her 9 points closer, as the heater did with Moose.
+4. Boise opens Wren's fourth level, “Touch anything”. Its story, where you put a tool back in the wrong place and she leaves it there, comes once you're close enough, so maybe not on the same day.
+5. It's bolted to the car's roof and far too big to carry, so it can't come along on raids. Once fighting is in the game, Wren makes it into one you can carry.
+
+*The road out*
+- Drag back, see the arc, let go. There's no timer, and you have as many tries as you like. Each miss hits something silly, and after three the arc shows all the way to the hook.
+- She has to shoot a potato with a potato. The big one comes down slowly and stops just above their heads. The host gets to say “two”. Everyone groans happily, and they all go home.
+- **The postcard** has all of you under the glowing potato, and she's hugging it.
+
+*The map*
+- It lies on the car's hood at camp, and is in the menu. You see the road you drove, and each town behind you as a little drawing. Tap one for its postcard. Ahead, only the next town has a name, and then the road fades out. St. Augustine isn't on it: “That's another map.”
+- **Dad's second call** comes once you have it: “Put your finger on Boise. Okay. Mine's there too.” Only the road out waits for it.
+
+*Friends out on their own*
+- It starts with your second raid in Boise, so nobody meets it on the same day as the Capitol's trick. The raid's card gets a second row of faces: who goes out. Up to two of those who stay home can go, and you pick food or scrap. The game remembers your last pick, so Go is still one tap.
+- It costs nothing, and the card says what they'll bring: 1 food or scrap each, so 2 at most. Then everybody rests during your next raid, so it's every other raid. Over 6 raids that's about 6, out of the 28 the road takes.
+- **The limit:** it may save you one raid in a town at the very most. The bots play every town from Boise on with and without it, and if it saves more, they bring less.
+- Cumin won't go out alone at night. With someone else he will, and talks about it for days.
+- They never bring parts or anything a quest needs, and they're back when you are, won or lost.
+- They come home with a line about it, a different one for each pair. Moose and Cumin: “We've agreed not to talk about it.”
+- It's all at camp and on the raid's card, so the raids themselves don't change. It works in every later town.
+
+*Crafting: potatoes, Boise's material.* You find them on raids, and she would like it noted that she's against this.
+
+| Put together | You get | What it does |
+|---|---|---|
+| Potato + scrap | A potato you | Put it down, and zombies who are after you go for it instead, for 6 turns. Wren gave it your hair |
+| Potato + bottle | Potato glue | The next zombie to step there is stuck for 6 turns. He still bites whoever is beside him |
+| Potato + fuel | Baked potato | Two hearts back during a raid. The only one she approves of |
+| Potato + string | Nothing, and it costs nothing | “You've made a pet.” |
+
+- With the snack tin that's four new gadgets.
+- **Two upgrades:** poles + part puts springs in them, so a shove goes 3 steps instead of 2. Storm coat + string sews in an inside pocket: one thing from your bag comes home even if you lose the raid. That bends the rule that losing costs the haul, on purpose, and only by one thing.
+- **The shop's gear: opera glasses.** 3 times a raid, look at a spot you can see and learn what's in it before you walk there.
+- **The shop's ready-made gadget: a SOLD sticker.** Stick it on a zombie from behind, and he stands still for 8 turns, waiting to be collected.
+- **At the mirror:** a knitted hat in the shape of a potato.
+
+*How long it takes*
+- **The milestones:** find the pipe and the cannon, build the launcher, and pack 16 food and 12 scrap.
+- Both raids are open from the start, with about 1 part by day and 2 by night in each. That should come to 6 or 7 raids, a little less than Burns, because friends bring supplies too.
+
+**What Boise changes for others** (Claude's). Without the raccoon, the SUV's fourth seat is free for the nurse in Durango (11), so the minivan can stay in Amarillo (13). In Twin Falls (8) the launcher could shoot a rope across the canyon, to repair the bridge.
+
 **Ideas from other games, the details** (Claude's, not agreed). 2 or 3 favors a town, tried in Portland first, and "the first raid" meaning the first in each town. All the postcards are on Dad's fridge in the finale.
 
 **The cannery's numbers and words** (built, for Matt to try). 8 turns of drizzle, then 4 of downpour. A crate takes 2 turns to pry open, heard 6 steps off. 2 zombies by day and 3 by night, with more as you win. Parts are only in the crates, 1 by day and 2 by night, with now and then one more. Moose can slip into one crate, once, without a sound. If waiting for the rain gets dull, the drizzle gets shorter first.
@@ -483,8 +573,6 @@ Burns' two upgrades: bag + string is a drawstring, and the first bite of each ra
 **The road out of Forks.** Agreed: three milestones, in any order, each done for good: find Moose, fix the bike, and pack 10 food and 6 scrap, which are used up. Tapping Road out lists them, its name counts them ("Road out 1/3"), and the menu has the list too. When all three are done the logs are cleared and the road leads to the map. The lines, in `src/milestones.ts`, are first drafts.
 
 **The map.** Agreed: a close-up of the coast from Forks to Aberdeen, with the road fading out past it so later towns stay a surprise, and a strip with the whole country and how far it is to Dad. The lines, in `src/scenes/Map.ts`, are first drafts.
-
-**Companion raids.** The odds are shown before you send a group. A group that fails comes back empty-handed and has to rest during your next raid. Nobody is ever lost for good.
 
 **The night look.** `docs/look/night.png`: the same poster style in dusk colors. In Forks and Astoria a campfire burns by the tent at night, and by day its stones are cold. Aberdeen has none, because it always rains there. It's only scenery.
 
