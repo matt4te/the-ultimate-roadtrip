@@ -1,7 +1,8 @@
 // The game's music, written down the way guitarists do: which string, which fret. src/music.ts plays it.
+import { TOWNS } from './rules/journey.ts';
 
 // A bar is eight picks. `6.3` is the 6th (lowest) string at the 3rd fret, `+` is together (four or more are strummed), and `-` lets it ring.
-// After a note: `h` hammered on, softly; `/` slides up into it; `~` shakes a little; `,` is quiet.
+// After a note: `h` hammered on, softly; `/` slides up into it; `=` the same with a glass bottleneck, slower, and then it sings; `~` shakes a little; `,` is quiet.
 // Several bars in one list are different ways to play the same bar. One is picked each time.
 export type Bar = string | string[];
 export type Tune = {
@@ -9,6 +10,10 @@ export type Tune = {
   bpm: number; swing: number;
   /** Every fret counts from here. */
   capo: number;
+  /** What the open strings are, highest first, when they aren't the usual ones. */
+  open?: readonly number[];
+  /** A faint echo off something far away: how many seconds later, and how loud. */
+  echo?: [number, number];
   vol: number;
   parts: Record<string, Bar[]>;
   /** Ways through it. One is picked each time, never the same twice running. */
@@ -267,8 +272,232 @@ export const TUNES = {
 } satisfies Record<string, { day: Tune; night: Tune }>;
 export type Mood = keyof typeof TUNES;
 
+/** Strings tuned to a D chord, the way you do for a bottleneck: strum them open and it's home. */
+const OPEN_D = [62, 57, 54, 50, 45, 38];
+
+/** From Bend on: fewer notes, a low string that keeps humming, and a bottleneck. What isn't written here is played as on the coast. */
+const DESERT: Region['tunes'] = {
+  camp: {
+    /** Boots off by the river, and you can see for sixty miles. */
+    day: {
+      bpm: 72, swing: 0.54, capo: 0, open: OPEN_D, echo: [0.42, 0.2], vol: 0.18, rest: [16, 34],
+      ways: ['A B A end', 'A far A end', 'B A end', 'A far B end'],
+      parts: {
+        A: [
+          ['6.0+1.4= - 4.0 3.0 6.0 2.0 4.0 -', '6.0+1.4= - 4.0 2.0 6.0 - 4.0 3.0'],
+          ['6.0+1.0 - 4.0 2.3 6.0 2.0 4.0 3.0', '6.0+1.0 - 4.0 2.3h 6.0 2.0 - -'],
+          ['6.0+1.5= - 4.0 3.1 6.0 - 4.0 1.4', '6.0+1.5= - 4.0 1.4 6.0 1.0 4.0 -'],
+          ['6.0+2.0 - 4.0 3.0 6.0 - - -', '6.0+2.0~ - 4.0 - 6.0 - 4.0, -'],
+          ['6.5+1.5= - 4.5 2.5 6.5 1.7 4.5 2.5', '6.5+1.5 - 4.5 2.5 6.5 1.7= - 2.5'],
+          ['6.5+2.5 - 4.5 1.5 6.5 - 4.5 -', '6.5+1.5~ - 4.5 2.5 6.5 - - -'],
+          ['5.0+1.7= - 4.2 2.0 5.0 1.5 4.2 1.4', '5.0+1.7= - 4.2 2.0 5.0 - 1.5 1.4h'],
+          '6.0+1.0 - 4.0 2.0 6.0 - 4.0 -',
+        ],
+        B: [
+          ['5.3+1.2 - 4.2 2.3 5.3 - 3.1 1.2', '5.3+2.3 - 4.2 3.1 5.3 1.2 4.2 2.3'],
+          ['6.0+1.4= - 4.0 2.0 6.0 - 4.0 -', '6.0+1.4~ - 4.0 2.0 6.0 1.0 4.0 -'],
+          '6.5+1.5 - 4.5 2.5 6.5 1.7= 4.5 -',
+          ['6.0+1.4 - 4.0 2.0 6.0 1.0 4.0 -', '6.0+1.0 - 4.0 2.0 6.0 - 3.0 -'],
+          '5.3+2.3 - 4.2 3.1 5.3 1.2 4.2 2.3',
+          ['6.5+1.5= - 4.5 2.5 6.5 - - -', '6.5+1.5= - 4.5 2.5 6.5 1.5 1.7h -'],
+          '5.0+1.7= - 4.2 2.0 5.0 1.9 - 1.7',
+          '5.0+1.5 - 4.2 1.4 6.0 - - -',
+        ],
+        // Something a long way off
+        far: [
+          '6.0+1.12= - - - 4.0 - 2.12 -',
+          ['6.0 - - 1.10= - - 2.12 -', '6.0 - - 1.10= - 1.7 - -'],
+          ['6.5+1.9= - - 1.7 4.5 - - -', '6.5+1.7= - - 1.5 4.5 - - -'],
+          '6.0+2.0 - 4.0 3.0 - - - -',
+        ],
+        end: ['5.3+1.2 - 4.2 2.3 6.5 - 3.1 -', '6.0+4.0+3.0+2.0+1.0 - - - - - 1.12=, -', '- - - - - - - -'],
+      },
+    },
+    /** The fire's low, and the sky is very big. */
+    night: {
+      bpm: 56, swing: 0.52, capo: 0, open: OPEN_D, echo: [0.54, 0.24], vol: 0.18, rest: [18, 38],
+      ways: ['A end', 'A B end', 'B A end'],
+      parts: {
+        A: [
+          ['6.0+1.0 - 4.0 - 2.0 - 4.0 -', '6.0+1.0 - 4.0 - 2.0 - 3.0 -'],
+          ['6.0+1.3= - 4.0 - 2.3 - 2.0 -', '6.0+1.3= - 4.0 - - 1.0 2.3 -'],
+          '6.5+1.5= - 4.5 - 2.5 - - -',
+          ['6.0+1.4~ - 4.0 3.0 2.0 - - -', '6.0+1.4 - 4.0 2.0 - - 4.0, -'],
+          ['5.3+1.2 - 4.2 - 2.3 - 3.1 -', '5.3+2.3 - 4.2 - 1.2 - - -'],
+          '6.5+2.5 - 4.5 - 1.5 - - -',
+          ['5.0+1.2 - 4.2 - 2.0 - - 1.0', '5.0+1.2~ - 4.2 - 2.0 - - -'],
+          '6.0+2.0 - 4.0 3.0 - - - -',
+        ],
+        B: [
+          '6.0+1.7= - 4.0 - 2.7 - - -',
+          ['6.0+1.5 - 4.0 - 1.4 - 1.0 -', '6.0+1.5 - 4.0 - 1.4~ - - -'],
+          '6.5+1.9= - 4.5 - 1.7 - - -',
+          '6.5+1.5 - 4.5 2.5 - - - -',
+          ['5.3+1.5= - 4.2 - 1.2 - 2.3 -', '5.3+1.2 - 4.2 - 2.3 - 1.2 -'],
+          '6.0+2.0 - 4.0 - 3.0 - - -',
+        ],
+        end: ['6.5+1.5 - 4.5 - 2.5 - - -', '6.0+4.0+3.0+2.0+1.0 - - - - - - -', '- - - - - - - -'],
+      },
+    },
+  },
+  town: {
+    /** Main Street at noon, and nobody's in a hurry to sell you anything. */
+    day: {
+      bpm: 92, swing: 0.62, capo: 2, open: OPEN_D, echo: [0.33, 0.13], vol: 0.18, rest: [14, 30],
+      ways: ['A B end', 'A A B end', 'B A end', 'A walk B end'],
+      parts: {
+        A: [
+          ['6.0+1.0 2.0 4.0 1.3 6.0 1.4h 4.0 2.0', '6.0+1.3 1.4h 4.0 2.0 6.0 1.0 4.0 -'],
+          ['6.0+1.0 - 4.0 2.3 6.0 2.0 4.0 -', '6.0+2.3 2.0 4.0 1.0 6.0 - 4.0 3.0'],
+          ['6.5+1.5 2.5 4.5 1.7 6.5 1.5 4.5 2.5', '6.5+1.7= - 4.5 2.5 6.5 1.5 4.5 2.5'],
+          '6.0+1.4 2.0 4.0 1.0 6.0 - 4.0 -',
+          ['5.3+1.2 2.3 4.2 1.5 5.3 1.2 4.2 2.3', '5.3+1.2 - 4.2 2.3 5.3 1.2 4.2 1.5'],
+          '6.5+1.5 - 4.5 2.5 6.5 2.7 4.5 -',
+          '5.0+1.7= - 4.2 1.5 5.0 1.4 4.2 1.0',
+          '6.0+1.0 2.0 4.0 3.0 6.0 - - -',
+        ],
+        B: [
+          ['6.5+1.9= - 4.5 1.7 6.5 1.5 4.5 2.5', '6.5+1.9 1.7 4.5 2.5 6.5 1.5 4.5 -'],
+          '6.5+1.5 2.5 4.5 1.7 6.5 - 4.5 -',
+          ['6.0+1.4 2.0 4.0 1.5 6.0 1.4 4.0 2.0', '6.0+1.4= - 4.0 2.0 6.0 1.0 4.0 2.0'],
+          '6.0+1.0 2.0 4.0 2.3 6.0 2.0 4.0 -',
+          '5.3+1.2 2.3 4.2 1.5 5.3 - 4.2 1.2',
+          '6.5+1.5 2.5 4.5 1.7 6.5 1.5 4.5 -',
+          '5.0+1.7 - 4.2 1.5 5.0 1.4 4.2 2.0',
+          ['6.0+1.0 - 4.0 2.0 6.0 - - -', '6.0+1.0 2.0 4.0 3.0 6.0 - 4.0 -'],
+        ],
+        // The thumb goes for a stroll
+        walk: ['6.0+1.0 - 6.3 - 6.5 - 5.0 -', '5.3+1.2 - 5.0 2.3 6.5 - - -', '6.0+1.0 - 6.3 - 6.5 - 5.0 -', '6.0+1.4= - 4.0 2.0 6.0 - - -'],
+        end: ['5.0+1.5 - 4.2 1.4 5.0 - 5.3 -', '6.0+4.0+3.0+2.0+1.0 - - - - - 2.0, -', '- - - - - - - -'],
+      },
+    },
+    /** One sign still buzzing, and somebody under it. */
+    night: {
+      bpm: 66, swing: 0.62, capo: 2, open: OPEN_D, echo: [0.45, 0.2], vol: 0.165, rest: [16, 34],
+      ways: ['A end', 'A B end', 'B A end', 'A A end'],
+      parts: {
+        A: [
+          ['6.0+1.0 - 4.0 - 2.3 2.0 - 4.3', '6.0+1.0 - 4.0 - 2.3 2.0 - -'],
+          ['6.0 - 4.3 4.0 2.0 - - -', '6.0 - 4.0 4.3h 2.0 - 4.0 -'],
+          '6.0+1.3= - 4.0 - 1.0 - 2.3 -',
+          ['6.0+2.0 - 4.0 - 4.3 4.0 - -', '6.0+2.0~ - 4.0 - 5.3 - - -'],
+          ['6.5+1.3 - 4.5 2.5 - - 1.5 -', '6.5+1.5 - 4.5 2.5 1.3 - - -'],
+          '6.3+1.3= - 4.3 - 2.3 - 1.3 -',
+          '5.3+1.2 - 4.2 2.3 - 2.0h - -',
+          '6.0+2.0 - 4.0 - 6.0 - - -',
+        ],
+        B: [
+          '6.5+1.5= - 4.5 - 2.5 - 1.3 -',
+          '6.0+1.0 - 4.0 2.3 2.0 - - -',
+          ['6.3+1.7= - 4.3 - 1.5 - 1.3 -', '6.3+1.5 - 4.3 - 1.3 - - -'],
+          '5.3+1.2 - 4.2 2.3 - - - -',
+          '6.5+1.3 - 4.5 2.5 1.5 - - -',
+          '5.0+2.3 - 4.2 - 2.0 - - -',
+        ],
+        end: ['5.3+1.2 - 4.2 - 2.3 - - -', '6.0+4.0+2.0+1.0 - - - - - - -', '- - - - - - - -'],
+      },
+    },
+  },
+  /** Even more air than on the coast: a note, and then the distance. Like there, it only knows day from night. */
+  raid: {
+    day: {
+      bpm: 60, swing: 0.5, capo: 0, open: OPEN_D, echo: [0.6, 0.28], vol: 0.145, rest: [8, 20],
+      ways: ['A B end', 'B A end', 'A end', 'A C end', 'C B end'],
+      parts: {
+        A: [['6.0 - - - 2.3 2.0, - -', '6.0 - - - 2.3 - - -'], '- - - - 4.3 - 4.0 -', ['6.0 - - - 1.3= - - -', '6.0 - - - 1.0 - - -'], '- - - - - - 2.0, -'],
+        B: ['5.3 - - - 3.1 - 2.0 -', '- - - - 5.0 - - -', ['6.0 - 4.0 - 2.5= - - -', '6.0 - - - 2.3~ - - -'], '- - - - - - - -'],
+        C: ['6.3 - - - 4.3 2.0 - -', '- - - - - - 4.3, -', '6.0 - - - 4.2 4.0 - -', '- - - - - - - -'],
+        end: ['6.0+4.0+2.0 - - - - - - -', '- - - - - - - -'],
+      },
+    },
+    night: {
+      bpm: 50, swing: 0.5, capo: 0, open: OPEN_D, echo: [0.72, 0.32], vol: 0.13, rest: [10, 24],
+      ways: ['A B end', 'B A end', 'A end', 'C A end', 'B C end'],
+      parts: {
+        A: [['6.0 - - - 4.1 4.0h - -', '6.0 - - - 4.1 - - -'], '- - - - - - - -', ['6.0 - - - 2.0 - 2.1 -', '6.0 - - - 2.1 2.0, - -'], '- - - - - - - -'],
+        B: ['6.0 - - - - 4.3 2.0 -', '- - - - 1.3= - - -', '6.1 - - - 4.3 - - -', '6.0 - - - - - - -'],
+        C: ['4.0 - - 2.0 - - - -', '- - - - 4.3 - 4.1 -', '6.0 - - - - - - -', '- - - - - - - -'],
+        end: ['6.0+5.0+2.0 - - - - - - -', '- - - - - - - -'],
+      },
+    },
+  },
+  ride: {
+    /** A straight road and a low hum. The thumb stays on one string. */
+    day: {
+      bpm: 112, swing: 0.54, capo: 0, open: OPEN_D, echo: [0.27, 0.13], vol: 0.18, rest: [8, 16],
+      ways: ['A A B A end', 'A B A end', 'B A B end'],
+      parts: {
+        A: [
+          ['6.0+1.4= - 6.0 2.0 6.0 1.0 6.0 2.0', '6.0+1.4= - 6.0 2.0 6.0 - 6.0 1.0'],
+          ['6.0+1.0 2.0 6.0 2.3 6.0 2.0 6.0 3.0', '6.0+1.0 - 6.0 2.3 6.0 2.0 6.0 -'],
+          ['6.0+1.5= - 6.0 1.4 6.0 1.0 6.0 2.0', '6.0+1.5 1.4 6.0 1.0 6.0 2.0 6.0 -'],
+          '6.0+2.0 3.0 6.0 2.0 6.0 - 4.0 -',
+          ['5.3+1.2 2.3 5.3 3.1 5.3 1.2 5.3 2.3', '5.3+1.5= - 5.3 1.2 5.3 2.3 5.3 3.1'],
+          '6.5+1.5 2.5 6.5 1.7 6.5 1.5 6.5 2.5',
+          ['6.0+1.4= - 6.0 2.0 6.0 1.0 6.0 2.0', '6.0+1.4 2.0 6.0 1.0 6.0 2.0 6.0 3.0'],
+          '6.0+1.0 - 6.0 2.0 6.0 - 4.0 -',
+        ],
+        B: [
+          ['6.5+1.9= - 6.5 1.7 6.5 1.5 6.5 2.5', '6.5+1.9= - 6.5 1.7 6.5 - 6.5 1.5'],
+          '6.5+1.5 2.5 6.5 1.7 6.5 - 6.5 -',
+          ['6.0+1.12= - 6.0 1.10 6.0 2.12 6.0 -', '6.0+1.12= - 6.0 2.12 6.0 1.10 6.0 2.12'],
+          '6.0+1.7 - 6.0 1.5 6.0 1.4 6.0 1.0',
+          '5.3+1.5 1.2 5.3 2.3 5.3 1.2 5.3 3.1',
+          '6.5+1.5= - 6.5 2.5 6.5 1.7 6.5 -',
+          '5.0+1.7 - 5.0 2.0 5.0 1.5 5.0 1.4',
+          '5.0+1.2 - 5.0 2.0 5.0 - 5.3 -',
+        ],
+        end: ['5.3+1.2 2.3 5.3 - 6.5+1.5 - 6.5 -', '6.0+4.0+3.0+2.0+1.0 - - - - - 1.12=, -', '- - - - - - - -'],
+      },
+    },
+    /** Two headlights, and nothing else for an hour. */
+    night: {
+      bpm: 76, swing: 0.53, capo: 0, open: OPEN_D, echo: [0.4, 0.2], vol: 0.18, rest: [8, 16],
+      ways: ['A B A end', 'B A end', 'A A B end'],
+      parts: {
+        A: [
+          ['6.0+1.0 - 4.0 2.0 6.0 - 4.0 2.3', '6.0+1.0 - 4.0 2.0 6.0 2.3 4.0 -'],
+          '6.0+2.0 - 4.0 3.0 6.0 - 4.0 -',
+          ['5.3+1.2 - 4.2 2.3 5.3 - 4.2 3.1', '5.3+1.2~ - 4.2 2.3 5.3 - 4.2 -'],
+          '6.0+1.4= - 4.0 2.0 6.0 - 4.0 -',
+          ['6.5+1.5 - 4.5 2.5 6.5 - 4.5 1.7', '6.5+1.5 - 4.5 2.5 6.5 1.7h 4.5 -'],
+          '6.0+1.4 - 4.0 2.0 6.0 1.0 4.0 -',
+          '5.0+1.2 - 4.2 2.0 5.0 - 4.2 1.0',
+          ['6.0+2.0 - 4.0 3.0 6.0 - - -', '6.0+1.0 - 4.0 2.0 6.0 - 4.0 -'],
+        ],
+        B: [
+          '6.5+1.7= - 4.5 2.5 6.5 - 4.5 1.5',
+          '6.0+1.4 - 4.0 2.0 6.0 - 4.0 -',
+          '5.3+1.5= - 4.2 1.2 5.3 2.3 4.2 -',
+          '6.0+1.0 - 4.0 2.0 6.0 - 3.0 -',
+        ],
+        end: ['6.5+1.5 - 4.5 2.5 5.0 - 4.2 -', '6.0+4.0+3.0+2.0+1.0 - - - - - 2.12=, -', '- - - - - - - -'],
+      },
+    },
+  },
+};
+
+// ---- Which stretch of the country has which ----
+export type Region = {
+  /** The first town of it. It goes on until the next one starts. */
+  from: string;
+  /** Its own tunes. Any mood, or half of the day, that's missing is played as on the coast. */
+  tunes: Partial<Record<Mood, Partial<Record<'day' | 'night', Tune>>>>;
+};
+/** In the order you get to them. */
+export const REGIONS: readonly Region[] = [
+  { from: 'Forks', tunes: TUNES },
+  { from: 'Bend', tunes: DESERT },
+];
+/** What's played in a town, by its place in TOWNS. Without a trip, it's the first. */
+export function tuneFor(mood: Mood, night: boolean, town = 0): Tune {
+  const when = night ? 'night' : 'day';
+  const here = REGIONS.filter((r) => TOWNS.findIndex((t) => t.name === r.from) <= town).pop();
+  return here?.tunes[mood]?.[when] ?? TUNES[mood][when];
+}
+
 const OPEN = [64, 59, 55, 50, 45, 40]; // the open strings, highest first
-export const pitch = (string: number, fret: number, capo: number) => 440 * 2 ** ((OPEN[string - 1] + fret + capo - 69) / 12);
+export const pitch = (string: number, fret: number, { capo, open = OPEN }: Pick<Tune, 'capo' | 'open'>) => 440 * 2 ** ((open[string - 1] + fret + capo - 69) / 12);
 
 /** One note, `at` seconds into the pass. */
 export type Note = { at: number; string: number; f: number; vol: number; how: string };
@@ -295,13 +524,13 @@ export function perform(tune: Tune, last = '') {
         lean = lean * 0.7 + rnd(-0.005, 0.005);
         const together = col.split('+');
         together.forEach((s, k) => {
-          const [, string, fret, how] = s.match(/^([1-6])\.(\d+)([h/~,]*)$/)!;
+          const [, string, fret, how] = s.match(/^([1-6])\.(\d+)([h/=~,]*)$/)!;
           const n = Number(string);
           // The thumb keeps time, the tune sits on top, and what's between is filling, some of it left out
           const filling = together.length === 1 && n === 3 && !how;
           if (filling && Math.random() < 0.12) return;
           const vol = (n <= 2 ? 0.9 : n >= 4 ? 0.68 : filling ? 0.46 : 0.75) * (how.includes(',') ? 0.5 : how.includes('h') ? 0.7 : 1) * (i % 4 ? 0.92 : 1) * swell * rnd(0.86, 1.1);
-          notes.push({ at: at + (Math.floor(i / 2) + (i % 2 ? tune.swing : 0)) * beat * slow + lean + (together.length > 3 ? k * 0.045 : k * 0.006) + 0.02, string: n, f: pitch(n, Number(fret), tune.capo), vol, how });
+          notes.push({ at: at + (Math.floor(i / 2) + (i % 2 ? tune.swing : 0)) * beat * slow + lean + (together.length > 3 ? k * 0.045 : k * 0.006) + 0.02, string: n, f: pitch(n, Number(fret), tune), vol, how });
         });
       });
       at += beat * 4 * slow;

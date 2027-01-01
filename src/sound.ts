@@ -3,9 +3,9 @@
 // Nothing here may ever stop the game: without audio, or before the first touch, it all does nothing.
 import type Phaser from 'phaser';
 import { perpetual } from './music.ts';
-import { musicOn, setMusic, setSound, soundOn } from './save.ts';
+import { musicOn, setMusic, setSound, soundOn, theTrip } from './save.ts';
 import { whenTapped } from './ui.ts';
-import { TUNES, type Mood, type Tune } from './tunes.ts';
+import { tuneFor, type Mood, type Tune } from './tunes.ts';
 import { desk, LOOPS, SOUNDS, type Loop, type Sound } from './sounds.ts';
 
 let ctx: AudioContext | null = null;
@@ -171,9 +171,9 @@ function strike() {
   band = wanted && perpetual(ctx, into, wanted, band ? 2.2 : 1.2); // the last one gets to ring out first
 }
 
-/** What this scene plays, by day or by night, or nothing. It goes on from scene to scene until one asks for something else. */
+/** What this scene plays, by day or by night, or nothing. Which tune it is goes by the town you're in, or on a ride the one you're going to. It goes on from scene to scene until one asks for something else. */
 export function music(mood: Mood | null, night = false) {
-  tune = mood && TUNES[mood][night ? 'night' : 'day'];
+  tune = mood && tuneFor(mood, night, theTrip()?.town);
   safely(strike);
 }
 

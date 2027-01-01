@@ -35,7 +35,7 @@ Only what Matt has said or approved is under "Decided". The rest is Claude's pro
 
 **Sound.** On from the start, with a switch in the menu, and the game is just as playable on mute: sound never tells you something the screen doesn't. Quiet, with loud moments: footsteps and groans sit low, and what carries is loud, such as a bottle, a bark, the saw or a downpour. Made in code first, with nothing downloaded. Matt found the first five fine for now.
 
-**Music.** Agreed on 2026-12-30: warm, dusty road-trip guitar, for camp, town, raids and rides, by day and by night. On raids it's sparse and tense. It has a switch of its own. Played on steel strings, which Matt picked over nylon and an old electric.
+**Music.** Agreed on 2026-12-30: warm, dusty road-trip guitar, for camp, town, raids and rides, by day and by night. On raids it's sparse and tense. It has a switch of its own. Played on steel strings, which Matt picked over nylon and an old electric. Each stretch of the country gets tunes of its own. The desert, from Bend on, has the same guitar in an open tuning, with a bottleneck and a faint echo. Matt heard its first tune on 2027-01-01 and liked it.
 
 **Shape.** One linear journey that always moves forward. The only loops are the raids within a town. It's long and slow to progress, a game to kill time with, so there are 30 towns, listed in `docs/JOURNEY.md`.
 
