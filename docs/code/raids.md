@@ -28,6 +28,13 @@ Every raid starts with 3 free bottles, a fresh 10-hit bat and a bag for 5. `kit`
   - They came without raising `RAID_RULES`: a raid without them plays exactly as before. Changing them from here on raises it.
   - `paintToyCar()` and `paintRocket()` in `src/bench-art.ts` draw them anywhere, also outside a raid.
   - Practice links: `&rocket=2`, `&toy=2` and `&bell=2`, or `&pack=bat,rocket,toy,bell`. With those and `?at=raid&site=video&tier=1&with=moose`: `&seed=46&did=WNNN` has a zombie to the north to clip the bell on, `&seed=3&did=E` a long way north for the car, and `&time=night&seed=65&did=WEENNWNNNE` is the bell by night.
+- **String and its gadgets** (`gadgets.ts`, in Burns and after). They came without raising `RAID_RULES`: a raid without them plays exactly as before. Changing them from here on raises it.
+  - A piece of string is a find on top of a shelf, placed by a die of its own. It takes no room (`r.gotString`), and is only yours if you make it out.
+  - The cans (`gc`, one lot out at a time): `gr` rattles them from anywhere, `RATTLES` (3) times, a turn each, `HEAR_RATTLE` (7) steps far. Tap them, or the pouch: it shows who'd come first.
+  - The bottle on a string (`y75`, to tile 75, id `yoyo`) goes where any bottle would (`throwable()`), `THROWS` (3) times for one gadget. `r.yoyo` is what's left of the one you've started.
+  - The fire can (`gl`) only by night. It lights up `FIRE_LIGHT` (3.6) steps, as far as nothing tall is in the way. At a site with `desert`, whoever is up with nowhere to lie, within `FIRE_CALLS` (6) steps, comes and dozes around it, like at the farm's warm boxes (`gather()` in `farm.ts`). Dancers stay in their line.
+  - The drawstring: `tied` in the kit, used up by the first bite that would have cost you something.
+  - Practice links, all with `?at=raid&town=burns&site=farm&look=4`: `&seed=7&string=0&did=NN`, then up, finds string. `&seed=5&cans=2&yoyo=2&pack=bat,cans,yoyo&did=EEENgcWW` has the cans down. `&time=night&seed=6&tier=2&fire=2&pack=bat,fire&did=NNglWWW` has two on their way to the fire.
 - **Her upgrades**: `quiet` in the kit (no hit with the bat makes a noise, but a shove still does) and one more in `rod`.
 - **The trekking poles**: `poles` in the kit, instead of the bat, so `r.bat` is 0. Their numbers are `POLES` in `raid.ts`. Walking into a zombie shoves it `back` (2) steps, without a sound, and leaves it flat for `flat` (4) turns, with its goal forgotten (`flatten()`, and the event is `tipped`). It stops early at a wall, at an armed trap or at marbles. Like any shove it works once per zombie in 8 turns (`braced`). After that there's only the `shoved` event, and it stays put. **Changing their rules now raises `RAID_RULES`.**
 - **No light**: `dark` in the kit means it stayed home, and `lit()` reaches just the tiles beside you, corners too. By day it changes nothing.
@@ -262,6 +269,19 @@ The rocket, the toy car and the bell, on 2026-12-31, 100 raids a case on the two
 | The poles and all three | 90, 82, 85% | 81, 75, 71% |
 
 No one of them makes a raid safe, and the toy car helps most. Bots get nothing out of the bell, since they don't plan around where he walks.
+
+String's gadgets, on 2027-01-01: 60 clumsy raids a case, hardest setting, day and night, how many got home:
+
+| What they bring | Bookstore | Brewery | Dance hall | Solar farm |
+|---|---|---|---|---|
+| Nothing | 98, 93% | 95, 83% | 92, 80% | 87, 88% |
+| 2 cans | 100, 95% | 98, 97% | 90, 73% | 97, 92% |
+| 2 bottles on a string | 97, 98% | 100, 98% | 80, 70% | 68, 68% |
+| 2 fire cans (night) | 92% | 83% | 72% | 80% |
+| The drawstring | 97% (day) | 95, 85% | 87, 75% | 93, 90% |
+| 2 rockets, to compare | 100% (day) | 97, 87% | 73, 70% | 83, 80% |
+
+With 60 raids, 10 points either way can be luck. In Burns a noise gets sleepers and dancers up, and bots don't mind that, so there they do worse with it. Burns still takes them 8 raids, and brings 1.2 string a raid.
 
 A few points either way mean nothing. Bots only use the rod on some things and never plan ahead with a clock, so people should get more out of both. Without any of it, every site plays exactly as before.
 

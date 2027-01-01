@@ -376,6 +376,14 @@ textarea { height: 76px; resize: none; font: 14px/1.35 ui-monospace, monospace; 
   .packing:has(> :nth-child(13)) .stuff { min-height: 0; padding-block: 1px; line-height: 1.15; }
   .packing:has(> :nth-child(13)) .stuff canvas { width: 26px; height: 26px; }
 }
+/* With string: nine or more on the bench, and sixteen or more to pack from */
+.stuffs.packing:has(> :nth-child(16)) { grid-template-columns: repeat(4, 1fr); }
+@media (max-width: 374px) { .many .stuff, .packing:has(> :nth-child(16)) .stuff { font-size: 13px; white-space: nowrap; } }
+@media (max-height: 639px) {
+  .sheet:has(.many > :nth-child(9)) { grid-template-columns: 1fr 1fr; }
+  .sheet:has(.many > :nth-child(9)) > * { grid-column: 1 / -1; }
+  .sheet:has(.many > :nth-child(9)) > .btn { grid-column: auto; min-height: 48px; }
+}
 /* And on a narrow one */
 @media (max-width: 374px) {
   .acts.five .do.gadget { font-size: 14px; }

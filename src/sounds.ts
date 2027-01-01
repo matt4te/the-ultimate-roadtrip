@@ -444,6 +444,30 @@ function toyCar(o: Out) {
     puff(o, { f: 2700, q: 2, at: i * 0.022, len: 0.012, vol: 0.4 });
   }
 }
+/** Two empty cans on a string, pulled along a floor. */
+function rattle(o: Out) {
+  for (let i = 0; i < 9; i++) {
+    const at = i * 0.052 + rnd(0, 0.018);
+    const f = (i % 2 ? 1180 : 860) * rnd(0.94, 1.06);
+    for (const [k, part] of [[1, 1], [2.76, 0.5]]) tone(o, { f: f * k, at, len: 0.07, vol: 0.2 * part * (1 - i / 16), attack: 0.001 });
+    puff(o, { f: f * 2.9, q: 1.6, at, len: 0.02, vol: 0.7 * (1 - i / 14), attack: 0.001 });
+  }
+}
+/** A bottle that lands, and doesn't break. Then the string brings it back. */
+function clonk(o: Out) {
+  for (const [at, vol] of [[0, 1], [0.11, 0.5], [0.18, 0.28]]) {
+    for (const [k, part] of [[1, 1], [2.3, 0.45]]) tone(o, { f: 720 * k * rnd(0.98, 1.02), to: 640 * k, at, len: 0.14, vol: 0.42 * part * vol, attack: 0.001 });
+    puff(o, { f: 2100, q: 1.2, at, len: 0.025, vol: 1.1 * vol, attack: 0.001 });
+  }
+  puff(o, { f: 900, to: 2000, q: 2, at: 0.32, len: 0.3, vol: 0.35, attack: 0.06 });
+}
+/** A can of fuel, lit from arm's length. */
+function fwump(o: Out) {
+  puff(o, { f: 3600, q: 2, len: 0.05, vol: 0.5, attack: 0.001 });
+  puff(o, { f: 500, to: 1500, q: 0.5, at: 0.07, len: 0.5, vol: 1.2, attack: 0.05 });
+  tone(o, { f: 340, to: 150, type: 'triangle', at: 0.07, len: 0.24, vol: 0.35, attack: 0.02 });
+  for (let i = 0; i < 7; i++) puff(o, { f: rnd(2400, 4200), q: 3, at: 0.34 + i * rnd(0.05, 0.08), len: 0.014, vol: rnd(0.25, 0.5), attack: 0.001 });
+}
 /** A bear bell, on somebody with a bad walk. */
 function jingle(o: Out) {
   for (const at of [0, 0.11, 0.3]) for (const [k, part] of [[1, 1], [1.47, 0.6], [2.09, 0.4]]) tone(o, { f: 2950 * k * rnd(0.985, 1.015), at: at + rnd(0, 0.015), len: 0.16, vol: 0.13 * part, attack: 0.001 });
@@ -550,7 +574,7 @@ export const SOUNDS = {
     }
   },
   cans, creak, power, whistle, topple, crackle, woof, whine, pant,
-  gulls, shutter, parks, sputter, glug, starts, door, shopbell, beep, chomp, hiss: catHiss, yowl, horn, truck, log, crush, clank, trundle, bikeBell, snap, spin, tvOn, tvOff, rewind, alarm, marbles, slurp, whee, bang, toyCar, jingle, fizz, pop, bong, cough,
+  gulls, shutter, parks, sputter, glug, starts, door, shopbell, beep, chomp, hiss: catHiss, yowl, horn, truck, log, crush, clank, trundle, bikeBell, snap, spin, tvOn, tvOff, rewind, alarm, marbles, slurp, whee, bang, toyCar, jingle, rattle, clonk, fwump, fizz, pop, bong, cough,
 };
 export type Sound = keyof typeof SOUNDS;
 

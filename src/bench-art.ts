@@ -5,6 +5,7 @@ import { GADGETS, type Gadget } from './rules/gadgets.ts';
 
 const TAU = Math.PI * 2;
 const [INK, STEEL, CREAM, RED, TEAL, GOLD] = ['#2f2635', '#aeb6c2', '#fff6dc', '#d9573f', '#3f8a86', '#efb765'];
+const TWINE = '#e2bd80';
 
 const scaled = (g: Ctx, k: number, paint: () => void) => {
   g.save();
@@ -29,6 +30,67 @@ function marble(g: Ctx, x: number, y: number, r: number, c: string) {
   dot(g, c, x, y, r);
   line(g, CREAM, r * 0.32, () => { g.moveTo(x - r * 0.6, y + r * 0.35); g.quadraticCurveTo(x, y - r * 0.5, x + r * 0.6, y + r * 0.2); });
   dot(g, '#ffffff', x - r * 0.35, y - r * 0.42, r * 0.22);
+}
+
+/** A few turns of it, tied in the middle. */
+export function paintSkein(g: Ctx) {
+  const end = () => { g.moveTo(4, 6); g.bezierCurveTo(8, 20, 24, 10, 25, 26); };
+  line(g, INK, 6.4, end);
+  line(g, TWINE, 3.4, end);
+  g.save();
+  g.rotate(-0.3);
+  for (const [rx, ry] of [[27, 15], [22, 10.5], [17, 6.5]]) {
+    line(g, INK, 6.6, () => g.ellipse(0, 0, rx, ry, 0, 0, TAU));
+    line(g, TWINE, 3.8, () => g.ellipse(0, 0, rx, ry, 0, 0, TAU));
+  }
+  box(g, INK, -6, -18, 12, 36, 4);
+  for (const y of [-14, -7, 0, 7]) line(g, '#f6dfab', 4.4, () => { g.moveTo(-3.6, y + 3.4); g.lineTo(3.6, y + 1); });
+  g.restore();
+}
+/** Two cans with their lids gone, and what they're tied with. */
+export function paintCans(g: Ctx) {
+  const string = () => { g.moveTo(-15, -2); g.bezierCurveTo(-14, -36, 12, -34, 14, -8); g.moveTo(14, -12); g.bezierCurveTo(22, -34, 34, -26, 33, -12); };
+  line(g, INK, 6, string);
+  line(g, TWINE, 3.2, string);
+  const can = (x: number, y: number, turn: number, c: string) => {
+    g.save();
+    g.translate(x, y);
+    g.rotate(turn);
+    box(g, INK, -13.4, -16, 26.8, 34, 4);
+    box(g, STEEL, -11, -14, 22, 30, 2.5);
+    box(g, c, -11, -7, 22, 15);
+    box(g, CREAM, -6, -3, 12, 7, 2);
+    oval(g, INK, 0, -14, 13, 5);
+    oval(g, '#6b7280', 0, -14, 9.6, 3);
+    line(g, TWINE, 3, () => { g.moveTo(0, -14); g.lineTo(0, -20); });
+    g.restore();
+  };
+  can(-15, 9, -0.16, RED);
+  can(14, 12, 0.3, TEAL);
+}
+/** A can with holes punched in it, and a fire, if it's `lit`. */
+export function paintFireCan(g: Ctx, lit: boolean) {
+  if (lit) {
+    shape(g, INK, () => { g.moveTo(-17, -4); g.bezierCurveTo(-25, -22, -9, -24, -9, -37); g.bezierCurveTo(2, -32, 1, -25, 5, -21); g.bezierCurveTo(8, -24, 8, -28, 8, -31); g.bezierCurveTo(21, -22, 20, -12, 17, -4); g.closePath(); });
+    shape(g, '#e8703a', () => { g.moveTo(-14, -4); g.bezierCurveTo(-20, -19, -7, -22, -6.4, -32); g.bezierCurveTo(0, -27, -1, -20, 5, -16); g.bezierCurveTo(9, -19, 10, -22, 10.4, -25); g.bezierCurveTo(18, -17, 16, -10, 14, -4); g.closePath(); });
+    shape(g, '#ffd98a', () => { g.moveTo(-8, -3); g.bezierCurveTo(-10, -13, -2, -14, -2, -20); g.bezierCurveTo(6, -13, 9, -11, 8, -3); g.closePath(); });
+  }
+  box(g, INK, -19, -8, 38, 38, 5);
+  box(g, '#8b93a1', -16.4, -5.4, 32.8, 33, 3);
+  box(g, STEEL, -16.4, -5.4, 9, 33, 3);
+  line(g, INK, 2, () => { g.moveTo(-16, 1.4); g.lineTo(16, 1.4); });
+  for (const [x, y] of [[-9, 9], [0, 9], [9, 9], [-4.5, 17], [4.5, 17]]) dot(g, INK, x, y, 3.3), dot(g, lit ? '#ffb454' : '#4a3a4c', x, y, 2.1);
+}
+/** What's left of string and food. */
+export function paintNecklace(g: Ctx) {
+  const thread = () => { g.moveTo(-26, -22); g.bezierCurveTo(-30, 34, 30, 34, 26, -22); };
+  line(g, INK, 6, thread);
+  line(g, TWINE, 3.2, thread);
+  // One bean, which he missed
+  oval(g, INK, 2, 20, 9.4, 7, 0.3);
+  oval(g, '#b5533c', 2, 20, 7, 4.8, 0.3);
+  dot(g, '#ffffff', -0.6, 18, 1.4);
+  for (const [x, y] of [[-17, 30], [20, 31], [30, 18]]) dot(g, '#c9895a', x, y, 1.8);
 }
 
 /** A bottle with fins and a paper nose, pointing up. `lit`: on its way. */
@@ -147,6 +209,24 @@ export const GADGET_ART: Record<Gadget, (g: Ctx, p: Palette) => void> = {
   },
   toy: (g) => paintToyCar(g),
   bell: (g, p) => GOODS.bell(g, p),
+  cans: (g) => paintCans(g),
+  /** The same bottle, on the longest leash in the county. */
+  yoyo(g) {
+    const loop = () => { g.moveTo(8, -27); g.bezierCurveTo(26, -38, 36, -14, 22, -6); g.bezierCurveTo(8, 2, 12, 20, 26, 14); g.bezierCurveTo(36, 8, 30, 30, 14, 29); };
+    line(g, INK, 6.4, loop);
+    line(g, TWINE, 3.4, loop);
+    g.save();
+    g.translate(-9, 2);
+    g.rotate(0.2);
+    box(g, INK, -7, -33, 14, 20, 3);
+    box(g, INK, -14, -18, 28, 46, 8);
+    box(g, '#8fcabd', -4.6, -31, 9.2, 18, 2);
+    box(g, '#8fcabd', -11.6, -15.6, 23.2, 41, 6);
+    box(g, '#b9e0d6', -8, -10, 4.4, 28, 2);
+    for (const y of [-28, -24.4, -20.8]) line(g, TWINE, 3, () => { g.moveTo(-6.4, y); g.lineTo(6.4, y - 1.4); });
+    g.restore();
+  },
+  fire: (g) => paintFireCan(g, true),
 };
 
 export const BETTER_ART: Record<Better, (g: Ctx, p: Palette) => void> = {
@@ -173,6 +253,17 @@ export const BETTER_ART: Record<Better, (g: Ctx, p: Palette) => void> = {
     GOODS.rod(g, p);
     gear(g, -14, 12, 10, GOLD);
     gear(g, 3, 20, 7, STEEL);
+  },
+  /** Pulled shut, with a bow nobody else can tie. */
+  bag(g, p) {
+    GOODS.bag(g, p);
+    const bow = () => { g.moveTo(0, -16); g.bezierCurveTo(-17, -29, -20, -7, 0, -16); g.bezierCurveTo(17, -29, 20, -7, 0, -16); g.moveTo(0, -16); g.quadraticCurveTo(-4, -2, -11, 3); g.moveTo(0, -16); g.quadraticCurveTo(5, -2, 10, 5); };
+    line(g, INK, 6.4, () => { g.moveTo(-22, -16); g.lineTo(22, -16); });
+    line(g, TWINE, 3.4, () => { g.moveTo(-21, -16); g.lineTo(21, -16); });
+    line(g, INK, 6, bow);
+    line(g, TWINE, 3.2, bow);
+    dot(g, INK, 0, -16, 4.4);
+    dot(g, '#f6dfab', 0, -16, 2.6);
   },
 };
 
@@ -234,6 +325,9 @@ export function paintWorkbench(g: Ctx, p: Palette, night: boolean, have: Record<
   if (have.rocket) put(-9, -25, 0.34, () => paintRocket(g));
   if (have.toy) put(0, 7, 0.34, () => paintToyCar(g));
   if (have.bell) put(-22, 7, 0.28, () => GADGET_ART.bell(g, p));
+  if (have.cans) put(13, 8, 0.32, () => paintCans(g));
+  if (have.yoyo) put(-12, 7, 0.32, () => GADGET_ART.yoyo(g, p));
+  if (have.fire) put(1, -19, 0.3, () => paintFireCan(g, false));
   if (!GADGETS.some((id) => have[id])) {
     gear(g, -14, -14, 5, p.gold);
     line(g, p.metal, 2.4, () => { g.moveTo(-3, -12); g.lineTo(9, -14); });

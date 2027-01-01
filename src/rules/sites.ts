@@ -17,6 +17,7 @@ export const SITES: Record<Site, {
   late: number; // how many can arrive, on top of the raid's tier
   echo: number; // how far even a clean hit with the bat is heard
   tough?: true; // from the second town on: it starts a step harder, and gets there sooner (tierFor(), in trip.ts), and one zombie wears a hard hat
+  desert?: true; // the nights are cold, so zombies come to a fire can (src/rules/farm.ts)
   rain?: true; // it comes down in bursts, and nothing is heard while it pours (pouring(), in raid.ts)
 }> = {
   // Don't be seen. The fuse is in one of the shelves or the trunk, and the stock room stays shut until the generator runs.
@@ -204,7 +205,7 @@ export const SITES: Record<Site, {
   },
   // Move where they sleep: tilt the racks by day, switch the boxes by night (src/rules/farm.ts). The shed is always the farthest thing in, or fenced in by shade.
   farm: {
-    inside: 0, arrive: 'E', late: 0, echo: 0, tough: true,
+    inside: 0, arrive: 'E', late: 0, echo: 0, tough: true, desert: true,
     plans: [
       { // three long rows
         den: { x: 1, y: 1 },
@@ -222,7 +223,7 @@ export const SITES: Record<Site, {
   },
   // Act like one of them. The floor (=) lies right across, with the jukebox (j) on this side of it, and the coat check (q) and the better loot on the other (src/rules/dance.ts).
   dance: {
-    inside: 11, arrive: 'E', late: 0, echo: 0, tough: true,
+    inside: 11, arrive: 'E', late: 0, echo: 0, tough: true, desert: true,
     plans: [
       { // one big floor, from wall to wall
         den: { x: 1, y: 1 },

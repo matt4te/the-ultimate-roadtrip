@@ -382,18 +382,18 @@ Bend's two upgrades: bat + scrap makes your hits quiet, and rod + part gives one
 - **A foil blanket,** gear that lasts: spread it out, and the first zombie to reach it lies down for a nap until something makes a noise. In Burns they come to it by themselves, for shade or for warmth. In later towns you lead one onto it.
 - **A sample solar tile,** the ready-made gadget: flash it at a zombie from across the room, and it can't see for 3 turns. No sound, and it works once. By night you bounce your own light off it.
 
-**String, Burns' material.** You find more of it on raids.
+**String, Burns' material** (built). Your first piece is from the ball of string. After that you find more on raids, in Burns and the towns after it: 1 piece by day and 2 by night. It takes no room in your bag, and is yours if you make it out (Matt, 2027-01-01).
 
 | Put together | You get | What it does |
 |---|---|---|
-| String + scrap | Cans on a string | Put them down, walk off, and rattle them whenever you like |
+| String + scrap | Cans on a string | Put them down, walk off, and rattle them whenever you like, 3 times (Matt, 2027-01-01) |
 | String + bottle | Bottle on a string | Throw it and pull it back: 3 throws |
 | Fuel + scrap | Fire can | Lights up a room at night, and in Burns zombies gather round it |
 | String + food | Nothing, and it costs nothing | “That's a necklace.” Cumin has eaten it. |
 
 Wren is still working on string + part and string + fuel, for later towns. The snack tin waits for Boise, and chili for later.
 
-Burns' two upgrades: bag + string is a drawstring, and the first bite of each raid no longer knocks loot out of your bag. Foil blanket + string is a leash, to pull the blanket back and use it again on the same raid.
+Burns' two upgrades: bag + string is a drawstring, and the first bite of each raid no longer knocks loot out of your bag. Foil blanket + string is a leash, to pull the blanket back and use it again on the same raid. Whoever was napping on it sleeps on (Matt, 2027-01-01). The drawstring is built. The leash comes with the blanket.
 
 **Boise, the seventh town: the potato town.** Designed with Matt on 2027-01-01. Nothing is built. The rest of it is under “Boise, the details”, further down.
 - **No new companion here.** Matt isn't ready for another one yet. The raccoon comes in a later town, which isn't picked.

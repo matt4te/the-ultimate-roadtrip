@@ -294,7 +294,7 @@ export const BURNS: TownLook = {
       },
     },
   },
-  // Nobody works here either: the ball of string stands in the garage's place. It only talks for now, so nothing here may promise a piece. And nobody jokes about who made it
+  // Nobody works here either: the ball of string stands in the garage's place. You take your first piece there, and after that it only talks. Nobody jokes about who made it
   mechanic: (() => {
     const lines = [
       'A ball of string, taller than the door. Somebody wound it for years, a piece at a time. You just look, for a while.',
@@ -302,8 +302,18 @@ export const BURNS: TownLook = {
       "Moose stares at it. “Nobody talk to me,” he says. “I'm being GOOD. This is what it freaking even LOOKS like.”",
       'Wren hugs it, to measure. “Four Wrens around,” she says, and writes that down.',
       "Red wool, fishing line, a shoelace. Everybody who came by added what they had with them.",
+      "Your old shoelace is in there now, near the top. You'd know it anywhere. It fits right in.",
     ];
-    return { nobody: { day: lines, night: lines }, found: lines };
+    return {
+      nobody: { day: lines, night: lines },
+      found: lines,
+      gives: {
+        name: 'A piece of string',
+        about: 'Take some. Add some. So you take an arm\'s length, and tie on your spare shoelace. It holds.',
+        note: "For Wren's workbench. From now on there's some to find on every raid out here",
+        said: 'You pat the ball of string, once, on the side. It seemed like the thing to do.',
+      },
+    };
   })(),
   shop: {
     who: SALESWOMAN,

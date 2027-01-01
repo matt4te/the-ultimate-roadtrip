@@ -3,6 +3,7 @@
 // Dozing, one only notices you right beside it. Where it lies next is settled at once, so the screen can show it before you do it. Rules only, no visuals.
 import { DIRS, STEP, type Spot } from './camp.ts';
 import type { dice } from './dice.ts';
+import { SITES } from './sites.ts';
 import { COLS, flood, idx, open, ROWS, same, spot, steps, tileAt, type Event, type Raid, type Zombie } from './raid.ts';
 
 /** `at`: its control. `panels`: tiles. `box`: its power box. `side`: by day, which side its shade is on: 0 is up or left, 1 is down or right. `on`: its box, by night. */
@@ -28,16 +29,36 @@ export const lamps = (r: Pick<Raid, 'racks'>, s: Spot) => r.racks.some((k) => k.
 export const dozing = (z: Zombie) => !!z.bed && z.mood === 'calm';
 export const inBed = (z: Zombie) => dozing(z) && same(z.at, z.bed!);
 
+/** The tiles around a fire can, but not yours. */
+const aroundFire = (r: Raid, f: Spot) => r.tiles.flatMap((t, i) => (open(t) && t !== 'E' && i !== idx(r.at) && Math.max(Math.abs(spot(i).x - f.x), Math.abs(spot(i).y - f.y)) === 1 ? [i] : []));
+export const FIRE_CALLS = 6; // steps from which they come to a fire can
+/** By night, where the desert gets cold: whoever is up and about with nowhere to lie comes to a fire can near it. Who has just set off. */
+export function gather(r: Raid) {
+  if (!SITES[r.site ?? 'gas'].desert) return [];
+  const cold = r.zombies.filter((z) => z.mood === 'calm' && !z.bed && !z.stun && !z.held && !z.rounds && !z.bell && !(r.dance && z.dances) && r.fires.some((f) => steps(z.at, f) <= FIRE_CALLS));
+  for (const z of cold) findBed(r, z);
+  const off = cold.filter((z) => z.bed);
+  for (const z of off) z.drowsy = true;
+  return off.map((z) => z.id);
+}
+
 /** By night: the nearest warm tile it can walk to that nobody else has. */
 function findBed(r: Raid, z: Zombie) {
   const taken = (i: number) => r.zombies.some((o) => o !== z && (idx(o.at) === i || (o.bed && idx(o.bed) === i)));
   const free = new Map(r.racks.flatMap((k) => (k.on ? warmOf(r, k).filter((i) => !taken(i)).map((i) => [i, k.id] as const) : [])));
+  for (const f of r.fires) for (const i of aroundFire(r, f)) if (!taken(i) && !free.has(i)) free.set(i, -1);
   const seen = new Set([idx(z.at)]);
   let line = [z.at];
   delete z.bed;
   while (line.length) {
     const [best] = line.map(idx).filter((i) => free.has(i)).sort((a, b) => a - b);
-    if (best !== undefined) return void Object.assign(z, { bed: spot(best), rack: free.get(best) });
+    if (best !== undefined) {
+      const rack = free.get(best)!;
+      z.bed = spot(best);
+      if (rack < 0) delete z.rack;
+      else z.rack = rack;
+      return;
+    }
     line = line.flatMap((s) => DIRS.map((d) => go(s, d)).filter((n) => open(tileAt(r, n)) && !seen.has(idx(n)) && !!seen.add(idx(n))));
   }
 }

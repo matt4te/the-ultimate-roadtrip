@@ -75,7 +75,8 @@ export type Fitter = Garage & {
 type Fit = { offer: string; paint: (g: Ctx, p: Palette) => void; done: { said: string; about: string; note: string } };
 
 /** Nobody works here. Its lines are taken in turn. `found`: once you've found a mechanic somewhere else. */
-export type ShutGarage = { nobody: { day: string[]; night: string[] }; found: string[] };
+/** `gives`: the card for your first piece of string, from Burns' porch (src/rules/bench.ts), and what the strip says after it. */
+export type ShutGarage = { nobody: { day: string[]; night: string[] }; found: string[]; gives?: { name: string; about: string; note: string; said: string } };
 
 export type TownLook = {
   state: string;

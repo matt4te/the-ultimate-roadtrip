@@ -31,7 +31,7 @@ TOWNS.forEach(({ name, goals, raids: open, supplies: road }, town) => {
   if (town === 4) console.log(`          (Bend: ${FIRST_FOOD} food for the fuel are on top of the road's. Both of Wren's upgrades take ${BETTER('scrap')} scrap and ${BETTER('parts')} parts on top)`);
   const at = { parts: [] as number[], food: [] as number[], scrap: [] as number[], shop: [] as number[], left: [] as number[] };
   const steps = { key: [] as number[], suv: [] as number[], panel: [] as number[], solar: [] as number[] };
-  const per = { parts: 0, food: 0, scrap: 0, home: 0, n: 0 };
+  const per = { parts: 0, food: 0, scrap: 0, string: 0, home: 0, n: 0 };
   for (let k = 0; k < N; k++) {
     const have = { food: 3, scrap: 0, parts: 0 };
     const won: Partial<Record<Site, number>> = {};
@@ -39,13 +39,15 @@ TOWNS.forEach(({ name, goals, raids: open, supplies: road }, town) => {
     const when: Partial<Record<keyof typeof at, number>> = {};
     for (let n = 1; n <= MOST && Object.keys(when).length < 4; n++) {
       const site = quest && !got.suv ? 'dance' : open[n % open.length];
-      const { r } = play(k * 1000 + n, ((n + (n >> 1)) & 1) === 1, 'clumsy', tierFor(won[site] ?? 0, site), site, quest ? { carkey: site === 'dance' && !got.key, panel: site === 'farm' && !got.panel } : {});
+      const night = ((n + (n >> 1)) & 1) === 1;
+      const { r } = play(k * 1000 + n, night, 'clumsy', tierFor(won[site] ?? 0, site), site, quest ? { carkey: site === 'dance' && !got.key, panel: site === 'farm' && !got.panel, string: night ? 2 : 1 } : {});
       have.food = Math.max(0, have.food - RAID_FOOD);
       per.n++;
       if (r.over === 'left') {
         per.home++;
         won[site] = (won[site] ?? 0) + 1;
         for (const l of r.bag) have[l]++, per[l]++;
+        per.string += r.gotString;
         if (r.gotCarKey) got.key ??= n;
         if (r.gotPanel) got.panel ??= n;
       }
@@ -66,5 +68,5 @@ TOWNS.forEach(({ name, goals, raids: open, supplies: road }, town) => {
   const mean = (n: number) => (n / per.n).toFixed(1);
   console.log(`${name.padEnd(9)} a raid brings ${mean(per.parts)} parts, ${mean(per.food)} food (before the ${RAID_FOOD} it costs), ${mean(per.scrap)} scrap, home ${Math.round((100 * per.home) / per.n)}%. Raids until: parts ${mid(at.parts)}, food ${mid(at.food)}, scrap ${mid(at.scrap)}, everything with the shop's help ${mid(at.shop)} (${mid(at.left)} scrap over)`);
   const spread = (l: number[]) => `${mid(l)} (${l[Math.floor(l.length * 0.1)]} to ${l[Math.floor(l.length * 0.9)]})`; // and for eight in ten
-  if (quest) console.log(`          (${name}, step by step: the key ${spread(steps.key)}, the SUV ${spread(steps.suv)}, the panel ${spread(steps.panel)}, the solar sidecar ${spread(steps.solar)}, and ready to go ${spread(at.shop)})`);
+  if (quest) console.log(`          (${name}, step by step: the key ${spread(steps.key)}, the SUV ${spread(steps.suv)}, the panel ${spread(steps.panel)}, the solar sidecar ${spread(steps.solar)}, and ready to go ${spread(at.shop)}. ${mean(per.string)} string a raid, once you've taken your first)`);
 });

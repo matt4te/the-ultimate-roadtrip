@@ -1,21 +1,21 @@
 // Wren's workbench, on screen: pick two things and see what they make before she makes it. The rules are in src/rules/bench.ts, her words in src/talks/bench.ts.
 import { DAY, GOODS, paintLoot, sheet, type Ctx, type Palette } from './art.ts';
-import { BETTER_ART, GADGET_ART, paintPlan, paintSandwich } from './bench-art.ts';
+import { BETTER_ART, GADGET_ART, paintNecklace, paintPlan, paintSandwich, paintSkein } from './bench-art.ts';
 import { itemCard } from './item-card.ts';
 import { talk } from './people.ts';
-import { foamNews, giftWaits, haveOf, isBetter, make, MAX_GADGETS, onBench, pairOf, recipeFor, recipeState, shortOf, takeGift, type Recipe, type Stuff, type Supply } from './rules/bench.ts';
+import { foamNews, giftWaits, haveOf, isBetter, make, MAX_GADGETS, onBench, pairOf, recipeFor, recipeState, shortOf, stringNews, takeGift, type Recipe, type Stuff, type Supply } from './rules/bench.ts';
 import { isNight } from './rules/camp.ts';
 import type { Trip } from './rules/trip.ts';
 import { saveTrip, theTrip } from './save.ts';
 import { paintFuel } from './still-art.ts';
 import { play } from './sound.ts';
-import { BENCH, BETTER_WORDS, GADGET_WORDS, NOT_YET, SANDWICH } from './talks/bench.ts';
+import { BENCH, BETTER_WORDS, GADGET_WORDS, NECKLACE, NOT_YET, SANDWICH } from './talks/bench.ts';
 import { button, el, panel } from './ui.ts';
 import { speak, WREN } from './wren.ts';
 
-const NAMES: Record<Stuff, string> = { food: 'Food', scrap: 'Scrap', parts: 'Parts', bottle: 'Bottles', fuel: 'Fuel', bat: 'Bat', rod: 'Rod' };
+const NAMES: Record<Stuff, string> = { food: 'Food', scrap: 'Scrap', parts: 'Parts', bottle: 'Bottles', fuel: 'Fuel', string: 'String', bat: 'Bat', rod: 'Rod', bag: 'Bag' };
 type Paint = (g: Ctx, p: Palette) => void;
-const pictureOf = (t: Trip, id: Stuff): Paint => (isBetter(id) ? (t.better.includes(id) ? BETTER_ART[id] : GOODS[id]) : id === 'fuel' ? paintFuel : (g, p) => { g.scale(2, 2); paintLoot(g, id, p); });
+const pictureOf = (t: Trip, id: Stuff): Paint => (isBetter(id) ? (t.better.includes(id) ? BETTER_ART[id] : GOODS[id]) : id === 'fuel' ? paintFuel : id === 'string' ? paintSkein : (g, p) => { g.scale(2, 2); paintLoot(g, id, p); });
 const art = (paint: Paint) => {
   const c = sheet(80, 80, 2, (g) => {
     g.translate(40, 40);
@@ -24,7 +24,7 @@ const art = (paint: Paint) => {
   c.setAttribute('aria-hidden', 'true');
   return c;
 };
-const ONE: Record<Supply, [string, string]> = { food: ['food', 'food'], scrap: ['scrap', 'scrap'], parts: ['part', 'parts'], bottle: ['bottle', 'bottles'], fuel: ['jar of fuel', 'jars of fuel'] };
+const ONE: Record<Supply, [string, string]> = { food: ['food', 'food'], scrap: ['scrap', 'scrap'], parts: ['part', 'parts'], bottle: ['bottle', 'bottles'], fuel: ['jar of fuel', 'jars of fuel'], string: ['piece of string', 'pieces of string'] };
 const count = (id: Supply, n: number, more = '') => `${n}${more} ${ONE[id][n === 1 ? 0 : 1]}`;
 
 /** What two things make, as it's shown before you agree. */
@@ -32,8 +32,8 @@ function madeOf(t: Trip, a: Stuff, b: Stuff): { name: string; paint: Paint; line
   const recipe = recipeFor(t, a, b);
   if (!recipe) {
     const pair = pairOf(a, b);
-    const sandwich = pair === 'food+parts';
-    return { name: sandwich ? SANDWICH.name : 'Something', paint: sandwich ? paintSandwich : paintPlan, line: NOT_YET[pair], have: sandwich ? 'Sort of' : 'Not yet', note: 'Nothing gets used up', action: sandwich ? "Let's not" : "She can't make it yet", recipe: null };
+    const joke = pair === 'food+parts' ? { ...SANDWICH, paint: paintSandwich, have: 'Sort of', action: "Let's not" } : pair === 'food+string' ? { ...NECKLACE, paint: paintNecklace, have: 'Not any more', action: "It's gone" } : null;
+    return { name: joke?.name ?? 'Something', paint: joke?.paint ?? paintPlan, line: NOT_YET[pair], have: joke?.have ?? 'Not yet', note: 'Nothing gets used up', action: joke?.action ?? "She can't make it yet", recipe: null };
   }
   const state = recipeState(t, recipe);
   const short = shortOf(t, recipe);
@@ -43,7 +43,7 @@ function madeOf(t: Trip, a: Stuff, b: Stuff): { name: string; paint: Paint; line
     paint: 'better' in recipe ? BETTER_ART[recipe.better] : GADGET_ART[recipe.gadget],
     line: state === 'done' && 'better' in recipe ? BETTER_WORDS[recipe.better].done : state === 'full' ? BENCH.FULL : words.line,
     have: 'better' in recipe ? (state === 'done' ? "It's yours" : 'It lasts') : `Have ${t.gadgets[recipe.gadget]} of ${MAX_GADGETS}`,
-    note: state === 'done' ? 'You have this one already' : state === 'short' && short?.id === 'bottle' ? 'Shops sell bottles' : state === 'short' && short?.id === 'fuel' ? 'The still makes fuel, out of food' : `Takes ${(Object.entries(recipe.cost) as [Supply, number][]).map(([id, n]) => count(id, n)).join(' and ')}`,
+    note: state === 'done' ? 'You have this one already' : state === 'short' && short?.id === 'bottle' ? 'Shops sell bottles' : state === 'short' && short?.id === 'fuel' ? 'The still makes fuel, out of food' : state === 'short' && short?.id === 'string' ? "There's more string to find on raids, from Burns on" : `Takes ${(Object.entries(recipe.cost) as [Supply, number][]).map(([id, n]) => count(id, n)).join(' and ')}`,
     action: { ready: 'Build it', done: 'Already done', full: `You have ${MAX_GADGETS} already`, short: short ? `You need ${count(short.id, short.n, haveOf(t, short.id) ? ' more' : '')}` : '' }[state],
     recipe: state === 'ready' ? recipe : null,
   };
@@ -52,7 +52,7 @@ function madeOf(t: Trip, a: Stuff, b: Stuff): { name: string; paint: Paint; line
 /** `nth`: how often you've been. `onMade`: something was built or given, so what the camp shows is out of date. */
 export function openBench(nth: number, onMade: () => void) {
   const t = theTrip()!;
-  if (!giftWaits(t)) return bench(foamNews(t) && !nth ? BENCH.FOAM : BENCH.HELLO[nth % BENCH.HELLO.length], [], onMade);
+  if (!giftWaits(t)) return bench(stringNews(t) && !nth ? BENCH.STRING : foamNews(t) && !nth ? BENCH.FOAM : BENCH.HELLO[nth % BENCH.HELLO.length], [], onMade);
   speak("Wren's workbench", BENCH.FIRST, isNight(t.half), () => {
     saveTrip(takeGift(theTrip()!));
     onMade();

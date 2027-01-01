@@ -56,7 +56,7 @@ export const PACK = {
 
 export const HAND_NAMES: Record<Hand, string> = { bat: 'Bat', poles: 'Poles' };
 export const loopName = (t: Trip, id: LoopId) =>
-  id === 'light' ? (t.gear.includes('lamp') ? 'Lamp' : 'Light') : id === 'coat' ? 'Coat' : id === 'rod' ? 'Rod' : id === 'bottles' ? `Bottles ${t.bottles}` : `${{ alarm: 'Clock', marbles: 'Marbles', soup: 'Soup', foam: 'Foam', rocket: 'Rocket', toy: 'Car', bell: 'Bell' }[id]} ${t.gadgets[id]}`;
+  id === 'light' ? (t.gear.includes('lamp') ? 'Lamp' : 'Light') : id === 'coat' ? 'Coat' : id === 'rod' ? 'Rod' : id === 'bottles' ? `Bottles ${t.bottles}` : `${{ alarm: 'Clock', marbles: 'Marbles', soup: 'Soup', foam: 'Foam', rocket: 'Rocket', toy: 'Car', bell: 'Bell', cans: 'Cans', yoyo: 'Yo-yo', fire: 'Fire' }[id]} ${t.gadgets[id]}`;
 
 /** What it does, once you tap it. Two rows at most. */
 export const handLine = (t: Trip, hand: Hand) => (hand === 'poles'
@@ -68,7 +68,7 @@ export function loopLine(t: Trip, id: LoopId) {
   if (id === 'coat') return 'One extra heart, the yellow one.';
   if (id === 'rod') return `${CASTS + (t.better.includes('rod') ? EXTRA_CASTS : 0)} casts, up to 3 steps away. Vending machines too, for no heart.`;
   if (id === 'bottles') return `${t.bottles} more to throw, on top of the 3 you always bring.`;
-  return many(t.gadgets[id], { alarm: 'it rings after 3 turns, and zombies go to look.', marbles: 'the next zombie to step there falls flat.', soup: 'one heart back, in the middle of a raid.', foam: 'a patch of foam to hide in, for 6 turns.', rocket: 'a loud bang on any spot, even over a wall.', toy: 'it drives off in a line, and zombies follow.', bell: 'clip it on a zombie, and the others follow him.' }[id]);
+  return many(t.gadgets[id], { alarm: 'it rings after 3 turns, and zombies go to look.', marbles: 'the next zombie to step there falls flat.', soup: 'one heart back, in the middle of a raid.', foam: 'a patch of foam to hide in, for 6 turns.', rocket: 'a loud bang on any spot, even over a wall.', toy: 'it drives off in a line, and zombies follow.', bell: 'clip it on a zombie, and the others follow him.', cans: 'put them down, and rattle them 3 times from anywhere.', yoyo: 'a bottle you throw 3 times, and pull back.', fire: t.half % 2 ? 'it lights up a room, and cold zombies lie down by it.' : 'it lights up a room at night. By day it stays shut.' }[id]);
 }
 
 /** On the raid, with the poles in your hand. */

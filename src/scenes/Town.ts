@@ -1,6 +1,7 @@
 // The town you're in: one street, with places to tap on both sides. What each town has there, and what's said, is in src/towns/.
 import Phaser from 'phaser';
 import { GOODS, grain, paintHero, paintZombie, poly, sheet, type Palette } from '../art.ts';
+import { paintSkein } from '../bench-art.ts';
 import { paintBubble } from '../friends.ts';
 import { tripHead } from '../hud.ts';
 import { FISH_HEADS } from '../moose.ts';
@@ -13,6 +14,7 @@ import { pickMenu } from '../pick-menu.ts';
 import { standInLine } from '../queue.ts';
 import { addRain } from '../rain.ts';
 import { knowsGoals, nextCall, townWaits } from '../rules/calls.ts';
+import { stringWaits, takeString } from '../rules/bench.ts';
 import { isNight } from '../rules/camp.ts';
 import { fit, FITTINGS, fittingsOf, fittingState, jobsDone, jobsOf, mechanicIn, nextRepair, partsToGo, repair, repairState, type Fitting } from '../rules/bike.ts';
 import { TOWNS } from '../rules/journey.ts';
@@ -213,6 +215,7 @@ export class Town extends Phaser.Scene {
       this.beckon(x, y - look.street.road.tall * k * 0.4, 100 * k);
     }
     if (nextCall(trip)) this.beckon(spots.camp.x, spots.camp.y - look.street.camp.tall * k * 0.55, 100 * k);
+    if (stringWaits(trip)) this.beckon(spots.garage.x, spots.garage.y - look.street.garage.tall * k * 0.55, 100 * k);
     if (pitchWaits(trip)) this.beckon(spots.shop.x, spots.shop.y - look.street.shop.tall * k * 0.55, 100 * k);
     if (look.rain) addRain(this, 50, night);
 
@@ -534,6 +537,14 @@ export class Town extends Phaser.Scene {
     const trip = theTrip()!;
     const m = lookOf(trip).mechanic;
     if ('nobody' in m) {
+      if (m.gives && stringWaits(trip)) {
+        const { said, ...card } = m.gives;
+        saveTrip(takeString(trip));
+        return itemCard({ ...card, paint: paintSkein }, isNight(trip.half), () => {
+          this.scene.restart(); // without the mark over the porch
+          this.events.once('create', () => this.say(said));
+        });
+      }
       const lines = trip.wren === RIDDEN ? m.found : m.nobody[isNight(trip.half) ? 'night' : 'day'];
       return this.say(lines[this.visits++ % lines.length]);
     }
