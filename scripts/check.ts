@@ -4640,5 +4640,27 @@ for (const many of [4, 6, 7]) for (let wait = 0; wait < 60; wait++) for (const s
     for (let town = 0; town < 7; town++) assert.equal(!!nextTalk({ ...newTrip(4, 'Riley', 5), town, reached: town, moose: 3, half: 2 }, 'moose', only), town <= last, `${id} in town ${town}`);
   }
 }
+// ---- Notes from a playtest ----
+{
+  const { moreLine, notesText, readNotes, readReplay, replayCode, whereLine } = await import('../src/rules/notes.ts');
+  const camp = newTrip(0, 'Riley', 5);
+  assert.equal(whereLine(camp, 'Camp near Forks'), 'Camp near Forks, day 1, daytime');
+  assert.equal(whereLine({ ...camp, half: 3, town: 1 }, 'street', true), 'Aberdeen, street, day 2, night (practice)');
+  assert.equal(moreLine(camp, 'x'), `build x, seed 5, standing at ${camp.at.x},${camp.at.y}`);
+  const out = setOut({ ...camp, moose: WON_OVER, half: 1 }, 'gas');
+  const acts: Act[] = ['.', '.', 't40', '.'];
+  for (const raid of [out.raid!, { ...out.raid!, acts }]) {
+    const back = readReplay(replayCode(raid));
+    assert.deepEqual(back, raid, 'a raid comes back from its code as it was');
+    assert.deepEqual(openRaid(back), openRaid(raid), 'and is at the very same moment');
+  }
+  const there = { ...out, raid: { ...out.raid!, acts } };
+  assert.equal(whereLine(there, 'Gas station'), `Forks, Gas station, day 1, night, turn ${openRaid(there.raid).turn}, with Moose`);
+  assert(!moreLine(there, 'x').includes('oose'), 'what it takes to replay a raid gives nothing away');
+  assert.deepEqual(readNotes(null), []);
+  const good = { text: 'Zombies \u{1F9DF}\nare slow', where: 'a', more: 'b' };
+  assert.deepEqual(readNotes([good, null, 3, { where: 'x' }, { text: 'bare' }]), [good, { text: 'bare', where: '', more: '' }], 'whatever else is in there, your words stay');
+  assert.equal(notesText([good, good]), 'Roadtrip notes: 2\n\n1. a\nZombies \u{1F9DF}\nare slow\n\n2. a\nZombies \u{1F9DF}\nare slow\n\nFor Claude, to look into them:\n1: b\n2: b');
+}
 await others;
 console.log('Rules: all good');
