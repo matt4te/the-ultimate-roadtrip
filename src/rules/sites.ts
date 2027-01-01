@@ -1,7 +1,7 @@
 // The places you can raid: their plans, and what sets each apart. How a raid plays is in src/rules/raid.ts, the same for all of them.
 import type { Dir, Spot } from './camp.ts';
 
-export type Site = 'gas' | 'grocery' | 'cannery' | 'sawmill' | 'docks' | 'museum' | 'bookstore' | 'workshop' | 'video' | 'brewery' | 'farm';
+export type Site = 'gas' | 'grocery' | 'cannery' | 'sawmill' | 'docks' | 'museum' | 'bookstore' | 'workshop' | 'video' | 'brewery' | 'farm' | 'dance';
 export type Plan = {
   rows: string[]; // 9 wide and 12 tall, the last row being the road (what the letters mean is Tile, in raid.ts)
   den: Spot; // where Moose sleeps by day, until he's won over: in the stock room, if there is one, with a wall above it for his gap
@@ -217,6 +217,24 @@ export const SITES: Record<Site, {
       { // the shed between two of them
         den: { x: 4, y: 1 },
         rows: ['#########', ',,,,,,,,,', ',,w,,,w,,', ',,a,#,a,,', ',,a,d,a,,', ',,a,#,a,,', ',,h,,,h,,', ',,,,,,,,,', ',waaaaah,', ',,,,,,,,,', ',s,,H,,s,', 'EEEEEEEEE'],
+      },
+    ],
+  },
+  // Act like one of them. The floor (=) lies right across, with the jukebox (j) on this side of it, and the coat check (q) and the better loot on the other (src/rules/dance.ts).
+  dance: {
+    inside: 11, arrive: 'E', late: 0, echo: 0, tough: true,
+    plans: [
+      { // one big floor, from wall to wall
+        den: { x: 1, y: 1 },
+        rows: ['#########', '#s..q..s#', '#.......#', '#=======#', '#=======#', '#=======#', '#=======#', '#=======#', '#.......#', '#jH.s..s#', '##.....##', 'EEEEEEEEE'],
+      },
+      { // a smaller one, with a way along either side for whoever won't dance
+        den: { x: 1, y: 1 },
+        rows: ['#########', '#q..s..s#', '#.......#', '#.=====.#', '#.=====.#', '#.=====.#', '#.=====.#', '#.=====.#', '#.......#', '#s..s.Hj#', '##.....##', 'EEEEEEEEE'],
+      },
+      { // a tower of speakers in the middle
+        den: { x: 1, y: 1 },
+        rows: ['#########', '#s.s...q#', '#.......#', '#=======#', '#=======#', '#===#===#', '#=======#', '#=======#', '#.......#', '#s.jH..s#', '##.....##', 'EEEEEEEEE'],
       },
     ],
   },

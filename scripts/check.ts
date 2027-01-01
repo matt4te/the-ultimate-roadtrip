@@ -20,6 +20,9 @@ import { BREW_FOOD, brew, buildStill, FIRST_FOOD, pour, shelfFull, STILL_PARTS, 
 import { KETTLE_WORDS, STILL_WORDS } from '../src/talks/still.ts';
 import { BREWERY, BREWERY_CARD, KETTLE, ON_KETTLE } from '../src/brewery.ts';
 import { FARM, FARM_CARD, PANEL } from '../src/farm.ts';
+import { CARKEY, DANCE_CARD, HALL, TITLES as SONG_TITLES } from '../src/dance.ts';
+import { beatAt, canDance, DANCE, dancing, isStep, minds, onFloor, SONGS, unminded, wayAhead } from '../src/rules/dance.ts';
+import { beside as nextTo, quietWay } from '../src/rules/line.ts';
 import { afterwards, dozing, inBed, shadeOf, warmOf, wouldMove } from '../src/rules/farm.ts';
 import { covered, flows, foamy, leftOf, next as nextFoam, SPREAD, SQUIRT, STAYS } from '../src/rules/foam.ts';
 import { BUZZ, canDrive, canLaunch, cantUse, clipOn, clockAt, GADGETS, HEAR_BANG, HEAR_JINGLE, HEAR_TOY, isAimed, JINGLES, noGadgets, RINGS, TICKS, toyWay, wouldCome, wouldFollow } from '../src/rules/gadgets.ts';
@@ -190,7 +193,7 @@ async function sideBySide(names: string[]) {
 }
 
 // ---- Raids ----
-const open = (t: string) => ['.', ',', 'E', 'c', 'H', 'x'].includes(t);
+const open = (t: string) => ['.', ',', 'E', 'c', 'H', 'x', '='].includes(t);
 // First, since a plan that isn't fair would have newRaid() looking for ever
 for (const [name, { plans }] of Object.entries(SITES))
   for (const { rows } of plans) {
@@ -215,7 +218,7 @@ for (let seed = 0; seed < 600; seed++) {
   const [machine, ...more] = r.tiles.flatMap((t, i) => (t === 'J' ? [i] : []));
   assert(!more.length && r.finds[machine].length === 2 && r.finds[machine][0] === r.finds[machine][1] && flood(r.tiles, [idx(r.at)], () => false).has(machine + 9), `raid ${seed}: one vending machine, with a pair in it, that you can walk up to`);
   assert.equal(r.zombies.filter((z) => z.hat).length, SITES[site].tough ? 1 : 0, 'one hard hat, from the second town on');
-  layouts.add(r.tiles.join('') + JSON.stringify(r.finds));
+  layouts.add(r.tiles.join('') + JSON.stringify(r.finds) + (r.dance ? JSON.stringify(r.zombies.map((z) => z.at)) : ''));
   const all = Object.values(r.finds).flat();
   if (site === 'gas') {
     assert.equal(all.filter((f) => f === 'fuse').length, 1, 'one fuse');
@@ -294,6 +297,24 @@ for (let seed = 0; seed < 600; seed++) {
     let turns = 0;
     while (!farms.some((c) => quiet(c, { x: door % 9, y: Math.floor(door / 9) })) && turns++ < 3) farms = farms.flatMap((c) => c.racks.filter((k) => quiet(c, k.at)).map((k) => afterwards(c, k))).filter((c) => !c.night || c.racks.some((k) => k.on));
     assert(turns <= 3, `raid ${seed}: the shed opens without a fight`);
+  } else if (site === 'dance') {
+    const coats = r.tiles.indexOf('q');
+    assert.deepEqual([r.tiles.filter((t) => t === 'j').length, r.tiles.filter((t) => t === 'q').length, r.finds[coats]], [1, 1, ['carkey', 'parts', 'parts']], 'a jukebox, and the key and 2 parts in the coat check');
+    assert.equal(all.filter((f) => f === 'parts').length, setup.night ? 4 : 3);
+    const line = r.zombies.filter((z) => dancing(r, z));
+    assert(line.length >= 4 && r.zombies.length > line.length && all.includes('food') && all.includes('scrap'), 'most of them dance');
+    assert(line.every((z) => onFloor(r, z.at)));
+    // With only the dancers in the way, there's a song that gets you there without anybody noticing. Looked up again every turn, as somebody may have to stamp
+    const quiet = (song: number) => {
+      const c: Raid = { ...structuredClone(r), dance: { song, beat: 0, inStep: false }, zombies: line.map((z) => ({ ...z, at: { ...z.at } })) };
+      const there = nextTo(c, coats);
+      for (let t = 0; t < 60 && !there(c.at); t++) {
+        const way = quietWay(c, there, 60);
+        if (!way || act(c, way[0]).some((e) => e.t === 'spotted' && line.some((z) => z.id === e.id))) return false;
+      }
+      return there(c.at);
+    };
+    assert([...SONGS.keys()].some(quiet), `raid ${seed}: a quiet way to the coats`);
   } else if (site === 'cannery') {
     const sealed = r.tiles.flatMap((t, i) => (t === 'B' ? [i] : []));
     assert(sealed.length >= 5 && sealed.every((i) => r.finds[i].length === 1), 'something in every crate');
@@ -315,10 +336,20 @@ for (let seed = 0; seed < 600; seed++) {
   for (let i = 0; i < 150 && !r.over; i++) {
     const roll = d.next();
     const snack = roll < 0.4 && baits(r) ? r.tiles.findIndex((_, i) => (i + acts.length) % 3 === 0 && canToss(r, { x: i % 9, y: Math.floor(i / 9) })) : -1;
-    const a: Act = r.figures.length && roll < 0.05 ? 'whistle' : snack >= 0 ? `f${snack}` : canFetch(r) && roll < 0.5 ? 'fetch' : roll < 0.8 ? d.pick(DIRS) : roll < 0.88 ? '.' : roll < 0.95 ? `t${d.below(108)}` : roll < 0.97 ? `d${d.below(BAG)}` : roll < 0.98 ? 'gift' : 'leave';
+    const a: Act = r.figures.length && roll < 0.05 ? 'whistle' : r.dance && roll < 0.35 ? DANCE : snack >= 0 ? `f${snack}` : canFetch(r) && roll < 0.5 ? 'fetch' : roll < 0.8 ? d.pick(DIRS) : roll < 0.88 ? '.' : roll < 0.95 ? `t${d.below(108)}` : roll < 0.97 ? `d${d.below(BAG)}` : roll < 0.98 ? 'gift' : 'leave';
     assert(isAct(a));
     acts.push(a);
-    act(r, a);
+    // At the dance hall the red tiles tell you beforehand which dancers would notice, and in step nobody does
+    const line = new Map(r.dance ? r.zombies.filter((z) => dancing(r, z)).map((z) => [z.id, minds(r, z)] as const) : []);
+    const calm = new Set(r.zombies.filter((z) => z.mood !== 'chase').map((z) => z.id));
+    const [fine, from] = [unminded(r), r.at];
+    const did = act(r, a);
+    if (r.dance && !did.some((e) => ['killed', 'bashed', 'shoved', 'hat', 'tipped', 'bitten', 'song'].includes(e.t)))
+      for (const e of did) {
+        if (e.t !== 'spotted' || a[0] === 't') continue; // a bottle upsets the line
+        assert(!line.has(e.id) || line.get(e.id)!.includes(idx(r.at)), `raid ${seed}: only on a red tile`);
+        assert(!calm.has(e.id) || !fine.includes(idx(r.at)) || (a !== DANCE && same(r.at, from)), `raid ${seed}: never in step`);
+      }
     assert(open(tileAt(r, r.at)), 'you stand somewhere you can');
     assert(r.drops.every((o) => open(r.tiles[o.at]) && o.n > 0), 'what a bite knocked loose is in reach');
     assert(r.hp <= HEARTS && stacks(r.bag).length <= BAG && r.bottles >= 0 && r.bat >= 0);
@@ -2828,7 +2859,7 @@ for (const [mood, { day, night }] of Object.entries(TUNES))
   // Its street: only the gate opens, on practice links, and nothing opens the road
   const { street, loungers, hello, road, mechanic, wreck, shop } = LOOKS[BURNS];
   assert(TOWNS[BURNS].street && hasStreet(BURNS) && hasStreet(0));
-  assert.deepEqual([TOWNS[BURNS].raids, street.raid1.raid, street.raid2.raid], [['farm'], undefined, 'farm'], 'the farm is behind the gate');
+  assert.deepEqual([TOWNS[BURNS].raids, street.raid1.raid, street.raid2.raid], [['dance', 'farm'], 'dance', 'farm'], 'the dance hall, and the farm behind the gate');
   assert(street.raid1.shut && street.raid2.shut, 'both say that they are shut: on a real trip the gate waits for the car');
   assert(!road.opened && !road.ready, 'nothing opens the road yet');
   assert('nobody' in mechanic, 'Wren does the car, at camp');
@@ -3331,7 +3362,7 @@ for (const [mood, { day, night }] of Object.entries(TUNES))
     assert.equal(comeBack({ ...wise, gadgets: { ...noGadgets(), foam: 2 }, raid: { ...toBrew.raid!, kit } }, { ...r, over: 'lost' }).gadgets.foam, 1);
   }
   // Whole raids replay the same with all of it, at any site
-  for (const site of ['gas', 'docks', 'museum', 'workshop', 'video', 'brewery', 'farm'] as const)
+  for (const site of ['gas', 'docks', 'museum', 'workshop', 'video', 'brewery', 'farm', 'dance'] as const)
     for (let seed = 1; seed <= 8; seed++) {
       const setup = { seed, night: seed % 2 === 1, hungry: false, tier: seed % 3, site, kit: { bottles: 0, hits: 0, room: 0, hearts: 0, foam: 2 }, ...(seed % 3 ? { withCumin: true } : { withMoose: true }) };
       const live = newRaid(setup);
@@ -3422,6 +3453,111 @@ for (const [mood, { day, night }] of Object.entries(TUNES))
   for (const w of [WAITS, need(0), need(2), OFFER, title, GIVE, ...calls, before.camp.bike(home), before.camp.car!.about(home), ...[before.camp.moose, before.camp.cumin, before.camp.wren].flatMap((who) => Object.values(who!).flat()), ...(before.mechanic as { found: string[] }).found, ...TALKS.filter((k) => !k.still).map((k) => JSON.stringify(k)), ...Object.entries(NOT_YET).filter(([k]) => !k.includes('fuel')).map(([, w]) => w)]) assert(!/\b(a|the) still\b|distill|moonshine|ethanol|eats beans/i.test(w), `gives it away: ${w}`);
   assert(nextTalk(home, 'wren', wrenTalk.TALKS)!.id !== 'still' && [...Array(20)].reduce<string[]>((l, _, i) => { const k = nextTalk({ ...built, half: i, friends: { ...built.friends, wren: { ...built.friends.wren, heard: l } } }, 'wren', wrenTalk.TALKS)!; return [...l, k.id]; }, []).includes('still'));
 }
+// ---- Burns' dance hall: act like one of them ----
+{
+  const at = (x: number, y: number) => y * 9 + x;
+  const SIDE = 0;
+  /** A floor of 7 by 5 with a room around it, and dancers where you say as the song starts. */
+  const hall = (dancers: [number, number][] = [], more: Partial<Raid> = {}, song = SIDE): Raid => {
+    const tiles = Array.from({ length: 108 }, (_, i) => { const [x, y] = [i % 9, Math.floor(i / 9)]; return y === 11 ? 'E' : !x || x === 8 || !y ? '#' : y >= 3 && y <= 7 ? '=' : '.'; }) as Raid['tiles'];
+    tiles[at(1, 9)] = 'j';
+    return { ...empty(), site: 'dance', tiles, dance: { song, beat: 0, inStep: false }, at: { x: 4, y: 8 }, zombies: dancers.map(([x, y], i) => ({ ...zombie(x, y), id: i + 1, dances: true as const, slot: { x, y } })), ...more };
+  };
+  for (const song of SONGS) {
+    assert(song.length === 6 && song.filter((b) => b === '*').length === 2, 'six steps, two of them claps');
+    for (const [a, b] of [['N', 'S'], ['E', 'W']]) assert.equal(song.filter((o) => o === a).length, song.filter((o) => o === b).length, 'and it ends where it began');
+  }
+  // Everybody does it at once, and after a whole song they're back
+  {
+    const r = hall([[2, 4], [4, 5]]);
+    const seen = [r.zombies[0].at.x];
+    for (let i = 0; i < 6; i++) act(r, '.'), seen.push(r.zombies[0].at.x);
+    assert.deepEqual([seen, r.dance!.beat, r.zombies[1].at], [[2, 3, 4, 4, 3, 2, 2], 0, { x: 4, y: 5 }]);
+  }
+  // In step right beside one, and nobody minds, by the button or by a swipe. Out of step it does, and it was red
+  for (const a of [DANCE, 'E'] as const) {
+    const r = hall([[3, 4]], { at: { x: 3, y: 5 } });
+    assert.deepEqual([unminded(r), wayAhead(r)], [[at(4, 5)], [{ x: 4, y: 5 }, { x: 5, y: 5 }, { x: 5, y: 5 }, { x: 4, y: 5 }]], 'and you see where it takes you');
+    assert(!act(r, a).length && same(r.at, { x: 4, y: 5 }) && same(r.zombies[0].at, { x: 4, y: 4 }) && r.dance!.inStep);
+  }
+  {
+    const r = hall([[3, 4]], { at: { x: 4, y: 6 } });
+    assert(minds(r, r.zombies[0]).includes(at(4, 5)) && watched(r, r.zombies[0]).includes(at(4, 5)));
+    assert(act(r, 'N').some((e) => e.t === 'spotted') && r.zombies[0].mood === 'chase');
+  }
+  // Two steps off is fine, whatever you do
+  {
+    const r = hall([[3, 4]], { at: { x: 4, y: 6 } });
+    assert(!act(r, '.').length);
+  }
+  // On a clap you can go any way, right past them. But not hit one
+  {
+    const clap = { song: SIDE, beat: 2, inStep: false };
+    const r = hall([], { zombies: hall([[2, 4]]).zombies.map((z) => ({ ...z, at: { x: 4, y: 4 } })), dance: { ...clap }, at: { x: 4, y: 6 } });
+    assert(dancing(r, r.zombies[0]) && !minds(r, r.zombies[0]).length && unminded(r).length === 5);
+    assert(!act(r, 'N').length && same(r.at, { x: 4, y: 5 }));
+    const two = hall([], { zombies: hall([[2, 4], [3, 5]]).zombies.map((z, i) => ({ ...z, at: { x: 4 + i, y: 4 + i }, hp: 3 })), dance: { ...clap }, at: { x: 4, y: 5 } });
+    act(two, 'N');
+    assert.equal(two.zombies.find((z) => z.id === 2)!.mood, 'chase', 'the one beside you minds a hit');
+  }
+  // Up against a wall you stamp, and that counts
+  {
+    const r = hall([[2, 4]], { at: { x: 7, y: 5 } });
+    r.zombies.push({ ...zombie(7, 4), id: 9, dances: true, slot: { x: 7, y: 4 } });
+    assert.deepEqual(unminded(r), [at(7, 5)]);
+    assert.deepEqual(act(r, DANCE).map((e) => e.t), ['stamped']);
+    assert(same(r.at, { x: 7, y: 5 }) && r.dance!.inStep);
+  }
+  // Only on the floor
+  assert(!canDance(hall()) && canDance(hall([], { at: { x: 4, y: 7 } })) && isStep(hall([], {}, 1), 'N') && !isStep(hall(), 'E'), 'stepping onto it with them counts');
+  {
+    const r = hall();
+    act(r, DANCE);
+    assert.equal(r.turn, 0, 'elsewhere the button does nothing');
+  }
+  // One who loses you goes back to the line, and from then on does the steps
+  {
+    const r = hall([[2, 4], [4, 4]]);
+    r.zombies[0] = { ...r.zombies[0], at: { x: 6, y: 9 } };
+    delete r.zombies[0].slot;
+    r.tiles[at(1, 10)] = 'H';
+    r.at = { x: 1, y: 10 };
+    for (let i = 0; i < 25; i++) act(r, '.');
+    assert(r.zombies.every((z) => dancing(r, z)));
+  }
+  // The jukebox: a scrap puts on the next song, from its first step, and nobody minds you that turn
+  {
+    const r = hall([[2, 4]], { at: { x: 1, y: 8 } });
+    assert(act(r, 'S').some((e) => e.t === 'nocoin') && r.dance!.song === SIDE, 'not without one');
+    r.bag = ['scrap', 'scrap'];
+    assert(act(r, 'S').some((e) => e.t === 'song'));
+    assert.deepEqual([r.bag, r.dance!.song, r.dance!.beat, [0, 1, 2].map((n) => beatAt(r, n))], [['scrap'], 1, 0, ['N', 'N', '*']]);
+    assert(dancing(r, r.zombies[0]), 'and they all know it');
+  }
+  // Over the music, only those near a bottle hear it
+  {
+    const r = hall([[2, 4], [5, 4]], { at: { x: 2, y: 8 }, bottles: 1 });
+    act(r, `t${at(1, 6)}`);
+    assert.deepEqual(r.zombies.map((z) => z.mood), ['curious', 'calm']);
+  }
+  // The key takes no room, and the rod can't get it
+  {
+    const r = newRaid({ seed: 3, night: false, hungry: false, tier: 1, site: 'dance', kit: { bottles: 0, hits: 0, room: 0, hearts: 0, rod: 3 } });
+    const q = spot(r.tiles.indexOf('q'));
+    Object.assign(r, { zombies: [], bag: Array(5).fill('parts'), at: { x: q.x, y: q.y + 1 } });
+    assert(!canCast(r, q));
+    act(r, 'N');
+    assert(r.gotCarKey && r.bag.length === 5);
+  }
+  // The words fit, and give nothing away
+  const { HINT, STAMPED, MOOSE, CUMIN, ASK, ...lines } = HALL;
+  const strip = [...Object.values(lines), ...Object.values(HINT), ...STAMPED, ASK.broke, ...Object.values(MOOSE), ...Object.values(CUMIN)];
+  for (const text of strip) assert(text.length <= 125, `too long: ${text}`);
+  for (const song of SONG_TITLES) assert(song.length <= 12, 'there is room for it beside the steps');
+  assert.equal(SONG_TITLES.length, SONGS.length);
+  for (const text of [...strip, ...Object.values(DANCE_CARD), CARKEY.name, CARKEY.about, CARKEY.note]) assert(!/batter|charg|solar|panel|farm|won't start/i.test(text), `gives it away: ${text}`);
+}
+
 // ---- Burns' solar farm: shade by day, warmth by night ----
 {
   // One row across, its control on the left, its box on the right, and a second box further down

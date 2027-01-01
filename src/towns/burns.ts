@@ -57,7 +57,7 @@ export const BURNS: TownLook = {
   },
   street: {
     road: { name: 'Road out', tall: 72, wide: 130, paint: paintBillboard },
-    raid1: { name: 'Dance hall', tall: 150, wide: 196, paint: paintDanceHall, shut: 'The doors are stuck, for now. Inside, the music never stopped. Neither did the dancing. All those feet, right on the beat.' },
+    raid1: { name: 'Dance hall', raid: 'dance', tall: 150, wide: 196, paint: paintDanceHall, shut: 'The doors are stuck, for now. Inside, the music never stopped. Neither did the dancing. All those feet, right on the beat.' },
     raid2: { name: 'Gate', raid: 'farm', tall: 136, wide: 190, paint: paintNoFence, shut: "A gate, chained twice, with no fence on either side. You could walk around it. Nobody can think of a reason to." },
     garage: { name: 'Ball of string', tall: 116, wide: 190, paint: paintPorch },
     shop: { name: 'Shop', tall: 146, wide: 190, paint: paintBrightSide },

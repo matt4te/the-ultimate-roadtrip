@@ -9,6 +9,8 @@ import { POLING } from '../talks/pack.ts';
 import { BOOK, paintHigh, paintRolling, SHELVES } from '../bookstore.ts';
 import { CARTS, CHALK, LINO, paintBench, paintCart, paintLocker, paintLoose, paintRack, paintTrap, TRAPS } from '../workshop.ts';
 import { BREWERY, FROTH, KETTLE, paintBottles, paintFroth, paintFrothFront, paintFrothNext, paintLump, paintSack, paintStand, paintTank, TILES } from '../brewery.ts';
+import { showSteps, songRow } from '../beats.ts';
+import { CARKEY, DANCE_CARD, HALL, paintBoards, paintCoats, paintCowboyHat, paintJukebox, paintPrint, paintSpeaker, paintTable, TITLES as SONG_TITLES } from '../dance.ts';
 import { FARM, FARM_CARD, PANEL, paintBox, paintControl, paintShed, paintSolar, paintSpares, paintWire, SHADE, WARM } from '../farm.ts';
 import { CARPET, GLOW, paintCounter, paintReturns, paintTapes, paintTv, VIDEO } from '../video.ts';
 import { ALONG, AT_DOCKS, CUMIN_STEPS, HELLO } from '../cumin.ts';
@@ -20,8 +22,9 @@ import { BLINK, canGift, flees, groaner, NEAR, seesEyes, seesMoose } from '../ru
 import { addRain } from '../rain.ts';
 import { canFetch, FETCH, hasGap, inPack, palHere, senses } from '../rules/pal.ts';
 import { dayNumber, DIRS, STEP, type Dir, type Spot } from '../rules/camp.ts';
-import { act, BAG, behindGlass, canThrow, comer, fitsAll, clearLine, COLS, DRIZZLE, HEAR_ASLEEP, hiding, idx, lit, POUR, pouring, rain, ROWS, same, searchable, spot, STACK, stacks, tileAt, upHigh, watched, type Act, type Event, type Loot, type Raid as State, type Tile, type Zombie } from '../rules/raid.ts';
+import { act, BAG, behindGlass, canThrow, comer, fitsAll, clearLine, COLS, DRIZZLE, HEAR_ASLEEP, hiding, idx, lit, POUR, pouring, rain, ROWS, same, searchable, spot, STACK, stacks, steps, tileAt, upHigh, watched, type Act, type Event, type Loot, type Raid as State, type Tile, type Zombie } from '../rules/raid.ts';
 import { covered, flows, foamy, leftOf, next as nextFoam, tapUsed } from '../rules/foam.ts';
+import { beatAt, canDance, COIN, DANCE, dancing, nextSong, onFloor, unminded, wayAhead } from '../rules/dance.ts';
 import { boxAt, dozing, inBed, lamps, rackAt, shadeOf, warmOf, wouldMove, type Rack } from '../rules/farm.ts';
 import { BUZZ, canDrive, canLaunch, cantUse, clipOn, GADGETS, HEAR_BANG, HEAR_JINGLE, isAimed, JINGLES, toyWay, USE, wouldCome, wouldFollow, type Aimed, type Gadget, type Toy } from '../rules/gadgets.ts';
 import { canCharge, canRun, houndHere, lane } from '../rules/hound.ts';
@@ -52,8 +55,8 @@ import { button, el, panel, panelOpen, setNight, show } from '../ui.ts';
 
 const STEP_MS = 130;
 const PAUSE = 60; // after each turn, so a held swipe can be stopped
-const NAMES = { food: 'food', scrap: 'scrap', parts: 'bike parts', bottle: 'a bottle', bandage: 'a bandage', fuse: 'a fuse', key: 'the key', crank: 'the crank', kettle: 'the kettle', panel: 'the panel' };
-const TITLES: Record<Site, string> = { gas: 'Gas station', grocery: 'Grocery', cannery: 'Cannery', sawmill: 'Sawmill', docks: 'The docks', museum: 'Film museum', bookstore: 'Bookstore', workshop: 'Bike workshop', video: 'Kindly Rewind', brewery: 'Brewery', farm: FARM_CARD.title };
+const NAMES = { food: 'food', scrap: 'scrap', parts: 'bike parts', bottle: 'a bottle', bandage: 'a bandage', fuse: 'a fuse', key: 'the key', crank: 'the crank', kettle: 'the kettle', panel: 'the panel', carkey: 'the car key' };
+const TITLES: Record<Site, string> = { gas: 'Gas station', grocery: 'Grocery', cannery: 'Cannery', sawmill: 'Sawmill', docks: 'The docks', museum: 'Film museum', bookstore: 'Bookstore', workshop: 'Bike workshop', video: 'Kindly Rewind', brewery: 'Brewery', farm: FARM_CARD.title, dance: DANCE_CARD.title };
 /** What the lever starts, and the prize in the office. First drafts, like the rest of the words here. */
 const CRANK = {
   name: "The bridge's crank",
@@ -73,6 +76,7 @@ const HINTS: Record<Site, string> = {
   video: VIDEO.HINT,
   brewery: BREWERY.HINT,
   farm: FARM.HINT.day,
+  dance: HALL.HINT.day,
 };
 const RED = 0xd9573f;
 const GOLD = 0xffc93c;
@@ -156,6 +160,10 @@ export class Raid extends Phaser.Scene {
   private chats = 0; // what the clerk has said
   private tips = 0; // how many the poles have sent over
   private rainBar: HTMLElement | null = null;
+  private stepBar: HTMLElement | null = null; // the next steps, at the dance hall
+  private prints: Phaser.GameObjects.GameObject[] = []; // and where they take you
+  private stamps = 0;
+  private danced = { once: false, clap: false, with: false }; // what has been said about it
   private wren: { img: Phaser.GameObjects.Image; mark: Phaser.GameObjects.Text; line: Phaser.GameObjects.Graphics } | null = null;
   private dayLine!: HTMLElement;
   private hearts!: HTMLElement;
@@ -193,6 +201,9 @@ export class Raid extends Phaser.Scene {
     this.coming = [];
     this.chalk = null;
     this.solar = [];
+    this.prints = [];
+    this.stamps = 0;
+    this.danced = { once: false, clap: false, with: false };
     this.worked = 0;
     this.turned = false;
     this.watchedFor.clear();
@@ -223,7 +234,7 @@ export class Raid extends Phaser.Scene {
     this.warnedAt = -99;
     setNight(r.night);
     ambience(this, raidLoops(r));
-    music('raid', r.night);
+    this.playSong();
 
     // ---- The page parts, then the board between them ----
     this.hearts = el('div', { class: 'hearts' });
@@ -233,14 +244,16 @@ export class Raid extends Phaser.Scene {
       el('button', { class: 'menu', text: 'Menu', click: () => this.menu() }));
     this.row = el('div', { class: 'row' });
     this.rainBar = rain(r) && el('div', { class: 'rain' });
-    this.top = readouts(head, this.rainBar);
+    this.stepBar = r.dance && el('div', { class: 'beats' });
+    if (this.stepBar) showSteps(this.stepBar, r); // now, so the board knows how much room it takes
+    this.top = readouts(head, this.rainBar, this.stepBar);
     this.acts = this.site === 'docks' || this.site === 'museum' || r.rollers.length || r.hound || r.kit?.rod || GADGETS.some((g) => r.kit?.[g]) ? el('div', { class: 'row acts' }) : null;
     const dock = el('div', { class: 'dock' }, this.row, this.acts);
     show(this.top.all, dock);
     this.dock();
     const first = !this.log.acts.length && wantsTip(trip, 'raid'); // a card says the rest
     this.say(first ? `You have a bat and ${r.bottles} bottles. Throw a bottle, and they go to look at the crash.${r.hungry ? " You're hungry: one heart less." : ''}` : !this.log.acts.length
-      ? `${r.night && this.site === 'docks' ? r.pal && r.dog?.mood === 'shaking' ? "Something's shaking behind those crates. Get beside it with Moose, with no zombies in the ring of planks." : 'Sea lions only bark at night if you walk into one. Food has to land close.' : tug(r) ? AT_DOCKS.GOAL : this.toDo() ?? (r.night && this.site === 'farm' ? FARM.HINT.night : HINTS[this.site])} ${r.hungry ? "You're hungry: one heart less." : this.site === 'gas' && !r.pal ? 'Search shelves by walking into them. To leave, swipe down from the road.' : ''}`.trim()
+      ? `${r.night && this.site === 'docks' ? r.pal && r.dog?.mood === 'shaking' ? "Something's shaking behind those crates. Get beside it with Moose, with no zombies in the ring of planks." : 'Sea lions only bark at night if you walk into one. Food has to land close.' : tug(r) ? AT_DOCKS.GOAL : this.toDo() ?? (r.night && this.site === 'farm' ? FARM.HINT.night : r.night && this.site === 'dance' ? HALL.HINT.night : HINTS[this.site])} ${r.hungry ? "You're hungry: one heart less." : this.site === 'gas' && !r.pal ? 'Search shelves by walking into them. To leave, swipe down from the road.' : ''}`.trim()
       : 'Back where you left off.');
     const greet = r.hound ? ALONG.OUT : r.dog ? HELLO[r.cumin as 0 | 1 | 2] : ON_RAID[rain(r) ? 'RAIN' : 'OUT'];
     this.hello = (r.pal || r.hound) && !this.log.acts.length ? greet[r.night ? 'night' : 'day'] : '';
@@ -286,6 +299,11 @@ export class Raid extends Phaser.Scene {
     else if (r.maker?.mood === 'gone' && !trip.grade) gradeHer(r.night, () => {});
   }
 
+  /** What the jukebox plays is the music. It's on screen, so it gives nothing away. */
+  private playSong() {
+    const { dance, night } = this.r;
+    music(dance ? (['song0', 'song1', 'song2'] as const)[dance.song] : 'raid', night);
+  }
   /** At the school, once you've met Wren: what she's waiting for. */
   private toDo() {
     const { r } = this;
@@ -332,6 +350,11 @@ export class Raid extends Phaser.Scene {
             this.paintDock(g, x, y, tile);
             continue;
           }
+          if (tile === '=' || (tile === '#' && r.dance && x > 0 && x < COLS - 1 && y > 2 && y < 9)) {
+            const ends = (dx: number, dy: number) => r.tiles[(y + dy) * COLS + x + dx] !== '=';
+            paintBoards(g, x * 50, y * 50, r.night, odd, tile === '=' ? { n: ends(0, -1) && y < 5, e: ends(1, 0) && x > 4, s: ends(0, 1) && y > 5, w: ends(-1, 0) && x < 4 } : { n: false, e: false, s: false, w: false });
+            continue;
+          }
           const own = this.site === 'museum' ? STONE : this.site === 'workshop' ? LINO : this.site === 'video' ? CARPET : this.site === 'brewery' ? TILES : null;
           const sand = this.site === 'farm' && tile !== 'E';
           const stone = own ? own[r.night ? 'night' : 'day'] : [p.floor2, p.floor];
@@ -344,7 +367,7 @@ export class Raid extends Phaser.Scene {
     this.add.image(x, y, 'r-floor').setOrigin(0);
     for (const kind of new Set<Tile>([...r.tiles, ...(this.site === 'cannery' ? (['B', 'b'] as const) : [])])) // sealed crates get opened
       for (const bare of searchable(kind) || kind === 'A' || kind === 'J' || kind === 'T' ? [false, true] : [false])
-        if (kind !== '.' && kind !== ',' && kind !== '~' && kind !== 'I')
+        if (kind !== '.' && kind !== ',' && kind !== '~' && kind !== 'I' && kind !== '=')
           make(`r-${kind}${bare ? '-bare' : ''}`, 66, 66, (g) => {
             g.translate(33, 36);
             if (kind === 'U') (this.site === 'workshop' ? paintCart : paintRolling)(g, p);
@@ -359,6 +382,9 @@ export class Raid extends Phaser.Scene {
             else if (kind === 'h') paintBox(g, p, false);
             else if (kind === 'd') paintShed(g, p, bare ? 'open' : 'shut');
             else if (kind === '#' && this.site === 'farm') paintWire(g, p);
+            else if (kind === 's' && this.site === 'dance') paintTable(g, p, bare);
+            else if (kind === 'j') paintJukebox(g, p);
+            else if (kind === 'q') paintCoats(g, p, bare);
             else if (kind === 'O') paintSack(g, p, bare);
             else if (kind === 'X') paintTank(g, p, 'ready');
             else if (kind === 'k') paintStand(g, p, bare ? 'bare' : 'some');
@@ -388,6 +414,11 @@ export class Raid extends Phaser.Scene {
         for (const how of ['ready', 'on', 'ended'] as const) make(`r-tv-${way}-${how}`, 66, 76, (g) => (g.translate(33, 46), paintTv(g, p, way, how)));
     if (r.tiles.includes('X')) for (const how of ['on', 'used'] as const) make(`r-X-${how}`, 66, 66, (g) => (g.translate(33, 36), paintTank(g, p, how)));
     if (r.tiles.includes('k')) make('r-k-kettle', 66, 76, (g) => (g.translate(33, 46), paintStand(g, p, 'kettle')));
+    if (r.dance) {
+      make('r-speaker', 66, 76, (g) => (g.translate(33, 46), paintSpeaker(g, p)));
+      make('r-print', 50, 50, (g) => (g.translate(25, 25), paintPrint(g, '#fff6dc')));
+      make('r-print-next', 50, 50, (g) => (g.translate(25, 25), g.scale(1.3, 1.3), paintPrint(g, '#ffc93c')));
+    }
     if (r.racks.length) {
       for (const how of ['back', 'side'] as const) make(`r-a-${how}`, 66, 76, (g) => (g.translate(33, 41), paintSolar(g, p, how)));
       make('r-w-on', 66, 66, (g) => (g.translate(33, 36), paintControl(g, p, 'on')));
@@ -439,10 +470,11 @@ export class Raid extends Phaser.Scene {
       paintHero(g, theTrip()!.look);
       wearBelt(g, theTrip()!);
     });
-    for (const kind of ['', '-back', '-asleep', '-boss', '-boss-back', '-hat', '-hat-back'])
+    for (const kind of ['', '-back', '-asleep', '-boss', '-boss-back', '-hat', '-hat-back', '-dance', '-dance-back'])
       make(`r-zombie${kind}`, 48, 56, (g) => {
         g.translate(24, 32);
         paintZombie(g, p, kind.endsWith('back'), kind === '-asleep', kind.includes('boss'), kind.includes('hat'));
+        if (kind.includes('dance')) paintCowboyHat(g);
       });
     make('r-eyes', 48, 56, (g) => {
       g.fillStyle = '#d8ff8b';
@@ -537,13 +569,14 @@ export class Raid extends Phaser.Scene {
       this.add.image(m.x, m.y, 'r-gap').setOrigin(0.5, 36 / 66).setDepth(r.cat.den.y + 0.1);
     }
     r.tiles.forEach((kind, i) => {
-      if (kind === '.' || kind === ',' || kind === '~' || kind === 'U' || kind === 'I') return;
+      if (kind === '.' || kind === ',' || kind === '~' || kind === 'U' || kind === 'I' || kind === '=') return;
       const m = this.middle(spot(i));
       const flat = kind === 'E' || kind === 'x';
       // Only a wall with nothing walled below it shows its front
       const shed = r.racks.length && kind === '#' && DIRS.some((d) => tileAt(r, { x: spot(i).x + STEP[d].x, y: spot(i).y + STEP[d].y }) === 'd');
-      const key = shed ? 'r-shed' : kind === '#' && !r.racks.length && (i + COLS >= r.tiles.length || r.tiles[i + COLS] === '#') ? 'r-wall-top' : kind === 'T' && r.finds[i].length ? `r-T-${r.finds[i][0]}` : `r-${kind}`;
-      this.things.set(i, this.add.image(m.x, m.y, key).setOrigin(0.5, 36 / 66).setDepth(flat ? 0.1 : 1 + spot(i).y));
+      const speaker = r.dance && kind === '#' && spot(i).x > 0 && spot(i).x < COLS - 1 && spot(i).y > 2 && spot(i).y < 9;
+      const key = shed ? 'r-shed' : speaker ? 'r-speaker' : kind === '#' && !r.racks.length && (i + COLS >= r.tiles.length || r.tiles[i + COLS] === '#') ? 'r-wall-top' : kind === 'T' && r.finds[i].length ? `r-T-${r.finds[i][0]}` : `r-${kind}`;
+      this.things.set(i, this.add.image(m.x, m.y, key).setOrigin(0.5, speaker ? 46 / 76 : 36 / 66).setDepth(kind === 'j' ? 50.55 : flat ? 0.1 : 1 + spot(i).y));
       if (r.pal && kind !== 'A' && this.site !== 'museum' && hasGap(r, spot(i))) this.gaps.push(this.add.image(m.x, m.y, 'r-gap').setOrigin(0.5, 36 / 66).setDepth(1.05 + spot(i).y).setData('at', i));
     });
   }
@@ -669,7 +702,7 @@ export class Raid extends Phaser.Scene {
     if (this.busy || panelOpen()) return;
     const { r } = this;
     const off = (s: Spot) => Math.hypot(this.middle(s).x - x, this.middle(s).y - y);
-    const s = [...r.tiles.flatMap((k, i) => (['U', 'T', 'I', 'Y', 'X', 'k', 'w', 'h', 'd'].includes(k) ? [spot(i)] : [])), ...r.traps.filter((o) => !o.sprung).map((o) => o.at)].sort((a, b) => off(a) - off(b))[0];
+    const s = [...r.tiles.flatMap((k, i) => (['U', 'T', 'I', 'Y', 'X', 'k', 'w', 'h', 'd', 'j', 'q'].includes(k) ? [spot(i)] : [])), ...r.traps.filter((o) => !o.sprung).map((o) => o.at)].sort((a, b) => off(a) - off(b))[0];
     if (!s || off(s) > this.tile * 0.8) return this.forget();
     const trap = trapAt(r, s);
     if (trap) return this.explain(trap);
@@ -682,6 +715,8 @@ export class Raid extends Phaser.Scene {
     if (tileAt(r, s) === 'h') return this.forget(), this.say(FARM.BOX[!r.night ? 'day' : boxAt(r, s)!.on ? 'on' : 'off']);
     if (tileAt(r, s) === 'd') return this.forget(), this.say(r.finds[idx(s)]?.length ? FARM.SHED : FARM.SHED_BARE);
     if (tileAt(r, s) === 'k') return this.forget(), this.say(r.finds[idx(s)]?.includes('kettle') ? BREWERY.KETTLE_THERE : BREWERY.KETTLE_GONE);
+    if (tileAt(r, s) === 'j') return this.forget(), steps(r.at, s) === 1 ? this.askSong() : this.say(HALL.JUKEBOX);
+    if (tileAt(r, s) === 'q') return this.forget(), this.say(r.finds[idx(s)]?.length ? HALL.COATS : HALL.COATS_BARE);
     if (tileAt(r, s) === 'T') return this.say(this.highUp(s));
     const d = DIRS.find((d) => same(s, { x: r.at.x + STEP[d].x, y: r.at.y + STEP[d].y }));
     if (d) this.grab(d);
@@ -845,6 +880,48 @@ export class Raid extends Phaser.Scene {
       all.push(line, this.add.circle(b.x, b.y, t * 0.3).setStrokeStyle(6, GOLD, 1).setDepth(58));
     }
     return all;
+  }
+  /** Where the next steps take you: the first in gold, and the rest paler as they go. On a clap, every tile you could go to has a ring. */
+  private showPrints() {
+    const { r, tile: t } = this;
+    if (!r.dance) return;
+    for (const o of this.prints) this.tweens.killTweensOf(o), o.destroy();
+    this.prints = [];
+    showSteps(this.stepBar!, r);
+    if (r.over) return;
+    const free = unminded(r);
+    if (!free.length) return;
+    const clap = beatAt(r) === '*';
+    const box = (i: number, line: number) => {
+      const m = this.middle(spot(i));
+      return this.add.rectangle(m.x, m.y, t - 8, t - 8).setStrokeStyle(line, GOLD, 1).setDepth(lit(r, spot(i)) ? 0.35 : 50.6);
+    };
+    if (clap) for (const i of free) this.prints.push(box(i, 4));
+    const way = wayAhead(r);
+    const shown = new Set([idx(r.at)]);
+    way.forEach((s, n) => {
+      if (shown.has(idx(s))) return;
+      shown.add(idx(s));
+      const m = this.middle(s);
+      const from = n ? way[n - 1] : r.at;
+      const first = !n && !clap;
+      this.prints.push(this.add.image(m.x, m.y, first ? 'r-print-next' : 'r-print').setAngle(DIRS.findIndex((d) => same(s, { x: from.x + STEP[d].x, y: from.y + STEP[d].y })) * 90).setAlpha(first ? 1 : 0.85 - n * 0.13).setDepth(0.36));
+    });
+    if (!clap) this.prints.push(box(free[0], 7));
+  }
+  /** Everybody in the line bends their knees at a step, and hops on a clap. So do you, in step. Cumin does whatever he likes. */
+  private groove(ev: Event[]) {
+    const { r, tile: t } = this;
+    if (!r.dance || ev.some((e) => e.t === 'song')) return;
+    const clap = beatAt(r, -1) === '*';
+    const inLine = r.zombies.filter((z) => dancing(r, z) && lit(r, z.at)).flatMap((z) => this.bodies.get(z.id)?.img ?? []);
+    const all = [...inLine, ...(r.dance.inStep && onFloor(r, r.at) ? [this.hero] : [])];
+    for (const o of all) {
+      const was = o.displayOriginY;
+      this.tweens.add({ targets: o, ...(clap ? { displayOriginY: was + t * 0.16 } : { scaleY: 0.84 }), duration: 85, yoyo: true, ease: 'Quad.out', onComplete: () => void (o.active && (o.setScale(o.scaleX, 1), (o.displayOriginY = was))) });
+    }
+    const near = houndHere(r) && onFloor(r, r.hound!.at) && !r.hound!.nerves ? this.hound : null;
+    if (near) this.tweens.add({ targets: near, angle: { from: -14, to: 14 }, duration: 75, yoyo: true, repeat: 1, onComplete: () => near.active && near.setAngle(0).toggleFlipX() });
   }
   /** What a control would do, from anywhere. */
   private aboutRack(k: Rack) {
@@ -1321,6 +1398,7 @@ export class Raid extends Phaser.Scene {
     this.showTvs();
     this.showFoam(ms);
     this.showFarm();
+    this.showPrints();
     this.showGadgets(ms);
     if (this.blade && !!r.saw !== this.blade.visible) {
       const { blade } = this;
@@ -1330,6 +1408,7 @@ export class Raid extends Phaser.Scene {
     }
     for (const o of this.pour) (o as Phaser.GameObjects.Rectangle).setVisible(pouring(r));
     // Beyond your flashlight, what Moose sees shows faintly
+    const fine = new Set(unminded(r)); // in step, nobody minds
     const red = new Set<number>();
     const faint = new Set<number>();
     for (const z of r.zombies) {
@@ -1339,14 +1418,14 @@ export class Raid extends Phaser.Scene {
       move([b.img, b.eyes], z.at);
       move(b.mark, z.at, -t * 0.55);
       const asleep = z.mood === 'asleep' || inBed(z);
-      b.img.setTexture(z.figure ? `${this.figureKey(z)}-loose` : asleep ? 'r-zombie-asleep' : `r-zombie${z.rounds ? '-boss' : z.hat ? '-hat' : ''}${z.face === 'N' ? '-back' : ''}`).setFlipX(z.face === 'W').setDepth(near ? 1.4 + z.at.y : 51).setAlpha(near ? 1 : 0.55).setVisible(see).setAngle(z.flat ? 82 : z.stun ? 14 : 0);
+      b.img.setTexture(z.figure ? `${this.figureKey(z)}-loose` : asleep ? 'r-zombie-asleep' : `r-zombie${z.rounds ? '-boss' : z.hat ? '-hat' : z.dances ? '-dance' : ''}${z.face === 'N' ? '-back' : ''}`).setFlipX(z.face === 'W').setDepth(near ? 1.4 + z.at.y : 51).setAlpha(near ? 1 : 0.55).setVisible(see).setAngle(z.flat ? 82 : z.stun ? 14 : 0);
       // In the foam it's only a lump, whatever it is
       if (foamy(r, z.at)) b.img.setTexture('r-lump').setFlipX(false).setAngle(0).setScale(1, z.flat ? 0.6 : 1);
       else b.img.setScale(1, tileAt(r, z.at) === 'a' ? 0.72 : 1); // ducking under a panel
       b.eyes.setFlipX(z.face === 'W').setVisible(!see && !asleep && z.face !== 'N' && clearLine(r, r.at, z.at));
-      const mark = asleep ? 'z' : z.flat ? String(z.stun) : z.held ? String(z.held) : z.stun ? '~' : z.mood === 'chase' ? '!' : watching(z) ? '♥' : z.hopes || dozing(z) ? '…' : z.mood === 'calm' ? '' : '?';
-      b.mark.setText(mark).setColor(z.mood === 'chase' && !z.stun ? '#ff8a6b' : z.lured ? '#7fd0c0' : '#fff6dc').setVisible(see);
-      if (see) for (const i of watched(r, z)) if (!['~', 'M', 'A'].includes(r.tiles[i])) (lit(r, spot(i)) ? red : faint).add(i);
+      const mark = asleep ? 'z' : z.flat ? String(z.stun) : z.held ? String(z.held) : z.stun ? '~' : z.mood === 'chase' ? '!' : watching(z) ? '♥' : z.hopes || dozing(z) ? '…' : r.dance && dancing(r, z) ? '♪' : z.mood === 'calm' ? '' : '?';
+      b.mark.setText(mark).setScale(mark === '♪' ? 0.72 : 1).setColor(z.mood === 'chase' && !z.stun ? '#ff8a6b' : z.lured ? '#7fd0c0' : '#fff6dc').setVisible(see);
+      if (see) for (const i of watched(r, z)) if (!['~', 'M', 'A'].includes(r.tiles[i]) && (z.mood === 'chase' || !fine.has(i))) (lit(r, spot(i)) ? red : faint).add(i);
     }
     // And what the next one will see as it comes in
     const next = comer(r);
@@ -1373,7 +1452,7 @@ export class Raid extends Phaser.Scene {
     this.shade.forEach((o, i) => {
       const s = spot(i);
       const d = Math.hypot(s.x - r.at.x, s.y - r.at.y);
-      const alpha = (r.tvs.length && glows(r, s)) || (r.racks.length && lamps(r, s)) ? Math.min(0.1, Math.max(0, d - 1.5) * 0.12) : !lit(r, s) ? 0.66 : r.power && s.y < 7 ? 0 : Math.max(0, d - 1.5 - (r.kit?.light ?? 0)) * 0.12;
+      const alpha = (r.tvs.length && glows(r, s)) || (r.racks.length && lamps(r, s)) || (r.dance && onFloor(r, s)) ? Math.min(0.1, Math.max(0, d - 1.5) * 0.12) : !lit(r, s) ? 0.66 : r.power && s.y < 7 ? 0 : Math.max(0, d - 1.5 - (r.kit?.light ?? 0)) * 0.12;
       if (ms) this.tweens.add({ targets: o, fillAlpha: alpha, duration: ms });
       else o.setFillStyle(0x17112f, alpha);
     });
@@ -1395,9 +1474,9 @@ export class Raid extends Phaser.Scene {
   private dock() {
     const { r, p } = this;
     this.hearts.replaceChildren(...Array.from({ length: r.hearts }, (_, i) => el('i', { class: `${i < (r.kit?.coat ?? 0) ? 'coat' : ''} ${i < r.hp ? '' : 'gone'}` })), el('b', { text: `${r.kit?.poles ? 'Poles' : r.bat ? `Bat ${r.bat}` : 'Bat broken'}${r.key ? ' · Key' : ''}${r.gotCrank ? ' · Crank' : ''}${r.held ? ` · Chained ${r.held}` : ''}${r.saw ? ` · Saw ${r.saw}` : ''}${this.catNote()}` }));
-    this.dayLine.textContent = `Day ${dayNumber(theTrip()!.half)} · ${r.night ? 'Night' : 'Daytime'}${practising ? ' · practice' : ''}${r.gotKettle ? ' · Kettle' : ''}${r.gotPanel ? ' · Panel' : ''}`; // up here, where there's room for it
+    this.dayLine.textContent = `Day ${dayNumber(theTrip()!.half)} · ${r.night ? 'Night' : 'Daytime'}${practising ? ' · practice' : ''}${r.gotKettle ? ' · Kettle' : ''}${r.gotPanel ? ' · Panel' : ''}${r.gotCarKey ? ' · Car key' : ''}`; // up here, where there's room for it
     this.hearts.setAttribute('role', 'img');
-    this.hearts.setAttribute('aria-label', `${r.hp} of ${r.hearts} hearts. ${r.kit?.poles ? 'You have the trekking poles' : r.bat ? `The bat has ${r.bat} hits left` : 'The bat is broken'}${r.key ? `. You have the key to the ${this.locked}` : ''}${r.gotCrank ? '. You have the crank' : ''}${r.gotKettle ? '. You have the kettle' : ''}${r.gotPanel ? '. You have the panel' : ''}${r.held ? `. A chain holds you for ${r.held} more turns` : ''}${r.saw ? `. The saw runs for ${r.saw} more turns` : ''}`);
+    this.hearts.setAttribute('aria-label', `${r.hp} of ${r.hearts} hearts. ${r.kit?.poles ? 'You have the trekking poles' : r.bat ? `The bat has ${r.bat} hits left` : 'The bat is broken'}${r.key ? `. You have the key to the ${this.locked}` : ''}${r.gotCrank ? '. You have the crank' : ''}${r.gotKettle ? '. You have the kettle' : ''}${r.gotPanel ? '. You have the panel' : ''}${r.gotCarKey ? '. You have the car key' : ''}${r.held ? `. A chain holds you for ${r.held} more turns` : ''}${r.saw ? `. The saw runs for ${r.saw} more turns` : ''}`);
     const sky = rain(r);
     if (sky && this.rainBar) {
       const now = r.turn % (DRIZZLE + POUR);
@@ -1416,7 +1495,10 @@ export class Raid extends Phaser.Scene {
       if (n > 1) s.append(el('b', { text: String(n) }));
       return s;
     });
-    const wait = el('button', { class: 'do wait', text: 'Wait', click: () => this.play('.') });
+    const clap = r.dance && beatAt(r) === '*';
+    const wait = canDance(r)
+      ? el('button', { class: 'do dance', text: clap ? 'Clap' : 'Dance', label: clap ? 'Clap along, and stay where you are' : 'Do the next step', click: () => this.play(DANCE) })
+      : el('button', { class: 'do wait', text: 'Wait', click: () => this.play('.') });
     const toss = el('button', { class: 'do', text: this.aiming === 'bottle' ? 'Cancel' : `Throw ${r.bottles}`, label: this.aiming === 'bottle' ? 'Cancel the throw' : `Throw a bottle: ${r.bottles} left`, click: () => this.aim(this.aiming === 'bottle' ? null : 'bottle') });
     toss.disabled = !r.bottles;
     toss.setAttribute('aria-pressed', String(this.aiming === 'bottle'));
@@ -1516,6 +1598,7 @@ export class Raid extends Phaser.Scene {
     const prize = behindGlass(r, { x: r.at.x + STEP[d].x, y: r.at.y + STEP[d].y });
     if (prize && (r.hp > 1 || r.casts) && fitsAll(r, prize)) return this.reachIn(d, prize);
     if (canHand(r) && same(r.maker!.bench, { x: r.at.x + STEP[d].x, y: r.at.y + STEP[d].y })) return this.handOver(d);
+    if (tileAt(r, { x: r.at.x + STEP[d].x, y: r.at.y + STEP[d].y }) === 'j') return this.askSong(d);
     if (!this.sure(d)) return;
     this.play(d);
   }
@@ -1551,6 +1634,20 @@ export class Raid extends Phaser.Scene {
         close();
         this.play(d);
       }, 'plain'));
+  }
+
+  /** At the jukebox: what's on, and what a scrap would put on instead. */
+  private askSong(d = DIRS.find((d) => tileAt(this.r, { x: this.r.at.x + STEP[d].x, y: this.r.at.y + STEP[d].y }) === 'j')!) {
+    if (this.busy || panelOpen()) return;
+    this.swipes.release();
+    const { r } = this;
+    const pays = r.bag.includes(COIN);
+    const { title, now, next, pay, broke, stay } = HALL.ASK;
+    const close = panel(title, songRow(r.dance!.song, now), songRow(nextSong(r), next), pays ? null : el('p', { text: broke }),
+      pays ? button(pay, () => {
+        close();
+        this.play(d);
+      }) : null, button(stay, () => close(), pays ? 'plain' : undefined));
   }
 
   /** At the vending machine. The rules refuse it without room, or by hand on your last heart. The rod gets it for no heart, so with a cast left that's offered first. */
@@ -1775,15 +1872,17 @@ export class Raid extends Phaser.Scene {
     if (!quiet) this.swipes.release();
     if (ev.some((e) => e.t === 'spotted' || e.t === 'bitten')) this.holding = null; // you need to run, not drag it along
     this.busy = true;
-    if (r.at === from && a.length === 1 && a !== '.') this.bump(a as Dir);
+    if (r.at === from && a.length === 1 && a !== '.' && a !== DANCE) this.bump(a as Dir);
     const ride = this.runDown(ev);
     if (ride) this.time.delayedCall(ride, () => this.refresh(STEP_MS));
     else this.refresh(STEP_MS);
+    this.groove(ev);
     this.dock();
     this.rollWheels(ev);
     this.tell(ev);
     playAll(turnSounds(r, a, from, ev));
     goOn(raidLoops(r));
+    if (ev.some((e) => e.t === 'song')) this.playSong();
     const won = ev.find((e) => e.t === 'bored' || e.t === 'soothed' || e.t === 'joined');
     const met = ev.find((e) => e.t === 'glimpse' || e.t === 'gift' || e.t === 'blink');
     const step = ev.find((e) => e.t === 'met' || e.t === 'overtime' || e.t === 'ridden');
@@ -1793,6 +1892,7 @@ export class Raid extends Phaser.Scene {
     const crank = ev.some((e) => e.t === 'found' && e.what === 'crank');
     const kettle = ev.some((e) => e.t === 'found' && e.what === 'kettle');
     const panel = ev.some((e) => e.t === 'found' && e.what === 'panel');
+    const carkey = ev.some((e) => e.t === 'found' && e.what === 'carkey');
     this.time.delayedCall(met || won || step ? shown : ride + STEP_MS + PAUSE, () => {
       this.busy = false;
       const queued = this.next;
@@ -1800,7 +1900,7 @@ export class Raid extends Phaser.Scene {
       if (met) return itemCard(STEPS[met.t as keyof typeof STEPS], r.night, () => r.over && this.finish());
       if (won) return itemCard(CUMIN_STEPS[won.t as keyof typeof CUMIN_STEPS], r.night, () => r.over && this.finish());
       if (step) return visit(step.t as 'met' | 'overtime' | 'ridden', r, () => r.over && this.finish());
-      if (crank || kettle || panel) return itemCard(crank ? CRANK : kettle ? KETTLE : PANEL, r.night, () => r.over && this.finish());
+      if (crank || kettle || panel || carkey) return itemCard(crank ? CRANK : kettle ? KETTLE : panel ? PANEL : CARKEY, r.night, () => r.over && this.finish());
       if (r.over) return this.finish();
       if (ev.some((e) => e.t === 'spotted') && wantsTip(theTrip()!, 'spotted')) return showTip('spotted');
       if (queued) return this.move(queued);
@@ -1903,9 +2003,10 @@ export class Raid extends Phaser.Scene {
     const { r } = this;
     const i = idx({ x: r.at.x + STEP[d].x, y: r.at.y + STEP[d].y });
     if (standing(r, spot(i)) || (touchy(r).includes(i) && !touchy(r).includes(idx(r.at)))) return false;
+    const fine = new Set(unminded(r));
     const { might, will } = grabs(r);
     if (will.has(i) || (might.has(i) && !might.has(idx(r.at)))) return false;
-    return !trapAt(r, spot(i)) && r.tiles[i] !== 'x' && r.tiles[i] !== 'U' && r.tiles[i] !== 'I' && r.tiles[i] !== 'Y' && r.tiles[i] !== 'X' && r.tiles[i] !== 'w' && r.tiles[i] !== 'h' && !(seesMoose(r) && idx(r.cat!.at) === i) && !r.zombies.some((z) => senses(r, z.at) && (z.mood === 'chase' || watched(r, z).includes(i)));
+    return !trapAt(r, spot(i)) && r.tiles[i] !== 'x' && r.tiles[i] !== 'U' && r.tiles[i] !== 'I' && r.tiles[i] !== 'Y' && r.tiles[i] !== 'X' && r.tiles[i] !== 'w' && r.tiles[i] !== 'h' && r.tiles[i] !== 'j' && !(r.dance?.inStep && onFloor(r, r.at) && !fine.has(i)) && !(seesMoose(r) && idx(r.cat!.at) === i) && !r.zombies.some((z) => senses(r, z.at) && (z.mood === 'chase' || (!fine.has(i) && watched(r, z).includes(i))));
   }
 
   private bump(d: Dir) {
@@ -1926,7 +2027,7 @@ export class Raid extends Phaser.Scene {
   private tell(ev: Event[]) {
     const { r } = this;
     const lines: string[] = [];
-    const alarms = { tv: VIDEO.BLOCKED, bitten: r.hp > 0 ? 'Bitten! It needs a moment: get away, or hit back.' : 'Bitten!', spotted: 'Spotted! Break its line of sight, hide, or fight.', lunged: "That one isn't wax! Step away or hit it, before it bites." };
+    const alarms = { tv: VIDEO.BLOCKED, dance: HALL.NOTICED, bitten: r.hp > 0 ? 'Bitten! It needs a moment: get away, or hit back.' : 'Bitten!', spotted: 'Spotted! Break its line of sight, hide, or fight.', lunged: "That one isn't wax! Step away or hit it, before it bites." };
     const drowned = ev.some((e) => e.t === 'drowned' && !GOES_ON.includes(e.from));
     const heard = ev.some((e) => e.t === 'noise' && !GOES_ON.includes(e.from) && e.from !== 'bark' && e.heard.length);
     const woke = ev.filter((e) => e.t === 'woke').length;
@@ -2094,7 +2195,7 @@ export class Raid extends Phaser.Scene {
       else if (e.t === 'pulled') this.float(e.at, `+ ${e.n} ${this.names[e.what]}`, '#ffd98a'), lines.push(`${tileAt(r, e.at) === 'T' ? `You reel in ${e.n > 1 ? `${e.n} ` : ''}${this.names[e.what]}, off the top shelf.` : `You reel in ${e.n} ${this.names[e.what]}, around all that glass. The machine still wants exact change.`}${r.casts ? '' : ' That was the last cast.'}`);
       else if (e.t === 'glass') lines.push(`${e.n} ${this.names[e.what]}, behind broken glass. Not with your last heart.`);
       else if (e.t === 'hat') this.float(e.at, 'Clonk!', '#ffd98a'), lines.push(`Clonk! You only knocked its hard hat off. ${r.zombies.find((z) => z.id === e.id)?.hp === 1 ? 'One more should do it.' : 'Safety first.'}`);
-      else if (e.t === 'spotted') lines.push(e.tv ? alarms.tv : alarms.spotted);
+      else if (e.t === 'spotted') lines.push(e.tv ? alarms.tv : r.dance && !r.dance.inStep && r.zombies.find((z) => z.id === e.id)?.slot ? alarms.dance : alarms.spotted);
       else if (e.t === 'playing') {
         const n = ev.reduce((n, o) => (o.t === 'noise' && o.from === 'tv' ? o.heard.length : n), 0);
         lines.push(`${VIDEO.TAPES[(r.seed + e.id * 2 + r.turn) % VIDEO.TAPES.length]} ${n > 1 ? VIDEO.COME.many.replace('{}', String(n)) : VIDEO.COME[n ? 'one' : 'none']}`);
@@ -2114,7 +2215,10 @@ export class Raid extends Phaser.Scene {
         const say = (all: string[]) => all[this.worked % all.length];
         lines.push(cold ? FARM.COLD : e.t === 'tilted' ? (n ? say(FARM.TILTED) : FARM.TILTED_NONE) : e.t === 'boxon' ? (n ? FARM.ON : FARM.ON_NONE) : n ? say(FARM.OFF) : FARM.OFF_NONE);
         if (!this.worked++ && e.t !== 'boxon' && (palHere(r) || houndHere(r))) lines.push((r.pal ? FARM.MOOSE : FARM.CUMIN)[r.night ? 'night' : 'day']);
-      } else if (e.t === 'cold') lines.push(FARM.BOX[!r.night ? 'day' : boxAt(r, e.at)!.on ? 'on' : 'off']);
+      } else if (e.t === 'song') this.float(e.at, '♪', '#ffd98a'), lines.push(HALL.SONG.replace('{}', SONG_TITLES[r.dance!.song]));
+      else if (e.t === 'nocoin') lines.push(HALL.ASK.broke);
+      else if (e.t === 'stamped') this.float(e.at, 'Stomp', '#ffd98a'), lines.push(HALL.STAMPED[this.stamps++ % HALL.STAMPED.length]);
+      else if (e.t === 'cold') lines.push(FARM.BOX[!r.night ? 'day' : boxAt(r, e.at)!.on ? 'on' : 'off']);
       else if (e.t === 'rocket') {
         this.float(e.at, 'BANG!', '#ffd98a');
         this.cameras.main.shake(160, 0.008);
@@ -2142,7 +2246,7 @@ export class Raid extends Phaser.Scene {
         this.float(e.at, `+ ${this.names[e.what]}`, '#ffd98a');
         const hooked = ev.some((o) => o.t === 'hooked');
         if (hooked && ['food', 'scrap', 'parts', 'bottle'].includes(e.what)) lines.push(`Got one! You reel in ${this.names[e.what]}.${r.casts ? '' : ' That was the last cast.'}`);
-        else lines.push(e.what === 'kettle' ? BREWERY.FOUND : e.what === 'panel' ? FARM.FOUND : e.what === 'crank' ? "The drawbridge's crank! Now get it out of here." : e.what === 'key' ? this.site === 'museum' ? 'A ring of keys, under a sign: “Please do not feed the prisoners.”' : this.site === 'sawmill' ? 'A key, on a hook. The tag says OFFICE.' : 'You take his key. Employee of the month, too.' : e.what === 'fuse' ? 'A fuse! There was a generator outside.' : e.what === 'bandage' ? 'A bandage. You feel better.' : `You found ${this.names[e.what]}.${r.bare.includes(idx(e.at)) ? '' : " There's more in there."}`);
+        else lines.push(e.what === 'kettle' ? BREWERY.FOUND : e.what === 'panel' ? FARM.FOUND : e.what === 'carkey' ? HALL.FOUND : e.what === 'crank' ? "The drawbridge's crank! Now get it out of here." : e.what === 'key' ? this.site === 'museum' ? 'A ring of keys, under a sign: “Please do not feed the prisoners.”' : this.site === 'sawmill' ? 'A key, on a hook. The tag says OFFICE.' : 'You take his key. Employee of the month, too.' : e.what === 'fuse' ? 'A fuse! There was a generator outside.' : e.what === 'bandage' ? 'A bandage. You feel better.' : `You found ${this.names[e.what]}.${r.bare.includes(idx(e.at)) ? '' : " There's more in there."}`);
       } else if (e.t === 'empty') lines.push('Nothing left in there.');
       else if (e.t === 'full') lines.push(`No room for ${this.names[e.what]}. Tap something in your bag to drop it.`);
       else if (e.t === 'keep') lines.push("A bandage. You're not hurt, so leave it for later.");
@@ -2156,7 +2260,7 @@ export class Raid extends Phaser.Scene {
       else if (e.t === 'rested') this.float(r.at, '+1 heart', '#ffd98a'), lines.push('You catch your breath. One heart back.');
       else if (e.t === 'coming') lines.push(`Something's shuffling up the road, from the ${e.at.x ? 'right' : 'left'}. It's here in ${r.coming!.left} turns.`);
       else if (e.t === 'lurks') lines.push("It's right there, waiting for you to move off.");
-      else if (e.t === 'arrived') lines.push('Another one shuffles in from the road.');
+      else if (e.t === 'arrived') lines.push(r.dance ? HALL.ARRIVED : 'Another one shuffles in from the road.');
     }
     // The rain starting or stopping
     const sky = rain(r);
@@ -2164,6 +2268,7 @@ export class Raid extends Phaser.Scene {
       if (sky.pours && sky.left === POUR) lines.push(`Here it comes. For ${POUR} turns, nobody can hear ${r.saw ? 'the saw' : 'you'}.`);
       else if (!sky.pours && sky.left === DRIZZLE && r.turn) lines.push('It eases off. They can hear you again.');
     }
+    if (r.dance) this.tellDance(lines);
     // Something new that only he can see, now and then
     const fresh = r.zombies.filter((z) => z.mood !== 'asleep' && !lit(r, z.at) && senses(r, z.at) && !this.warned.has(z.id));
     if (fresh.length && !lines.length && r.turn - this.warnedAt >= 8) {
@@ -2180,6 +2285,14 @@ export class Raid extends Phaser.Scene {
     if (said.length) this.say(said.join(' '), said.some((l) => Object.values(alarms).includes(l)));
   }
 
+  /** What's new about the dancing, each once, when nothing else is being said. */
+  private tellDance(lines: string[]) {
+    const { r, danced } = this;
+    if (r.over || lines.length || !r.dance!.inStep || !onFloor(r, r.at)) return;
+    if (!danced.once) lines.push(HALL.IN), (danced.once = true);
+    else if (!danced.clap && beatAt(r, -1) === '*') lines.push(HALL.CLAP), (danced.clap = true);
+    else if (!danced.with && (palHere(r) || houndHere(r))) lines.push((r.pal ? HALL.MOOSE : HALL.CUMIN)[r.night ? 'night' : 'day']), (danced.with = true);
+  }
   /** What a noise told you about the figures near it. */
   private heads(ev: Event[]) {
     const told = ev.find((e) => e.t === 'told' && e.by === 'noise');
@@ -2196,7 +2309,7 @@ export class Raid extends Phaser.Scene {
   private askToLeave() {
     if (this.busy || panelOpen()) return;
     const haul = this.haul();
-    const close = panel('Head back to town?', el('p', { text: `${haul ? `You're carrying ${haul}.` : 'Your bag is empty.'}${this.r.gotCrank ? ' And you have the crank.' : this.r.gotKettle ? ' And you have the kettle.' : this.r.gotPanel ? ' And you have the panel.' : ''}` }),
+    const close = panel('Head back to town?', el('p', { text: `${haul ? `You're carrying ${haul}.` : 'Your bag is empty.'}${this.r.gotCrank ? ' And you have the crank.' : this.r.gotKettle ? ' And you have the kettle.' : this.r.gotPanel ? ' And you have the panel.' : this.r.gotCarKey ? ' And you have the car key.' : ''}` }),
       this.r.drops.length ? el('p', { text: `There's still ${this.r.drops.map((o) => `${o.n > 1 ? `${o.n} ` : ''}${this.names[o.what]}`).join(' and ')} of yours on the ground back there.` }) : null,
       this.r.pal?.has ? el('p', { text: this.r.pal.away ? "Moose isn't back yet. He'll catch up, but with nothing." : `Moose still has ${this.names[this.r.pal.has]} for you, but it won't fit in your bag.` }) : null,
       tug(this.r) ? el('p', { text: AT_DOCKS.WITHOUT }) : null,
@@ -2219,7 +2332,7 @@ export class Raid extends Phaser.Scene {
     const { wren = 0, maker } = this.r;
     const visited = wren > (this.log.wren ?? 0) ? AT_SCHOOL.HOME[wren] : maker?.handed && !this.log.handed ? AT_SCHOOL.HOME.handed : null; // that's never nothing
     panel(won ? 'You made it out' : 'They got you',
-      el('p', { text: won ? (haul || this.r.gotCrank || this.r.gotKettle || this.r.gotPanel ? `Back in town with ${[this.r.gotCrank ? "the drawbridge's crank" : this.r.gotKettle ? 'the copper kettle' : this.r.gotPanel ? 'a solar panel' : '', haul].filter(Boolean).join(', ')}.` : visited ?? 'Back in town with nothing but your skin.') : `You wake up back at camp, sore${haul ? `. ${haul[0].toUpperCase()}${haul.slice(1)}: gone` : ''}. Everything at camp is safe.${this.r.gotCrank ? ' The crank is back in the office.' : this.r.gotKettle ? ' The kettle is back on its stand.' : this.r.gotPanel ? ' The panel is back in the shed.' : ''}` }),
+      el('p', { text: won ? (haul || this.r.gotCrank || this.r.gotKettle || this.r.gotPanel || this.r.gotCarKey ? `Back in town with ${[this.r.gotCrank ? "the drawbridge's crank" : this.r.gotKettle ? 'the copper kettle' : this.r.gotPanel ? 'a solar panel' : this.r.gotCarKey ? 'a car key' : '', haul].filter(Boolean).join(', ')}.` : visited ?? 'Back in town with nothing but your skin.') : `You wake up back at camp, sore${haul ? `. ${haul[0].toUpperCase()}${haul.slice(1)}: gone` : ''}. Everything at camp is safe.${this.r.gotCrank ? ' The crank is back in the office.' : this.r.gotKettle ? ' The kettle is back on its stand.' : this.r.gotPanel ? ' The panel is back in the shed.' : this.r.gotCarKey ? ' The key is back in its coat.' : ''}` }),
       won && left ? el('p', { text: SHELVES.LEFT.replace('{}', left) }) : null,
       ...recapParts(this.log, this.r, theTrip()!),
       el('p', { text: night ? 'Night is falling.' : 'The sun is coming up.' }),

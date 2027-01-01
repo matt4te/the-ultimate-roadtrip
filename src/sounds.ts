@@ -507,6 +507,17 @@ export const SOUNDS = {
     tone(o, { f: 250 * rnd(0.92, 1.08), to: 110, type: 'triangle', len: 0.08, vol: 0.22 });
     puff(o, { f: 700, to: 350, len: 0.06, vol: 0.3 });
   },
+  /** A hall full of heavy feet, coming down almost together. */
+  stomp: (o: Out) => {
+    for (const at of [0, 0.022, 0.05]) {
+      tone(o, { f: 210 * rnd(0.9, 1.1), to: 95, type: 'triangle', at, len: 0.11, vol: 0.16 });
+      puff(o, { f: 620 * rnd(0.9, 1.1), to: 300, at, len: 0.07, vol: 0.24 });
+    }
+  },
+  /** And as many dead hands. */
+  clap: (o: Out) => {
+    for (const at of [0, 0.013, 0.03, 0.041]) puff(o, { f: 1350 * rnd(0.85, 1.15), q: 1.4, at: at + rnd(0, 0.006), len: 0.06, vol: 0.34, attack: 0.001 });
+  },
   /** The fishing rod: the line runs in over a ratchet. */
   reel: (o: Out) => {
     for (let i = 0; i < 9; i++) puff(o, { f: 2700 * rnd(0.95, 1.05), q: 3, at: i * (0.034 + i * 0.0012), len: 0.018, vol: 0.55, attack: 0.001 });

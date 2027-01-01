@@ -34,12 +34,14 @@ function goodFor(who: Mate, site: Site, night: boolean) {
     if (site === 'video') return `Moose had a couch once, and a show. He won't bolt at a TV, or at a tape rewinding.${eyes}`;
     if (site === 'brewery') return `Moose has heard there's foam in there. He'd like it known that he's against it.${eyes}`;
     if (site === 'farm') return `Moose is an expert on warm spots. He says these zombies are amateurs.${eyes}`;
+    if (site === 'dance') return `Moose doesn't dance. Nobody in there will mind him, and he minds everybody.${eyes}`;
     if (site === 'workshop') return `Moose steps around every trap in there, and looks at you as if that were easy.${eyes}`;
     return `Moose can slip into the ${site === 'sawmill' ? 'office' : 'stock room'} for one thing.${eyes}`;
   }
   const nose = site === 'museum' ? ' He whines at figures that are real.' : '';
+  if (site === 'dance' && night) return 'Cumin is no dancer, and nobody has told him. Too happy to be scared on the floor, he still whines at whoever isn\'t dancing. For one food, he\'ll charge, once.';
   if (night) return `Cumin whines when a zombie is close${site === 'museum' ? ', or a figure is real' : ''}. For one food you find in there, he'll charge, once.`;
-  return `Cumin charges ${CHARGES.day === 2 ? 'twice' : `${CHARGES.day} times`}, and zombies in his way go flat for ${FLAT} turns. It's loud.${site === 'docks' ? ' Sea lions make way.' : site === 'workshop' ? ' He sets off every trap in his way.' : site === 'video' ? ' Whoever is watching TV goes flat too, then goes back to it.' : site === 'farm' ? ' Dozing ones too, and then they go back to their nap.' : site === 'brewery' ? ' In foam, too.' : nose}`;
+  return `Cumin charges ${CHARGES.day === 2 ? 'twice' : `${CHARGES.day} times`}, and zombies in his way go flat for ${FLAT} turns. It's loud.${site === 'docks' ? ' Sea lions make way.' : site === 'workshop' ? ' He sets off every trap in his way.' : site === 'video' ? ' Whoever is watching TV goes flat too, then goes back to it.' : site === 'farm' ? ' Dozing ones too, and then they go back to their nap.' : site === 'brewery' ? ' In foam, too.' : site === 'dance' ? ' Right through the line, too.' : nose}`;
 }
 
 /** What whoever stays home says. Alone, it's Moose who has an opinion. */

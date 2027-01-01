@@ -7,7 +7,9 @@ import { dice } from '../src/rules/dice.ts';
 import { act, behindGlass, COLS, comer, fits, fitsAll, flood, HEARTS, idx, newRaid, pouring, rain, SAW_TURNS, same, searchable, spot, tileAt, watched, wayTo, type Act, type Loot, type Raid, type Setup } from '../src/rules/raid.ts';
 import { baits, canToss, lionAt, touchy } from '../src/rules/lions.ts';
 import { figureAt, grabs, WHISTLE_TESTS } from '../src/rules/figures.ts';
+import { dancing } from '../src/rules/dance.ts';
 import { afterwards } from '../src/rules/farm.ts';
+import { beside, quietWay } from '../src/rules/line.ts';
 import { tapUsed } from '../src/rules/foam.ts';
 import { EXTRA_CASTS, MAX_GADGETS } from '../src/rules/bench.ts';
 import { canDrive, canLaunch, cantUse, clipOn, GADGETS, HEAR_ALARM, HEAR_BANG, HEAR_JINGLE, toyWay, USE, wouldCome, wouldFollow } from '../src/rules/gadgets.ts';
@@ -83,7 +85,7 @@ function choose(r: Raid, careful: boolean): Act {
   const save = runs.find((o) => o.hits.some((z) => z.mood === 'chase'));
   if (save) return `c${save.d}`;
   const zAt = new Map(r.zombies.map((z) => [idx(z.at), z]));
-  const foe = DIRS.map((d) => [d, r.zombies.find((z) => same(z.at, step(r.at, d)))] as const).find(([, z]) => z && z.mood !== 'asleep');
+  const foe = DIRS.map((d) => [d, r.zombies.find((z) => same(z.at, step(r.at, d)))] as const).find(([, z]) => z && z.mood !== 'asleep' && !(careful && dancing(r, z))); // a hit in the line is noticed all round
   if (foe && clipOn(r, foe[0]) && !cantUse(r, 'bell') && wouldCome(r, foe[1]!.at, HEAR_JINGLE, foe[1]!).length) return `j${foe[0]}`;
   if (foe && r.bat && (foe[1]!.mood === 'chase' || careful)) return foe[0];
   // With the bat left home they shove whoever is after them, for as long as it falls for that
@@ -110,7 +112,7 @@ function choose(r: Raid, careful: boolean): Act {
   const hers = forWren(r, careful);
   if (hers) return hers;
   const bad = new Set(careful ? [...r.zombies.flatMap((z) => watched(r, z)), ...r.tiles.flatMap((t, i) => (t === 'x' ? [i] : [])), ...touchy(r), ...grabs(r).might, ...grabs(r).will, ...armed(r), ...onScreen(r), ...r.clocks.flatMap((c) => r.tiles.flatMap((_, i) => (apart(spot(i), c.at) <= 2 ? [i] : []))), ...(r.coming && r.coming.left <= 2 ? [idx(r.coming.at), ...watched(r, comer(r)!)] : [])] : []);
-  const done = r.turn > 160 || (grab && r.pal!.sent && !r.pal!.has) || (!LOOT.some((l) => fits(r, l)) && !(r.racks.length && !r.gotPanel)) || (careful && r.hp === 1);
+  const done = r.turn > 160 || (grab && r.pal!.sent && !r.pal!.has) || (!LOOT.some((l) => fits(r, l)) && !(r.racks.length && !r.gotPanel) && !(r.dance && !r.gotCarKey)) || (careful && r.hp === 1);
   const goals = new Set<number>();
   if (!done && r.pal && !r.pal.sent) r.tiles.forEach((t, i) => (t === 'D' || t === 'K' || ((t === 'B' || t === 'A') && r.finds[i]?.length)) && goals.add(i));
   if (!done && !grab) r.tiles.forEach((t, i) => (searchable(t) && r.finds[i]?.length && !(LOOT.includes(r.finds[i][0] as Loot) && !fits(r, r.finds[i][0] as Loot)) && !(r.finds[i][0] === 'bandage' && r.hp >= HEARTS) && !(r.finds[i][0] === 'bottle' && r.bottles >= 3) || (t === 'G' && r.fuse && !r.power) || (t === 'K' && r.key) || (t === 'B' && fits(r, 'parts'))) && goals.add(i));
@@ -202,6 +204,20 @@ function choose(r: Raid, careful: boolean): Act {
     }
     for (const i of want) goals.delete(i);
   }
+  // At the dance hall careful ones look ahead: in line, on the claps or past them all, whichever nobody notices (LINE=none: they never dance)
+  if (careful && r.dance && process.env.LINE !== 'none' && !r.zombies.some((z) => z.mood === 'chase' && !z.stun && apart(z.at, r.at) <= 1)) {
+    const out = done || !goals.size;
+    if (out && tileAt(r, r.at) === 'E') return 'leave';
+    const ways = out ? [quietWay(r, (s) => tileAt(r, s) === 'E')] : [...goals].map((i) => quietWay(r, r.drops.some((o) => o.at === i) ? (s) => idx(s) === i : beside(r, i)));
+    const way = ways.filter((w) => w !== null).sort((a, b) => a.length - b.length)[0];
+    if (way?.length) return way[0];
+    if (way) {
+      // Right beside it, which is no place to be out of step: in step until it is, if need be
+      const d = DIRS.find((d) => goals.has(idx(step(r.at, d))))!;
+      return !r.zombies.some((z) => watched(r, z).includes(idx(r.at))) || tileAt(r, r.at) !== '=' ? d : 's';
+    }
+    if (tileAt(r, r.at) === '=') return 's';
+  }
   for (const [avoid, through] of careful ? [[true, false], [false, false], [false, true]] : [[false, false], [false, true]]) {
     const seen = new Set([idx(r.at)]);
     let line: { s: Spot; first: Dir | null }[] = [{ s: r.at, first: null }];
@@ -218,7 +234,7 @@ function choose(r: Raid, careful: boolean): Act {
           if (t === 'P' && d !== 'N') continue; // they open from the front
           if (t === 'I' && before(tvAt(r, n)!, s)) continue; // or they'd be in the way at once
           if (goals.has(idx(n))) return careful && !grab && !first && t === 'B' && !pouring(r) ? '.' : (first ?? d);
-          if (!['.', ',', 'E', 'c', 'H', 'x'].includes(t) || seen.has(idx(n)) || (!through && zAt.has(idx(n))) || lionAt(r, n) || figureAt(r, n) || (avoid && bad.has(idx(n)))) continue;
+          if (!['.', ',', 'E', 'c', 'H', 'x', '='].includes(t) || seen.has(idx(n)) || (!through && zAt.has(idx(n))) || lionAt(r, n) || figureAt(r, n) || (avoid && bad.has(idx(n)))) continue;
           seen.add(idx(n));
           if (t === 'E') exit ??= first ?? d;
           next.push({ s: n, first: first ?? d });
@@ -253,16 +269,21 @@ export function play(seed: number, night: boolean, bot: Bot, tier = 1, site: Sit
   const acts: Act[] = [];
   const sprung: Springer[] = [];
   let tilts = 0; // controls worked at the solar farm
+  let inLine = 0; // turns in step at the dance hall
+  let noticed = 0; // and how often somebody spotted them, at any site
   while (!r.over && acts.length < 400) {
     const slip = bot === 'clumsy' ? dice(seed, `slip${acts.length}`) : null;
     let a = slip && slip.next() < 0.2 ? slip.pick([...DIRS, '.'] as Act[]) : null;
     if (a && a !== '.' && (behindGlass(r, step(r.at, a as Dir)) || trapAt(r, step(r.at, a as Dir)))) a = '.'; // the game asks first, so nobody does that by accident
     a ??= choose(r, bot !== 'reckless');
     acts.push(a);
-    for (const e of act(r, a)) if (e.t === 'sprung') sprung.push(e.by);
+    const ev = act(r, a);
+    if (r.dance?.inStep) inLine++;
+    noticed += ev.filter((e) => e.t === 'spotted').length;
+    for (const e of ev) if (e.t === 'sprung') sprung.push(e.by);
       else if (e.t === 'tilted' || e.t === 'boxon' || e.t === 'boxoff') tilts++;
   }
-  return { r, acts, sprung, tilts };
+  return { r, acts, sprung, tilts, inLine, noticed };
 }
 
 /** Whether zombies have every way to the road shut. Sleepers don't count: one hit moves them. */
@@ -281,10 +302,13 @@ function measure({ site, tier, night }: Case, N: number) {
     let shut = 0;
     const by: Springer[] = [];
     const worked = new Map<Raid, number>();
+    const steps = { in: 0, seen: 0 };
     const all = Array.from({ length: N }, (_, i) => {
-      const { r, acts, sprung, tilts } = play(i, night, bot, tier, site);
+      const { r, acts, sprung, tilts, inLine, noticed } = play(i, night, bot, tier, site);
       by.push(...sprung);
       worked.set(r, tilts);
+      steps.in += inLine / N;
+      steps.seen += noticed / N;
       const again = newRaid(setupOf(i, night, tier, site));
       if (acts.some((a) => (act(again, a), !again.over && trapped(again)))) shut++;
       return r;
@@ -292,7 +316,7 @@ function measure({ site, tier, night }: Case, N: number) {
     const won = all.filter((r) => r.over === 'left');
     const mean = (f: (r: Raid) => number, l = won) => (l.reduce((s, r) => s + f(r), 0) / (l.length || 1)).toFixed(1);
     const share = (n: number) => String(Math.round((100 * n) / N)).padStart(3);
-    console.log(`${site.padEnd(7)} tier ${tier} ${night ? 'night' : 'day  '} ${bot.padEnd(8)} home ${share(won.length)}%  ever trapped ${share(shut)}%  stock room ${share(all.filter((r) => r.power || (r.key && !r.tiles.includes('K'))).length)}%  stuck ${all.filter((r) => !r.over).length}  turns ${mean((r) => r.turn, all)}  hearts ${mean((r) => r.hp)}  parts ${mean((r) => r.bag.filter((b) => b === 'parts').length)}  food ${mean((r) => r.bag.filter((b) => b === 'food').length)}  scrap ${mean((r) => r.bag.filter((b) => b === 'scrap').length)}${site === 'brewery' ? `  taps ${mean((r) => r.opened.length, all)}  kettle ${share(won.filter((r) => r.gotKettle).length)}%` : ''}${site === 'farm' ? `  worked ${mean((r) => worked.get(r)!, all)}  panel ${share(won.filter((r) => r.gotPanel).length)}%` : ''}${WREN ? `  her step ${share(all.filter((r) => (r.wren ?? 0) > Number(WREN)).length)}%` : ''}  left behind ${share(all.filter(leftBehind).length)}%${by.length ? `  traps by ${(['you', 'zombie', 'roller', 'wheel', 'cumin'] as const).map((w) => `${w} ${(by.filter((o) => o === w).length / N).toFixed(1)}`).join(', ')}` : ''}`);
+    console.log(`${site.padEnd(7)} tier ${tier} ${night ? 'night' : 'day  '} ${bot.padEnd(8)} home ${share(won.length)}%  ever trapped ${share(shut)}%  stock room ${share(all.filter((r) => r.power || (r.key && !r.tiles.includes('K'))).length)}%  stuck ${all.filter((r) => !r.over).length}  turns ${mean((r) => r.turn, all)}  hearts ${mean((r) => r.hp)}  parts ${mean((r) => r.bag.filter((b) => b === 'parts').length)}  food ${mean((r) => r.bag.filter((b) => b === 'food').length)}  scrap ${mean((r) => r.bag.filter((b) => b === 'scrap').length)}${site === 'brewery' ? `  taps ${mean((r) => r.opened.length, all)}  kettle ${share(won.filter((r) => r.gotKettle).length)}%` : ''}${site === 'farm' ? `  worked ${mean((r) => worked.get(r)!, all)}  panel ${share(won.filter((r) => r.gotPanel).length)}%` : ''}${site === 'dance' ? `  in step ${steps.in.toFixed(1)}  spotted ${steps.seen.toFixed(1)}  key ${share(won.filter((r) => r.gotCarKey).length)}%` : ''}${WREN ? `  her step ${share(all.filter((r) => (r.wren ?? 0) > Number(WREN)).length)}%` : ''}  left behind ${share(all.filter(leftBehind).length)}%${by.length ? `  traps by ${(['you', 'zombie', 'roller', 'wheel', 'cumin'] as const).map((w) => `${w} ${(by.filter((o) => o === w).length / N).toFixed(1)}`).join(', ')}` : ''}`);
   }
 }
 

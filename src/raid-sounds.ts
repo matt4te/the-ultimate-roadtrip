@@ -1,6 +1,7 @@
 // Which sounds a turn of a raid makes. It only reads what the rules say happened, and never gives away more than the screen does:
 // a zombie you can't see is silent, and nothing here may look at whether a figure is real.
 import type { Spot } from './rules/camp.ts';
+import { beatAt } from './rules/dance.ts';
 import { lit, pouring, rain, same, steps, tileAt, type Act, type Event, type Raid } from './rules/raid.ts';
 import type { Loop, Sound } from './sounds.ts';
 
@@ -61,7 +62,10 @@ export function turnSounds(r: Raid, a: Act, from: Spot, ev: Event[]): Cue[] {
     const own = EVENTS[e.t];
     if (own) add(own[0], own[1], e.at);
   }
-  if (!moved && a.length === 1 && a !== '.' && !loud.size) add('bump', 0.8);
+  // The whole floor does it at once: a stomp, or a clap
+  if (r.dance && ev.some((e) => e.t === 'song')) add('clank', 0.5);
+  else if (r.dance && !r.over) add(beatAt(r, -1) === '*' ? 'clap' : 'stomp', 0.8, r.tiles.includes('=') ? { x: r.at.x, y: Math.max(3, Math.min(8, r.at.y)) } : r.at);
+  if (!moved && a.length === 1 && a !== '.' && a !== 's' && !loud.size) add('bump', 0.8);
 
   const voice = VOICES.find((v) => loud.has(v));
   const cues: Cue[] = [];

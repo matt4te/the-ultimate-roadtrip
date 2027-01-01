@@ -1,6 +1,7 @@
 // Cumin the dog, once he's yours and comes along on a raid. By day he charges down a straight line and knocks zombies flat. By night he whines when one is near,
 // and only charges for a snack. How he's won over is in src/rules/cumin.ts. Rules only, no visuals.
 import { DIRS, STEP, type Dir, type Spot } from './camp.ts';
+import { dancing } from './dance.ts';
 import { bowlOver, figureAt, standing } from './figures.ts';
 import { HEAR_BARK, lionAt, rollOff } from './lions.ts';
 import { heel, nearYou } from './pal.ts';
@@ -74,10 +75,10 @@ export function charge(r: Raid, d: Dir, ev: Event[]) {
   return true;
 }
 
-/** How scared he is: he hears the ones that are up and about, through any wall. */
+/** How scared he is: he hears the ones that are up and about, through any wall. Those who dance are his friends. */
 function nervesNow(r: Raid): Hound['nerves'] {
   if (!r.night || !houndHere(r)) return 0;
-  const near = Math.min(...r.zombies.filter((z) => z.mood !== 'asleep' && !z.flat).map((z) => steps(z.at, r.at)));
+  const near = Math.min(...r.zombies.filter((z) => z.mood !== 'asleep' && !z.flat && !dancing(r, z)).map((z) => steps(z.at, r.at)));
   return near <= AFRAID ? 2 : near <= UNEASY ? 1 : 0;
 }
 

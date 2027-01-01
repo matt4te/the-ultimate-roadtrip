@@ -35,6 +35,7 @@ import { bringing } from '../talks/bench.ts';
 import { BELT_CARD, CLANKING, CLANKS, PACK } from '../talks/pack.ts';
 import { onCard, speak } from '../wren.ts';
 import { BREWERY_CARD } from '../brewery.ts';
+import { DANCE_CARD } from '../dance.ts';
 import { FARM_CARD } from '../farm.ts';
 import { RIDDEN } from '../rules/wren.ts';
 import { button, el, panel, panelOpen, screenSize, setNight, show, tapSpot } from '../ui.ts';
@@ -476,7 +477,7 @@ export class Town extends Phaser.Scene {
     const { raid: site, shut: closed = '' } = lookOf(trip).street[slot];
     if (!site) return this.say(closed);
     const paid = trip.stash.food >= RAID_FOOD;
-    const about = site === 'farm' ? FARM_CARD[night ? 'night' : 'day'] : site === 'brewery' ? BREWERY_CARD[night ? 'night' : 'day'] : site === 'video'
+    const about = site === 'dance' ? DANCE_CARD[night ? 'night' : 'day'] : site === 'farm' ? FARM_CARD[night ? 'night' : 'day'] : site === 'brewery' ? BREWERY_CARD[night ? 'night' : 'day'] : site === 'video'
       ? night ? "It's dark, and more of them are about. A TV that's on lights up the room, and whoever hears it comes to watch. There's more in the returns bins by night." : "The last video store. Turn on a TV, and every zombie who hears it comes to watch. Don't stand in front of it. Car parts are in the returns bins."
       : site === 'workshop'
       ? night ? "It's dark, and more of them are about. Somebody's traps are all over the floor, but their reflectors shine." : "Lockers full of bike parts, and somebody's traps all over the floor. They work on you, and on zombies."
@@ -497,7 +498,7 @@ export class Town extends Phaser.Scene {
     const wrens = site === 'workshop' ? onCard(trip, night) : null;
     // Moose is always with you by now, and knows what sea lions like. Until you've heard about it in the shop
     const who = pickMate(site, site === 'docks' && !knows(trip, 'heads') && trip.cumin < YOURS ? FISH_HEADS : null);
-    const shut = panel({ gas: 'Gas station', grocery: 'Grocery', cannery: 'Cannery', sawmill: 'Sawmill', docks: 'The docks', museum: 'Film museum', bookstore: 'Bookstore', workshop: 'Bike workshop', video: 'Kindly Rewind', brewery: 'Brewery', farm: FARM_CARD.title }[site],
+    const shut = panel({ gas: 'Gas station', grocery: 'Grocery', cannery: 'Cannery', sawmill: 'Sawmill', docks: 'The docks', museum: 'Film museum', bookstore: 'Bookstore', workshop: 'Bike workshop', video: 'Kindly Rewind', brewery: 'Brewery', farm: FARM_CARD.title, dance: DANCE_CARD.title }[site],
       el('p', { text: about }),
       site === 'grocery' && !trip.wins ? el('p', { text: 'New to this? The gas station is a better place to start.' }) : null,
       el('div', { class: 'notes' },
@@ -505,6 +506,7 @@ export class Town extends Phaser.Scene {
         site === 'sawmill' && !trip.crank ? el('p', { text: "The drawbridge's crank is locked in the office." }) : null,
         site === 'brewery' && !trip.kettle ? el('p', { text: BREWERY_CARD.kettle }) : null,
         site === 'farm' ? el('p', { text: FARM_CARD.panel }) : null,
+        site === 'dance' ? el('p', { text: DANCE_CARD.key }) : null,
         wrens ? el('p', { text: wrens }) : null,
         trip.rested ? el('p', { text: "You're rested: one extra heart." }) : null,
         usesBatteries(trip) ? el('p', { text: 'Fresh batteries are in: you see farther.' }) : null,

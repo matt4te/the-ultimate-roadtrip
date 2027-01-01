@@ -95,6 +95,21 @@ button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px
 .rain.pours i.pour.past { opacity: .25; }
 .rain.pours i.now { outline-color: #fff6dc; }
 
+/* The dance hall: what's on, and the next four steps, the first in gold */
+.readouts .beats { margin: 0 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 4px 6px 4px 14px; border-radius: 12px; background: var(--deep); font-size: 15px; font-weight: 800; }
+.beats b { white-space: nowrap; }
+.beats div, .song div { display: flex; gap: 4px; align-items: center; }
+.beats i, .song i { display: flex; align-items: center; justify-content: center; gap: 4px; min-width: 34px; height: 32px; border-radius: 8px; background: rgba(255, 246, 220, .14); font-style: normal; }
+.beats i.now { min-width: 76px; padding: 0 6px; background: var(--gold); color: var(--ink); }
+.beats canvas, .song canvas { width: 24px; height: 24px; }
+.do.dance { background: #58b7ad; }
+.song { margin: 8px 0; padding: 8px 10px; border-radius: 12px; background: rgba(47, 38, 53, .09); }
+.song p { display: flex; justify-content: space-between; margin: 0 0 6px; }
+.song i { flex: 1 1 0; min-width: 0; background: var(--gold); }
+.song i.clap { background: #58b7ad; }
+@media (max-height: 639px) { .beats i { height: 26px; } .beats canvas { width: 20px; height: 20px; } .readouts .beats { padding-block: 3px; } } /* more room for the board */
+@media (max-width: 359px) { .readouts .beats { padding-left: 10px; font-size: 14px; gap: 4px; } .beats i.now { min-width: 70px; } .beats i { min-width: 30px; } }
+
 /* On the ride to a new town */
 .ride .strip { height: 98px; font-size: 17px; }
 .ride .strip.long { font-size: 15px; }

@@ -368,6 +368,10 @@ Bend's two upgrades: bat + scrap makes your hits quiet, and rod + part gives one
 **The solar farm: move the shade.** Each row of panels tilts one of two ways, and you see where the shade will land before you do it. Dozing zombies shuffle over to the new shade, and only notice you if you're right beside them. At night the humming power boxes are the warm spots, and you switch them on and off. The panel is in a shed at the far end, with a crowd asleep in its shade.
 
 **The dance hall: act like one of them.** It's at the county fair. A jukebox plays a line dance, and the zombies do the steps. The dance floor lies between you and the coat check. The steps repeat in a short pattern, by turns and never by rhythm, and the next four are always shown. In step nobody notices you, but the dance decides where you go. Step out whenever you like, and the ones beside you notice. One scrap in the jukebox changes the song, and with it the steps. At night the floor is fuller and the loot is better. Cumin can't dance, and is having the best night of his life.
+- **Claps** (Matt, 2026-12-31): some steps are a clap, and on a clap you can move one tile any way and nobody notices. So the line is the slow, safe way, and breaking out is quick and seen. A step into something solid is a stamp, and counts.
+- **Playing it:** on the floor, Wait becomes Dance and does the next step. Swiping that way does the same.
+- **The music is loud:** dancers only hear what's within 3 steps. One who loses you goes back to dancing.
+- **Three songs of 6 steps:** side to side, up and back, and round in a square. You see the next song's steps before you pay.
 
 **Burns' shop.**
 - **A foil blanket,** gear that lasts: spread it out, and the first zombie to reach it lies down for a nap until something makes a noise. In Burns they come to it by themselves, for shade or for warmth. In later towns you lead one onto it.

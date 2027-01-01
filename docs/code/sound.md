@@ -26,7 +26,7 @@ Something that goes on is a line in `LOOPS`. A scene names its own with `ambienc
 Buttons made with `el()` or `button()`, and every `tapSpot()`, make the tap by themselves.
 
 ## Music
-Steel strings, which Matt picked over nylon and an old electric. There are four moods in `TUNES`, `camp`, `town`, `raid` and `ride`, each with a tune for the day and one for the night. The title screen has the ride's, and the map the town's. The intro has none.
+Steel strings, which Matt picked over nylon and an old electric. There are four moods in `TUNES`, `camp`, `town`, `raid` and `ride`, each with a tune for the day and one for the night. The dance hall's jukebox has one for each song, `song0` to `song2`, the same day and night, and `playSong()` in `Raid.ts` changes them. Its steps are the sounds `stomp` and `clap`, once a turn, never to the music's beat. The title screen has the ride's, and the map the town's. The intro has none.
 - **A scene names its music** with `music('camp', night)` in `create()`, or `music(null)` for none. It isn't tied to the scene: it goes on until another scene asks for something else, so nothing breaks off if both ask for the same. A change fades, and the new one waits two seconds.
 - **It only knows day from night.** Never pass it anything about a raid, or it could give away a zombie you can't see.
 - **So it doesn't wear thin:** a tune is a few parts, and each time through takes another way through them (`ways`), with bars that can go more than one way, a few notes left out and a hand that's never quite even. Then it's quiet for a while (`rest`). Going away and back picks up at the start of the part you were in.

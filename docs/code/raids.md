@@ -151,6 +151,25 @@ Agreed with Matt on 2026-12-30, after he found raids too easy and hearts worth n
 - **Any change to its rules has to raise `RAID_RULES`** once it has shipped.
 - Practice links: `&at=raid&site=farm&town=burns`, `&time=night`, `&tier=2`. `&seed=0&did=NNWWW`, then up, works the first control, by day or by night. `&time=night&seed=0&did=NNWWWWNNNNNNNESSSSES`, then down, turns off the last box. `&seed=0&with=moose&tier=1&did=NWWWNEEEENEESWWWWWWWWNNNNNNEEENNEEESSS....NEW.EWEW....E...E.....EEEEEENNWW`, then up: the panel.
 
+**The dance hall**, in Burns. Rules in `src/rules/dance.ts`, art and words in `src/dance.ts`, the row of steps in `src/beats.ts`. `check.ts` loads the words, so anything that touches the page stays in `beats.ts`.
+- **A song** is 6 steps in `SONGS`, a way to go or a clap (`*`), and ends where it began, so the line alone never gets you across. `r.dance` has the `song`, the `beat` that comes next, and whether what you just did was `inStep`. One step a turn, for everyone at once. The next `SHOWN` (4) are always on screen.
+- **In step** (the act `s`, or going the step's way): nobody notices you, whichever way they look, except one that's already after you. With something in the way you stamp on the spot, and that counts.
+- **Out of step** every dancer right beside you, after the step, notices. Those are the red tiles (`minds()`). `unminded()` is where you'd be in step, and nothing is red there.
+- **On a clap** any move counts as in step. Only hitting somebody is noticed.
+- **Dancers** (`dances`) each have a `slot`, where they stand as the song starts. They all move alike, so two never collide. One that's blocked stamps, and falls in again where it is (`fallIn()`). One that loses you walks back to the floor (`backInLine()`), and on its way only notices who's right beside it.
+- **The music:** dancers hear nothing from farther than `HEAR_DANCING` (3) steps, however loud. The others hear as always.
+- **The jukebox** (`j`) takes one scrap from the bag and starts the next song. Nobody steps or minds you that turn. Walking into it costs nothing and shows both songs (`askSong()`). In `&did=`, walking into it pays.
+- **The coat check** (`q`) has the car key and 2 parts. `hallFair()` checks that you can get to it, to the jukebox and to the floor.
+- **At night** there are more dancers. The floor lights itself.
+- **Moose** isn't minded. **Cumin** dances, badly, and isn't afraid of dancers at night (`nervesNow()`).
+- **Any change to its rules has to raise `RAID_RULES`** once it has shipped.
+- Practice links: `&at=raid&site=dance&town=burns`, `&time=night`, `&tier=2`. `&seed=3&did=E.NNN`, then up: you're in the line. `&seed=3&did=E.NNNNNNNNNN`, then left: the coat check. `&seed=3&did=E.NWEENNEE`, then down: the jukebox, without a scrap.
+
+**For whoever builds the SUV.** The trip doesn't remember the key yet, so it's there on every raid, and so are its 2 parts. To hook up, as the kettle does:
+- a flag on the trip, and one in the raid's setup, so that the key and its parts are only in the coat check until you have it. `HALL.COATS_BARE` is what it says after that.
+- `comeBack()` saves it from `r.gotCarKey`, only if you made it out, and counts a raid with nothing but the key as a good one.
+- the milestone, and an option for practice links. Nothing may say that the battery is dead: `check.ts` looks for the words here too.
+
 **Wren**, the teen mechanic, is at the workshop: rules in `src/rules/wren.ts`, words, talks and cards in `src/wren.ts`, art in `src/wren-art.ts`. `trip.wren` is how far you've got: 0 not met, 1 she gave you the list, 2 her overtime is done, 3 (`RIDDEN`) the bike is finished, and she's at your camp ("Wren at camp" in `foundations.md`): a raid begun after that has her as `moved`, and the bench is empty. `setOut()` puts it in the raid as `wren`, and she's `r.maker`. A raid without it has no `maker`.
 - `addWren()` runs once a layout is fair, and moves nothing. On the third visit it finds her line (`lineOut()`), past one cart and one trap at least, that can always be cleared. Without such a line, another layout is tried.
 - **One step a raid**, at the right time of day (`isDue()`): 0 by day, 1 by night, 2 by day. `wrenTurn()` comes after everyone else in a turn, and before `trapsTurn()`. She's in nobody's way, and nothing can hurt her.
@@ -421,5 +440,15 @@ The solar farm, on 31 December 2026, with `npm run sim 150 farm`, and 100 raids 
 | Poles, controls left alone | 72% to 93% | 67% to 83% | the same | 2% to 32% |
 
 They bring home about 4.6 scrap, 1 part by day and 1.6 by night with the bat. **Tilting is worth its turn**, unlike Bend's taps: with the bat, careful bots bring the panel home about 9 times in 10 by day with it and 3 in 10 without, and are done 45 turns sooner. By night it's 3 in 4 against 2 in 5. One control per raid is usually enough. At 90 to 115 turns it's longer than Bend's raids (55 to 90). Every other raid came out exactly as before.
+
+The dance hall, on 31 December 2026, with 30 raids per case, so give or take 10 points. `LINE=none` makes bots ignore the line. How many get home on tiers 1 and 2, the lowest and highest of day and night:
+
+| Hand and line | Careful | Clumsy | Reckless |
+|---|---|---|---|
+| Bat | 97% to 100% | 80% to 93% | 27% to 70% |
+| Bat, never in line on purpose | 67% to 93% | 53% to 63% | 27% to 70% |
+| Poles | 83% to 100% | 47% to 77% | 43% to 57% |
+
+**Dancing pays**, for careful and clumsy ones alike. They take 55 to 75 turns, 13 to 18 of them in step, and bring home about 1.8 parts by day and 2.2 by night, counting the coat check's 2. Careful ones have the key 93% to 100% of the time.
 
 **Bots do far better than people.** They know every rule and see every zombie. When they got home about half the time, Matt never did. Trust what he says over these numbers, and use them to compare one version with another.

@@ -9,7 +9,7 @@ export const REACH = 3; // steps
 export const canCast = (r: Raid, s: Spot) => {
   const t = tileAt(r, s);
   const far = steps(r.at, s);
-  return r.casts > 0 && !r.over && !r.bare.includes(idx(s)) && (t === 'A' || behindGlass(r, s) || upHigh(r, s) ? far >= 1 : searchable(t) && t !== 'P' && t !== 'k' && t !== 'd' && far >= 2) && far <= REACH && clearLine(r, r.at, s);
+  return r.casts > 0 && !r.over && !r.bare.includes(idx(s)) && (t === 'A' || behindGlass(r, s) || upHigh(r, s) ? far >= 1 : searchable(t) && t !== 'P' && t !== 'k' && t !== 'd' && t !== 'q' && far >= 2) && far <= REACH && clearLine(r, r.at, s);
 };
 
 /** Reels in the first thing from there, as if you'd searched it. With nothing in it, or no room for it, that takes no turn and no cast, as searching doesn't. Out of the vending machine, or off a high shelf, comes all of it, for no heart, even on your last one. */
