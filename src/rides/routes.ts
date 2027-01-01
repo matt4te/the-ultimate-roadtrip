@@ -5,7 +5,9 @@ import { paintHitchhiker, paintSign as paintBoard } from '../hitchhiker-art.ts';
 import { dice } from '../rules/dice.ts';
 import { gapAt, lineAt, stretches, trickAt, windAt, type Road } from '../rules/drive.ts';
 import type { Trip } from '../rules/trip.ts';
+import { towed } from '../rules/still.ts';
 import type { Loop } from '../sounds.ts';
+import { paintTowedBehind } from '../still-art.ts';
 import { wetPalette } from '../towns/aberdeen-art.ts';
 import { GREEN, hillPalette } from '../towns/astoria-art.ts';
 import { desertPalette, paintStars, peak, ponderosa, sage } from '../towns/bend-art.ts';
@@ -38,7 +40,7 @@ export type Route = {
   loops: (at: number, moving: boolean) => Loop[];
   colors: (z: number) => Palette;
   /** You, from behind: the last picture is Moose looking round at you, and it steps through the others as you go. */
-  you: { pics: string[]; size: number; foot: number };
+  you: { pics: string[]; size: number; foot: number; /** What the car pulls, drawn at the same size, and whether there's a fire in it. */ tow?: { pic: string; foot: number; fire: boolean } };
   /** Holes from here on show what's under the road. */
   through: (z: number) => boolean;
   /** Whatever else changes on the way. `aside`: how far the sky has moved over, `clock`: ms so far. */
@@ -110,7 +112,9 @@ function frames({ paint, add, PX, night }: Kit, from: number, to: number) {
 function car({ paint, PX, trip, night }: Kit, p: Palette): Route['you'] {
   const size = (PX * 270) / 100;
   const [wide, tall] = trip.fitted.includes('sidecar') ? [168, 154] : [136, 114]; // room for Wren
-  return { size: 1 / 1.1, foot: (tall - 10) / tall, pics: [false, true].map((looks) => paint(`drive-car-${looks}`, sheet(wide, tall, size * 1.1, (g) => (g.translate(wide / 2, tall - 10), paintBehind(g, p, trip, night, looks))))) };
+  const how = towed(trip);
+  const tow = how ? { fire: how.fire, foot: 74 / 82, pic: paint('drive-towed', sheet(76, 82, size * 1.1, (g) => (g.translate(38, 74), paintTowedBehind(g, p, how)))) } : undefined;
+  return { tow, size: 1 / 1.1, foot: (tall - 10) / tall, pics: [false, true].map((looks) => paint(`drive-car-${looks}`, sheet(wide, tall, size * 1.1, (g) => (g.translate(wide / 2, tall - 10), paintBehind(g, p, trip, night, looks))))) };
 }
 
 // ---- To Aberdeen: down the coast by bike, until it rains ----

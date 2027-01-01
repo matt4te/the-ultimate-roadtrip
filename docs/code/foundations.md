@@ -107,7 +107,8 @@ In Bend Wren builds it at camp from the brewery's kettle, and it makes food into
 - **Files:** the panels are in `src/still.ts`, the pictures in `src/still-art.ts`, the words in `src/talks/still.ts`. What's said at camp once the car runs is `camp.running` in the town's file, and in `src/wren.ts` for her.
 - **The surprise:** nothing before it's built may say what the kettle is for: not `KETTLE_WORDS`, `src/brewery.ts` or the list of milestones. `check.ts` looks for it.
 - `partsToGo()` in `src/rules/bike.ts` counts its parts in Bend, and `scripts/economy.ts` its parts and food.
-- It isn't on the rides, the map or the title screen yet.
+- **On the road:** `towed()` in `src/rules/still.ts` says how it is on a trip (`fire`, `full`), or null before it's built. Everything that draws it away from camp asks that, so a kettle on its own never shows there. In `src/still-art.ts`, `paintTowed()` is the side view: call it right before `paintCar()`, in the same place. It reaches `TOW_BACK` behind the middle of the car. `paintTowedBehind()` is the one for driving, and `puff()` one puff. `carload()` (the title screen and the scenes to tap through) makes the car smaller and moves it to the right until both fit, and gives back where it ended up.
+- **While you drive** it's `tow` in the route's `you`, and `trailer` in `Drive.ts`: lower than the car, since it's nearer to you, so everybody's heads show over it. It swings out as you steer and jolts a moment after the car. The rules don't know about it: the car is as wide as ever, and nothing touches it.
 - **Practice links**, with `?at=camp&town=bend`: `&kettle&parts=3&food=9` from the start. `&still` for one that's empty, `&still=brewing`, `&still=ready` (nothing poured yet), `&still=done` for the car running, `&jars=1` to `4` for that with fuel, and `&call=fuel` for Dad's call. In Burns it's done, unless a link says otherwise.
 
 ## Packing
@@ -206,7 +207,7 @@ Only to look at, by the tent where `fire` is true in `TOWNS`: lit at night, and 
 
 ## The map
 - `src/scenes/Map.ts`, painted by `src/map-art.ts`. The open road leads there. It isn't a `place` in the save: closing the game on the map brings you back in town.
-- Towns are in `src/rules/journey.ts` by their real latitude and longitude, and the coasts and roads are drawn from the same, so a new town lands where it belongs. The close-up shows the town you're in and the next one: `projection()` decides that. The road past the next one fades out (`FADES`). Once the next one is inland, as Portland is, it moves east, and it zooms out if the two are far apart north to south, as Portland and Bend are. The land is drawn down to 42° north and out to 118.5° west: past the Cascades it's sagebrush.
+- Towns are in `src/rules/journey.ts` by their real latitude and longitude, and the coasts and roads are drawn from the same, so a new town lands where it belongs. The close-up shows the town you're in and the next one: `projection()` decides that. The road past the next one fades out (`FADES`). Where the next one is a long way east, as Burns is from Bend, you're at the left and it's at the right. Once the next one is inland, as Portland is, it moves east, and it zooms out if the two are far apart north to south, as Portland and Bend are. The land is drawn down to 42° north and out to 118.5° west: past the Cascades it's sagebrush.
 
 ## Input
 `src/swipe.ts`: a swipe is a step, and holding it keeps walking. Bumping into something lets go of it, so you never use a thing twice by accident. In camp, a tap on the tent, the radio, the road sign, Moose, Cumin or his ball uses it from anywhere.

@@ -1,21 +1,47 @@
-// The hatchback on the road, with everybody in it, for the rides from Portland on and the title screen: you at the wheel, Moose beside you, Cumin on his bed with his head out of the window, and Wren up on the sidecar. Whoever hasn't joined isn't there.
+// The hatchback on the road, with everybody in it, for the rides from Portland on and the title screen: you at the wheel, Moose beside you, Cumin on his bed with his head out of the window, and Wren up on the sidecar. Whoever hasn't joined isn't there. The still comes along behind, once it's built.
 import type Phaser from 'phaser';
 import { box, dot, line, paintHero, paintMoose, sheet, type Palette } from '../art.ts';
 import { cuminHead } from '../cumin-art.ts';
 import { helmetOn } from '../rules/bike.ts';
 import { YOURS } from '../rules/cumin.ts';
 import { WON_OVER } from '../rules/moose.ts';
+import { towed } from '../rules/still.ts';
 import { RIDDEN } from '../rules/wren.ts';
 import type { Trip } from '../rules/trip.ts';
+import { paintTowed, paintTowedWheel, puff, TOW_BACK, TOW_TOP, TOW_WHEEL } from '../still-art.ts';
 import { paintCar } from '../towns/aberdeen-art.ts';
 
 const SIZE = 7.4; // how big it's drawn
+const FRONT = 52; // how far it reaches ahead of its middle
 
-/** Stands with its wheels on `y`. `size`: smaller, where there isn't room for Wren above it. `roll()` turns the wheels, by as far as the road went by. */
+/** Stands with its wheels on `y`. `size`: smaller, where there isn't room for Wren above it. With the still behind it, it's farther to the right, and smaller if it has to be, so all of it fits: `x` is where it ended up, and `size` how big. `roll()` turns the wheels, by as far as the road went by. */
 export function carload(scene: Phaser.Scene, paint: (key: string, c: HTMLCanvasElement) => string, trip: Trip, night: boolean, p: Palette, x: number, y: number, size = 1) {
+  const tow = towed(trip);
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (tow) {
+    const w = scene.scale.width;
+    size = Math.min(size, (w * 0.94) / ((TOW_BACK + FRONT) * SIZE));
+    x = Math.max(x, w * 0.03 + TOW_BACK * SIZE * size);
+  }
   const CAR = SIZE * size;
   const riding = trip.wren === RIDDEN && trip.fitted.includes('sidecar');
   const rider = scene.add.container(x, y);
+  const turning: { pic: Phaser.GameObjects.Image; r: number }[] = [];
+  if (tow) {
+    const still = scene.add.container(0, 0);
+    still.add(scene.add.image(0, 0, paint('towed', sheet(TOW_BACK, 80, CAR, (g) => {
+      g.translate(TOW_BACK, 74);
+      paintTowed(g, p, tow);
+    }))).setOrigin(1, 74 / 80));
+    const wheel = scene.add.image(TOW_WHEEL.x * CAR, TOW_WHEEL.y * CAR, paint('towed-wheel', sheet(20, 20, CAR, (g) => paintTowedWheel(g, p))));
+    still.add(wheel);
+    rider.add(still);
+    turning.push({ pic: wheel, r: 9.6 });
+    if (!calm) {
+      scene.tweens.add({ targets: still, y: -0.9 * CAR, duration: 230, yoyo: true, repeat: -1, ease: 'Sine.inOut' }); // it has bumps of its own
+      if (tow.fire) scene.time.addEvent({ delay: 420, loop: true, callback: () => rider.addAt(puff(scene, TOW_TOP.x * CAR, TOW_TOP.y * CAR, 3.5 * CAR, -(14 + Math.random() * 16) * CAR, -(16 + Math.random() * 10) * CAR), 0) });
+    }
+  }
   rider.add(scene.add.image(0, 0, paint('driving', sheet(140, 136, CAR, (g) => {
     g.translate(70, 124);
     // The bike, on the back, over the end of the bed
@@ -47,6 +73,7 @@ export function carload(scene: Phaser.Scene, paint: (key: string, c: HTMLCanvasE
   }));
   const wheels = [-30, 31].map((at) => scene.add.image(at * CAR, -9.5 * CAR, hub));
   rider.add(wheels);
+  for (const pic of wheels) turning.push({ pic, r: 9.5 });
   // Cumin, once he's yours and has his bed
   if (trip.cumin >= YOURS && trip.fitted.includes('seat')) {
     const dog = scene.add.image(-28.5 * CAR, -42 * CAR, paint('dog-head', sheet(44, 44, CAR * 0.78, (g) => {
@@ -57,5 +84,5 @@ export function carload(scene: Phaser.Scene, paint: (key: string, c: HTMLCanvasE
     scene.tweens.add({ targets: dog, y: dog.y - 9, angle: { from: -5, to: 4 }, duration: 520, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
   }
   scene.tweens.add({ targets: rider, y: rider.y - 5, duration: 170, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
-  return { rider, roll: (step: number) => { for (const s of wheels) s.rotation += step / (9.5 * CAR); } };
+  return { rider, x, size, roll: (step: number) => { for (const { pic, r } of turning) pic.rotation += step / (r * CAR); } };
 }

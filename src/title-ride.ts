@@ -38,7 +38,10 @@ export function titleRide(scene: Phaser.Scene, trip: Trip | null, night: boolean
     })).setOrigin(70 / 170, 70 / 80);
     return { moves: false, roll: () => {}, front: null };
   }
-  if (car) return { moves: true, ...carload(scene, paint, trip, night, p, x, y, 0.56), front: { x: 200, up: 95 } };
+  if (car) {
+    const load = carload(scene, paint, trip, night, p, x, y, 0.56);
+    return { moves: true, roll: load.roll, front: { x: load.x - x + 200, up: 95 } };
+  }
 
   // By bike, with Moose in the basket once he has joined
   const BIKE = 4.6;

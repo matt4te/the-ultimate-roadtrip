@@ -16,7 +16,7 @@ import { CHOICES, CLOTH, HAIR, HEROES, offered, PANTS_COLORS, PARTS, PIECES, rea
 import { allDone, canFinish, canPack, endOfTheRoad, goalsDone, hasOpened, milestones, pack, roadOpen } from '../src/rules/milestones.ts';
 import { play, withWren } from './bot.ts';
 import { EXTRA_CASTS, foamNews, giftWaits, hasBench, haveOf, make, MAX_GADGETS, onBench, pairOf, recipeFor, RECIPES, recipeState, shortOf, STUFF, takeGift } from '../src/rules/bench.ts';
-import { BREW_FOOD, brew, buildStill, FIRST_FOOD, pour, shelfFull, STILL_PARTS, stillState } from '../src/rules/still.ts';
+import { BREW_FOOD, brew, buildStill, FIRST_FOOD, pour, shelfFull, STILL_PARTS, stillState, towed } from '../src/rules/still.ts';
 import { KETTLE_WORDS, STILL_WORDS } from '../src/talks/still.ts';
 import { BREWERY, BREWERY_CARD, KETTLE, ON_KETTLE } from '../src/brewery.ts';
 import { FARM, FARM_CARD, PANEL } from '../src/farm.ts';
@@ -3361,6 +3361,9 @@ for (const [mood, { day, night }] of Object.entries(TUNES))
   assert(brew(home) === null && pour(home) === null, 'a kettle is only a kettle');
   const built = buildStill(home)!;
   assert.deepEqual([stillState(built), built.stash.parts, built.friends.wren.built, buildStill(built)], ['idle', 1, home.half, null]);
+  // On the road, nothing shows before it's built, and once the car runs the fire never goes out
+  assert.deepEqual([bare, home, built].map(towed), [null, null, { fire: false, full: 0 }], 'a kettle stays at camp');
+  assert.deepEqual([{ ...built, brewing: built.half }, { ...built, fueled: true }, { ...built, fueled: true, brewing: built.half, half: built.half + 1 }].map((t) => towed(t)!.fire), [true, true, true]);
   assert.deepEqual([partsToGo(home) - partsToGo(built)], [STILL_PARTS], 'the shop knows you need them');
   assert.equal(partsToGo({ ...home, town: 5 }), partsToGo({ ...built, town: 5 }));
   // The first brew: 6 food, until the next half-day, however that comes. Then the car runs, for good

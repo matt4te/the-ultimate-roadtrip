@@ -9,8 +9,10 @@ import { HOME, miles, placeAfter, TOWNS, type Place } from '../rules/journey.ts'
 import { postcard } from '../rules/postcards.ts';
 import { hasOpened, roadOpen } from '../rules/milestones.ts';
 import { canRide, partsFetch, partsKept, ride, waitsForTown } from '../rules/travel.ts';
+import { towed } from '../rules/still.ts';
 import { saveTrip, theTrip, whereYouAre } from '../save.ts';
 import { music } from '../sound.ts';
+import { paintTowed, puff, TOW_BACK, TOW_TOP } from '../still-art.ts';
 import { paintCar } from '../towns/aberdeen-art.ts';
 import { LOOKS } from '../towns/index.ts';
 import { dealPostcard } from '../postcards.ts';
@@ -49,7 +51,7 @@ export class RoadMap extends Phaser.Scene {
     const { at } = projection(x, y, fw, fh, trip.town);
     const spot = (t: Place) => at(t.lat, t.lon);
     const next = placeAfter(trip.town);
-    const near: Place[] = [...TOWNS.slice(0, trip.town + 1), ...(next ? [next] : [])].filter((t) => spot(t)[1] > y + 20 * u); // the ones after that stay a surprise
+    const near: Place[] = [...TOWNS.slice(0, trip.town + 1), ...(next ? [next] : [])].filter((t) => spot(t)[1] > y + 20 * u && spot(t)[0] > x); // the ones after that stay a surprise
     const [hx, hy] = spot(here);
     const [rx, ry] = spot(TOWNS[1]); // where it rains
     const paint = (key: string, c: HTMLCanvasElement) => {
@@ -72,15 +74,19 @@ export class RoadMap extends Phaser.Scene {
     })));
     if (cloud) this.tweens.add({ targets: cloud, x: cloud.x + 8 * u, duration: 2600, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
     const driving = trip.town > 0 && trip.car >= CAR_JOBS.length;
-    const bike = this.add.image(hx + (driving ? 42 : 34) * u, hy - 4 * u, paint('rider', driving ? sheet(130, 144, 0.5 * u, (g) => {
-      g.translate(60, 122); // room for Wren, up on the sidecar
+    const tow = driving ? towed(trip) : null;
+    const behind = tow ? TOW_BACK : 60; // how far the picture reaches behind the middle of the car
+    const bike = this.add.image(hx + (tow ? 77 : driving ? 42 : 34) * u, hy - 4 * u, paint('rider', driving ? sheet(behind + 70, 144, 0.5 * u, (g) => {
+      g.translate(behind, 122); // room for Wren, up on the sidecar
+      if (tow) paintTowed(g, p, tow);
       paintCar(g, p, trip.car, trip.fitted, undefined, true);
     }) : sheet(60, 70, 0.8 * u, (g) => {
       g.translate(30, 40);
       paintBike(g, p, REPAIRS.length);
       paintMooseInBasket(g, p);
-    }))).setOrigin(0.5, driving ? 95 / 144 : 0.5);
+    }))).setOrigin(driving ? (behind + 5) / (behind + 70) : 0.5, driving ? 95 / 144 : 0.5);
     this.tweens.add({ targets: bike, y: bike.y - 4 * u, duration: 500, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
+    if (tow?.fire && !matchMedia('(prefers-reduced-motion: reduce)').matches) this.time.addEvent({ delay: 900, loop: true, callback: () => puff(this, bike.x + (TOW_TOP.x - 5) * 0.5 * u, bike.y + (TOW_TOP.y + 27) * 0.5 * u, 1.8 * u, -(4 + Math.random() * 7) * u, -14 * u) });
 
     // ---- What there is to tap: the towns ----
     show(...near.map((t) => {

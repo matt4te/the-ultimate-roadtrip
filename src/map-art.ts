@@ -40,14 +40,21 @@ const WOODS: [number, number][] = [
 ];
 /** Past the mountains it's dry, and there's sagebrush instead. */
 const SAGE: [number, number][] = [[45.4, -121.15], [45.2, -120.95], [44.95, -120.8], [44.7, -120.85], [44.45, -120.75], [44.2, -120.8], [43.9, -121.05], [43.8, -120.7], [45.45, -120.6], [44.1, -120.4], [43.6, -121.3], [44.9, -120.4],
-  [43.95, -120.2], [43.45, -120.7], [43.35, -120.1], [43.85, -119.7], [43.3, -119.5], [44.05, -119.3], [43.85, -118.75], [43.35, -118.8], [44.3, -119.8], [43.1, -119.2], [42.95, -120.4], [43.6, -118.4]];
+  [43.95, -120.2], [43.45, -120.7], [43.35, -120.1], [43.85, -119.7], [43.3, -119.5], [44.05, -119.3], [43.85, -118.75], [43.35, -118.8], [44.3, -119.8], [43.1, -119.2], [42.95, -120.4], [43.6, -118.4],
+  [42.72, -119.65], [42.5, -118.65], [42.35, -120.25], [42.62, -120.95], [42.2, -119.3], [44.95, -119.65], [44.62, -119.15], [44.75, -118.45], [45.25, -118.8]];
 
 /** Fits the map to a frame, with the town you're in (by its place in TOWNS), the next one, and the sea around them. */
 export function projection(x: number, y: number, w: number, h: number, town: number): { at: Project; k: number } {
   // What's in the middle
   const next = placeAfter(town) ?? TOWNS[town];
+  const apart = (next.lon - TOWNS[town].lon) * NARROW;
+  if (apart > 1.2) { // a long way east: you on the left, and it on the right, with room for its name
+    const [left, right] = [0.14, 0.7];
+    const k = Math.min(h / 1.6, (w * (right - left)) / apart);
+    return { k, at: (lat, lon) => [x + w * left + (lon - TOWNS[town].lon) * NARROW * k, y + h * 0.5 - (lat - (TOWNS[town].lat + next.lat) / 2) * k] };
+  }
   const north = town ? (TOWNS[town].lat + next.lat) / 2 : 47.42;
-  const west = next.lon > -123.2 ? next.lon - (next.lon > -122 ? 0.55 : 0.43) : -123.98; // the coast, until the road goes inland. Then there's room for the names of both
+  const west = next === TOWNS[town] ? next.lon + 0.35 : next.lon > -123.2 ? next.lon - (next.lon > -122 ? 0.55 : 0.43) : -123.98; // the coast, until the road goes inland. Then there's room for the names of both
   const k = Math.min(h / Math.max(1.6, Math.abs(TOWNS[town].lat - next.lat) + 0.6), w / (2.05 * NARROW)); // farther out when the next one is a long way north or south
   return { k, at: (lat, lon) => [x + w * 0.5 + (lon - west) * NARROW * k, y + h * 0.5 - (lat - north) * k] };
 }

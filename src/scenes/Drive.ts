@@ -2,6 +2,7 @@
 // You've already arrived, as far as the save knows. What you found goes into it once, at the end or when you skip the rest.
 import Phaser from 'phaser';
 import { paintLoot, paintZombie, sheet } from '../art.ts';
+import { puff } from '../still-art.ts';
 import { face } from '../mates.ts';
 import { driveFrom } from '../practice.ts';
 import { addRain } from '../rain.ts';
@@ -25,6 +26,9 @@ const DEEP = 26; // how quickly things get smaller: at this many meters ahead, t
 const GAIN = 1.5; // how much farther the car goes to the side than your thumb
 const BAND = 7; // meters to each stripe of the ground
 const STANDING = 1000; // the car's place in the pile. What's ahead is under it, and what you've passed is over it
+
+/** The still on its trailer: how many meters behind the car's wheels, and how much bigger that makes it. */
+const TOWED = { back: 1.6, size: DEEP / (DEEP - 1.6) };
 
 const hex = (c: string) => parseInt(c.slice(1), 16);
 /** The road winds. How far to the side it is at `z`, in halves of its width. */
@@ -177,6 +181,11 @@ export class Drive extends Phaser.Scene {
     const stick = (n: number) => void bush.setTexture(weedOf(n)).setScale((ROUND * 0.62) / 120).setVisible(true);
     car.add(bush);
     if (this.bush !== null) stick(this.bush);
+    // The still is between the car and you, so it's lower on the screen. It's only a picture: nothing on the road ever touches it
+    const { tow } = route.you;
+    const UNIT = 2.7 * PX; // one unit of the car's picture
+    const trailer = tow ? this.add.image(w / 2, feet, tow.pic).setOrigin(0.5, tow.foot).setScale(route.you.size * TOWED.size).setDepth(STANDING + TOWED.back) : null;
+    const steam = this.add.container(0, 0).setDepth(STANDING + TOWED.back - 0.1); // its puffs, which move with it
     let glance = 0; // for how long Moose keeps looking back, in ms
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -307,6 +316,13 @@ export class Drive extends Phaser.Scene {
 
       const lean = d.aim + windAt(road, d.at) - d.x;
       car.setPosition(w / 2 + d.x * 0.7 * R, feet - (still ? 0 : Math.abs(Math.sin(this.clock / 85)) * 5 * d.speed) - hop.up).setAngle(Math.max(-5, Math.min(5, lean * 9)));
+      if (trailer) {
+        // It swings out behind as you steer, and gets to every bump a moment after you
+        const swing = Math.max(-1, Math.min(1, lean * 1.6));
+        const jolt = still ? 0 : Math.abs(Math.sin(this.clock / 85 - 1.1)) * 6 * d.speed;
+        trailer.setPosition(w / 2 + d.x * 0.7 * R - swing * 13 * UNIT, feet + (feet - horizon) * (TOWED.size - 1) - jolt - hop.tow).setAngle(swing * 6);
+        steam.setPosition(trailer.x, trailer.y);
+      }
       const pic = glance > 0 ? you.length - 1 : Math.floor(d.at / 9) % (you.length - 1); // a push on the pedals every 9 meters
       you.forEach((o, i) => o.setVisible(i === pic));
       const near = road.halt !== null && d.stop !== 'done' && d.at > road.halt - 90 && d.at <= road.halt;
@@ -322,7 +338,19 @@ export class Drive extends Phaser.Scene {
     const lift = this.add.text(w / 2, words + (horizon - words) * 0.5, HOW_TO.lift, { fontFamily: 'Jost, Futura, sans-serif', fontStyle: '800', fontSize: `${Math.round(w * 0.066)}px`, color: '#ffe9ad', stroke: '#3a2838', strokeThickness: w * 0.014 }).setOrigin(0.5).setDepth(STANDING + 600).setVisible(false);
 
     // ---- What happens ----
-    const hop = { up: 0 };
+    const hop = { up: 0, tow: 0 };
+    /** Up and down again, and the still after it. */
+    const jump = (up: number, duration: number, repeat = 0) => {
+      this.tweens.add({ targets: hop, up: { from: 0, to: up }, duration, yoyo: true, repeat, ease: 'Quad.easeOut' });
+      if (trailer) this.tweens.add({ targets: hop, tow: { from: 0, to: up * 1.2 }, delay: 110, duration: duration * 1.15, yoyo: true, repeat, ease: 'Quad.easeOut' });
+    };
+    if (trailer && tow?.fire && !still) {
+      let n = 0;
+      this.time.addEvent({ delay: 380, loop: true, callback: () => {
+        if (!d.speed && ++n % 5) return; // it takes its time when you stand still
+        steam.add(puff(this, -6 * UNIT, -58 * UNIT, 3 * UNIT, -(8 + Math.random() * 16) * UNIT, -(14 + Math.random() * 10) * UNIT));
+      } });
+    }
     const float = (text: string, color: string) => {
       const t = this.add.text(car.x, feet - 250 * PX, text, { fontFamily: 'Jost, Futura, sans-serif', fontStyle: '800', fontSize: '58px', color, stroke: '#3a2838', strokeThickness: 12 }).setOrigin(0.5).setDepth(STANDING + 600);
       this.tweens.add({ targets: t, y: t.y - 130, alpha: { from: 1, to: 0 }, ease: 'Cubic.easeIn', duration: 1100, onComplete: () => t.destroy() });
@@ -362,7 +390,7 @@ export class Drive extends Phaser.Scene {
           float(e.lost ? `-1 ${e.lost}` : 'Bump!', '#ff9d7a');
           if (!still) {
             this.cameras.main.shake(160, 0.008);
-            this.tweens.add({ targets: hop, up: { from: 0, to: 46 }, duration: 130, yoyo: true, ease: 'Quad.easeOut' });
+            jump(46, 130);
           }
           if (e.lost) {
             const pic = this.add.image(car.x, feet - 170 * PX, FINDS[e.lost]).setScale(PX * 0.55).setDepth(STANDING + 550);
@@ -391,7 +419,7 @@ export class Drive extends Phaser.Scene {
       for (let n = met; n < d.met; n++) if (road.things[n].kind === 'weed') play('rustle', { vol: 0.22 });
       if (route.coughs?.some((at) => from < at && d.at >= at)) {
         play('cough', { vol: 0.5 });
-        if (!still) this.tweens.add({ targets: hop, up: { from: 0, to: 16 }, duration: 65, yoyo: true, repeat: 2 });
+        if (!still) jump(16, 65, 2);
       }
 
       const n = talkAt(road, d.at);

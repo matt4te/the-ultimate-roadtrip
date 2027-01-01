@@ -14,6 +14,10 @@ export const MAX_JARS = 4;
 export type StillState = 'kettle' | 'idle' | 'brewing' | 'ready';
 export const stillState = (t: Trip): StillState | null => (!t.still ? (t.kettle ? 'kettle' : null) : t.brewing === null ? 'idle' : t.half > t.brewing ? 'ready' : 'brewing');
 
+/** What the car pulls wherever it goes, or null before she has built it: a kettle on its own stays at camp, and says nothing about what it's for.
+ *  Once the car runs there's always a fire under it. `full`: the jar, as at camp. */
+export const towed = (t: Trip) => (t.still ? { fire: t.fueled || stillState(t) === 'brewing', full: { kettle: 0, idle: 0, brewing: 0.35, ready: 0.9 }[stillState(t)!] } : null);
+
 export const canBuildStill = (t: Trip) => stillState(t) === 'kettle' && hasBench(t) && t.stash.parts >= STILL_PARTS;
 /** It brings you closer to Wren, like everything she builds. */
 export const buildStill = (t: Trip): Trip | null => (canBuildStill(t) ? { ...builtYou(t), still: true, stash: { ...t.stash, parts: t.stash.parts - STILL_PARTS } } : null);

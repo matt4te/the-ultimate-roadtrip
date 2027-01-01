@@ -102,7 +102,7 @@ export const basin: Way = (scene, trip, night, road, top) => {
   if (!still) scene.tweens.add({ targets: sign, angle: { from: -1.5, to: 1.5 }, duration: 900, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
 
   // ---- The car ----
-  const { rider, roll } = carload(scene, paint, trip, night, p, w * 0.52, deck + 118, Math.min(1, (deck + 118 - top) / (124 * 7.4)));
+  const { rider, roll, x: usual, size: big } = carload(scene, paint, trip, night, p, w * 0.52, deck + 118, Math.min(1, (deck + 118 - top) / (124 * 7.4)));
 
   const pace = { now: 1 }; // of the road
   const to = (targets: object, props: object, duration: number, ease = 'Sine.inOut') => scene.tweens.add({ targets, ...props, duration, ease });
@@ -115,13 +115,13 @@ export const basin: Way = (scene, trip, night, road, top) => {
     him.setX(w * 1.5);
     to(him, { x: manX }, 1700, 'Quad.easeOut');
     to(pace, { now: crawl }, 1700, 'Quad.easeOut');
-    to(rider, { x: w * 0.265, scale: FAR }, 1500);
+    to(rider, trip.still ? { x: w * 0.36, scale: 0.4 / big } : { x: w * 0.265, scale: FAR }, 1500);
   };
   const leave = () => {
     scene.tweens.killTweensOf([him, pace]);
     to(him, { x: -w * 0.6 }, 1900, 'Quad.easeIn');
     to(pace, { now: 1 }, 1400, 'Quad.easeIn');
-    to(rider, { x: w * 0.52, scale: 1 }, 1700);
+    to(rider, { x: usual, scale: 1 }, 1700);
   };
   /** One of his numbers, on its way up. */
   const said = ['6', '7', 'minus', '2', '3', 'bussssss'];
