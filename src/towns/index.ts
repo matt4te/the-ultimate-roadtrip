@@ -1,4 +1,5 @@
 // What each town looks like, and what's said there: one file for each, in the order of TOWNS (src/rules/journey.ts).
+import type { Favor } from '../rules/favors.ts';
 import type { Ctx, Palette } from '../art.ts';
 import type { Item } from '../item-card.ts';
 import type { Person } from '../people.ts';
@@ -33,6 +34,10 @@ export type Lounger = {
   on?: Slot; x: number; y: number;
   /** Who it is, how tall, and what's said when you tap them, in turn. */
   person?: { name: string; tall: number; says: string[] };
+  /** They have a favor to ask, and this is the one (src/rules/favors.ts). Until they've asked, and once that's done, they say what `person` has. */
+  favor?: Favor;
+  /** How wide, if it's more than 64. And music comes from it. */
+  wide?: number; tunes?: true;
   /** Not somebody at all, but a sculpture: it doesn't breathe, and when you tap it, it's painted with `up` for a moment. */
   still?: true;
   /** On (0, 0), up to 64 wide and 34 tall, or `tall`. `up`: a sea lion's head is, to bark at you. */

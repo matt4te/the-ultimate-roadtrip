@@ -282,7 +282,14 @@ Built. Matt decided the details on 2026-12-30:
   - Never being spotted gets a mention, and no loot. On your own, it's the only thing that gets a line.
   - Each slip is one time spotted, even if two zombies see you at once. A figure that lunges in the film museum counts.
   - Moose or Cumin picks what stands out: never spotted, nothing brought home, 2 bites or more, spotted 5 times or more, one bite, very long (130 turns) or short (25), or just fine. After a lost raid they're kind about it. The lines, in `src/talks/recap.ts`, are approved.
-- **Favors:** people in town ask you for something from a raid. The item can only be found once they've asked. After the first raid, a marker shows on the place of whoever has a favor to ask.
+- **Favors:** people in town ask you for something from a raid. The item can only be found once they've asked. After the first raid, a marker shows on the place of whoever has a favor to ask. Built in Portland first, for Matt to try. He agreed to this on 2027-01-01:
+  - Two, one for each raid, and both optional: they never block the road out. The marker shows after your first raid in Portland, won or lost, and again once you have their thing.
+  - The mitten trader wants the right-hand mitten, which somebody in the bookstore is using as a bookmark. Afterwards they're in the sock business, with a washing line of single socks. It pays 3 scrap.
+  - The record trader wants a dynamo from the school's workshop. Afterwards he has a bike that plays records as he pedals. It pays 2 food.
+  - Both are up by day too until it's done, too worried to sleep. After that they nap by day, next to what's new.
+  - The thing shows on its shelf, takes one turn and no room in the bag. If the raid is lost or you miss it, it's there again next time.
+  - First drafts: all the words.
+  - Still to decide, after his playtest: whether the first three towns get them too.
 - **Stopover towns:** short stops with one small challenge for the team you already have. See `docs/JOURNEY.md`.
 - **Packing for a raid:** you pick a few pieces of gear instead of bringing it all. It starts in Bend: see Packing, below.
 - **Supplies for the road** stop going up after Portland, at 16 food and 12 scrap. A town can ask for more as its own gimmick, if it also gives you a way to earn it.
@@ -542,7 +549,7 @@ Burns' two upgrades: bag + string is a drawstring, and the first bite of each ra
 
 **What Boise changes for others** (Claude's). In Twin Falls (8) the launcher could shoot a rope across the canyon, to repair the bridge.
 
-**Ideas from other games, the details** (Claude's, not agreed). 2 or 3 favors a town, tried in Portland first, and "the first raid" meaning the first in each town. All the postcards are on Dad's fridge in the finale.
+**Ideas from other games, the details** (Claude's, not agreed). All the postcards are on Dad's fridge in the finale.
 
 **The cannery's numbers and words** (built, for Matt to try). 8 turns of drizzle, then 4 of downpour. A crate takes 2 turns to pry open, heard 6 steps off. 2 zombies by day and 3 by night, with more as you win. Parts are only in the crates, 1 by day and 2 by night, with now and then one more. Moose can slip into one crate, once, without a sound. If waiting for the rain gets dull, the drizzle gets shorter first.
 

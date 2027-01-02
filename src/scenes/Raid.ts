@@ -52,13 +52,15 @@ import { GADGET_WORDS, ON_RAID as BENCH_ON_RAID } from '../talks/bench.ts';
 import { lookOf } from '../towns/index.ts';
 import { change, practising, saveTrip, theTrip, whereYouAre } from '../save.ts';
 import { Swipes } from '../swipe.ts';
+import { FAVOR_WORDS } from '../favors.ts';
+import { favorAt } from '../rules/favors.ts';
 import { AT_SCHOOL, gradeHer, visit } from '../wren.ts';
 import { paintWrenRiding } from '../wren-art.ts';
 import { button, el, panel, panelOpen, setNight, show } from '../ui.ts';
 
 const STEP_MS = 130;
 const PAUSE = 60; // after each turn, so a held swipe can be stopped
-const NAMES = { food: 'food', scrap: 'scrap', parts: 'bike parts', bottle: 'a bottle', bandage: 'a bandage', fuse: 'a fuse', key: 'the key', crank: 'the crank', kettle: 'the kettle', panel: 'the panel', carkey: 'the car key', string: 'string' };
+const NAMES = { food: 'food', scrap: 'scrap', parts: 'bike parts', bottle: 'a bottle', bandage: 'a bandage', fuse: 'a fuse', key: 'the key', crank: 'the crank', kettle: 'the kettle', panel: 'the panel', carkey: 'the car key', string: 'string', favor: 'it' };
 const TITLES: Record<Site, string> = { gas: 'Gas station', grocery: 'Grocery', cannery: 'Cannery', sawmill: 'Sawmill', docks: 'The docks', museum: 'Film museum', bookstore: 'Bookstore', workshop: 'Bike workshop', video: 'Kindly Rewind', brewery: 'Brewery', farm: FARM_CARD.title, dance: DANCE_CARD.title };
 /** What the lever starts, and the prize in the office. First drafts, like the rest of the words here. */
 const CRANK = {
@@ -144,6 +146,7 @@ export class Raid extends Phaser.Scene {
   private guides: Phaser.GameObjects.GameObject[] = []; // where those beside you would go
   private traps = new Map<number, Phaser.GameObjects.Image>();
   private chalk: Phaser.GameObjects.Graphics | null = null; // where each wheel would go
+  private wanted: Phaser.GameObjects.GameObject[] = []; // what somebody in town asked for, on its shelf
   private solar: Phaser.GameObjects.GameObject[] = []; // the farm's shade or warmth, and beside a control, what it would do
   private worked = 0; // how often you've worked one
   private turned = false; // you did, just now
@@ -207,6 +210,7 @@ export class Raid extends Phaser.Scene {
     this.pouch = false;
     this.coming = [];
     this.chalk = null;
+    this.wanted = [];
     this.solar = [];
     this.prints = [];
     this.stamps = 0;
@@ -324,7 +328,7 @@ export class Raid extends Phaser.Scene {
 
   /** What things are called here: the parts are for whatever the mechanic in this town is working on. */
   private get names() {
-    return { ...NAMES, parts: `${vehicleOf(theTrip()!)} parts` };
+    return { ...NAMES, parts: `${vehicleOf(theTrip()!)} parts`, ...(this.r.favor ? { favor: FAVOR_WORDS[this.r.favor].thing } : {}) };
   }
   /** What's behind the locked doors. */
   private get locked() {
@@ -429,6 +433,7 @@ export class Raid extends Phaser.Scene {
       for (const way of ['front', 'side'] as const)
         for (const how of ['ready', 'on', 'ended'] as const) make(`r-tv-${way}-${how}`, 66, 76, (g) => (g.translate(33, 46), paintTv(g, p, way, how)));
     if (r.tiles.includes('X')) for (const how of ['on', 'used'] as const) make(`r-X-${how}`, 66, 66, (g) => (g.translate(33, 36), paintTank(g, p, how)));
+    if (r.favor) make('r-favor', 60, 60, (g) => (g.translate(30, 30), FAVOR_WORDS[r.favor!].onShelf(g)));
     if (r.tiles.includes('k')) make('r-k-kettle', 66, 76, (g) => (g.translate(33, 46), paintStand(g, p, 'kettle')));
     if (r.dance) {
       make('r-speaker', 66, 76, (g) => (g.translate(33, 46), paintSpeaker(g, p)));
@@ -724,6 +729,8 @@ export class Raid extends Phaser.Scene {
     const { r } = this;
     const off = (s: Spot) => Math.hypot(this.middle(s).x - x, this.middle(s).y - y);
     if (r.cans && off(r.cans.at) <= this.tile * 0.8) return this.aim('rattle');
+    const wanted = favorAt(r);
+    if (wanted !== null && off(spot(wanted)) <= this.tile * 0.6 && (lit(r, spot(wanted)) || FAVOR_WORDS[r.favor!].lamp)) return this.forget(), this.say(FAVOR_WORDS[r.favor!].there);
     const s = [...r.tiles.flatMap((k, i) => (['U', 'T', 'I', 'Y', 'X', 'k', 'w', 'h', 'd', 'j', 'q', 'z'].includes(k) ? [spot(i)] : [])), ...r.traps.filter((o) => !o.sprung).map((o) => o.at)].sort((a, b) => off(a) - off(b))[0];
     if (!s || off(s) > this.tile * 0.8) return this.forget();
     const trap = trapAt(r, s);
@@ -855,6 +862,20 @@ export class Raid extends Phaser.Scene {
       if (r.tiles[i] === 'k' && r.finds[i]?.includes('kettle')) o.setTexture('r-k-kettle').setOrigin(0.5, 46 / 76);
       else if (r.tiles[i] === 'k' && o.texture.key === 'r-k-kettle') o.setTexture('r-k').setOrigin(0.5, 36 / 66);
     }
+  }
+  /** What somebody in town asked for, sticking out of its shelf until you take it. A light on it shows in the dark. */
+  private showFavor() {
+    const at = favorAt(this.r);
+    if (at === null) for (const o of this.wanted.splice(0)) this.tweens.killTweensOf(o), o.destroy();
+    if (at === null || this.wanted.length) return;
+    const { x, y } = this.middle(spot(at));
+    this.wanted = [this.add.image(x, y, 'r-favor').setDepth(1.02 + spot(at).y)];
+    const { lamp } = FAVOR_WORDS[this.r.favor!];
+    if (!lamp) return;
+    const k = this.tile / 50;
+    const light = this.add.circle(x + lamp[0] * k, y + lamp[1] * k, 6 * k, 0xffe9a8).setStrokeStyle(5 * k, 0xffcf73, 0.4).setDepth(50.55);
+    this.wanted.push(light);
+    this.tweens.add({ targets: light, alpha: { from: 1, to: 0.15 }, duration: 700, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
   }
   /** What a tap is good for: every tile its foam would get to. */
   private aboutTap(s: Spot) {
@@ -1493,6 +1514,7 @@ export class Raid extends Phaser.Scene {
     this.showTvs();
     this.showFoam(ms);
     this.showFarm();
+    this.showFavor();
     this.showPrints();
     this.showGadgets(ms);
     if (this.blade && !!r.saw !== this.blade.visible) {
@@ -1570,9 +1592,9 @@ export class Raid extends Phaser.Scene {
   private dock() {
     const { r, p } = this;
     this.hearts.replaceChildren(...Array.from({ length: r.hearts }, (_, i) => el('i', { class: `${i < (r.kit?.coat ?? 0) ? 'coat' : ''} ${i < r.hp ? '' : 'gone'}` })), el('b', { text: `${r.kit?.poles ? 'Poles' : r.bat ? `Bat ${r.bat}` : 'Bat broken'}${r.held ? ` · Chained ${r.held}` : ''}${r.saw ? ` · Saw ${r.saw}` : ''}${this.catNote()}` }));
-    this.dayLine.textContent = `Day ${dayNumber(theTrip()!.half)} · ${r.night ? 'Night' : 'Daytime'}${practising ? ' · practice' : ''}${r.gotCrank ? ' · Crank' : r.key ? ' · Key' : ''}${r.gotKettle ? ' · Kettle' : ''}${r.gotPanel ? ' · Panel' : ''}${r.gotCarKey ? ' · Car key' : ''}${r.gotString ? ` · String ${r.gotString}` : ''}`; // up here, where there's room for it. The crank was behind the key's door, so the key has done its job
+    this.dayLine.textContent = `Day ${dayNumber(theTrip()!.half)} · ${r.night ? 'Night' : 'Daytime'}${practising ? ' · practice' : ''}${r.gotCrank ? ' · Crank' : r.key ? ' · Key' : ''}${r.gotKettle ? ' · Kettle' : ''}${r.gotPanel ? ' · Panel' : ''}${r.gotCarKey ? ' · Car key' : ''}${r.gotString ? ` · String ${r.gotString}` : ''}${r.gotFavor ? ` · ${FAVOR_WORDS[r.favor!].short}` : ''}`; // up here, where there's room for it. The crank was behind the key's door, so the key has done its job
     this.hearts.setAttribute('role', 'img');
-    this.hearts.setAttribute('aria-label', `${r.hp} of ${r.hearts} hearts. ${r.kit?.poles ? 'You have the trekking poles' : r.bat ? `The bat has ${r.bat} hits left` : 'The bat is broken'}${r.key ? `. You have the key to the ${this.locked}` : ''}${r.gotCrank ? '. You have the crank' : ''}${r.gotKettle ? '. You have the kettle' : ''}${r.gotPanel ? '. You have the panel' : ''}${r.gotCarKey ? '. You have the car key' : ''}${r.held ? `. A chain holds you for ${r.held} more turns` : ''}${r.saw ? `. The saw runs for ${r.saw} more turns` : ''}`);
+    this.hearts.setAttribute('aria-label', `${r.hp} of ${r.hearts} hearts. ${r.kit?.poles ? 'You have the trekking poles' : r.bat ? `The bat has ${r.bat} hits left` : 'The bat is broken'}${r.key ? `. You have the key to the ${this.locked}` : ''}${r.gotCrank ? '. You have the crank' : ''}${r.gotKettle ? '. You have the kettle' : ''}${r.gotPanel ? '. You have the panel' : ''}${r.gotCarKey ? '. You have the car key' : ''}${r.gotFavor ? `. You have ${FAVOR_WORDS[r.favor!].thing}` : ''}${r.held ? `. A chain holds you for ${r.held} more turns` : ''}${r.saw ? `. The saw runs for ${r.saw} more turns` : ''}`);
     const sky = rain(r);
     if (sky && this.rainBar) {
       const now = r.turn % (DRIZZLE + POUR);
@@ -2416,7 +2438,7 @@ export class Raid extends Phaser.Scene {
         this.float(e.at, `+ ${this.names[e.what]}`, '#ffd98a');
         const hooked = ev.some((o) => o.t === 'hooked');
         if (hooked && ['food', 'scrap', 'parts', 'bottle'].includes(e.what)) lines.push(`Got one! You reel in ${this.names[e.what]}.${r.casts ? '' : ' That was the last cast.'}`);
-        else lines.push(e.what === 'string' ? BENCH_ON_RAID.FOUND_STRING : e.what === 'kettle' ? BREWERY.FOUND : e.what === 'panel' ? FARM.FOUND : e.what === 'carkey' ? HALL.FOUND : e.what === 'crank' ? "The drawbridge's crank! Now get it out of here." : e.what === 'key' ? this.site === 'museum' ? 'A ring of keys, under a sign: “Please do not feed the prisoners.”' : this.site === 'sawmill' ? 'A key, on a hook. The tag says OFFICE.' : 'You take his key. Employee of the month, too.' : e.what === 'fuse' ? 'A fuse! There was a generator outside.' : e.what === 'bandage' ? 'A bandage. You feel better.' : `You found ${this.names[e.what]}.${r.bare.includes(idx(e.at)) ? '' : " There's more in there."}`);
+        else lines.push(e.what === 'favor' ? FAVOR_WORDS[r.favor!].found : e.what === 'string' ? BENCH_ON_RAID.FOUND_STRING : e.what === 'kettle' ? BREWERY.FOUND : e.what === 'panel' ? FARM.FOUND : e.what === 'carkey' ? HALL.FOUND : e.what === 'crank' ? "The drawbridge's crank! Now get it out of here." : e.what === 'key' ? this.site === 'museum' ? 'A ring of keys, under a sign: “Please do not feed the prisoners.”' : this.site === 'sawmill' ? 'A key, on a hook. The tag says OFFICE.' : 'You take his key. Employee of the month, too.' : e.what === 'fuse' ? 'A fuse! There was a generator outside.' : e.what === 'bandage' ? 'A bandage. You feel better.' : `You found ${this.names[e.what]}.${r.bare.includes(idx(e.at)) ? '' : " There's more in there."}`);
       } else if (e.t === 'empty') lines.push('Nothing left in there.');
       else if (e.t === 'full') lines.push(`No room for ${this.names[e.what]}. Tap something in your bag to drop it.`);
       else if (e.t === 'keep') lines.push("A bandage. You're not hurt, so leave it for later.");
@@ -2472,9 +2494,9 @@ export class Raid extends Phaser.Scene {
   }
 
   private haul() {
-    const { bag, gotString: n } = this.r;
+    const { bag, gotString: n, gotFavor, favor } = this.r;
     const string = n ? [n > 1 ? `${n} pieces of string` : 'a piece of string'] : [];
-    return [...LOOT.map((l) => [l, bag.filter((b) => b === l).length] as const).filter(([, n]) => n).map(([l, n]) => `${n} ${n === 1 && l === 'parts' ? this.names[l].slice(0, -1) : this.names[l]}`), ...string].join(', ');
+    return [...LOOT.map((l) => [l, bag.filter((b) => b === l).length] as const).filter(([, n]) => n).map(([l, n]) => `${n} ${n === 1 && l === 'parts' ? this.names[l].slice(0, -1) : this.names[l]}`), ...string, ...(gotFavor ? [FAVOR_WORDS[favor!].thing] : [])].join(', ');
   }
 
   private askToLeave() {
@@ -2503,7 +2525,7 @@ export class Raid extends Phaser.Scene {
     const { wren = 0, maker } = this.r;
     const visited = wren > (this.log.wren ?? 0) ? AT_SCHOOL.HOME[wren] : maker?.handed && !this.log.handed ? AT_SCHOOL.HOME.handed : null; // that's never nothing
     panel(won ? 'You made it out' : 'They got you',
-      el('p', { text: won ? (haul || this.r.gotCrank || this.r.gotKettle || this.r.gotPanel || this.r.gotCarKey ? `Back in town with ${[this.r.gotCrank ? "the drawbridge's crank" : this.r.gotKettle ? 'the copper kettle' : this.r.gotPanel ? 'a solar panel' : this.r.gotCarKey ? 'a car key' : '', haul].filter(Boolean).join(', ')}.` : visited ?? 'Back in town with nothing but your skin.') : `You wake up back at camp, sore${haul ? `. ${haul[0].toUpperCase()}${haul.slice(1)}: gone` : ''}. Everything at camp is safe.${this.r.gotCrank ? ' The crank is back in the office.' : this.r.gotKettle ? ' The kettle is back on its stand.' : this.r.gotPanel ? ' The panel is back in the shed.' : this.r.gotCarKey ? ' The key is back in its coat.' : ''}` }),
+      el('p', { text: won ? (haul || this.r.gotCrank || this.r.gotKettle || this.r.gotPanel || this.r.gotCarKey ? `Back in town with ${[this.r.gotCrank ? "the drawbridge's crank" : this.r.gotKettle ? 'the copper kettle' : this.r.gotPanel ? 'a solar panel' : this.r.gotCarKey ? 'a car key' : '', haul].filter(Boolean).join(', ')}.` : visited ?? 'Back in town with nothing but your skin.') : `You wake up back at camp, sore${haul ? `. ${haul[0].toUpperCase()}${haul.slice(1)}: gone` : ''}. Everything at camp is safe.${this.r.gotCrank ? ' The crank is back in the office.' : this.r.gotKettle ? ' The kettle is back on its stand.' : this.r.gotPanel ? ' The panel is back in the shed.' : this.r.gotCarKey ? ' The key is back in its coat.' : ''}${this.r.gotFavor ? FAVOR_WORDS[this.r.favor!].lost : ''}` }),
       won && left ? el('p', { text: SHELVES.LEFT.replace('{}', left) }) : null,
       ...recapParts(this.log, this.r, theTrip()!),
       el('p', { text: night ? 'Night is falling.' : 'The sun is coming up.' }),

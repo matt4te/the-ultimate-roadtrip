@@ -1,5 +1,6 @@
 // How Portland looks: greens that nobody has cut back, its street with bikes on everything, and the rose garden you camp in, walled in by its hedges. In the style of src/art.ts.
 import { box, DAY, dot, line, NIGHT, oval, paintThing, poly, shape, type Ctx, type Palette } from '../art.ts';
+import { paintRecordBike } from '../favors.ts';
 import { besideThing, pathTo, type Camp, type Thing } from '../rules/camp.ts';
 import { dice } from '../rules/dice.ts';
 
@@ -583,8 +584,45 @@ export const paintNapper = (g: Ctx) => {
   for (const x of [13, 17]) oval(g, '#fff6dc', x, -20, 2, 3.6);
 };
 /** By night: one mitten, and hope. */
+const MITTENS: Folk = { skin: '#c08a6a', hair: '#8f97a8', top: '#7b3f58', legs: '#26324a' };
+const RECORDS: Folk = { skin: '#7d5240', hair: '#2a2036', top: '#a8854f', legs: '#2f3d5c' };
+/** Asleep on their feet. */
+const lids = (g: Ctx, skin: string, x = 0, y = 0) => { for (const s of [-3, 3]) dot(g, skin, x + s, y - 35, 1.9), line(g, '#151228', 1.1, () => { g.moveTo(x + s - 1.6, y - 35); g.lineTo(x + s + 1.6, y - 35); }); };
+/** With both mittens at last, and a line of single socks to sell. */
+export const paintSockTrader = (night: boolean) => (g: Ctx) => {
+  for (const x of [-43, 41]) box(g, '#6e4a45', x, -56, 2.6, 56, 1);
+  line(g, '#fff6dc', 1.3, () => { g.moveTo(-42, -53); g.quadraticCurveTo(0, -44, 42, -53); });
+  for (const [x, y, c, band] of [[-34, -51, '#d9573f', '#fff6dc'], [-22, -50, '#5fa39c', '#efb765'], [20, -50, '#efb765', '#a8405f'], [32, -51, '#8a5f9a', '#fff6dc']] as const) {
+    box(g, c, x - 3, y, 6.4, 14, 1.6);
+    oval(g, c, x + 2.6, y + 14, 5.4, 3.2);
+    box(g, band, x - 3, y + 2.5, 6.4, 2.6);
+  }
+  folk(g, night, MITTENS);
+  if (!night) lids(g, MITTENS.skin);
+  for (const s of [-1, 1]) {
+    box(g, '#ffcf73', s * 11 - 4, night ? -36 : -17, 8, 9.5, 3.6);
+    oval(g, '#ffcf73', s * 6.5, night ? -30 : -11, 1.8, 3, s * 0.5);
+    if (night) box(g, MITTENS.top, s * 11 - 2.5, -28, 5, 6, 2);
+  }
+};
+/** On the bike that plays his records. By day he's asleep on the handlebars. */
+export const paintRecordRider = (night: boolean) => (g: Ctx) => {
+  paintRecordBike(g);
+  const at = night ? 3 : 0;
+  line(g, RECORDS.legs, 5, () => { g.moveTo(5, -35); g.lineTo(-4, -23); g.lineTo(0, -12); });
+  g.save();
+  g.translate(at, -16);
+  if (!night) g.translate(-2, -25), g.rotate(-0.55), g.translate(0, 25);
+  box(g, RECORDS.top, -5, -34, 14, 20, 6);
+  line(g, RECORDS.top, 4.6, () => { g.moveTo(0, -29); g.lineTo(-15, -20); });
+  dot(g, RECORDS.skin, 0, -40, 8);
+  shape(g, RECORDS.hair, () => { g.arc(0, -41.5, 8.6, Math.PI, 0); g.quadraticCurveTo(2, -47, -8.6, -41.5); });
+  for (const x of [-4.5, 0.5]) night ? dot(g, '#151228', x, -39, 1.2) : line(g, '#151228', 1.1, () => { g.moveTo(x - 1.5, -39); g.lineTo(x + 1.5, -39); });
+  if (night) line(g, '#151228', 1.2, () => { g.moveTo(-5, -35); g.quadraticCurveTo(-2, -33, 1, -35); });
+  g.restore();
+};
 export const paintMittenTrader = (g: Ctx) => {
-  folk(g, true, { skin: '#c08a6a', hair: '#8f97a8', top: '#7b3f58', legs: '#26324a' });
+  folk(g, true, MITTENS);
   box(g, '#5f4a48', -28, -16, 15, 16, 2);
   oval(g, '#ffcf73', 15, -23, 4, 5);
   box(g, '#ffcf73', 11.5, -20, 7, 6, 2);
@@ -606,7 +644,7 @@ export const paintBatterySeller = (g: Ctx) => {
 };
 /** And records, sung on request: there's no power. */
 export const paintRecordTrader = (g: Ctx) => {
-  folk(g, true, { skin: '#7d5240', hair: '#2a2036', top: '#a8854f', legs: '#2f3d5c' });
+  folk(g, true, RECORDS);
   box(g, '#5f4a48', 11, -15, 19, 15, 2);
   for (const [x, c] of [[13, '#a8405f'], [17, '#40608f'], [21, '#cfcad0'], [25, '#2f6f78']] as const) box(g, c, x, -22, 3, 9, 0.5);
   dot(g, '#151228', -15, -22, 8);

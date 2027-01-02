@@ -5,6 +5,7 @@ import { DIRS, STEP, type Dir, type Spot } from './camp.ts';
 import { addCumin, cuminTurn, type Dog } from './cumin.ts';
 import { addDancers, backInLine, canDance, changeSong, danceTurn, dancing, hallFair, HEAR_DANCING, isStep, minds, onFloor, startDance, type Dance } from './dance.ts';
 import { dice } from './dice.ts';
+import { addFavor, type Favor } from './favors.ts';
 import { addFigures, dazeFigure, figureAt, figuresFair, figuresTurn, grabs, hitFigure, lunges, roomy, standing, turnHeads, whistle, WHISTLE_TESTS, type Figure } from './figures.ts';
 import { addDozers, addRacks, dozing, farmFair, lamps, rackAt, settle, work, type Rack } from './farm.ts';
 import { foamTurn, openTap, tapsFair, veiled, type Foam } from './foam.ts';
@@ -52,7 +53,7 @@ export const WARNING = 5; // turns between knowing that another one is coming, a
 const BREATHER = 3; // turns in a hiding place that give a heart back, once for each place
 
 export type Loot = 'food' | 'scrap' | 'parts';
-type Find = Loot | 'bottle' | 'bandage' | 'fuse' | 'key' | 'crank' | 'kettle' | 'panel' | 'carkey' | 'string';
+type Find = Loot | 'bottle' | 'bandage' | 'fuse' | 'key' | 'crank' | 'kettle' | 'panel' | 'carkey' | 'string' | 'favor';
 /** wall, floor (inside), ground (outside), shelf and crate and trunk (to search), pump, wreck and locker (to hide in), tires (low), generator, door (needs power), exit, spilled cans (noisy), door (needs the key), checkout (low), sealed crate (to pry open, loudly), conveyor belt (low), lever (starts the saw), the big saw (low), stack of logs; and at the docks: water, moored boat (low, to search), crab pots (to search), boat adrift (low, only Moose can get to it); and at the film museum: glass case (to search), front desk (low, to search); and anywhere: a smashed vending machine in a wall (to reach into, for a heart); and at the bookstore: a shelf on wheels (to push and pull), high shelf in a wall (only for the fishing rod); and at the workshop: locker in a wall, behind a trap (to search, but not with the rod), workbench (to search); and at the video store: TV (to turn on), returns bin (to search), the counter (low), with the clerk behind it; and at the brewery: tap on a tank (to open), sack of grain (low, to search), and the stand the copper kettle is on (to search, but not with the rod); and at the solar farm: solar panel, the control at the end of a rack of them, power box, and the shed's door (to search, but not with the rod); and at the dance hall: dance floor, jukebox (takes a scrap), and the coat check (to search, but not with the rod); and from Bend on, anywhere: a cupboard in a wall with somebody in front of it, and the same once he's gone (to search) (src/rules/lessons.ts) */
 export type Tile = '#' | '.' | ',' | 's' | 'b' | 't' | 'p' | 'c' | 'H' | 'o' | 'G' | 'D' | 'E' | 'x' | 'K' | 'R' | 'B' | 'V' | 'L' | 'S' | 'W' | '~' | 'M' | 'N' | 'A' | 'C' | 'F' | 'J' | 'U' | 'T' | 'P' | 'Z' | 'I' | 'Q' | 'Y' | 'X' | 'O' | 'k' | 'a' | 'w' | 'h' | 'd' | '=' | 'j' | 'q' | 'z' | 'i';
 export type Mood = 'asleep' | 'calm' | 'curious' | 'chase' | 'search';
@@ -93,12 +94,13 @@ export type Kit = { bottles: number; hits: number; room: number; hearts: number;
  *  `carkey`: the SUV's key is still here to find, in the dance hall's coat check, and 2 parts with it.
  *  `panel`: the solar panel is still here to find, in the farm's shed.
  *  `string`: how many pieces there are to find, in Burns and after.
+ *  `favor`: somebody in town asked for something from here (src/rules/favors.ts).
  *  `lesson`: the item this raid teaches, with one of it on loan and a cupboard that takes it (src/rules/lessons.ts).
  *  `withMoose`: he's yours, and came along (src/rules/pal.ts).
  *  `withCumin`: he's yours, and came along (src/rules/hound.ts). Never both of them.
  *  `cumin`: how far you've got with him, at the docks (src/rules/cumin.ts). Without it he isn't there.
  *  `wren`: the same with her, at the workshop (src/rules/wren.ts). `parcel`: parts you're bringing her. `handed`: she has them already. */
-export type Setup = { seed: number; night: boolean; hungry: boolean; tier: number; site?: Site; kit?: Kit; moose?: number; crank?: boolean; kettle?: boolean; carkey?: boolean; panel?: boolean; string?: number; lesson?: Lesson; withMoose?: boolean; withCumin?: boolean; cumin?: number; wren?: number; parcel?: number; handed?: boolean };
+export type Setup = { seed: number; night: boolean; hungry: boolean; tier: number; site?: Site; kit?: Kit; moose?: number; crank?: boolean; kettle?: boolean; carkey?: boolean; panel?: boolean; string?: number; favor?: Favor; lesson?: Lesson; withMoose?: boolean; withCumin?: boolean; cumin?: number; wren?: number; parcel?: number; handed?: boolean };
 export type Raid = Setup & {
   tiles: Tile[]; finds: Record<number, Find[]>; bare: number[]; zombies: Zombie[]; nextId: number;
   at: Spot; hp: number; hearts: number; bag: Loot[]; /* in the order you found it: stacks() has the slots */ room: number; bottles: number; heads: number; casts: number; bat: number; fuse: boolean; key: boolean; power: boolean;
@@ -112,6 +114,7 @@ export type Raid = Setup & {
   gotPanel: boolean; // and the same
   gotCarKey: boolean; // and the same: the SUV's, at the dance hall
   gotString: number; // pieces of it, in no slot: yours if you make it out
+  gotFavor: boolean; // what somebody in town asked for, in no slot either
   cat: Cat | null; // Moose, until he's won over or has had enough for one raid
   lions: Lion[]; // the sea lions, at the docks
   figures: Figure[]; // wax or not, at the film museum. One that lunges becomes a zombie
@@ -428,9 +431,10 @@ function build(setup: Setup, n: number): Raid {
   if (setup.panel && name === 'farm') finds[where('d')[0]].unshift('panel');
   // And some string, on top on one of the shelves, or two. By name, so that it changes nothing else
   if (setup.string) for (const i of dice(setup.seed, 'string').shuffle(where('s')).slice(0, setup.string)) finds[i].unshift('string');
+  addFavor({ favor: setup.favor, seed: setup.seed, tiles, finds }, COLS);
   const { kit } = setup;
   const hearts = HEARTS + (kit?.hearts ?? 0) + (kit?.coat ?? 0);
-  const r: Raid = { ...setup, tiles, finds, bare: [], zombies: [], nextId: 1, at: start, hp: hearts - (setup.hungry ? 1 : 0), hearts, bag: [], room: BAG + (kit?.room ?? 0), bottles: FREE_BOTTLES + (kit?.bottles ?? 0), heads: kit?.heads ?? 0, casts: kit?.rod ?? 0, bat: kit?.poles ? 0 : BAT_HITS + (kit?.hits ?? 0), fuse: false, key: false, power: false, rest: 0, rested: [], turn: 0, over: null, loose: [], saw: 0, loads: SAW_LOADS, drops: [], gotCrank: false, gotKettle: false, gotPanel: false, gotCarKey: false, gotString: 0, cat: null, lions: [], figures: [], pal: null, dog: null, hound: null, rollers: [], traps: [], held: 0, tvs: [], gadgets: { ...noGadgets(), ...Object.fromEntries(GADGETS.map((g) => [g, kit?.[g] ?? 0])) }, clocks: [], toys: [], marbles: [], cans: null, fires: [], foil: null, spreads: kit?.foil ?? 0, yoyo: 0, tied: !!kit?.tied, foams: [], opened: [], racks: racks.racks, dance: null, maker: null, cupboard: null, coming: null };
+  const r: Raid = { ...setup, tiles, finds, bare: [], zombies: [], nextId: 1, at: start, hp: hearts - (setup.hungry ? 1 : 0), hearts, bag: [], room: BAG + (kit?.room ?? 0), bottles: FREE_BOTTLES + (kit?.bottles ?? 0), heads: kit?.heads ?? 0, casts: kit?.rod ?? 0, bat: kit?.poles ? 0 : BAT_HITS + (kit?.hits ?? 0), fuse: false, key: false, power: false, rest: 0, rested: [], turn: 0, over: null, loose: [], saw: 0, loads: SAW_LOADS, drops: [], gotCrank: false, gotKettle: false, gotPanel: false, gotCarKey: false, gotString: 0, gotFavor: false, cat: null, lions: [], figures: [], pal: null, dog: null, hound: null, rollers: [], traps: [], held: 0, tvs: [], gadgets: { ...noGadgets(), ...Object.fromEntries(GADGETS.map((g) => [g, kit?.[g] ?? 0])) }, clocks: [], toys: [], marbles: [], cans: null, fires: [], foil: null, spreads: kit?.foil ?? 0, yoyo: 0, tied: !!kit?.tied, foams: [], opened: [], racks: racks.racks, dance: null, maker: null, cupboard: null, coming: null };
   // Who's there. The stock room is only guarded once you know your way around
   const inStock = new Set(where('.').filter((i) => !toward(r, spot(i), start)));
   // Once everyone else is in place
@@ -877,6 +881,7 @@ export function search(r: Raid, i: number, ev: Event[]): boolean {
   else if (what === 'panel') r.gotPanel = true;
   else if (what === 'carkey') r.gotCarKey = true;
   else if (what === 'string') r.gotString++;
+  else if (what === 'favor') r.gotFavor = true;
   else r.bag.push(what);
   ev.push({ t: 'found', what, at: s });
   return true;

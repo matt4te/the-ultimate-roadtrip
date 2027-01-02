@@ -63,6 +63,17 @@ Rules: `src/rules/lessons.ts`. Words and pictures: `src/lessons.ts`. The first r
 - The tests for each site's lessons run in that site's own process (`lessonsAt()` in `scripts/check.ts`).
 - Practice links: `&learn=alarm`, `foam`, `bell`, `rocket`, `toy`, `fire` (with `&time=night`), `cans`, `yoyo`, `foil` or `flash` with any raid from Bend on. With several (`&learn=alarm,toy`), the last goes first. Without `&learn=`, practice raids have no lesson. `?at=raid&site=brewery&seed=38&learn=alarm&did=ENNNWN`, then the pouch: a good spot for the clock.
 
+## Favors: something somebody in town asked for
+Rules: `src/rules/favors.ts`. Words and pictures: `src/favors.ts`. Two people in Portland's street want one thing each: a mitten from the bookstore and a dynamo from the workshop.
+- `trip.favors` has how far each is: nothing before your first raid in their town, then `open` (they'd like to ask), `asked`, `got` and `done`. `comeBack()` opens them after any raid there, lost ones too (`openFavors()`). In saves from before favors, winning a raid in that town counts as having been on one (`readFavors()`).
+- `setOut()` puts the one that's `asked` at that site in the raid (`favor`). `addFavor()` lays it on top on one of the shelves (`s`) in the upper part of the plan, with a die of its own, so nothing else changes, a raid without one plays exactly as before, and a lesson's cupboard is never in its way. That's why it came without raising `RAID_RULES`.
+- It takes a turn to pick up and no slot (`gotFavor`), and only counts if you make it out. Otherwise it's there on the next raid at that site. Going home with nothing else isn't a win: that's for the tiers and for the bookstore's book.
+- On screen `showFavor()` has it stick out of its shelf. The dynamo's light (`lamp`) blinks above the dark, and a tap on either says what it is.
+- In the street, a `Lounger` with a `favor` asks it (`favor()` in `Town.ts`), with a mark while `favorWaits()`. Portland's `about()` keeps the two up by day until it's done, and then swaps in the sock line and the record bike. `tunes` lets notes float up, and `wide` is for a picture wider than 64.
+- **Another town's favor:** a line in `FAVORS`, its words in `FAVOR_WORDS`, its asker in the town's file, and what changes there once it's `done`. Its site needs shelves (`s`).
+- The bots pick it up like any loot. In `npm run economy 40 portland` the town takes 8 raids with or without them. `FAVORS=none` leaves them out. The tests for each site run in that site's own process (`favorsAt()` in `scripts/check.ts`).
+- Practice links: `&mitten=open`, `asked`, `got` or `done`, and the same for `&dynamo`. `?at=town&town=portland&mitten=open&dynamo=got`, or `?at=raid&site=bookstore&seed=5&mitten=asked`. Almost home with the dynamo: `?at=raid&site=workshop&seed=2&dynamo=asked&with=moose&did=WNNNNWWNNNNSEEN.NENWNEESEEESWSSESWSWWWWEEESSSNNEENWNNNNWWNNEESSSWWSSSESSSS`, then swipe down and leave. Without these options nobody asks, until you come back from a raid.
+
 ## A turn
 1. You act. A step, a wait, a throw, a hit, or finding something takes a turn. Dropping things, bumping into walls, and searching something empty don't.
 2. Any zombie whose view you're now in spots you. The red tiles are exactly these views, so what's shown is what counts.

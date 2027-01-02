@@ -8,6 +8,7 @@ import { SWAP_SCRAP, WARES } from '../src/rules/shop.ts';
 import { RAID_FOOD, tierFor } from '../src/rules/trip.ts';
 import type { Site } from '../src/rules/sites.ts';
 import { RECIPES } from '../src/rules/bench.ts';
+import { FAVORS, FAVOR_IDS, type Favor } from '../src/rules/favors.ts';
 import { LESSONS, type Lesson } from '../src/rules/lessons.ts';
 import { play } from './bot.ts';
 import { LIST } from '../src/rules/wren.ts';
@@ -41,6 +42,7 @@ TOWNS.forEach(({ name, goals, raids: open, supplies: road }, town) => {
     const when: Partial<Record<keyof typeof at, number>> = {};
     // The items it learns by using, newest first. What a shop sells as if it's bought after the first raid or the second, which is the most it can bring. LESSONS=none: without them
     const learned: Lesson[] = [];
+    const brought: Favor[] = []; // everybody has asked after the first raid. FAVORS=none: without them
     const due = (n: number, site: Site, night: boolean) => {
       if (process.env.LESSONS === 'none' || town < 4) return undefined;
       const ready: Partial<Record<Lesson, boolean>> = town === 4 ? { alarm: true, foam: !!won.brewery && site !== 'brewery', bell: n > 1, rocket: have.parts >= STILL_PARTS, toy: have.parts >= STILL_PARTS } : { fire: night, cans: n > 1, yoyo: n > 1, foil: n > 2, flash: n > 1 };
@@ -50,7 +52,8 @@ TOWNS.forEach(({ name, goals, raids: open, supplies: road }, town) => {
       const site = quest && !got.suv ? 'dance' : open[n % open.length];
       const night = ((n + (n >> 1)) & 1) === 1;
       const lesson = due(n, site, night);
-      const { r } = play((k + FROM) * 1000 + n, night, 'clumsy', tierFor(won[site] ?? 0, site), site, quest ? { carkey: site === 'dance' && !got.key, panel: site === 'farm' && !got.panel, string: night ? 2 : 1, ...(lesson ? { lesson } : {}) } : lesson ? { lesson } : {});
+      const favor = n > 1 && process.env.FAVORS !== 'none' ? FAVOR_IDS.find((id) => FAVORS[id].site === site && !brought.includes(id)) : undefined;
+      const { r } = play((k + FROM) * 1000 + n, night, 'clumsy', tierFor(won[site] ?? 0, site), site, { ...(quest ? { carkey: site === 'dance' && !got.key, panel: site === 'farm' && !got.panel, string: night ? 2 : 1, ...(lesson ? { lesson } : {}) } : lesson ? { lesson } : {}), ...(favor ? { favor } : {}) });
       if (lesson && r.cupboard!.past) learned.push(lesson);
       have.food = Math.max(0, have.food - RAID_FOOD);
       per.n++;
@@ -59,6 +62,7 @@ TOWNS.forEach(({ name, goals, raids: open, supplies: road }, town) => {
         won[site] = (won[site] ?? 0) + 1;
         for (const l of r.bag) have[l]++, per[l]++;
         per.string += r.gotString;
+        if (favor && r.gotFavor) brought.push(favor), have[FAVORS[favor].pays.what] += FAVORS[favor].pays.n;
         if (r.gotCarKey) got.key ??= n;
         if (r.gotPanel) got.panel ??= n;
       }

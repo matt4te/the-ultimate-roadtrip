@@ -1,5 +1,7 @@
 // The town you're in: one street, with places to tap on both sides. What each town has there, and what's said, is in src/towns/.
 import Phaser from 'phaser';
+import { converse } from '../converse.ts';
+import { FAVOR_WORDS } from '../favors.ts';
 import { GOODS, grain, paintHero, paintZombie, poly, sheet, type Palette } from '../art.ts';
 import { paintSkein } from '../bench-art.ts';
 import { paintBubble } from '../friends.ts';
@@ -14,6 +16,7 @@ import { pickMenu } from '../pick-menu.ts';
 import { standInLine } from '../queue.ts';
 import { addRain } from '../rain.ts';
 import { knowsGoals, nextCall, townWaits } from '../rules/calls.ts';
+import { favorFor, favorWaits, giveFavor, hearFavor, type Favor } from '../rules/favors.ts';
 import { stringWaits, takeString } from '../rules/bench.ts';
 import { isNight } from '../rules/camp.ts';
 import { fit, FITTINGS, fittingsOf, fittingState, jobsDone, jobsOf, mechanicIn, nextRepair, partsToGo, repair, repairState, type Fitting } from '../rules/bike.ts';
@@ -179,17 +182,20 @@ export class Town extends Phaser.Scene {
       const key = `lounger${i}`;
       const high = l.person?.tall ?? 34;
       if (this.textures.exists(key)) this.textures.remove(key);
-      this.textures.addCanvas(key, sheet(64, high + 4, size, (g) => {
-        g.translate(32, high);
+      const across = l.wide ?? 64;
+      this.textures.addCanvas(key, sheet(across, high + 4, size, (g) => {
+        g.translate(across / 2, high);
         l.paint(g);
       }));
       const lounger = this.add.image(l.on ? spots[l.on].x + l.x * k : w / 2 + l.x * half(y), y, key).setOrigin(0.5, high / (high + 4)).setDepth(l.on ? 0.01 : y / h);
       if (!l.still) this.tweens.add({ targets: lounger, scaleY: 1.07, duration: 1300 + ((i * 370) % 900), yoyo: true, repeat: -1, ease: 'Sine.inOut' }); // breathing
       // In the road there's room for a thumb. On a building only the animal itself counts, or you couldn't tap the building
       const [wide, tall] = [Math.max(50 * size, (l.on ? 26 : 44) * perPx), Math.max((high - 8) * size, (l.on ? 20 : 34) * perPx)];
-      const spot = tapSpot(l.person?.name ?? 'Sea lion', { x: (lounger.x - wide / 2) / perPx, y: (y - tall + 3 * size) / perPx, w: wide / perPx, h: tall / perPx }, () => (l.person ? this.chat(lounger, l.person, l.still && (() => this.stir(lounger, l, size))) : this.bark(lounger, l, size)));
+      const spot = tapSpot(l.person?.name ?? 'Sea lion', { x: (lounger.x - wide / 2) / perPx, y: (y - tall + 3 * size) / perPx, w: wide / perPx, h: tall / perPx }, () => (l.favor && trip.favors[l.favor] && trip.favors[l.favor] !== 'done' ? this.favor(l.favor, lounger) : l.person ? this.chat(lounger, l.person, l.still && (() => this.stir(lounger, l, size))) : this.bark(lounger, l, size)));
       spot.classList.add('nameless');
       lions[l.on ? 'on' : 'road'].push(spot);
+      if (l.favor && favorWaits(trip, l.favor)) this.beckon(lounger.x, y - high * size * 0.6, 70 * k);
+      if (l.tunes) this.tunes(lounger.x + 24 * size, y - high * size * 0.8, size);
     }
     const stall = stallNow(trip);
     const sells: HTMLElement[] = [];
@@ -306,6 +312,43 @@ export class Town extends Phaser.Scene {
     if (stir) return stir();
     if (this.tweens.getTweensOf(who).length > 1) return; // hopping already
     this.tweens.add({ targets: who, y: who.y - 7 * this.size, duration: 110, yoyo: true, ease: 'Sine.out' });
+  }
+
+  /** Somebody with a favor to ask: they ask it, wait for it, or get it. It's kept once you've heard them out, so closing the game halfway means hearing it again. */
+  private favor(id: Favor, who: Phaser.GameObjects.Image) {
+    if (panelOpen() || this.fading) return;
+    this.top.calm();
+    const trip = theTrip()!;
+    const waits = townWaits(trip, 'other');
+    if (waits) return this.say(WAITS[waits]);
+    const words = FAVOR_WORDS[id];
+    const night = isNight(trip.half);
+    const after = (now: Trip, line: string) => {
+      saveTrip(now);
+      this.news = line;
+      this.scene.restart(); // without the mark, and with what's new in the street
+    };
+    if (trip.favors[id] === 'asked') return this.chat(who, { name: `favor: ${id}`, says: words.waits });
+    if (trip.favors[id] === 'open') {
+      const lines = words.asks.map((line, i) => (i < words.asks.length - 1 ? line : { line, replies: [{ say: words.reply, back: [words.asked] }] }));
+      return converse(words.who.name, { them: words.who }, lines, night, () => after(hearFavor(theTrip()!, id), words.goal), 'See you');
+    }
+    converse(words.who.name, { them: words.who }, words.thanks, night, () => {
+      const now = giveFavor(theTrip()!, id);
+      saveTrip(now); // before the card, so that closing the game there loses nothing
+      itemCard(words.card, night, () => after(now, words.after[night ? 'night' : 'day']));
+    });
+  }
+
+  /** Notes float up from whatever plays music. They keep still for whoever asked their phone for less motion. */
+  private tunes(x: number, y: number, size: number) {
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    for (const [i, note] of ['♪', '♫', '♪'].entries()) {
+      const text = this.add.text(x + (i - 1) * 9 * size, y - (still ? (4 + i * 8) * size : 0), note, { fontFamily: 'Jost', fontStyle: '800', fontSize: `${Math.round(17 * size)}px`, color: '#ffd98a', stroke: '#3a2438', strokeThickness: 3 * size }).setOrigin(0.5).setDepth(1.5);
+      if (still) continue;
+      text.setAlpha(0);
+      this.tweens.add({ targets: text, y: y - 34 * size, x: text.x + (i % 2 ? -8 : 8) * size, alpha: { from: 1, to: 0 }, duration: 2400, delay: i * 800, repeat: -1, ease: 'Sine.out' });
+    }
   }
 
   /** A sculpture's googly eyes roll, a few times, and settle again. */
@@ -521,6 +564,7 @@ export class Town extends Phaser.Scene {
         site === 'brewery' && !trip.kettle ? el('p', { text: BREWERY_CARD.kettle }) : null,
         site === 'farm' && !trip.panel ? el('p', { text: FARM_CARD.panel }) : null,
         site === 'dance' && !trip.carkey ? el('p', { text: DANCE_CARD.key }) : null,
+        favorFor(trip, site) ? el('p', { text: FAVOR_WORDS[favorFor(trip, site)!].goal }) : null,
         wrens ? el('p', { text: wrens }) : null,
         trip.rested ? el('p', { text: "You're rested: one extra heart." }) : null,
         usesBatteries(trip) ? el('p', { text: 'Fresh batteries are in: you see farther.' }) : null,

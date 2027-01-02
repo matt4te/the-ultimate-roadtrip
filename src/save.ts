@@ -6,6 +6,7 @@ import { ALL_CALLS, goalsCall, HEARD } from './rules/calls.ts';
 import { thingAt } from './rules/camp.ts';
 import { YOURS } from './rules/cumin.ts';
 import { needed, TOP } from './rules/friends.ts';
+import { FAVOR_IDS, FAVOR_STEPS } from './rules/favors.ts';
 import { GADGETS } from './rules/gadgets.ts';
 import { LESSONS } from './rules/lessons.ts';
 import { hasStreet, TOWNS } from './rules/journey.ts';
@@ -84,6 +85,8 @@ function practiceTrip() {
   t.learned = LESSONS.filter((id) => !learn.includes(id));
   t.unlocked = [...learn];
   if (learn.includes('alarm')) t.gifted = true;
+  // `&mitten=open`, `asked`, `got` or `done`, and the same for `&dynamo`: how far Portland's two favors are. Without them nobody has asked yet
+  for (const id of FAVOR_IDS) { const step = FAVOR_STEPS.find((s) => s === q.get(id)); if (step) t.favors[id] = step; }
   t.rested = q.has('rested');
   t.bike = Math.min(n('bike'), REPAIRS.length);
   t.fitted = (Object.keys(FITTINGS) as Fitting[]).filter((f) => f !== 'solar' && q.get('fitted')?.split(',').includes(f));

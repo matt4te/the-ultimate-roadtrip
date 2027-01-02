@@ -11,26 +11,49 @@ import type { Stall } from '../stall.ts';
 import { paintCar } from './aberdeen-art.ts';
 import type { Lounger, TownLook } from './index.ts';
 import {
-  greenPalette, HEDGES, paintBatterySeller, paintBeyond, paintBikeHeap, paintBookstore, paintFoodCart, paintFreeBox, paintGarden, paintGardenGate, paintGardenThing, paintGreenCity, paintLeafyStreet, paintMittenTrader, paintNapper, paintQueue, paintRecordTrader, paintSchool, paintShutGarage, paintStringLights, parked, PETALS,
+  greenPalette, HEDGES, paintBatterySeller, paintBeyond, paintBikeHeap, paintBookstore, paintFoodCart, paintFreeBox, paintGarden, paintGardenGate, paintGardenThing, paintGreenCity, paintLeafyStreet, paintMittenTrader, paintNapper, paintQueue, paintRecordRider, paintRecordTrader, paintSchool, paintShutGarage, paintSockTrader, paintStringLights, parked, PETALS,
 } from './portland-art.ts';
 
-/** Half asleep by day, and by night a few traders. */
-const about = (t: Trip): Lounger[] => isNight(t.half) ? [
-  { x: -0.72, y: 0.615, paint: paintMittenTrader, person: { name: 'Mitten trader', tall: 46, says: [
-    '“One mitten. Left. I trade it for a right one, and then I am DONE with this business.”',
-    '“Somebody out there has the other one. They are thinking about me too. I can feel it. In one hand.”',
-  ] } },
-  { x: 0.7, y: 0.86, paint: paintRecordTrader, person: { name: 'Record trader', tall: 46, says: [
-    '“Records! No power, so I sing them to you. Side B costs extra. I have to do the drums.”',
-    '“This one skips. ...This one skips. ...This one skips. Sorry. That is how it goes.”',
-  ] } },
+/** Half asleep by day, and by night a few traders. The two with a favor to ask are up by day too, until it's done. After that each has something new, and sleeps beside it by day. */
+const about = (t: Trip): Lounger[] => {
+  const night = isNight(t.half);
+  const { mitten, dynamo } = t.favors;
+  return [
+    ...(mitten === 'done' ? [socks(night)] : mitten || night ? [MITTENS] : []),
+    ...(dynamo === 'done' ? [recordBike(night)] : dynamo || night ? [RECORDS] : []),
+    ...(night ? [] : [NAPPER]),
+  ];
+};
+const socks = (night: boolean): Lounger => ({ x: -0.66, y: 0.615, wide: 96, paint: paintSockTrader(night), person: { name: 'Sock trader', tall: 58, says: night ? [
+  '“Socks! One of each. I know what you will say. I said it too. Then somebody came by with a mitten.”',
+  '“These two do not match. But look how they hang there. I am not going to be the one to tell them.”',
+  '“I clap now. Listen.” Fwup. Fwup. “Both hands!”',
 ] : [
+  'Asleep standing up, under a line of socks, in both mittens.',
+  '“...the other sock is out there...” It sounds like a good dream.',
+] } });
+const recordBike = (night: boolean): Lounger => ({ x: 0.7, y: 0.86, wide: 78, ...(night ? { tunes: true } : {}), paint: paintRecordRider(night), person: { name: 'Record trader', tall: 68, says: night ? [
+  '“Requests! But nothing over four minutes. That is a hill.”',
+  '“When I slow down, everybody turns into a baritone. People ask for it.”',
+  '“I still do one song by mouth. For the fans. The fan. He is asleep by day, like me.”',
+] : [
+  'Asleep on the handlebars. One foot is still doing the drums.',
+  '“...side B...” One pedal goes round, and you get three notes of it.',
+] } });
+const NAPPER: Lounger =
   { x: 0.62, y: 0.62, paint: paintNapper, person: { name: 'Somebody asleep', tall: 32, says: [
     'Asleep in a hammock, with a sign: “BACK AT NIGHT”. You believe it.',
     '“Mmf. Five more hours,” says the hat.',
     '“...Zingy,” mumbles the hat. “With a long... finish...”',
-  ] } },
-];
+  ] } };
+const MITTENS: Lounger = { x: -0.72, y: 0.615, paint: paintMittenTrader, favor: 'mitten', person: { name: 'Mitten trader', tall: 46, says: [
+    '“One mitten. Left. I trade it for a right one, and then I am DONE with this business.”',
+    '“Somebody out there has the other one. They are thinking about me too. I can feel it. In one hand.”',
+  ] } };
+const RECORDS: Lounger = { x: 0.7, y: 0.86, paint: paintRecordTrader, favor: 'dynamo', person: { name: 'Record trader', tall: 46, says: [
+    '“Records! No power, so I sing them to you. Side B costs extra. I have to do the drums.”',
+    '“This one skips. ...This one skips. ...This one skips. Sorry. That is how it goes.”',
+  ] } };
 
 /** The battery seller, at night, right where the hammock is by day. */
 export const BATTERY_CELLAR: Stall = {

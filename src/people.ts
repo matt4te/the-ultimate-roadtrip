@@ -383,6 +383,72 @@ export const BATTERY_SELLER: Person = {
   },
 };
 
+/** In Portland: one mitten, held up, and one cold hand. */
+export const MITTEN_TRADER: Person = {
+  name: 'The mitten trader',
+  paint(g, p) {
+    const [skin, shade, hair, hair2, coat, coat2] = ['#c08a6a', '#a47154', '#8f97a8', '#747c90', '#7b3f58', '#642f47'];
+    box(g, '#4a5a6c', -52, -62, 104, 124);
+    line(g, '#33404f', 2, () => { g.moveTo(-52, -48); g.quadraticCurveTo(0, -38, 52, -50); });
+    for (const [x, y] of [[-34, -45], [-12, -42], [32, -46]]) { dot(g, 'rgba(255,207,115,.25)', x, y + 4, 9); dot(g, p.gold, x, y + 4, 3.4); }
+    shape(g, hair2, () => { g.moveTo(-26, -28); g.bezierCurveTo(-34, 0, -30, 20, -24, 26); g.lineTo(24, 26); g.bezierCurveTo(30, 20, 34, 0, 26, -28); });
+    box(g, coat, -45, 28, 90, 50, 22);
+    box(g, shade, -9, 12, 18, 18, 6);
+    box(g, '#3f8a86', -24, 20, 48, 15, 7); // a scarf, one end of it very long
+    box(g, '#357470', 6, 28, 13, 34, 4);
+    box(g, skin, -23, -38, 46, 58, 22);
+    shape(g, hair, () => { g.moveTo(-26, -18); g.bezierCurveTo(-32, -58, 32, -58, 26, -18); g.quadraticCurveTo(16, -34, 2, -33); g.quadraticCurveTo(-16, -33, -26, -18); });
+    oval(g, shade, 0, -1, 4.2, 3.8);
+    for (const s of [-1, 1]) {
+      dot(g, '#fff6dc', 10 * s, -11, 4.6);
+      dot(g, p.ink, 10 * s - 1, -11, 2.7);
+      dot(g, 'rgba(217,87,63,.28)', 14 * s, 2, 4.4);
+    }
+    line(g, hair2, 2.8, () => { g.moveTo(-15, -20); g.lineTo(-5, -23); g.moveTo(15, -20); g.lineTo(5, -23); });
+    line(g, p.ink, 2.4, () => { g.moveTo(-6, 11); g.quadraticCurveTo(0, 8, 6, 11); });
+    // The left one
+    box(g, coat2, 30, 30, 15, 32, 7);
+    box(g, '#d99a2f', 29, 25, 17, 8, 2);
+    oval(g, '#ffcf73', 28, 16, 3.8, 7, -0.5);
+    box(g, '#ffcf73', 29, 2, 17, 24, 8);
+    line(g, p.red, 2.4, () => { g.moveTo(29.5, 16); g.lineTo(45.5, 16); });
+  },
+};
+
+/** In Portland too: he sings his records, drums and all. */
+export const RECORD_TRADER: Person = {
+  name: 'The record trader',
+  paint(g, p) {
+    const [skin, shade, hair, coat] = ['#7d5240', '#67412f', '#2a2036', '#a8854f'];
+    box(g, '#5a3a4a', -52, -62, 104, 124);
+    for (const [x, y, c] of [[-38, -44, p.red], [38, -40, p.teal], [-41, -6, p.gold]] as const) {
+      dot(g, '#151228', x, y, 15);
+      line(g, '#3a3348', 1, () => { g.moveTo(x + 11, y); g.arc(x, y, 11, 0, Math.PI * 2); });
+      dot(g, c, x, y, 5);
+      dot(g, '#151228', x, y, 1.4);
+    }
+    box(g, coat, -45, 28, 90, 50, 22);
+    box(g, '#fff6dc', -9, 27, 18, 36, 3);
+    for (const s of [-1, 1]) poly(g, '#8a6b3c', 7 * s, 26, 25 * s, 29, 9 * s, 54);
+    box(g, shade, -9, 12, 18, 20, 6);
+    for (const [x, y, r] of [[-20, -32, 12], [20, -32, 12], [0, -42, 16], [-13, -42, 13], [13, -42, 13], [-25, -18, 8], [25, -18, 8]]) dot(g, hair, x, y, r);
+    box(g, skin, -23, -36, 46, 56, 22);
+    shape(g, hair, () => { g.moveTo(-23, -22); g.quadraticCurveTo(-18, -42, 0, -41); g.quadraticCurveTo(18, -42, 23, -22); g.quadraticCurveTo(0, -33, -23, -22); });
+    oval(g, shade, 0, -2, 4.6, 3.8);
+    // Eyes shut: it's the good part
+    line(g, p.ink, 2.4, () => { for (const s of [-1, 1]) { g.moveTo(10 * s - 5, -11); g.quadraticCurveTo(10 * s, -7, 10 * s + 5, -11); } });
+    line(g, hair, 3, () => { g.moveTo(-16, -19); g.quadraticCurveTo(-10, -24, -4, -20); g.moveTo(16, -19); g.quadraticCurveTo(10, -24, 4, -20); });
+    oval(g, '#5a2530', 0, 11, 6, 6.6);
+    oval(g, '#e07f7a', 0, 14.5, 3.6, 2.4);
+    // And the drums
+    for (const s of [-1, 1]) {
+      line(g, '#e0bd84', 3, () => { g.moveTo(33 * s, 40); g.lineTo(44 * s, 12); });
+      dot(g, '#e0bd84', 44 * s, 11, 3);
+      dot(g, skin, 33 * s, 42, 7);
+    }
+  },
+};
+
 /** The outdoor store in Bend. He set out for a weekend, and it's going so well. */
 export const HIKER: Person = {
   name: 'Leave No Trace',
