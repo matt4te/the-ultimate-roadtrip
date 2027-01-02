@@ -70,6 +70,17 @@ const about = (t: Trip): Lounger[] => {
   ];
 };
 
+/** The overdue tape at camp (src/rules/tape.ts). First drafts. `{}`: the late fee by now. What it is comes first, and then what everybody thinks of it. */
+export const OVERDUE = {
+  ALL: 'all the money there ever was',
+  LINES: [
+    "“A Fireplace: Three Hours.” It was due back the day you got to Bend. Late fee so far: {}.",
+    'Late fee: {}. Moose: “For a FIRE. We HAVE a fire. Every night. For freaking FREE.”',
+    'Late fee: {}. Wren: “It doubles every day. I did the math. Then I put the math away.”',
+    "Late fee: {}. Cumin: “I wARFched the box all night! Nobody put the fire out! Good fire!”",
+  ],
+};
+
 export const BEND: TownLook = {
   state: 'Oregon',
   palette: desertPalette,

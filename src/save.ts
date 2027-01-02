@@ -184,6 +184,11 @@ function practiceTrip() {
   t.wins = n('wins');
   if (site !== 'gas') t.won = { [site]: n('wins') };
   if (q.has('book')) t.won.bookstore = n('book') || 1; // the book is at camp. `&book=2`, and Moose isn't always on it
+  if (q.has('tape')) { // the overdue tape is at Bend's camp. `&tape=6`: six days after you got there, which is what its late fee goes by
+    t.won.video ||= 1;
+    if (from === 4) t.stops = [...t.stops.slice(0, 3), { half: t.half - 1, raids: t.stops[3]?.raids ?? 0 }]; // you got here just now, and then the days go by
+    t.half += 2 * n('tape');
+  }
   // `&kettle`: it's at camp. `&still`: Wren has built it, with nothing in it yet. `&still=brewing`, `ready`, or `done` for the car running, and `&jars=2` for fuel in jars. From Bend's road on it's done
   const past = from > 4 || (from === 4 && (!!askedFor || leaving));
   const still = q.get('still') ?? (q.has('jars') || q.get('call') === 'fuel' || (past && !q.has('kettle')) ? 'done' : null);

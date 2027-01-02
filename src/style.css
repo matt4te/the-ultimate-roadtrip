@@ -224,6 +224,16 @@ button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px
 .sheet .postcard canvas { display: block; width: 100%; border-radius: 2px; }
 .postcard .back { min-height: 5em; /* the longest line, so the buttons below stay put */ display: grid; grid-template-columns: 1fr 62px; align-items: start; gap: 8px; padding-left: 5px; font-size: 16px; line-height: 1.25; }
 .sheet .postcard .back canvas { width: 62px; height: 58px; }
+/* The reminder to copy the backup code */
+.keep { display: grid; gap: 8px; padding-top: 12px; border-top: 2px solid rgba(255, 246, 220, .2); }
+.keep p { min-height: 2.6em; line-height: 1.3; font-size: 16px; } /* the same height once it's copied */
+@media (max-height: 639px) { /* both buttons in one row, so the one to go on never needs a scroll */
+  .sheet:has(.postcard):has(.keep) { grid-template-columns: 1fr 1fr; }
+  .sheet:has(.postcard) > *, .postcard ~ .keep > * { grid-column: 1 / -1; }
+  .postcard ~ .keep { display: contents; }
+  .sheet:has(.postcard):has(.keep) > .btn, .postcard ~ .keep > .btn { grid-column: auto; min-height: 50px; padding: 4px 10px; font-size: 16px; line-height: 1.15; }
+  .postcard ~ .keep > p { font-size: 15px; line-height: 1.25; min-height: 2.5em; }
+}
 .postcard b { display: block; font-weight: 800; color: #a8402c; }
 .postcard .count { padding: 5px 5px 0; border-top: 2px solid rgba(58, 40, 56, .2); font-weight: 800; font-size: 16px; line-height: 1.2; }
 .album { touch-action: pan-y; }

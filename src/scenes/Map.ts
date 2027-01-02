@@ -1,5 +1,6 @@
 // The map: where you are, what's next, and how far it is to Dad. The ride to the next town starts here. It isn't a place you stay, so the save still says you're in town.
 import Phaser from 'phaser';
+import { copyReminder } from '../backup.ts';
 import { grain, paintBike, paintMooseInBasket, palette, sheet } from '../art.ts';
 import { tripHead } from '../hud.ts';
 import { paintCloud, paintCountry, paintMap, paintPin, projection } from '../map-art.ts';
@@ -10,6 +11,7 @@ import { postcard } from '../rules/postcards.ts';
 import { hasOpened, roadOpen } from '../rules/milestones.ts';
 import { canRide, partsFetch, partsKept, ride, waitsForTown } from '../rules/travel.ts';
 import { towed } from '../rules/still.ts';
+import { askedToLeave } from '../practice.ts';
 import { saveTrip, theTrip, whereYouAre } from '../save.ts';
 import { music } from '../sound.ts';
 import { paintTowed, puff, TOW_BACK, TOW_TOP } from '../still-art.ts';
@@ -107,6 +109,7 @@ export class RoadMap extends Phaser.Scene {
       const over = Math.max(0, left - r.left) - Math.max(0, r.right - right);
       if (over) b.style.left = `${parseFloat(b.style.left) + over}px`;
     }
+    if (askedToLeave && next && !panelOpen()) waitsForTown(trip, trip.town + 1) ? this.notYet(trip.town + 1) : this.leave(trip.town + 1);
   }
 
   // First drafts of these lines: Matt hasn't approved them yet
@@ -117,7 +120,24 @@ export class RoadMap extends Phaser.Scene {
     const close = panel(next,
       el('p', { text: `You've done everything ${name} asked of you. The road to ${next} opens in a later version, and your trip will carry on from right here.` }),
       el('p', { text: `Until then you can keep raiding in ${name}. The food and scrap you find will come along.` }),
+      copyReminder(), // no postcard yet, which has it otherwise
       button('Got it', () => close()));
+  }
+
+  /** Off you go. The first time, with the postcard of the town you're leaving. */
+  private leave(to: number) {
+    const trip = theTrip()!;
+    const there = ride(trip, to);
+    if (!there) return;
+    const first = there.reached > trip.reached;
+    const go = () => {
+      saveTrip(there); // before the ride: closing the game on the way only skips it
+      show(); // nothing left to tap on the way
+      this.cameras.main.fadeOut(350, 21, 18, 40);
+      this.cameras.main.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => (first && LOOKS[to].ride ? this.scene.start('ride') : this.scene.start('camp', { news: LOOKS[to].arrive, settle: first })));
+    };
+    if (!first) return go();
+    dealPostcard(postcard(there, trip.town), go); // closing the game here leaves you in the town
   }
 
   private offer(to: number) {
@@ -134,18 +154,8 @@ export class RoadMap extends Phaser.Scene {
         : `But your roof rack only holds ${kept} of your ${parts} spare parts. You trade the ${parts - kept === 1 ? 'other one' : `other ${parts - kept}`} for ${partsFetch(trip)} scrap on the way.` }) : null,
       forward && !raids.length ? el('p', { class: 'note', text: "There's nothing to raid there yet, so you can ride back whenever you like." }) : null,
       button(`Ride to ${name}`, () => {
-        const there = ride(theTrip()!, to);
-        if (!there) return close();
-        const first = there.reached > trip.reached;
-        const go = () => {
-          saveTrip(there); // before the ride: closing the game on the way only skips it
-          show(); // nothing left to tap on the way
-          this.cameras.main.fadeOut(350, 21, 18, 40);
-          this.cameras.main.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => (first && LOOKS[to].ride ? this.scene.start('ride') : this.scene.start('camp', { news: LOOKS[to].arrive, settle: first })));
-        };
-        if (!first) return go();
         close();
-        dealPostcard(postcard(there, trip.town), go); // the town you're leaving. Closing the game here leaves you in it
+        this.leave(to);
       }), button('Not now', () => close(), 'plain'));
   }
 }

@@ -15,6 +15,9 @@ export const driveFrom = practising ? Math.max(0, Number(q.get('from')) || 0) : 
 /** `?at=title&town=astoria`: the title screen, with the vehicle that trip has. */
 export const askedForTitle = practising && q.get('at') === 'title';
 
+/** `?at=map&town=bend&leave`: riding on already, so the town's postcard is up, with the reminder to copy the backup code. In the last open town it's what the map says instead. */
+export const askedToLeave = practising && q.has('leave');
+
 /** `&cards=portland`, at Portland's camp: the postcard of the very town you're in hangs on the tent too, as if you'd just ridden on. Nothing of it is saved. */
 export function hangPostcard() {
   const t = theTrip();
