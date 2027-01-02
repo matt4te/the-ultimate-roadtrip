@@ -105,12 +105,11 @@ Astoria, where Cumin the dog is. Designed with Matt on 2026-12-28 (details in `d
 - [x] The mechanics in Forks and Aberdeen say what a job is, even when you're short on parts
 
 ## Before the playtest
-The last round before Matt plays from Forks to the end of Burns (agreed on 2027-01-01). After it, only bug fixes until he's done.
-- [ ] Favors, tried in Portland first: people in town ask for something from a raid. The item can only be found once they've asked. After your first raid in a town, a marker shows on the place of whoever has a favor to ask. How many a town is open: Claude suggests 2 or 3. Then decide whether the first three towns get them too
-- [ ] A reminder to copy the backup code at each road out. The most important of the small ones
-- [ ] After the video store, in Bend: an overdue tape at camp, with a late fee that keeps growing
-- [ ] Maybe: a sticker on the car for each town
-- [ ] One last full rehearsal, Forks to the end of Burns, and the playtest checklist by town
+The last round before Matt plays from Forks to the end of Burns (agreed on 2027-01-01). It's done, and he can start since 2027-01-02. Until he's finished, only bug fixes go into the towns he's playing.
+- [x] Favors, tried in Portland first: after your first raid there, the mitten trader and the record trader each ask for something from a raid, and the street changes once they have it
+- [x] A reminder to copy the backup code, on the goodbye postcard of each town. In Burns, which has no postcard yet, it's on the map
+- [x] After the video store, in Bend: an overdue tape at camp, with a late fee that doubles every day. Only a joke
+- [x] One last full rehearsal, Forks to the end of Burns: two whole trips without a dead end, and two layout fixes for smaller phones
 
 ## Next playtest
 What waits for Matt to play it, gathered from the sections above and below.
@@ -147,6 +146,10 @@ What waits for Matt to play it, gathered from the sections above and below.
 - [ ] The note box on his phone: does the keyboard come up by itself, and is the page straight after saving?
 - [ ] Decide: should leaving Burns at night end in the morning? The sun comes up in the scene, but the map still says Night. Claude suggests yes
 - [ ] The drive to Boise and its camp, on practice links: how steering out of the shadows feels, and the words
+- [ ] The favors, in Portland: does being asked make you go back on a raid, and are the rewards and the new street worth it? Also their words, which are first drafts
+- [ ] Decide: do favors come to other towns? Claude suggests Aberdeen and Astoria first, Boise from the start, Forks only lightly, and Bend and Burns last, because lessons and packing already fill those
+- [ ] Copying the backup code in one tap, on his phone. It has only been tested in a browser on the Mac
+- [ ] On raids, does she ever take one step too many? A finger that stays down about 0.2 seconds after a step means walking on. If it happens, that gets longer
 - [ ] Then decide whether "Rethink how raids play" should come sooner. Not before
 
 ## Small additions
@@ -175,9 +178,10 @@ Any time, beside bigger work. The first three came from comparing the game with 
 - [x] Playtest notes: “Write a note” in the menu at camp, in town, on the map and in raids. Each note keeps where you were, and “Copy all” hands them over
 - [x] In Burns, the solar saleswoman reacts once her first customer has a panel
 - [x] Moose and Cumin each get a conversation about the solar sidecar
+- [ ] A warning at Portland's road out if a favor isn't finished. There's no riding back, so it's lost, and nothing says so
 
 ## Fourth town
-Portland, where Wren the teen mechanic is. Designed with Matt on 2026-12-30 (details in `docs/DESIGN.md`). Real trips can go there and finish it since 2026-12-30. Favors, under “Before the playtest”, and Wren on raids are still to come.
+Portland, where Wren the teen mechanic is. Designed with Matt on 2026-12-30 (details in `docs/DESIGN.md`). Real trips can go there and finish it since 2026-12-30. Favors came on 2027-01-01. Wren on raids is still to come.
 - [x] Design it with Matt
 - [x] The ride there, its camp in the rose garden, and Dad's first call, on practice links only
 - [x] The first raid: the bookstore, with shelves to push and pull, and high shelves for the fishing rod. Practice links only
@@ -299,6 +303,7 @@ From comparing the game with others. Matt wants these, but not yet.
 - [ ] Two companions along on one raid
 - [ ] Packing the trunk as a small puzzle when you leave a town
 - [ ] A daily raid, the same for everyone. Once the raid rules stop changing
+- [ ] Maybe: a sticker on the car for each town. Decide after Matt's playtest, since the postcards already mark each town
 
 ## Polish
 - [x] A first pass at sound, made in code: raids, the radio, the campfire and taps, with a switch in the menu
