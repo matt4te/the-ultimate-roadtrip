@@ -287,6 +287,7 @@ Built. Matt decided the details on 2026-12-30:
   - The mitten trader wants the right-hand mitten, which somebody in the bookstore is using as a bookmark. Afterwards they're in the sock business, with a washing line of single socks. It pays 3 scrap.
   - The record trader wants a dynamo from the school's workshop. Afterwards he has a bike that plays records as he pedals. It pays 2 food.
   - Both are up by day too until it's done, too worried to sleep. After that they nap by day, next to what's new.
+  - If you're about to ride on to Bend with one unfinished, Moose says so on the map, once. It never blocks the road. Approved on 2027-01-02, with his lines.
   - The thing shows on its shelf, takes one turn and no room in the bag. If the raid is lost or you miss it, it's there again next time.
   - First drafts: all the words.
   - Still to decide, after his playtest: whether the first three towns get them too.

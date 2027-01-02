@@ -260,6 +260,7 @@ Only to look at, by the tent where `fire` is true in `TOWNS`: lit at night, and 
 
 ## The map
 - `src/scenes/Map.ts`, painted by `src/map-art.ts`. The open road leads there. It isn't a `place` in the save: closing the game on the map brings you back in town.
+- Tapping the next town asks whether to ride (`offer()`). In Portland, Moose can have a word there first: see Favors in `raids.md`.
 - Towns are in `src/rules/journey.ts` by their real latitude and longitude, and the coasts and roads are drawn from the same, so a new town lands where it belongs. The close-up shows the town you're in and the next one: `projection()` decides that. A name near the edge moves over, so it stays inside the frame (`Map.ts`). The road past the next one fades out (`FADES`). Where the next one is a long way east, as Burns is from Bend, you're at the left and it's at the right. Once the next one is inland, as Portland is, it moves east, and it zooms out if the two are far apart north to south, as Portland and Bend are. The land is drawn down to 42° north and out to 118.5° west: past the Cascades it's sagebrush.
 
 ## Input

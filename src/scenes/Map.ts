@@ -2,17 +2,22 @@
 import Phaser from 'phaser';
 import { copyReminder } from '../backup.ts';
 import { grain, paintBike, paintMooseInBasket, palette, sheet } from '../art.ts';
+import { WARNINGS } from '../favors.ts';
 import { tripHead } from '../hud.ts';
 import { paintCloud, paintCountry, paintMap, paintPin, projection } from '../map-art.ts';
+import { MOOSE } from '../moose.ts';
+import { talk } from '../people.ts';
 import { CAR_JOBS, REPAIRS } from '../rules/bike.ts';
 import { isNight } from '../rules/camp.ts';
+import { favorWarning } from '../rules/favors.ts';
 import { HOME, miles, placeAfter, TOWNS, type Place } from '../rules/journey.ts';
 import { postcard } from '../rules/postcards.ts';
 import { hasOpened, roadOpen } from '../rules/milestones.ts';
 import { canRide, partsFetch, partsKept, ride, waitsForTown } from '../rules/travel.ts';
 import { towed } from '../rules/still.ts';
+import { sawTips } from '../rules/tips.ts';
 import { askedToLeave } from '../practice.ts';
-import { saveTrip, theTrip, whereYouAre } from '../save.ts';
+import { change, saveTrip, theTrip, whereYouAre } from '../save.ts';
 import { music } from '../sound.ts';
 import { paintTowed, puff, TOW_BACK, TOW_TOP } from '../still-art.ts';
 import { paintYourCar } from '../suv-art.ts';
@@ -146,6 +151,15 @@ export class RoadMap extends Phaser.Scene {
     const forward = to > trip.town;
     const { parts } = trip.stash;
     const kept = partsKept(trip);
+    // Moose, once: a favor you leave behind is lost
+    const warning = forward ? favorWarning(trip) : null;
+    const moose = warning ? talk(MOOSE.person, isNight(trip.half)) : null;
+    if (warning) moose!.say(WARNINGS[warning]);
+    /** Either button is an answer. Closing the game isn't, so then he says it again. */
+    const answer = () => {
+      close();
+      if (warning) change({ tips: sawTips(theTrip()!, ['favors']) });
+    };
     const close = panel(name,
       el('p', { text: forward ? (LOOKS[to].pitch ?? '') : `Back to ${name}, for now. Once ${TOWNS[trip.town].name} has raids, the road only goes forward.` }),
       el('p', { text: 'The ride takes half a day. Everything you have comes along.' }),
@@ -153,9 +167,10 @@ export class RoadMap extends Phaser.Scene {
         : kept === parts ? `Your ${parts === 1 ? 'spare part rides' : `${parts} spare parts ride`} along on the roof rack.`
         : `But your roof rack only holds ${kept} of your ${parts} spare parts. You trade the ${parts - kept === 1 ? 'other one' : `other ${parts - kept}`} for ${partsFetch(trip)} scrap on the way.` }) : null,
       forward && !raids.length ? el('p', { class: 'note', text: "There's nothing to raid there yet, so you can ride back whenever you like." }) : null,
+      moose?.row ?? null,
       button(`Ride to ${name}`, () => {
-        close();
+        answer();
         this.leave(to);
-      }), button('Not now', () => close(), 'plain'));
+      }), button('Not now', answer, 'plain'));
   }
 }

@@ -40,6 +40,16 @@ export function giveFavor(t: Trip, id: Favor): Trip {
   return { ...t, favors: { ...t.favors, [id]: 'done' }, stash: { ...t.stash, [what]: t.stash[what] + n }, foundFood: t.foundFood || what === 'food' };
 }
 
+/** What Moose says about as you're about to ride on for good: the one favor here that's unfinished, or both, and whether you already have something of theirs. */
+export type Warning = `${Favor | 'both'}-${'asked' | 'got'}`;
+/** Only about those you've been asked in the town you're in, and only until you've answered it once (`favors` in `trip.tips`). It never blocks the road. */
+export function favorWarning(t: Trip): Warning | null {
+  if (t.tips.includes('favors')) return null;
+  const open = FAVOR_IDS.filter((id) => TOWNS[t.town].raids.includes(FAVORS[id].site) && (t.favors[id] === 'asked' || t.favors[id] === 'got'));
+  if (!open.length) return null;
+  return `${open.length > 1 ? 'both' : open[0]}-${open.some((id) => t.favors[id] === 'got') ? 'got' : 'asked'}`;
+}
+
 /** Puts it on top on one of the shelves away from the road. By a name of its own, so that it changes nothing else. */
 export function addFavor(r: Pick<Raid, 'favor' | 'seed' | 'tiles' | 'finds'>, cols: number) {
   if (!r.favor) return;

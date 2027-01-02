@@ -9,8 +9,8 @@ import type { Trip } from './trip.ts';
 export const TIPS = ['camp', 'raid', 'spotted', 'town', 'food', 'scrap', 'parts'] as const;
 /** Cards for something new further on. A trip from before the cards still gets these. `hitchhiker`: on the ride to Burns, once you've passed him twice (`tip` in the town's `ride`). */
 export const LATER_TIPS = ['hitchhiker'] as const;
-/** The other things that happen once, kept in the same list. `queue`: you've stood in line at Portland's food cart. A trip that doesn't say so hasn't. */
-export const ONCE = ['queue'] as const;
+/** The other things that happen once, kept in the same list. `queue`: you've stood in line at Portland's food cart. A trip that doesn't say so hasn't. `favors`: Moose has warned you about what's unfinished in Portland (`favorWarning()` in favors.ts). */
+export const ONCE = ['queue', 'favors'] as const;
 export type CardId = (typeof TIPS)[number] | (typeof LATER_TIPS)[number];
 export type TipId = CardId | (typeof ONCE)[number];
 const ALL: readonly TipId[] = [...TIPS, ...LATER_TIPS, ...ONCE];

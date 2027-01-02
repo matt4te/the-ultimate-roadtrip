@@ -31,7 +31,7 @@ import { canPull, cantSpread, inviting, LEASHED } from '../src/rules/foil.ts';
 import { SHOP_REMINDER } from '../src/talks/shop.ts';
 import { enterShop, remindsOfShop, shopWaits } from '../src/rules/shop.ts';
 import { inEarshot, inFront, lessonFor, LESSONS, STAYS_PUT, type Lesson } from '../src/rules/lessons.ts';
-import { FAVORS, favorAt, favorFor, FAVOR_IDS, favorWaits, giveFavor, hearFavor, readFavors } from '../src/rules/favors.ts';
+import { FAVORS, favorAt, favorFor, FAVOR_IDS, FAVOR_STEPS, favorWaits, favorWarning, giveFavor, hearFavor, readFavors } from '../src/rules/favors.ts';
 import { AIM_FLASH, KNOCKS, LESSON_WORDS, PAST } from '../src/lessons.ts';
 import { BLIND, canFlash, canSling, firelit, FLASH_RANGE, HEAR_RATTLE, RATTLES, THROWS } from '../src/rules/gadgets.ts';
 import { stringHere, stringNews, stringWaits, STRING_TOWN, takeString } from '../src/rules/bench.ts';
@@ -4860,7 +4860,7 @@ function favorsAt(site: Site) {
   }
 }
 {
-  const { FAVOR_WORDS } = await import('../src/favors.ts'); // now that there's a page to speak of
+  const { FAVOR_WORDS, WARNINGS } = await import('../src/favors.ts'); // now that there's a page to speak of
   const PORTLAND = 3;
   const there: Trip = { ...newTrip(0, 'A', 5), town: PORTLAND, reached: PORTLAND, stops: [null, null, null], moose: WON_OVER, cumin: YOURS, place: 'town', stash: { food: 9, scrap: 0, parts: 0 } };
   const kept = (t: Trip) => readTrip(JSON.parse(JSON.stringify(t)))!;
@@ -4899,6 +4899,33 @@ function favorsAt(site: Site) {
   assert.deepEqual(readTrip({ ...old, town: 5, reached: 5, won: { bookstore: 1, dance: 1 } })!.favors, { mitten: 'open', dynamo: 'open' }, 'also from farther on, for when you come back');
   for (const odd of ['x', 5, [], { mitten: 'x', other: 'open' }]) assert(Object.keys(readFavors(odd, {})).length === 0);
   assert.equal(readTrip({ ...there, raid: { ...setOut(there, 'bookstore').raid!, favor: 'x' } })!.raid!.favor, undefined);
+  // Riding on with one unfinished: Moose says so, once, and only about those you've been asked
+  const warned = (favors: Trip['favors']) => favorWarning({ ...there, favors });
+  for (const mitten of [undefined, ...FAVOR_STEPS]) for (const dynamo of [undefined, ...FAVOR_STEPS]) {
+    const favors = { ...(mitten && { mitten }), ...(dynamo && { dynamo }) };
+    const left = FAVOR_IDS.filter((id) => favors[id] === 'asked' || favors[id] === 'got');
+    const want = !left.length ? null : `${left.length === 2 ? 'both' : left[0]}-${left.some((id) => favors[id] === 'got') ? 'got' : 'asked'}`;
+    assert.equal(warned(favors), want, JSON.stringify(favors));
+    assert.equal(favorWarning({ ...there, favors, tips: sawTips(there, ['favors']) }), null, 'never again');
+    for (const town of [2, 4, 5]) assert.equal(favorWarning({ ...there, favors, town, reached: 5 }), null, 'only where they are');
+  }
+  assert.deepEqual([warned({}), warned({ mitten: 'open', dynamo: 'done' }), warned({ mitten: 'done', dynamo: 'asked' }), warned({ mitten: 'asked', dynamo: 'got' })], [null, null, 'dynamo-asked', 'both-got']);
+  for (const text of Object.values(WARNINGS)) assert(text.length <= 125 && !/wren|mechanic/i.test(text), text);
+  {
+    // Kept in the save and the backup code. Whatever was saved before it, a raid under way too, loads as it was and hasn't heard it
+    const asking: Trip = { ...there, favors: { mitten: 'asked', dynamo: 'asked' } };
+    const heard = { ...asking, tips: sawTips(asking, ['favors']) };
+    for (const t of [kept(heard), readCode(makeCode(heard))!]) assert.deepEqual([t, favorWarning(t)], [heard, null]);
+    for (const tips of [undefined, [], ['camp', 'queue'], [...TIPS, 'hitchhiker', 'queue']]) for (const t of [asking, setOut(asking, 'bookstore')]) {
+      const before = { ...t, tips } as Trip;
+      for (const now of [kept(before), readCode(makeCode(before))!]) {
+        assert.deepEqual(now, { ...t, tips: tips ?? [...TIPS] });
+        assert.equal(favorWarning(now), 'both-asked');
+      }
+    }
+    // And a raid plays the same whether you've heard it or not
+    assert.deepEqual(setOut(heard, 'workshop').raid, setOut(asking, 'workshop').raid);
+  }
   // Who's in the street: the same as ever until they ask, and then by day too
   const names = (favors: Trip['favors'], half: number) => LOOKS[PORTLAND].loungers!({ ...there, favors, half }).map((l) => l.person!.name);
   assert.deepEqual([names({}, 0), names({}, 1)], [['Somebody asleep'], ['Mitten trader', 'Record trader']]);

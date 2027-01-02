@@ -3,7 +3,7 @@
 import { box, dot, line, oval, shape, type Ctx, type Palette } from './art.ts';
 import type { Item } from './item-card.ts';
 import { MITTEN_TRADER, RECORD_TRADER, type Person } from './people.ts';
-import type { Favor } from './rules/favors.ts';
+import type { Favor, Warning } from './rules/favors.ts';
 
 /** A mustard mitten, thumb on the left, around (0, 0). */
 export function paintMitten(g: Ctx) {
@@ -117,6 +117,16 @@ export const FAVOR_WORDS: Record<Favor, FavorWords> = {
     },
     lamp: [11, -11],
   },
+};
+
+/** Moose, on the map, when you're about to leave one unfinished. Approved. */
+export const WARNINGS: Record<Warning, string> = {
+  'mitten-asked': "“The mitten trader still has ONE warm hand. We're not coming back here. I'm just freaking saying.”",
+  'mitten-got': "“That's the other mitten in your bag. The cold hand is still HERE. We're not coming back. I'm just freaking saying.”",
+  'dynamo-asked': "“The record guy is still doing his own freaking drums. We're not coming back here. I'm just saying.”",
+  'dynamo-got': "“You have the guy's dynamo, and he's still freaking HUMMING. We're not coming back here. I'm just saying.”",
+  'both-asked': "“Two people back there are waiting on us. We're not coming back here. I'm just freaking saying.”",
+  'both-got': "“Two people are waiting, and we have their stuff in the freaking CAR. We're not coming back. I'm just saying.”",
 };
 
 /** On its stand, with the record player over the back wheel. From the ground at (0, 0), facing left. */
